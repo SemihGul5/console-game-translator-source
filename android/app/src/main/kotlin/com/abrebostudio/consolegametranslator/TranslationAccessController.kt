@@ -30,7 +30,9 @@ internal class TranslationAccessController private constructor(context: Context)
     private var generation = 0
     private var accessOwnerUid: String? = null
     private var accessSource = "store"
-    private val trials = FirestoreTrialStore()
+    private val trials = FirestoreTrialStore { TrialClaims.collect(appContext) }
+    /** This PSN account, phone or PS5 already had a free trial on another Google account. */
+    private var trialUsedElsewhere = false
     private var freeTrialMinutes: Int? = null
     private val connectionTrial = RemotePlayTrialGate()
     @Volatile private var remotePlayConnected = false
@@ -57,6 +59,7 @@ internal class TranslationAccessController private constructor(context: Context)
         "trialRemainingMs" to if (accessSource == "free_trial")
             (access.deadlineElapsedMs - SystemClock.elapsedRealtime()).coerceAtLeast(0L) else 0L,
         "willRenew" to access.willRenew, "translationAllowed" to hasAccess(),
+        "trialUsedElsewhere" to (trialUsedElsewhere && accessSource == "free_trial"),
     )
     fun configure(messenger: BinaryMessenger) {
         MethodChannel(messenger, "com.abrebostudio.consolegametranslator/access").setMethodCallHandler { call, result ->
@@ -77,6 +80,7 @@ internal class TranslationAccessController private constructor(context: Context)
                     access = SubscriptionAccess()
                     accessOwnerUid = null
                     accessSource = "store"
+                    trialUsedElsewhere = false
                     onChanged?.invoke()
                     onStatusChanged?.invoke()
                     result.success(true)
@@ -229,6 +233,16 @@ internal class TranslationAccessController private constructor(context: Context)
             trialStartInFlight = false
             if (generation != version || uid() != expectedUid || uid() != trial.uid) {
                 result?.error("ACCESS_CHANGED", "Hesap değişti.", null); return@post
+            }
+            trialUsedElsewhere = trial.usedElsewhere
+            if (trial.usedElsewhere) {
+                access = SubscriptionAccess("expired")
+                accessOwnerUid = trial.uid
+                accessSource = "free_trial"
+                if (armed) { disarm(); onDenied?.invoke() }
+                onChanged?.invoke(); onStatusChanged?.invoke()
+                result?.success(status())
+                return@post
             }
             access = if (trial.expiresAtMs == null) SubscriptionAccess("available")
                 else SubscriptionAccess.fromEntitlement(true, false, true, trial.expiresAtMs, false,

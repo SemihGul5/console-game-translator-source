@@ -18,6 +18,7 @@ class AccessStatus {
     this.source = 'store',
     this.trialRemaining = Duration.zero,
     this.freeTrialMinutes,
+    this.trialUsedElsewhere = false,
   });
   factory AccessStatus.fromMap(Map<String, dynamic> map) => AccessStatus(
     map['state'] as String? ?? 'inactive',
@@ -37,6 +38,7 @@ class AccessStatus {
           .clamp(0, maxFreeTrialDuration.inMilliseconds)
           .toInt(),
     ),
+    trialUsedElsewhere: map['trialUsedElsewhere'] == true,
   );
   final String state;
   final DateTime? expiresAt;
@@ -44,6 +46,9 @@ class AccessStatus {
   final String source;
   final Duration trialRemaining;
   final int? freeTrialMinutes;
+
+  /// This PSN account, phone or PS5 already had a free trial on another Google account.
+  final bool trialUsedElsewhere;
   bool get premium =>
       state == 'premium' ||
       state == 'lifetime' ||

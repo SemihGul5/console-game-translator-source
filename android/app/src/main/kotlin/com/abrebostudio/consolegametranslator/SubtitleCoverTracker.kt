@@ -158,6 +158,9 @@ internal class SubtitleCoverTracker(
         liveIcons = if (liveText == null) emptyList() else icons
     }
 
+    /** The covers last returned, to send again when only their look changed. */
+    @Synchronized fun current(): List<CoverItem> = published
+
     /** True while the area's live translation is set ([setLiveText]). */
     @Synchronized fun hasLiveText(): Boolean = liveText != null
 

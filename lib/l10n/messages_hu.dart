@@ -211,8 +211,8 @@ const hungarianMessages = <String, String>{
       "Lépésről lépésre, nyilakkal • törökül • PS5 + Android TV / Google TV",
   "Oyun iste": "Játék kérése",
   "{0} - Oyun isteği": "{0} – Játékkérés",
-  "Oyun adı: {0}\nİstenen dil:\nOyun sürümü (PS4 / PS5):\n\nEk not:":
-      "Játék címe: {0}\nKért nyelv:\nJátékverzió (PS4 / PS5):\n\nTovábbi megjegyzések:",
+  "Oyun adı: {0}\nİstenen dil:\n\nEk not:":
+      "Játék címe: {0}\nKért nyelv:\n\nTovábbi megjegyzések:",
   "İsteği kopyala": "Kérés másolása",
   "İstek metni kopyalandı.": "A kérés szövege másolva.",
   "Altyazı dili": "Felirat nyelve",
@@ -655,6 +655,10 @@ const hungarianMessages = <String, String>{
   "Model C yalnızca İngilizce → Türkçe dil çiftiyle çalışır.":
       "A Model C csak az angol → török nyelvpárt támogatja.",
   "Diller yükleniyor…": "Nyelvek betöltése…",
+  "Kaynak dil seçin": "Válassz forrásnyelvet",
+  "Hedef dil seçin": "Válassz célnyelvet",
+  "Hedef dil seçilmedi": "Nincs kiválasztva célnyelv",
+  "Çeviriye başlamadan önce altyazıların çevrileceği dili seç.": "A fordítás indítása előtt válaszd ki, milyen nyelvre fordítsuk a feliratokat.",
   "durum kontrol ediliyor": "állapot ellenőrzése",
   "ÇEVİRİYİ DURDUR": "FORDÍTÁS LEÁLLÍTÁSA",
   "ÇEVİRİYİ BAŞLAT": "FORDÍTÁS INDÍTÁSA",
@@ -1531,4 +1535,26 @@ const hungarianMessages = <String, String>{
   "Seçili oyunun çeviri paketi {0}, çeviri dili ise {1}. Oyunun kendi çevirileri kullanılmayacak; oyunu {1} paketiyle yeniden seç ya da çeviri dilini değiştir.":
       "A kiválasztott játék fordítási csomagjának nyelve {0}, a fordítás nyelve viszont {1}. A játék saját fordításai nem lesznek használva; válaszd ki újra a játékot a(z) {1} nyelvű csomaggal, vagy módosítsd a fordítás nyelvét.",
   "Oyun paketinin dili farklı": "A játékcsomag nyelve eltér",
+  "Konuşmacı adlarını renklendir":
+      "Beszélőnevek színezése",
+  "Açık: konuşmacı adı, oyunda hangi renkle yazılıyorsa çeviride de o renkte gösterilir.":
+      "Be: a beszélő neve a fordításban ugyanabban a színben jelenik meg, amelyet a játék használ.",
+  "Kapalı: konuşmacı adları yazı rengiyle gösterilir.":
+      "Ki: a beszélőnevek a szöveg színével jelennek meg.",
+  "Oyunda renksiz yazılan adlar için sabit renk":
+      "Állandó szín a játék által szín nélkül írt nevekhez",
+  "Özel ad rengi seç":
+      "Egyéni névszín kiválasztása",
+  "Renk seçilmedi: oyunda renksiz yazılan adlar yazı rengiyle kalır.":
+      "Nincs kiválasztott szín: a játék által szín nélkül írt nevek a szöveg színével maradnak.",
+  "Oyun bir adı renksiz yazıyorsa ad bu renkte gösterilir; oyunun kendi renkleri değişmez.":
+      "Ha a játék egy nevet szín nélkül ír, az ebben a színben jelenik meg; a játék saját színei nem változnak.",
+  "Sabit renk yok":
+      "Nincs állandó szín",
+  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
+      "Ezzel a PSN-fiókkal, telefonnal vagy PS5-tel az ingyenes próbát már felhasználták. A fordítás folytatásához válassz csomagot.",
+  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
+      "Ezzel a PSN-fiókkal, telefonnal vagy PS5-tel az ingyenes próbát már felhasználták. A folytatáshoz válasszon csomagot.",
+  "Deneme daha önce kullanılmış":
+      "A próbát már felhasználták",
 };

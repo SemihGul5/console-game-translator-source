@@ -7,7 +7,9 @@ import com.google.gson.stream.MalformedJsonException
 import java.util.Locale
 import java.util.PriorityQueue
 import java.text.Normalizer
+import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
 
@@ -89,14 +91,20 @@ internal class GameTranslationMemory private constructor(
         fun segmentIndex(entry: Int): Int = when (val sentence = entrySentence[entry]) {
             WHOLE_SINGLE -> 0
             WHOLE_PARENT -> -1
-            else -> sentence - recordSentenceFirst[entryRecord[entry]]
+            else -> if (sentenceTargetStart[sentence] < 0) -1 else sentence - recordSentenceFirst[entryRecord[entry]]
         }
 
         fun segmentCount(entry: Int): Int = when (val sentence = entrySentence[entry]) {
             WHOLE_SINGLE -> 1
             WHOLE_PARENT -> -1
-            else -> recordSentenceCount[entryRecord[entry]]
+            else -> if (sentenceTargetStart[sentence] < 0) -1 else recordSentenceCount[entryRecord[entry]]
         }
+
+        /**
+         * A run of sentences of a row whose translation could not be split: it
+         * shows the whole row's translation ([WHOLE_TARGET] as its target start).
+         */
+        fun isUnsplitPart(entry: Int): Boolean = entrySentence[entry].let { it >= 0 && sentenceTargetStart[it] < 0 }
 
         fun intArrays() = arrayOf(recordChapter, recordKind, recordSpeaker, recordSentenceFirst, recordSentenceCount,
             sentenceSourceStart, sentenceSourceEnd, sentenceTargetStart, sentenceTargetEnd,
@@ -175,7 +183,7 @@ internal class GameTranslationMemory private constructor(
     private fun entryText(table: TextTable, entry: Int, starts: IntArray, ends: IntArray): String {
         val text = table[store.entryRecord[entry]]
         val sentence = store.entrySentence[entry]
-        return if (sentence < 0) text else text.substring(starts[sentence], ends[sentence])
+        return if (sentence < 0 || starts[sentence] < 0) text else text.substring(starts[sentence], ends[sentence])
     }
 
     private val normalizedSpeakers = Array(store.speakers.size) { normalize(store.speakers[it]) }
@@ -450,7 +458,13 @@ internal class GameTranslationMemory private constructor(
      * ("Final Chapter: Got someone coming in…"): the line is looked up without
      * it, and the label is shown as the game shows it.
      */
-    private data class QueryText(val body: String, val speaker: String?, val label: String? = null)
+    private data class QueryText(
+        val body: String,
+        val speaker: String?,
+        val label: String? = null,
+        /** The pack writes [label] into some rows' own text ("Moses: All good."). */
+        val inlineLabel: Boolean = false,
+    )
 
     /** A pack row that already starts with the label shows it in its own text. */
     private fun withLabel(match: GameTranslationMatch, label: String) =
@@ -469,10 +483,18 @@ internal class GameTranslationMemory private constructor(
     }
 
     private fun exactEntries(query: String): List<Entry> =
-        exactIndex.find(store.normalized, query, skipSpaces = false).map(::entry)
+        ownLinesFirst(exactIndex.find(store.normalized, query, skipSpaces = false)).map(::entry)
 
     private fun compactEntries(query: String): List<Entry> =
-        compactIndex.find(store.normalized, query, skipSpaces = true).map(::entry)
+        ownLinesFirst(compactIndex.find(store.normalized, query, skipSpaces = true)).map(::entry)
+
+    /**
+     * A line the pack has on its own, or as an aligned sentence, wins over the
+     * same words inside a row whose translation could not be split.
+     */
+    private fun ownLinesFirst(entries: List<Int>): List<Int> =
+        if (entries.none(store::isUnsplitPart) || entries.all(store::isUnsplitPart)) entries
+        else entries.filterNot(store::isUnsplitPart)
 
     private fun prepareQuery(ocrText: String): QueryText {
         val prefix = SPEAKER_PREFIX.find(ocrText) ?: return QueryText(ocrText, null)
@@ -489,8 +511,13 @@ internal class GameTranslationMemory private constructor(
         val body = ocrText.substring(prefix.range.last + 1).trimStart(' ', '/', '|', 92.toChar())
         if (speaker != null) return QueryText(body, speaker)
         val shown = if (normalize(read) in inlineLabels) read else cleaned
-        // Rows that carry this label in their own text are still searched with it.
-        if (normalize(shown) in inlineLabels) return QueryText(ocrText, null)
+        // Rows that carry this label in their own text are searched with it first,
+        // then the line without it: one "Moses: All good." row must not hide every
+        // other line Moses says (GTA 6, 28 Nov log).
+        if (normalize(shown) in inlineLabels) {
+            return if (body.count(Char::isLetter) >= 2) QueryText(body, null, shown, inlineLabel = true)
+                else QueryText(ocrText, null)
+        }
         // A name the pack does not list is shown as read around the pack line, long
         // or short ("STRANGER: What?"): a pack may list no speakers at all, and a
         // line with several translations is settled like any other (conversation,
@@ -553,6 +580,7 @@ internal class GameTranslationMemory private constructor(
             val query = prepareQuery(ocrText)
             // An unknown label: only the whole text's exact row keeps it, then the line without it.
             if (query.label != null) return findExactNormalized(normalize(ocrText), null)
+                ?: (if (query.inlineLabel) findBody(ocrText, null) else null)
                 ?: findBody(query.body, null)?.let { withLabel(it, query.label) }
             val match = findBody(query.body, query.speaker)
                 ?: query.speaker?.let { findBody("$it: ${query.body}", null) }
@@ -1141,7 +1169,7 @@ internal class GameTranslationMemory private constructor(
 
     companion object {
         private const val SNAPSHOT_MAGIC = 0x47544D49 // "GTMI"
-        private const val SNAPSHOT_VERSION = 3
+        private const val SNAPSHOT_VERSION = 4
 
         private fun isWellFormedText(value: String): Boolean {
             var index = 0
@@ -2171,15 +2199,21 @@ internal class GameTranslationMemory private constructor(
             // Keep every file record, but index the same translation once.
             val record = builder.addRecord(id, chapter, kind, speaker, source, target, normalized)
             if (record < 0) return
-            val sourceSentences = sentenceRanges(source)
-            val sourceCount = sourceSentences.size / 2
-            if (sourceCount == 1) {
+            val sourceRanges = sentenceRanges(source)
+            if (sourceRanges.size / 2 == 1) {
                 builder.addEntry(record, normalized, WHOLE_SINGLE)
                 return
             }
             builder.addEntry(record, normalized, WHOLE_PARENT)
-            val targetSentences = sentenceRanges(target)
-            if (sourceCount <= 1 || sourceCount != targetSentences.size / 2) return
+            val targetRanges = sentenceRanges(target)
+            if (sourceRanges.size < 4) return
+            // A translation that joins or splits sentences ("Come. Raffaele. Sit." ->
+            // "Gel, Raffaele. Otur.") is aligned by length, so each subtitle the game
+            // shows of it can still be found (Mafia: The Old Country, 28 Nov log).
+            val (sourceSentences, targetSentences) = if (sourceRanges.size == targetRanges.size) sourceRanges to targetRanges
+                else alignSentenceGroups(sourceRanges, targetRanges)
+                    ?: return addUnsplitParts(builder, record, source, sourceRanges)
+            val sourceCount = sourceSentences.size / 2
             val first = builder.addSentences(record, sourceSentences, targetSentences)
             val normalizedSentences = Array(sourceCount) {
                 normalize(source.substring(sourceSentences[2 * it], sourceSentences[2 * it + 1]))
@@ -2203,6 +2237,83 @@ internal class GameTranslationMemory private constructor(
                     builder.addSpan(record, start, end, normalizedLength)
                 }
             }
+        }
+
+        /**
+         * A row whose translation cannot be split by sentence (a full dialogue
+         * transcript, with no say in which subtitle the game shows each part):
+         * each run of its sentences of at least [MIN_UNSPLIT_WORDS] words is
+         * indexed to show the whole row's translation. A run several rows share
+         * with different translations is found in none; one the pack also has
+         * on its own is found there ([ownLinesFirst]).
+         */
+        private fun addUnsplitParts(builder: StoreBuilder, record: Int, source: String, sourceRanges: IntArray) {
+            val count = sourceRanges.size / 2
+            if (count < 2 || count > MAX_UNSPLIT_SENTENCES) return
+            val runs = ArrayList<Int>()
+            for (start in 0 until count) for (end in start until count) {
+                if (start == 0 && end == count - 1) continue
+                runs += sourceRanges[2 * start]
+                runs += sourceRanges[2 * end + 1]
+            }
+            val ranges = runs.toIntArray()
+            val first = builder.addSentences(record, ranges, IntArray(ranges.size) { WHOLE_TARGET })
+            for (run in 0 until ranges.size / 2) {
+                val normalizedRun = normalize(source.substring(ranges[2 * run], ranges[2 * run + 1]))
+                if (normalizedRun.isEmpty() || normalizedRun.count { it == ' ' } + 1 < MIN_UNSPLIT_WORDS) continue
+                builder.addEntry(record, normalizedRun, first + run)
+            }
+        }
+
+        /**
+         * Source and target sentence ranges grouped to the same count when one side
+         * has more sentences: neighbouring sentences of the longer side are joined
+         * (at most [MAX_ALIGN_JOIN] into one) so that each group's length fits its
+         * counterpart, as in length-based sentence alignment. Null when fewer than
+         * two groups remain or a group's length is far from its counterpart's.
+         */
+        internal fun alignSentenceGroups(source: IntArray, target: IntArray): Pair<IntArray, IntArray>? {
+            val sourceCount = source.size / 2
+            val targetCount = target.size / 2
+            val sourceLonger = sourceCount > targetCount
+            val long = if (sourceLonger) source else target
+            val short = if (sourceLonger) target else source
+            val n = long.size / 2
+            val k = short.size / 2
+            if (k < 2 || n > k * MAX_ALIGN_JOIN) return null
+            fun length(ranges: IntArray, index: Int) = (ranges[2 * index + 1] - ranges[2 * index]).toDouble()
+            val scale = (0 until k).sumOf { length(short, it) } / (0 until n).sumOf { length(long, it) }
+            fun cost(from: Int, to: Int, shortIndex: Int): Double {
+                var joined = 0.0
+                for (i in from until to) joined += length(long, i) + if (i > from) 1 else 0
+                return abs(ln((joined * scale + ALIGN_SMOOTHING) / (length(short, shortIndex) + ALIGN_SMOOTHING)))
+            }
+            // best[i][j]: the cheapest grouping of the first i long-side sentences into j groups.
+            val best = Array(n + 1) { DoubleArray(k + 1) { Double.POSITIVE_INFINITY } }
+            val worst = Array(n + 1) { DoubleArray(k + 1) { Double.POSITIVE_INFINITY } }
+            val from = Array(n + 1) { IntArray(k + 1) { -1 } }
+            best[0][0] = 0.0
+            worst[0][0] = 0.0
+            for (j in 1..k) for (i in j..n) for (size in 1..min(MAX_ALIGN_JOIN, i)) {
+                val previous = best[i - size][j - 1]
+                if (previous.isInfinite()) continue
+                val step = cost(i - size, i, j - 1)
+                if (previous + step < best[i][j]) {
+                    best[i][j] = previous + step
+                    worst[i][j] = max(worst[i - size][j - 1], step)
+                    from[i][j] = i - size
+                }
+            }
+            if (best[n][k].isInfinite() || worst[n][k] > MAX_ALIGN_COST) return null
+            val grouped = IntArray(2 * k)
+            var i = n
+            for (j in k downTo 1) {
+                val start = from[i][j]
+                grouped[2 * (j - 1)] = long[2 * start]
+                grouped[2 * (j - 1) + 1] = long[2 * (i - 1) + 1]
+                i = start
+            }
+            return if (sourceLonger) grouped to target else source to grouped
         }
 
         private fun isBlankRange(value: String, start: Int, end: Int): Boolean {
@@ -2729,7 +2840,16 @@ internal class GameTranslationMemory private constructor(
         private const val MAX_CONTEXT_RECORDS = 64
         private const val RECENT_RECORDS = 8
         private const val MAX_SCRAP_LETTERS = 3
-        private val SPEAKER_PREFIX = Regex("""^\s*([\p{L}\p{N}][\p{L}\p{N} .’'-]{0,23}):\s*""")
+        // A mark or two read before the name ("|Lucia:", 25 Nov log) is the edge of the subtitle box.
+        private val SPEAKER_PREFIX = Regex("""^\s*(?:[^\p{L}\p{N}\s]{1,2}\s*)?([\p{L}\p{N}][\p{L}\p{N} .’'-]{0,23}):\s*""")
+        private const val MAX_ALIGN_JOIN = 3
+        /** Target start of an unsplit part: the whole row's translation. */
+        private const val WHOLE_TARGET = -1
+        private const val MIN_UNSPLIT_WORDS = 3
+        private const val MAX_UNSPLIT_SENTENCES = 6
+        /** A group may be at most about 1.8 times longer or shorter than its counterpart. */
+        private val MAX_ALIGN_COST = ln(1.8)
+        private const val ALIGN_SMOOTHING = 4.0
         private val SENTENCE_BOUNDARY = Regex("""[.!?…؟。！？]+["'’”)]*(?:\s+|$)""")
         private const val SENTENCE_ENDINGS = ".!?…؟。！？"
 

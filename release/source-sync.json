@@ -1,6 +1,6 @@
 {
-  "preparedOn": "2026-11-25",
-  "applicationVersion": "1.2.2+25",
+  "preparedOn": "2026-11-29",
+  "applicationVersion": "1.2.4+27",
   "comparison": "reviewed seed snapshot",
   "added": [
     "android/app/src/main/assets/ocr/ocr_corrections.v1.json",
@@ -38,6 +38,7 @@
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/RemotePlayTrialGate.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/RgbaReadback.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SceneTextFilter.kt",
+    "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SpeakerColor.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SpeakerLabel.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SubtitleCoverTracker.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/TranslationCacheBackup.kt",
@@ -47,6 +48,7 @@
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/TranslationCacheManager.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/TranslationCachePolicy.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/TranslationCacheRepository.kt",
+    "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/TrialClaims.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/UnmatchedOcrPreparation.kt",
     "android/app/src/main/res/values-ar/strings.xml",
     "android/app/src/main/res/values-hu/strings.xml",
@@ -87,9 +89,11 @@
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/PartialReadHoldTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/RemotePlayTrialGateTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/SceneTextFilterTest.kt",
+    "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/SpeakerColorTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/SpeakerLabelTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/SubtitleCoverTrackerTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/TranslationCacheRepositoryTest.kt",
+    "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/TrialClaimsTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/UnmatchedOcrPreparationTest.kt",
     "android/app/src/test/resources/cloud-ocr-2026-11-17-followup.json",
     "android/app/src/test/resources/deepl-ocr-2026-11-15-followup.json",
@@ -160,6 +164,7 @@
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/GameTranslationMemory.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/GameTranslationMemoryCache.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/MainActivity.kt",
+    "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/RegisteredConsoleStore.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/RemotePlayController.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SubtitleOcrController.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SubtitleSourceSelector.kt",
@@ -3242,7 +3247,7 @@
   "embeddedArchiveChecks": [
     {
       "archive": "assets/tv/samsung-receiver.zip",
-      "sha256": "66b75391659ab37cd2a301bf5e0ab6ff32b99f05a5f636f1f237e7402780cffa",
+      "sha256": "e3277a5f3e4da4f351527ac3344eeb587b73ef23781897c51854d82ad61456c7",
       "sourceRoot": "samsung_tv",
       "matchedFiles": 10,
       "exactContentsVerified": true

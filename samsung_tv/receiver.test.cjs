@@ -184,3 +184,20 @@ test('manifest requests only public capabilities and source remains ES5 compatib
   assert.doesNotMatch(config,/partner|platform|screencapture|certificate/);
   for(const file of ['receiver.js','app.js']) assert.doesNotMatch(fs.readFileSync(__dirname+'/'+file,'utf8'),/\b(?:const|let|class)\s|=>|\.innerHTML\s*=/);
 });
+
+test('a speaker name sent with its game colour is drawn in it, the rest as text', () => {
+  const container = node('div');
+  receiver.render(container, {type:'subtitle',texts:['Lucia: Evet.'],
+    rich:[{text:'Lucia: Evet.',icons:[],speakerColors:[{start:0,end:6,color:0xf078b4}]}],presentation:{}},1080,doc);
+  const text = container.children[0].children[0];
+  assert.equal(text.children.length,2);
+  assert.equal(text.children[0].textContent,'Lucia:');
+  assert.equal(text.children[0].style.color,'rgba(240,120,180,1)');
+  assert.equal(text.children[1].textContent,' Evet.');
+  // A rich entry for another text, or a span past the end, changes nothing.
+  receiver.render(container, {type:'subtitle',texts:['Jason: Tamam.'],
+    rich:[{text:'Lucia: Evet.',speakerColors:[{start:0,end:6,color:0xf078b4}]}],presentation:{}},1080,doc);
+  assert.equal(container.children[0].children[0].textContent,'Jason: Tamam.');
+  assert.equal(container.children[0].children[0].children.length,0);
+});
+

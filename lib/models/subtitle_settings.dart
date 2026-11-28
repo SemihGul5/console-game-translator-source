@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+/// Whether the "colour speaker names" setting is shown. Off until the TV app
+/// that paints the colours is released. Hidden, it keeps its saved value: a
+/// phone where it was turned on still colours names.
+const speakerColorsAvailable = false;
+
 const subtitleOcrSamplingRatesHz = <double>[0.25, 0.5, 1, 2, 5, 10, 15, 20];
 const subtitleOcrCaptureScales = <double>[1, 1.5, 2];
 
@@ -117,6 +122,8 @@ class SubtitleSettings {
     this.centered = true,
     this.bold = false,
     this.backgroundFitToText = true,
+    this.speakerColors = false,
+    this.speakerFixedColor = 0,
   });
 
   final NormalizedRect ocrRegion;
@@ -133,6 +140,24 @@ class SubtitleSettings {
       : subtitleRegions;
   final String sourceLanguageCode;
   final String targetLanguageCode;
+
+  TextDirection get subtitleTextDirection =>
+      const {
+        'ae',
+        'ar',
+        'dv',
+        'fa',
+        'he',
+        'ks',
+        'ps',
+        'sd',
+        'ug',
+        'ur',
+        'yi',
+      }.contains(targetLanguageCode.split('-').first)
+      ? TextDirection.rtl
+      : TextDirection.ltr;
+
   final double sampleRateHz;
 
   /// 0 = original, 1 = grayscale/contrast, 2 = adaptive threshold.
@@ -179,6 +204,14 @@ class SubtitleSettings {
   final bool centered;
   final bool bold;
   final bool backgroundFitToText;
+
+  /// Speaker names ("Lucia:") in the colour the game paints them in. Off by
+  /// default: no frame is sampled and every name keeps the text colour.
+  final bool speakerColors;
+
+  /// With [speakerColors] on: the colour (ARGB) of names the game writes
+  /// without one. 0: such names keep the text colour.
+  final int speakerFixedColor;
 
   SubtitleAppearance get appearance => SubtitleAppearance(
     backgroundColor: backgroundColor,
@@ -322,6 +355,8 @@ class SubtitleSettings {
     bool? centered,
     bool? bold,
     bool? backgroundFitToText,
+    bool? speakerColors,
+    int? speakerFixedColor,
   }) => SubtitleSettings(
     ocrRegion: ocrRegion ?? this.ocrRegion,
     ocrRegions: ocrRegions ?? this.ocrRegions,
@@ -351,6 +386,8 @@ class SubtitleSettings {
     centered: centered ?? this.centered,
     bold: bold ?? this.bold,
     backgroundFitToText: backgroundFitToText ?? this.backgroundFitToText,
+    speakerColors: speakerColors ?? this.speakerColors,
+    speakerFixedColor: speakerFixedColor ?? this.speakerFixedColor,
   );
 
   factory SubtitleSettings.fromMap(Object? value) {
@@ -458,6 +495,10 @@ class SubtitleSettings {
       backgroundFitToText: value['backgroundFitToText'] is bool
           ? value['backgroundFitToText'] as bool
           : defaults.backgroundFitToText,
+      speakerColors: value['speakerColors'] == true,
+      speakerFixedColor: value['speakerFixedColor'] is num
+          ? (value['speakerFixedColor'] as num).toInt() & 0xFFFFFFFF
+          : 0,
     );
   }
 
@@ -491,6 +532,8 @@ class SubtitleSettings {
     'centered': centered,
     'bold': bold,
     'backgroundFitToText': backgroundFitToText,
+    'speakerColors': speakerColors,
+    'speakerFixedColor': speakerFixedColor,
   };
 }
 

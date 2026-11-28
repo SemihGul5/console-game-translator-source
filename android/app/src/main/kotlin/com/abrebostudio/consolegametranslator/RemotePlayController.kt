@@ -291,6 +291,28 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                             result.error("GAME_SELECTION_SAVE_FAILED", "Dil seçimi kaydedilemedi.", null)
                         } else result.success(null)
                     }
+                    "getPreferredSourceLanguage" -> result.success(
+                        subtitleSettingsPrefs.getString("preferred_source_language", null),
+                    )
+                    "savePreferredSourceLanguage" -> {
+                        val source = call.arguments as? String
+                        if (source == null || !source.matches(Regex("[a-z]{2,3}(?:-[a-z0-9]{2,8})*"))) {
+                            result.error("INVALID_SOURCE_LANGUAGE", "Kaynak dil kodu geçersiz.", null)
+                        } else if (!subtitleSettingsPrefs.edit().putString("preferred_source_language", source).commit()) {
+                            result.error("SOURCE_LANGUAGE_SAVE_FAILED", "Kaynak dil kaydedilemedi.", null)
+                        } else result.success(null)
+                    }
+                    "getPreferredTargetLanguage" -> result.success(
+                        subtitleSettingsPrefs.getString("preferred_target_language", null),
+                    )
+                    "savePreferredTargetLanguage" -> {
+                        val target = call.arguments as? String
+                        if (target == null || !target.matches(Regex("[a-z]{2,3}(?:-[a-z0-9]{2,8})*"))) {
+                            result.error("INVALID_TARGET_LANGUAGE", "Hedef dil kodu geçersiz.", null)
+                        } else if (!subtitleSettingsPrefs.edit().putString("preferred_target_language", target).commit()) {
+                            result.error("TARGET_LANGUAGE_SAVE_FAILED", "Hedef dil kaydedilemedi.", null)
+                        } else result.success(null)
+                    }
                     "setGameTranslationMemory" -> setGameTranslationMemory(call, result)
                     "reportSubtitlePresentation" -> {
                         if (BuildConfig.DEBUG) {
@@ -754,6 +776,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                             nickname = host.serverNickname,
                             registrationKey = host.rpRegistKey,
                             morning = host.rpKey,
+                            serverMac = host.serverMac,
                         ),
                     )
                     result.success(
@@ -889,6 +912,8 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                 "centered" to prefs.getBoolean("centered", true),
                 "bold" to prefs.getBoolean("bold", false),
                 "backgroundFitToText" to prefs.getBoolean("background_fit_text", true),
+                "speakerColors" to prefs.getBoolean("speaker_colors", false),
+                "speakerFixedColor" to prefs.getLong("speaker_fixed_color", 0L),
             ),
         )
     }
@@ -1106,6 +1131,10 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         (settings["bold"] as? Boolean)?.let { editor.putBoolean("bold", it) }
         (settings["backgroundFitToText"] as? Boolean)?.let {
             editor.putBoolean("background_fit_text", it)
+        }
+        (settings["speakerColors"] as? Boolean)?.let { editor.putBoolean("speaker_colors", it) }
+        (settings["speakerFixedColor"] as? Number)?.let {
+            editor.putLong("speaker_fixed_color", it.toLong() and 0xFFFFFFFFL)
         }
 
         if (!editor.commit()) {
@@ -1445,6 +1474,10 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             selectedGeminiApiKeys = runCatching { geminiCredentials.readAll() }.getOrDefault(emptyList()),
             hasSelectedGame = !prefs.getString("selected_game_id", null).isNullOrBlank() || selectedGameMemory != null,
         )
+        subtitleOcr.setSpeakerColorOptions(
+            prefs.getBoolean("speaker_colors", false),
+            prefs.getLong("speaker_fixed_color", 0L).takeIf { it != 0L }?.toInt(),
+        )
     }
 
     private fun updateSubtitleSettingsRuntime(settings: Map<*, *>?) {
@@ -1486,6 +1519,10 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             runCatching { deepLCredentials.read() }.getOrNull().orEmpty(),
             selectedGeminiApiKeys = runCatching { geminiCredentials.readAll() }.getOrDefault(emptyList()),
             hasSelectedGame = !subtitleSettingsPrefs.getString("selected_game_id", null).isNullOrBlank() || selectedGameMemory != null,
+        )
+        subtitleOcr.setSpeakerColorOptions(
+            settings["speakerColors"] == true,
+            (settings["speakerFixedColor"] as? Number)?.toLong()?.takeIf { it != 0L }?.toInt(),
         )
     }
 

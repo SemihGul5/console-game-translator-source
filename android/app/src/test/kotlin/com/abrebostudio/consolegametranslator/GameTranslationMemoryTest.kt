@@ -64,6 +64,18 @@ class GameTranslationMemoryTest {
         }
     }
 
+    @Test fun oneRowWithTheLabelInItsTextDoesNotHideTheSpeakersOtherLines() {
+        // GTA 6: "Moses: All good." is written with its label; Moses's other lines are not.
+        val memory = memory("Moses: All good." to "Moses: Her şey yolunda.",
+            "But you still gotta stay smart." to "Ama yine de akıllı davranmalısın.",
+            "Follow Moses" to "Moses'ı takip edin")
+        assertEquals("Moses: Her şey yolunda.", memory.findQuick("Moses: All good.")?.target)
+        val line = requireNotNull(memory.findQuick("Moses: but you still gotta stay smart."))
+        assertEquals("Ama yine de akıllı davranmalısın.", line.target)
+        assertEquals("Moses", line.speaker)
+        assertNotNull(memory.find("Moses: but you stil gotta stay smart."))
+    }
+
     @Test fun engineTimingDirectivesAreNotVisibleTextOrConflictingTranslations() {
         val memory = memory("Please open [delay:-1.3]the northern gate." to "Lütfen [delay:-1.3]kuzey kapısını aç.",
             "Please open the northern gate." to "Lütfen kuzey kapısını aç.")
@@ -191,10 +203,46 @@ class GameTranslationMemoryTest {
         assertFalse(match.target.contains("bekle"))
     }
 
-    @Test fun unalignedParentCannotBeReturnedForAVisibleFragment() {
+    @Test fun aRowThatCannotBeSplitShowsItsWholeTranslationForAShownPart() {
+        // Full dialogue transcripts: the game shows the row in parts we cannot foresee.
         val memory = memory("Open the heavy northern gate. Wait for me at the tower." to
             "Kuzey kapısını açıp kulede beni bekle.")
-        assertNull(memory.find("Open the heavy northern gate."))
+        assertEquals("Kuzey kapısını açıp kulede beni bekle.", memory.find("Open the heavy northern gate.")?.target)
+        assertEquals("Kuzey kapısını açıp kulede beni bekle.", memory.findQuick("Wait for me at the tower.")?.target)
+        assertNull(memory.find("Open the heavy northern gate.")?.segmentCount)
+    }
+
+    @Test fun anUnsplitPartNeedsThreeWordsOneRowAndYieldsToTheLineOfItsOwn() {
+        val memory = memory(
+            "Go. Open the heavy northern gate and wait." to "Kuzey kapısını açıp bekle.",
+            "Stay here. Keep your head down." to "Burada kal, başını eğ.",
+            "Fine. Keep your head down." to "Peki, eğil.",
+            "Wait for me at the tower. Do it now." to "Hemen kulede beni bekle.",
+            "Do it now." to "Yap şunu hemen.")
+        // Too short to be sure which row it is.
+        assertNull(memory.findQuick("Go."))
+        // Two rows, two translations: neither.
+        assertNull(memory.find("Keep your head down."))
+        // The pack has the line on its own.
+        assertEquals("Yap şunu hemen.", memory.find("Do it now.")?.target)
+        assertEquals("Hemen kulede beni bekle.", memory.find("Wait for me at the tower.")?.target)
+    }
+
+    @Test fun aTranslationThatJoinsSentencesStillFindsEachShownSubtitle() {
+        val memory = memory(
+            "Baron Fontanella. Please. This way." to "Baron Fontanella. Buyurun, bu taraftan.",
+            "Come. Raffaele. Sit. You said it was urgent so, please." to
+                "Gel, Raffaele. Otur. Acil olduğunu söyledin, anlat bakalım.")
+        assertEquals("Buyurun, bu taraftan.", memory.find("Please. This way.")?.target)
+        assertEquals("Acil olduğunu söyledin, anlat bakalım.",
+            memory.find("You said it was urgent so, please.")?.target)
+        assertEquals("Gel, Raffaele. Otur.", memory.find("Come. Raffaele. Sit.")?.target)
+    }
+
+    @Test fun sentenceGroupsOfVeryDifferentLengthsAreNotAligned() {
+        val memory = memory("Go. Now. Open the heavy northern gate and wait for me." to
+            "Kuzey kapısını açıp beni bekle. Hemen git.")
+        assertNull(memory.find("Go. Now."))
     }
 
     @Test fun contradictoryVariantsAreRejectedRatherThanChosenBySessionRandomness() {

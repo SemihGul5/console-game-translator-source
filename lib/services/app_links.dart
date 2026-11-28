@@ -145,7 +145,7 @@ class AppLinks {
       AppBranding.nameOf(context),
     ]);
     final body = context.tr(
-      'Oyun adı: {0}\nİstenen dil:\nOyun sürümü (PS4 / PS5):\n\nEk not:',
+      'Oyun adı: {0}\nİstenen dil:\n\nEk not:',
       [gameName],
     );
     await contactSupport(

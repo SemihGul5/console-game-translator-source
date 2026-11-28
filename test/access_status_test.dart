@@ -104,4 +104,17 @@ void main() {
     expect(const AccessStatus('premium').canStart, isTrue);
     expect(const AccessStatus('lifetime').canStart, isTrue);
   });
+
+  test('a trial already used by this PSN account, phone or PS5 is reported', () {
+    final used = AccessStatus.fromMap({
+      'state': 'expired',
+      'source': 'free_trial',
+      'freeTrialMinutes': 30,
+      'trialUsedElsewhere': true,
+    });
+    expect(used.trialUsedElsewhere, isTrue);
+    expect(used.canPrepareTranslation, isFalse);
+    expect(used.canStart, isFalse);
+    expect(AccessStatus.fromMap({'state': 'expired'}).trialUsedElsewhere, isFalse);
+  });
 }

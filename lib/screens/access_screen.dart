@@ -132,6 +132,9 @@ class _AccessScreenState extends State<AccessScreen> {
       'available' => context.tr(
         "Google girişin tamamlandı. Ücretsiz denemen, Çeviriyi başlat düğmesine basıp Remote Play bağlantısı kurulduğunda başlayacak.",
       ),
+      'expired' when status.trialUsedElsewhere => context.tr(
+        "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.",
+      ),
       'expired' => context.tr(
         "Ücretsiz denemen sona erdi. Çeviriye devam etmek için bir paket seçebilirsin.",
       ),

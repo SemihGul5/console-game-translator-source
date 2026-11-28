@@ -200,8 +200,8 @@ const thaiMessages = <String, String>{
       "อธิบายทีละขั้นตอนพร้อมลูกศร • ภาษาตุรกี • PS5 + Android TV / Google TV",
   "Oyun iste": "ขอเพิ่มเกม",
   "{0} - Oyun isteği": "{0} - ขอเพิ่มเกม",
-  "Oyun adı: {0}\nİstenen dil:\nOyun sürümü (PS4 / PS5):\n\nEk not:":
-      "ชื่อเกม: {0}\nภาษาที่ต้องการ:\nเวอร์ชันเกม (PS4 / PS5):\n\nหมายเหตุเพิ่มเติม:",
+  "Oyun adı: {0}\nİstenen dil:\n\nEk not:":
+      "ชื่อเกม: {0}\nภาษาที่ต้องการ:\n\nหมายเหตุเพิ่มเติม:",
   "İsteği kopyala": "คัดลอกคำขอ",
   "İstek metni kopyalandı.": "คัดลอกข้อความคำขอแล้ว",
   "Altyazı dili": "ภาษาคำบรรยาย",
@@ -625,6 +625,10 @@ const thaiMessages = <String, String>{
   "Model C yalnızca İngilizce → Türkçe dil çiftiyle çalışır.":
       "Model C รองรับเฉพาะอังกฤษ → ตุรกี",
   "Diller yükleniyor…": "กำลังโหลดภาษา…",
+  "Kaynak dil seçin": "เลือกภาษาต้นทาง",
+  "Hedef dil seçin": "เลือกภาษาปลายทาง",
+  "Hedef dil seçilmedi": "ยังไม่ได้เลือกภาษาปลายทาง",
+  "Çeviriye başlamadan önce altyazıların çevrileceği dili seç.": "เลือกภาษาที่จะแปลคำบรรยายก่อนเริ่มแปล",
   "durum kontrol ediliyor": "กำลังตรวจสอบสถานะ",
   "ÇEVİRİYİ DURDUR": "หยุดแปล",
   "ÇEVİRİYİ BAŞLAT": "เริ่มแปล",
@@ -1437,4 +1441,26 @@ const thaiMessages = <String, String>{
   "Seçili oyunun çeviri paketi {0}, çeviri dili ise {1}. Oyunun kendi çevirileri kullanılmayacak; oyunu {1} paketiyle yeniden seç ya da çeviri dilini değiştir.":
       "แพ็กคำแปลของเกมที่เลือกเป็นภาษา {0} แต่ภาษาที่ใช้แปลคือ {1} ระบบจะไม่ใช้คำแปลของเกม ให้เลือกเกมใหม่พร้อมแพ็กภาษา {1} หรือเปลี่ยนภาษาที่ใช้แปล",
   "Oyun paketinin dili farklı": "ภาษาแพ็กเกมไม่ตรงกัน",
+  "Konuşmacı adlarını renklendir":
+      "ใส่สีชื่อผู้พูด",
+  "Açık: konuşmacı adı, oyunda hangi renkle yazılıyorsa çeviride de o renkte gösterilir.":
+      "เปิด: ชื่อผู้พูดในคำแปลจะแสดงเป็นสีเดียวกับที่เกมใช้",
+  "Kapalı: konuşmacı adları yazı rengiyle gösterilir.":
+      "ปิด: ชื่อผู้พูดจะแสดงด้วยสีตัวอักษร",
+  "Oyunda renksiz yazılan adlar için sabit renk":
+      "สีคงที่สำหรับชื่อที่เกมเขียนแบบไม่มีสี",
+  "Özel ad rengi seç":
+      "เลือกสีชื่อเอง",
+  "Renk seçilmedi: oyunda renksiz yazılan adlar yazı rengiyle kalır.":
+      "ยังไม่ได้เลือกสี: ชื่อที่เกมเขียนแบบไม่มีสีจะใช้สีตัวอักษรเหมือนเดิม",
+  "Oyun bir adı renksiz yazıyorsa ad bu renkte gösterilir; oyunun kendi renkleri değişmez.":
+      "หากเกมเขียนชื่อแบบไม่มีสี ชื่อนั้นจะแสดงเป็นสีนี้ ส่วนสีของเกมเองจะไม่เปลี่ยน",
+  "Sabit renk yok":
+      "ไม่มีสีคงที่",
+  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
+      "บัญชี PSN โทรศัพท์ หรือ PS5 นี้เคยใช้สิทธิ์ทดลองใช้ฟรีไปแล้ว เลือกแพ็กเกจเพื่อแปลต่อ",
+  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
+      "บัญชี PSN โทรศัพท์ หรือ PS5 นี้เคยใช้สิทธิ์ทดลองใช้ฟรีไปแล้ว เลือกแพ็กเกจเพื่อดำเนินการต่อ",
+  "Deneme daha önce kullanılmış":
+      "เคยใช้สิทธิ์ทดลองแล้ว",
 };

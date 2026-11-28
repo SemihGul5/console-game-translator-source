@@ -19,6 +19,11 @@ class SubscriptionOfferCard extends StatelessWidget {
         status.remainingLabel,
       ]);
     }
+    if (status.state == 'expired' && status.trialUsedElsewhere) {
+      return context.tr(
+        'Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.',
+      );
+    }
     if (status.state == 'expired') {
       return context.tr(
         'Ücretsiz denemeniz sona erdi. Devam etmek için bir paket seçebilirsiniz.',

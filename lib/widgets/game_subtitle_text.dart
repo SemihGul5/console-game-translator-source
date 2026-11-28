@@ -12,6 +12,7 @@ class GameSubtitleText extends StatelessWidget {
     required this.settings,
     required this.fontSize,
     this.icons = const <String>[],
+    this.speakerColors = const <SpeakerColorSpan>[],
   });
   final String text;
   final SubtitleSettings settings;
@@ -20,6 +21,55 @@ class GameSubtitleText extends StatelessWidget {
   /// Controller button icons (base64 PNG) drawn where [text] holds
   /// [buttonIconPlaceholder]. Without them the text is drawn as before.
   final List<String> icons;
+
+  /// Speaker names ("Lucia:") drawn in the colour the game shows them in.
+  final List<SpeakerColorSpan> speakerColors;
+
+  /// [text] as spans: the speaker names in their colour, the icons drawn in.
+  List<InlineSpan> _spans(double fittedSize, bool withIcons) {
+    final spans = <InlineSpan>[];
+    var iconIndex = 0;
+    void add(String part, Color? color) {
+      final style = color == null ? null : TextStyle(color: color);
+      if (!withIcons) {
+        if (part.isNotEmpty) spans.add(TextSpan(text: part, style: style));
+        return;
+      }
+      final pieces = part.split(buttonIconPlaceholder);
+      for (var index = 0; index < pieces.length; index++) {
+        if (pieces[index].isNotEmpty) {
+          spans.add(TextSpan(text: pieces[index], style: style));
+        }
+        if (index == pieces.length - 1) break;
+        final bytes = iconIndex < icons.length
+            ? buttonIconBytes(icons[iconIndex])
+            : null;
+        iconIndex++;
+        if (bytes == null) continue;
+        spans.add(
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Image.memory(
+              bytes,
+              height: fittedSize * 1.15,
+              gaplessPlayback: true,
+              filterQuality: FilterQuality.medium,
+            ),
+          ),
+        );
+      }
+    }
+
+    var at = 0;
+    for (final span in speakerColors) {
+      if (span.start < at || span.end > text.length) continue;
+      add(text.substring(at, span.start), null);
+      add(text.substring(span.start, span.end), Color(0xFF000000 | span.color));
+      at = span.end;
+    }
+    add(text.substring(at), null);
+    return spans;
+  }
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<LoadedGameFont?>(
@@ -34,16 +84,12 @@ class GameSubtitleText extends StatelessWidget {
           fontWeight: settings.bold ? FontWeight.bold : FontWeight.normal,
           shadows: const [Shadow(color: Colors.black, blurRadius: 3)],
         );
-        final rtl = const {
-          'ar',
-          'fa',
-          'he',
-          'ur',
-        }.contains(settings.targetLanguageCode.split('-').first);
-        final direction = rtl ? TextDirection.rtl : TextDirection.ltr;
+        final direction = settings.subtitleTextDirection;
         final alignment = settings.centered
             ? TextAlign.center
-            : (rtl ? TextAlign.right : TextAlign.left);
+            : (direction == TextDirection.rtl
+                  ? TextAlign.right
+                  : TextAlign.left);
         final scaler = MediaQuery.textScalerOf(context);
         var fittedSize = fontSize;
         if (text.isNotEmpty &&
@@ -90,28 +136,10 @@ class GameSubtitleText extends StatelessWidget {
           painter.dispose();
         }
         final fittedStyle = style.copyWith(fontSize: fittedSize);
-        if (icons.isNotEmpty && text.contains(buttonIconPlaceholder)) {
-          final parts = text.split(buttonIconPlaceholder);
-          final spans = <InlineSpan>[];
-          for (var index = 0; index < parts.length; index++) {
-            if (parts[index].isNotEmpty) spans.add(TextSpan(text: parts[index]));
-            if (index == parts.length - 1) break;
-            final bytes = index < icons.length
-                ? buttonIconBytes(icons[index])
-                : null;
-            if (bytes == null) continue;
-            spans.add(
-              WidgetSpan(
-                alignment: PlaceholderAlignment.middle,
-                child: Image.memory(
-                  bytes,
-                  height: fittedSize * 1.15,
-                  gaplessPlayback: true,
-                  filterQuality: FilterQuality.medium,
-                ),
-              ),
-            );
-          }
+        final withIcons =
+            icons.isNotEmpty && text.contains(buttonIconPlaceholder);
+        if (withIcons || speakerColors.isNotEmpty) {
+          final spans = _spans(fittedSize, withIcons);
           return Text.rich(
             TextSpan(children: spans),
             textDirection: direction,

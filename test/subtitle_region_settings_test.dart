@@ -7,6 +7,20 @@ import 'package:gametranslate/services/subtitle_presentation.dart';
 import 'package:gametranslate/services/subtitle_settings_store.dart';
 
 void main() {
+  test(
+    'TV presentation uses the subtitle direction of new catalog targets',
+    () {
+      for (final (language, direction) in [
+        ('ps', 'rtl'),
+        ('dv', 'rtl'),
+        ('mk', 'ltr'),
+      ]) {
+        final settings = SubtitleSettings(targetLanguageCode: language);
+        expect(subtitlePresentation(settings)['textDirection'], direction);
+      }
+    },
+  );
+
   test('legacy areas keep their saved appearance and OCR overrides', () {
     const bounds = SubtitleSettings();
     final settings = SubtitleSettings.fromMap({
@@ -254,4 +268,56 @@ void main() {
     final restored = SubtitleSettings.fromMap(followed.toMap());
     expect(restored.effectiveOcrSettings.map((s) => s.subtitleFollowsOcr), [false, true]);
   });
+
+  test('speaker names keep their game colour on text and covers', () {
+    final rich = SubtitleRichText.fromEvent({
+      'text': 'Lucia: Evet.',
+      'speakerColors': [
+        {'start': 0, 'end': 6, 'color': 0xF078B4},
+        // Overlapping or past the end: dropped.
+        {'start': 3, 'end': 8, 'color': 0x38D0C8},
+        {'start': 7, 'end': 40, 'color': 0x38D0C8},
+      ],
+    });
+    expect(rich, isNotNull);
+    expect(rich!.text, 'Lucia: Evet.');
+    expect(rich.icons, isEmpty);
+    expect(rich.toMap()['speakerColors'], [
+      {'start': 0, 'end': 6, 'color': 0xF078B4},
+    ]);
+    final cover = SubtitleCover.tryParse({
+      'id': 1,
+      'text': 'Jason: Tamam.',
+      'left': 0.2,
+      'top': 0.8,
+      'width': 0.5,
+      'height': 0.05,
+      'speakerColors': [
+        {'start': 0, 'end': 6, 'color': 0x38D0C8},
+      ],
+    });
+    expect(cover!.speakerColors.single.color, 0x38D0C8);
+    expect(cover.toMap()['speakerColors'], [
+      {'start': 0, 'end': 6, 'color': 0x38D0C8},
+    ]);
+  });
+
+  test('speaker colours are off until the user turns them on, and are saved', () {
+    const defaults = SubtitleSettings();
+    expect(defaults.speakerColors, isFalse);
+    expect(defaults.speakerFixedColor, 0);
+    expect(SubtitleSettings.fromMap(const {}).speakerColors, isFalse);
+    final chosen = defaults.copyWith(
+      speakerColors: true,
+      speakerFixedColor: 0xFFFFEB3B,
+    );
+    final restored = SubtitleSettings.fromMap(chosen.toMap());
+    expect(restored.speakerColors, isTrue);
+    expect(restored.speakerFixedColor, 0xFFFFEB3B);
+    // A subtitle area's own look leaves the choice as it is.
+    final styled = restored.withSubtitleStyle(0, restored.copyWith(fontSize: 30));
+    expect(styled.speakerColors, isTrue);
+    expect(styled.speakerFixedColor, 0xFFFFEB3B);
+  });
 }
+

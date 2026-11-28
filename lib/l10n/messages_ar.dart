@@ -208,8 +208,8 @@ const arabicMessages = <String, String>{
       "شرح خطوة بخطوة بالأسهم • باللغة التركية • PS5 + Android TV / Google TV",
   "Oyun iste": "طلب إضافة لعبة",
   "{0} - Oyun isteği": "{0} - طلب إضافة لعبة",
-  "Oyun adı: {0}\nİstenen dil:\nOyun sürümü (PS4 / PS5):\n\nEk not:":
-      "اسم اللعبة: {0}\nاللغة المطلوبة:\nإصدار اللعبة (PS4 / PS5):\n\nملاحظات إضافية:",
+  "Oyun adı: {0}\nİstenen dil:\n\nEk not:":
+      "اسم اللعبة: {0}\nاللغة المطلوبة:\n\nملاحظات إضافية:",
   "İsteği kopyala": "نسخ الطلب",
   "İstek metni kopyalandı.": "تم نسخ نص الطلب.",
   "Altyazı dili": "لغة الترجمة",
@@ -632,6 +632,10 @@ const arabicMessages = <String, String>{
   "Model C yalnızca İngilizce → Türkçe dil çiftiyle çalışır.":
       "يعمل Model C مع زوج اللغات من الإنجليزية إلى التركية فقط.",
   "Diller yükleniyor…": "جارٍ تحميل اللغات…",
+  "Kaynak dil seçin": "اختر لغة المصدر",
+  "Hedef dil seçin": "اختر اللغة الهدف",
+  "Hedef dil seçilmedi": "لم يتم اختيار اللغة الهدف",
+  "Çeviriye başlamadan önce altyazıların çevrileceği dili seç.": "اختر اللغة التي ستُترجم إليها الترجمات قبل البدء.",
   "durum kontrol ediliyor": "جارٍ التحقّق من الحالة",
   "ÇEVİRİYİ DURDUR": "إيقاف الترجمة",
   "ÇEVİRİYİ BAŞLAT": "بدء الترجمة",
@@ -1457,4 +1461,26 @@ const arabicMessages = <String, String>{
       "حزمة ترجمة اللعبة المحددة هي {0}، بينما لغة الترجمة هي {1}. لن تُستخدم ترجمات اللعبة نفسها؛ اختر اللعبة مجددًا بحزمة {1} أو غيّر لغة الترجمة.",
   "Oyun paketinin dili farklı":
       "لغة حزمة اللعبة مختلفة",
+  "Konuşmacı adlarını renklendir":
+      "تلوين أسماء المتحدثين",
+  "Açık: konuşmacı adı, oyunda hangi renkle yazılıyorsa çeviride de o renkte gösterilir.":
+      "مفعّل: يظهر اسم المتحدث في الترجمة باللون نفسه الذي تكتبه به اللعبة.",
+  "Kapalı: konuşmacı adları yazı rengiyle gösterilir.":
+      "متوقف: تظهر أسماء المتحدثين بلون النص.",
+  "Oyunda renksiz yazılan adlar için sabit renk":
+      "لون ثابت للأسماء التي تكتبها اللعبة بلا لون",
+  "Özel ad rengi seç":
+      "اختيار لون اسم مخصّص",
+  "Renk seçilmedi: oyunda renksiz yazılan adlar yazı rengiyle kalır.":
+      "لم يُختر لون: تبقى الأسماء التي تكتبها اللعبة بلا لون بلون النص.",
+  "Oyun bir adı renksiz yazıyorsa ad bu renkte gösterilir; oyunun kendi renkleri değişmez.":
+      "إذا كتبت اللعبة اسمًا بلا لون فسيظهر بهذا اللون؛ وتبقى ألوان اللعبة نفسها كما هي.",
+  "Sabit renk yok":
+      "بلا لون ثابت",
+  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
+      "سبق استخدام التجربة المجانية مع حساب PSN هذا أو هذا الهاتف أو جهاز PS5 هذا. اختر باقة لمواصلة الترجمة.",
+  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
+      "سبق استخدام التجربة المجانية مع حساب PSN هذا أو هذا الهاتف أو جهاز PS5 هذا. اختر باقة للمتابعة.",
+  "Deneme daha önce kullanılmış":
+      "سبق استخدام التجربة",
 };

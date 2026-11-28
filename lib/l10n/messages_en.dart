@@ -209,8 +209,8 @@ const englishMessages = <String, String>{
       'Step-by-step instructions with arrows • Turkish • PS5 + Android TV / Google TV',
   'Oyun iste': 'Request a game',
   '{0} - Oyun isteği': '{0} - Game request',
-  'Oyun adı: {0}\nİstenen dil:\nOyun sürümü (PS4 / PS5):\n\nEk not:':
-      'Game title: {0}\nRequested language:\nGame edition (PS4 / PS5):\n\nAdditional notes:',
+  'Oyun adı: {0}\nİstenen dil:\n\nEk not:':
+      'Game title: {0}\nRequested language:\n\nAdditional notes:',
   'İsteği kopyala': 'Copy request',
   'İstek metni kopyalandı.': 'Request text copied.',
   'Altyazı dili': 'Subtitle language',
@@ -554,6 +554,10 @@ const englishMessages = <String, String>{
   "Model C yalnızca İngilizce → Türkçe dil çiftiyle çalışır.":
       "Model C only supports English → Turkish.",
   "Diller yükleniyor…": "Loading languages…",
+  "Kaynak dil seçin": "Select source language",
+  "Hedef dil seçin": "Select target language",
+  "Hedef dil seçilmedi": "No target language selected",
+  "Çeviriye başlamadan önce altyazıların çevrileceği dili seç.": "Choose the language to translate subtitles into before starting.",
   "durum kontrol ediliyor": "checking status",
   "ÇEVİRİYİ DURDUR": "STOP TRANSLATION",
   "ÇEVİRİYİ BAŞLAT": "START TRANSLATION",
@@ -1401,4 +1405,26 @@ const englishMessages = <String, String>{
       'The selected game\'s translation pack is {0}, but the translation language is {1}. The game\'s own translations will not be used; select the game again with its {1} pack or change the translation language.',
   'Oyun paketinin dili farklı':
       'The game pack\'s language is different',
+  "Konuşmacı adlarını renklendir":
+      "Color speaker names",
+  "Açık: konuşmacı adı, oyunda hangi renkle yazılıyorsa çeviride de o renkte gösterilir.":
+      "On: a speaker's name is shown in the translation in the same color the game uses for it.",
+  "Kapalı: konuşmacı adları yazı rengiyle gösterilir.":
+      "Off: speaker names are shown in the text color.",
+  "Oyunda renksiz yazılan adlar için sabit renk":
+      "Fixed color for names the game writes without a color",
+  "Özel ad rengi seç":
+      "Choose custom name color",
+  "Renk seçilmedi: oyunda renksiz yazılan adlar yazı rengiyle kalır.":
+      "No color chosen: names the game writes without a color keep the text color.",
+  "Oyun bir adı renksiz yazıyorsa ad bu renkte gösterilir; oyunun kendi renkleri değişmez.":
+      "If the game writes a name without a color, it is shown in this color; the game's own colors stay as they are.",
+  "Sabit renk yok":
+      "No fixed color",
+  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
+      "This PSN account, phone or PS5 has already used the free trial. Choose a plan to keep translating.",
+  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
+      "This PSN account, phone or PS5 has already used the free trial. Choose a plan to continue.",
+  "Deneme daha önce kullanılmış":
+      "Trial already used",
 };

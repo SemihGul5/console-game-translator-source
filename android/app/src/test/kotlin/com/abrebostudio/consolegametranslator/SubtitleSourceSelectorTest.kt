@@ -279,4 +279,36 @@ class SubtitleSourceSelectorTest {
         // Too little left to tell.
         assertFalse(isNoisyRereadOf("I, uh...", ", uh."))
     }
+
+    @Test fun aLineCutShortOrRepunctuatedIsTheLineStillShown() {
+        val full = "Jason: Well, that changes everything."
+        // Fading out (25 Nov log): the first words, no sentence end.
+        assertTrue(isCutRereadOf(full, "Jason: Well, that"))
+        assertTrue(isCutRereadOf(full, "Jason: Well, that changes"))
+        // A finished short line, the whole line, another line or one word is not.
+        assertFalse(isCutRereadOf(full, "Jason: Well, that..."))
+        assertFalse(isCutRereadOf(full, full))
+        assertFalse(isCutRereadOf(full, "Jason: Well, this"))
+        assertFalse(isCutRereadOf(full, "Jason:"))
+        fun row(id: String, target: String, speaker: String? = "Lucia") = GameTranslationMatch(
+            gameId = "gta6", entryId = id, chapter = null, kind = null, speaker = speaker,
+            source = "Yeah.", target = target, score = 0.99, matchType = "common_exact")
+        assertTrue(showsSameLine(row("8z", "Evet."), row("7ki9", "Evet..")))
+        assertFalse(showsSameLine(row("8z", "Evet."), row("9a", "Evet, tabii.")))
+        assertFalse(showsSameLine(row("8z", "Evet."), row("7ki9", "Evet..", speaker = "Jason")))
+    }
+
+    @Test fun oneOrTwoWordsOfTheLineJustShownAreThatLine() {
+        val line = "Jason: So really, nothing interesting at work?"
+        assertTrue(isFragmentOf(line, "work?"))
+        assertTrue(isFragmentOf(line, "at work?"))
+        assertTrue(isFragmentOf(line, "So really"))
+        // Words out of order, a word not in the line, three words, or a short previous line are not.
+        assertFalse(isFragmentOf(line, "work at"))
+        assertFalse(isFragmentOf(line, "home?"))
+        assertFalse(isFragmentOf(line, "interesting at work?"))
+        assertFalse(isFragmentOf("Lucia: Yeah.", "Yeah."))
+        assertFalse(isFragmentOf(line, "?"))
+    }
 }
+

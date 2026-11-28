@@ -339,6 +339,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   String? _gamesError;
   String? _selectedGameId;
   String _libraryTargetLanguage = 'tr';
+  // Model B'de kullanıcının elle seçtiği diller (bkz. _modelBSettings).
+  String? _preferredSourceLanguage;
+  String? _preferredTargetLanguage;
   bool _selectingGame = false;
   bool _gameMemoryLoading = false;
   String? _gameMemoryError;
@@ -458,6 +461,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _initializeTranslationPreferences() async {
+    await _loadPreferredSourceLanguage();
     await _loadTranslationEngine();
     await _loadTranslationPreferences();
     if (!mounted) return;
@@ -470,9 +474,76 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  SubtitleSettings _modelBSettings(SubtitleSettings settings, String target) {
-    var source = settings.sourceLanguageCode.split('-').first;
-    if (source == target) source = target == 'en' ? 'tr' : 'en';
+  Future<void> _loadPreferredSourceLanguage() async {
+    Future<String?> read(String method) async {
+      try {
+        final code = await _ps5Channel.invokeMethod<String>(method);
+        return code != null && code.isNotEmpty ? code : null;
+      } on PlatformException {
+        return null;
+      } on MissingPluginException {
+        return null;
+      }
+    }
+
+    _preferredSourceLanguage = await read('getPreferredSourceLanguage');
+    _preferredTargetLanguage = await read('getPreferredTargetLanguage');
+  }
+
+  Future<void> _savePreferredLanguage({
+    required bool source,
+    required String code,
+  }) async {
+    if (source) {
+      _preferredSourceLanguage = code;
+    } else {
+      _preferredTargetLanguage = code;
+    }
+    try {
+      await _ps5Channel.invokeMethod<void>(
+        source ? 'savePreferredSourceLanguage' : 'savePreferredTargetLanguage',
+        code,
+      );
+    } on PlatformException {
+      // Retain the in-memory choice.
+    } on MissingPluginException {
+      // Preview only.
+    }
+  }
+
+  /// Model B dil çifti arayüz diline göre belirlenir:
+  /// - Desteklenen arayüz dili (tr, hu, ar, th…): hedef = arayüz dili,
+  ///   kaynak = kullanıcının seçtiği dil, yoksa İngilizce.
+  /// - İngilizce arayüz = kullanıcının dili henüz desteklenmiyor demektir:
+  ///   kaynak = İngilizce (oyunların hepsinde var), hedef = kullanıcının
+  ///   seçtiği dil; seçilmediyse boş ('') kalır ve "Hedef dil seçin" görünür.
+  /// Boş dil kodu native tarafa kaydedilmez.
+  SubtitleSettings _modelBSettings(
+    SubtitleSettings settings,
+    String uiLanguage,
+  ) {
+    String base(String? code) => (code ?? '').split('-').first;
+    final ui = base(uiLanguage);
+    final preferredSource = base(_preferredSourceLanguage);
+    final preferredTarget = base(_preferredTargetLanguage);
+    final String source;
+    final String target;
+    if (ui == 'en') {
+      source = preferredSource.isNotEmpty && preferredSource != preferredTarget
+          ? preferredSource
+          : 'en';
+      target = preferredTarget.isNotEmpty && preferredTarget != source
+          ? preferredTarget
+          : '';
+    } else {
+      target = ui;
+      final saved = base(settings.sourceLanguageCode);
+      source = preferredSource.isNotEmpty && preferredSource != target
+          ? preferredSource
+          : saved.isNotEmpty && saved != target
+          ? saved
+          : 'en';
+    }
     return settings.copyWith(
       sourceLanguageCode: source,
       targetLanguageCode: target,
@@ -1668,10 +1739,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     try {
       final settings = await store.load();
       if (!mounted) return;
+      final effective = _translationEngine == 'mlkit'
+          ? _modelBSettings(
+              settings,
+              AppLocalizations.of(context).locale.languageCode,
+            )
+          : settings;
       setState(() {
-        _translationSettings = settings;
-        sourceLanguageCode = settings.sourceLanguageCode;
-        targetLanguageCode = settings.targetLanguageCode;
+        _translationSettings = effective;
+        sourceLanguageCode = effective.sourceLanguageCode;
+        targetLanguageCode = effective.targetLanguageCode;
       });
     } catch (_) {
       // Keep the English → Turkish defaults if Android storage is unavailable.
@@ -2388,6 +2465,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       }
     });
     await store.save(updated);
+    if (_translationEngine == 'mlkit') {
+      await _savePreferredLanguage(source: source, code: code);
+    }
   }
 
   Future<void> _downloadLanguage(String code) async {
@@ -2795,6 +2875,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       showMessage(
         "Hedef dil paketi gerekli",
         "Model A için seçili hedef dil paketini önce indir.",
+      );
+      return;
+    }
+    if (_translationEngine == 'mlkit' &&
+        (sourceLanguageCode.isEmpty || targetLanguageCode.isEmpty)) {
+      showMessage(
+        "Hedef dil seçilmedi",
+        "Çeviriye başlamadan önce altyazıların çevrileceği dili seç.",
       );
       return;
     }
@@ -4694,7 +4782,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           dropdownColor: panel,
           icon: const Icon(Icons.expand_more, size: 18),
           style: const TextStyle(fontSize: 12, color: Colors.white),
-          hint: Text(
+          hint: value.isEmpty
+              ? Text(
+                  context.tr(source ? "Kaynak dil seçin" : "Hedef dil seçin"),
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFFFFC56D),
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
+                )
+              : Text(
             (!cloudEngine && !localEngine && _loadingTranslationModels)
                 ? context.tr("Diller yükleniyor…")
                 : selectedDownloaded
@@ -4757,6 +4855,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       return const SizedBox.shrink();
     }
     final code = source ? sourceLanguageCode : targetLanguageCode;
+    if (code.isEmpty) return const SizedBox.shrink();
     final localEngine = _translationEngine == 'opus';
     final downloaded = localEngine
         ? (source ||

@@ -133,6 +133,9 @@ class _ProfileTabState extends State<ProfileTab> with WidgetsBindingObserver {
       _service.status.source == 'free_trial'
           ? context.tr("Kalan deneme: {0}", [_service.status.remainingLabel])
           : context.tr("Mağaza denemesi aktif"),
+    'expired' when _service.status.trialUsedElsewhere => context.tr(
+      "Deneme daha önce kullanılmış",
+    ),
     'expired' => context.tr("Deneme süresi sona erdi"),
     'available' when _service.status.source == 'free_trial' => context.tr(
       'Ücretsiz denemen hazır. Remote Play bağlantısıyla başlar.',

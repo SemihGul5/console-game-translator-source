@@ -181,6 +181,7 @@ internal class SubtitleOcrController(
     fun setGameTranslationMemory(memory: GameTranslationMemory?) {
         gameTranslationMemory = memory
         lastPackReads.clear()
+        speakerColors.clear()
         recoveryRevision.incrementAndGet()
         visualOcrCaches.clear()
         if (closed) return
@@ -1109,17 +1110,38 @@ internal class SubtitleOcrController(
             // A read that differs from the line just found in the pack only by OCR
             // noise ("No, no, -| want you here." for "No, no, I- I want you here.")
             // keeps that line instead of a machine translation flashing over it.
-            val held = if (chosen.memoryMatch != null || memory == null) null
-                else lastPackReads[regionIndex]?.takeIf { previous ->
-                    now - previous.at <= PACK_READ_HOLD_MILLIS && isNoisyRereadOf(previous.text, rawText)
-                }
-            if (chosen.memoryMatch != null) lastPackReads[regionIndex] = PackRead(rawText, chosen.memoryMatch, now)
-            else if (held != null) lastPackReads[regionIndex] = held.copy(at = now)
+            // So does a read cut short as the line fades ("Jason: Well, that"), and a
+            // row that only shows the same translation with other punctuation
+            // ("Lucia: Evet." / "Lucia: Evet..", 25 Nov log): the cover stays put.
+            val previous = lastPackReads[regionIndex]?.takeIf { now - it.at <= PACK_READ_HOLD_MILLIS }
+            val found = chosen.memoryMatch
+            val held = when {
+                memory == null || previous == null -> null
+                found == null -> previous.takeIf { isNoisyRereadOf(it.text, rawText) || isFragmentOf(it.text, rawText) }
+                found.entryId == previous.match.entryId -> null
+                showsSameLine(previous.match, found) || isCutRereadOf(previous.text, rawText) -> previous
+                else -> null
+            }
+            if (held != null) lastPackReads[regionIndex] = held.copy(at = now)
+            else if (found != null) lastPackReads[regionIndex] = PackRead(rawText, found, now)
             val sender = coverSender
             val selected = when {
                 held != null -> chosen.copy(memoryMatch = held.match)
                 sender == null || chosen.memoryMatch != null -> chosen
                 else -> chosen.copy(text = withoutSenderName(chosen.text, sender))
+            }
+            // Speaker names keep the game's colour on the translation; a pack's own
+            // name for the speaker (when it differs from the read) gets it too.
+            // Only while the user has the option on; off, no frame is sampled.
+            if (!debugOnly && speakerColorsEnabled && preprocessingMode == 0) {
+                fun record(name: String, color: Int?) =
+                    if (color != null) speakerColors.offer(name, color) else speakerColors.offerColourless(name)
+                val samples = sampleSpeakerColors(regionIndex, lines, bitmap)
+                samples.forEach { (label, color) -> record(label, color) }
+                val shownSpeaker = selected.memoryMatch?.speaker
+                // Only a different name: the same one offered twice would pass for two agreeing frames.
+                if (shownSpeaker != null && samples.size == 1 && !shownSpeaker.trim().equals(samples[0].first.trim(), ignoreCase = true))
+                    record(shownSpeaker, samples[0].second)
             }
             return Evaluated(result, rawText, rawConfidence, selected, memory,
                 SystemClock.elapsedRealtime() - lookupStartedAt, coverUnits, icons, coverSender)
@@ -2442,7 +2464,14 @@ internal class SubtitleOcrController(
                 )
             })
         }
-        coverTracker(index).observe(observations, SystemClock.elapsedRealtime())?.let { emitCovers(index, it) }
+        val tracker = coverTracker(index)
+        val changed = tracker.observe(observations, SystemClock.elapsedRealtime())
+        when {
+            changed != null -> emitCovers(index, changed)
+            // A speaker's colour settled after the line was put up: paint it now.
+            coverColorVersions[index] != speakerColors.version && tracker.current().isNotEmpty() ->
+                emitCovers(index, tracker.current())
+        }
     }
 
     private fun targetIsTurkish() = targetLanguageCode.startsWith(TranslateLanguage.TURKISH)
@@ -2604,6 +2633,88 @@ internal class SubtitleOcrController(
     /** The last read per area that the pack had, for rereads that only OCR spoiled. */
     private data class PackRead(val text: String, val match: GameTranslationMatch, val at: Long)
     private val lastPackReads = ConcurrentHashMap<Int, PackRead>()
+    /** Each speaker's name colour as the game paints it, read from the frames. */
+    private val speakerColors = SpeakerColorBook()
+    /** The user's choice: names in colour at all, and the colour of names the game writes white. */
+    @Volatile private var speakerColorsEnabled = false
+    @Volatile private var speakerFixedColor: Int? = null
+
+    /**
+     * [enabled] off: no frame is sampled and no name is coloured. [fixedColor]
+     * (RGB) colours the names the game writes without a colour; null leaves them.
+     */
+    fun setSpeakerColorOptions(enabled: Boolean, fixedColor: Int?) {
+        val fixed = fixedColor?.and(0xFFFFFF)
+        if (enabled == speakerColorsEnabled && fixed == speakerFixedColor) return
+        speakerColorsEnabled = enabled
+        speakerFixedColor = fixed
+        if (!enabled) speakerColors.clear()
+        // The covers on screen are sent again with or without their colours.
+        speakerColors.touch()
+    }
+
+    private fun speakerColorFor(name: String): Int? {
+        if (!speakerColorsEnabled) return null
+        return speakerColors.colorOf(name) ?: speakerFixedColor?.takeIf { speakerColors.isColourless(name) }
+    }
+
+    /**
+     * The colour of each speaker name at the start of [lines] ("Lucia: …"), for
+     * names whose colour is not settled yet. Only a raw frame has the game's
+     * colours; a preprocessed one (grey, thresholded) is not read.
+     */
+    private fun sampleSpeakerColors(
+        regionIndex: Int,
+        lines: List<com.google.mlkit.vision.text.Text.Line>,
+        bitmap: Bitmap,
+    ): List<Pair<String, Int?>> {
+        if (bitmap.isRecycled) return emptyList()
+        return lines.mapNotNull { line ->
+            val label = splitSpeakerLabel(line.text).label ?: return@mapNotNull null
+            if (speakerColors.isSettled(label)) return@mapNotNull null
+            fun skipped(reason: String): Pair<String, Int?>? {
+                if (diagnosticsEnabled()) Log.i(OCR_LOG_TAG, "SPEAKER_COLOR area=${regionIndex + 1} name=${logText(label)} result=$reason")
+                return null
+            }
+            val elements = line.elements
+            val colon = elements.indexOfFirst { it.text.endsWith(":") }
+            if (colon < 0 || colon > MAX_LABEL_ELEMENTS) return@mapNotNull skipped("no_colon")
+            // "Lucia:" or "Lucia :" — the name's own words, the colon with them.
+            val words = label.split(' ').size
+            val first = (colon + 1 - words - if (elements[colon].text.any(Char::isLetter)) 0 else 1).coerceAtLeast(0)
+            val name = pixelsIn(bitmap, elements.subList(first, colon + 1).mapNotNull { it.boundingBox })
+                ?: return@mapNotNull skipped("no_box")
+            val body = pixelsIn(bitmap, elements.drop(colon + 1).take(MAX_LABEL_ELEMENTS).mapNotNull { it.boundingBox })
+            val read = readLabelInk(name, body)
+            if (diagnosticsEnabled()) {
+                fun hex(color: Int?) = color?.let { "#%06x".format(Locale.ROOT, it) } ?: "-"
+                Log.i(OCR_LOG_TAG, "SPEAKER_COLOR area=${regionIndex + 1} name=${logText(label)} result=${read.reason} " +
+                    "ink=${hex(read.ink)} inkChroma=${read.ink?.let(::chroma) ?: -1} body=${hex(read.body)} " +
+                    "bodyChroma=${read.body?.let(::chroma) ?: -1} color=${hex(read.color)}")
+            }
+            // A white or grey name is a colourless one (the fixed colour may apply);
+            // other misses (the picture behind it) say nothing.
+            when {
+                read.color != null -> label to read.color
+                read.reason == "white" -> label to null
+                else -> null
+            }
+        }
+    }
+
+    private fun pixelsIn(bitmap: Bitmap, boxes: List<Rect>): IntArray? {
+        if (boxes.isEmpty()) return null
+        val left = boxes.minOf { it.left }.coerceIn(0, bitmap.width - 1)
+        val top = boxes.minOf { it.top }.coerceIn(0, bitmap.height - 1)
+        val right = boxes.maxOf { it.right }.coerceIn(left + 1, bitmap.width)
+        val bottom = boxes.maxOf { it.bottom }.coerceIn(top + 1, bitmap.height)
+        val width = right - left
+        val height = bottom - top
+        if (width * height > MAX_LABEL_PIXELS) return null
+        return try {
+            IntArray(width * height).also { bitmap.getPixels(it, 0, width, left, top, width, height) }
+        } catch (_: RuntimeException) { null }
+    }
     /** Per HUD area: the block texts whose panel measurement was logged last. */
     private val hudPanelLogged = ConcurrentHashMap<Int, MutableSet<String>>()
 
@@ -2750,7 +2861,11 @@ internal class SubtitleOcrController(
         }
     }
 
+    /** Per area: the speaker colours its covers were last sent with. */
+    private val coverColorVersions = ConcurrentHashMap<Int, Int>()
+
     private fun emitCovers(index: Int, items: List<CoverItem>) {
+        coverColorVersions[index] = speakerColors.version
         if (diagnosticsEnabled()) Log.i(OCR_LOG_TAG, "SUBTITLE_COVERS area=${index + 1} items=${items.size} " +
             items.joinToString(" | ") { "#${it.id} top=${"%.3f".format(Locale.ROOT, it.box.top)} ${logText(it.text)}" })
         emit(mapOf(
@@ -2768,6 +2883,8 @@ internal class SubtitleOcrController(
                     "lineHeight" to item.lineHeight.toDouble(),
                     "area" to index,
                 ) + (if (item.icons.isEmpty()) emptyMap() else mapOf("icons" to item.icons)) +
+                    speakerColorSpans(item.text, ::speakerColorFor).let { spans ->
+                        if (spans.isEmpty()) emptyMap() else mapOf("speakerColors" to spans) } +
                     // A HUD area's covers (a phone message, a prompt) keep the size of
                     // the English they replace; subtitles use the subtitle font.
                     (if (item.fit || hudCoverArea(index)) mapOf("fit" to true) else emptyMap())
@@ -2825,7 +2942,7 @@ internal class SubtitleOcrController(
             if (coverEnabled(index)) coverTracker(index).setLiveText(null)
             return
         }
-        val baseEvent = subtitleTextEvent(index, translatedText, engine, match)
+        val baseEvent = subtitleTextEvent(index, translatedText, engine, match, ::speakerColorFor)
         val speaker = baseEvent["speaker"] as? String
         val displayText = baseEvent["text"] as String
         // Button icons cut from the frame go back into the translation. "text"
@@ -2833,7 +2950,9 @@ internal class SubtitleOcrController(
         val icons = iconsFor(index, sourceText)
         val richText = if (icons.isEmpty()) null else insertButtonIcons(displayText, icons.size, targetIsTurkish())
         val event = if (richText == null) baseEvent
-            else baseEvent + mapOf("richText" to richText, "icons" to icons.map { it.png })
+            else baseEvent + mapOf("richText" to richText, "icons" to icons.map { it.png }) +
+                speakerColorSpans(richText, ::speakerColorFor).let { spans ->
+                    if (spans.isEmpty()) emptyMap() else mapOf("richSpeakerColors" to spans) }
         // A live (non-pack) translation covers the whole English when no line is
         // in the pack. A HUD area never gets one stretched box: each of its
         // lines is translated on its own (updateCovers).
@@ -2963,6 +3082,10 @@ internal class SubtitleOcrController(
         private const val EARLY_COVER_WORDS = 3
         private const val KNOWN_SETTLE_WORDS = 3
         private const val PACK_READ_HOLD_MILLIS = 2_000L
+        /** A speaker label is its first few words ("Devil's Dozen Contact:"). */
+        private const val MAX_LABEL_ELEMENTS = 4
+        /** A label box larger than this is no name: it is not sampled. */
+        private const val MAX_LABEL_PIXELS = 120_000
         private const val HUD_VOCABULARY_ENTRIES = 20_000
         private const val JOIN_AREA_SCORE = 0.9
         private const val RECENT_COVER_TRANSLATIONS = 24

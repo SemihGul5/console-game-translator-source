@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "kind": "anlaoyna-public-source-mirror",
-  "snapshot": "console-game-translator-source-v1.2.2-build25-20261125T132051892Z",
-  "sourceInventorySha256": "832b8cc8d36f8a919b0024b128d43b0697653b4393a005e8790388d23c182037",
+  "snapshot": "console-game-translator-source-v1.2.4-build27-20261128T230702059Z",
+  "sourceInventorySha256": "7bcc028b4ff2a7e21546eeb476fc528717eeb2d37b825919f4c565deb79c242f",
   "files": [
     {
       "path": ".gitignore",
@@ -186,7 +186,7 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/FirestoreTrialStore.kt",
-      "sha256": "2caec1d83f49d45b5de46e7b1b7348967c9ad2c913c6e35b091471b01ad910fc"
+      "sha256": "4ca327e61cb711f7287be2eb44d2766719eb5a845bfe9015ff1e0220d78e3f7c"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/ForegroundNotificationLifecycle.kt",
@@ -202,11 +202,11 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/GameSubtitleEvent.kt",
-      "sha256": "0f1941c840b4195f2d9440141021fdecb2d4346d7ba6e215355f5b861e9c3bfb"
+      "sha256": "acd9dae3df07f2c2ad4c023468d8c2e4e3d5f187cfc57d47664c1b04295930be"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/GameTranslationMemory.kt",
-      "sha256": "d339b12de22083eb9054ca3d3fe176e402238b8a44b0ec0bef866b8cbbe08ca7"
+      "sha256": "0add4ac9e320587000bef09c5dbfb8c05a5199c8e119d6a37eae05dd857f0c98"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/GameTranslationMemoryCache.kt",
@@ -318,11 +318,11 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/RegisteredConsoleStore.kt",
-      "sha256": "bbf38da0388316272f6823de65f6ff82ddee00b9199f16a572d68f35eb992348"
+      "sha256": "0fd5b757ca89b6d1c93b07602a63b1ee820b3cad832f38d3170d03f37daa65af"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/RemotePlayController.kt",
-      "sha256": "6c3731ec1dd7b030b63d66878b497afe20f9ed31321f34a526672eacea32803e"
+      "sha256": "930488fbf81513d355ed0811a6c1a4152d55fcd9b878e379ee76485c908cd63a"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/RemotePlayTrialGate.kt",
@@ -341,8 +341,12 @@
       "sha256": "5e1ac05641692ea0226d209ff436f15909929e2ef568d1402a93a0f6f867a422"
     },
     {
+      "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SpeakerColor.kt",
+      "sha256": "bc07e010a99f2a0e123dd90de4448b6749958563f6631674be49cf88f14cf7f7"
+    },
+    {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SpeakerLabel.kt",
-      "sha256": "c319d6409beb785c15514c2317f7c1957e6702880ba44707e5c0309071b98ccc"
+      "sha256": "c021512a604c0bbfdb9366f728948d94c3a40ba318f0564c893e08e3950cfc60"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SubscriptionAccess.kt",
@@ -350,19 +354,19 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SubtitleCoverTracker.kt",
-      "sha256": "56d855c2ef9f56e64de63a49dd26bf7db9b46c1c35f9b0f99cdffb8cd47b4434"
+      "sha256": "edeecfabadf1ad1868758a28db7ecb4bb26d677d85ec4e6834c44c30bc1b2394"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SubtitleOcrController.kt",
-      "sha256": "f22b11d0b331a7ca6e3a2f709bbfa04d2c4f49b99a6d568b563358acc6425051"
+      "sha256": "064c911370a11d4109ffa01a608f9d8328a6ebbb4d84e0c1bb15ce6bd38f4241"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SubtitleSourceSelector.kt",
-      "sha256": "50d1cfe260ef2ad10057f68f2bada2afe0f7ee5446ec81b62724b0b28e14b63f"
+      "sha256": "e3bbb931692b52c4e6a316b1eaf4f432c94da40db156875824c4498bb093657c"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/TranslationAccessController.kt",
-      "sha256": "d7575725ddcc77236288a1b90d45225887e6f1808a421c822e564af132e10243"
+      "sha256": "07ffebad810cc7f7ebc8f4453a1389d05034d2d1afd8bbe8067a770a3f4988cb"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/TranslationCacheBackup.kt",
@@ -395,6 +399,10 @@
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/TranslationForegroundService.kt",
       "sha256": "5f5104fcfc3da56e94de0770da7ef764eb5c27a327595bd803169c7da615d6ae"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/TrialClaims.kt",
+      "sha256": "3e8588b2daf8ec81989e5a66d91976065067910eac90e22a8171402d50d218fc"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/UnmatchedOcrPreparation.kt",
@@ -582,7 +590,7 @@
     },
     {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/GameSpeakerFallbackTest.kt",
-      "sha256": "43f75bf2ea2dbe054564a6bbff55adb7f86b81add32ea53769d76c8dc02d1fa4"
+      "sha256": "18729f9595dd84c9b7f840abd7ea98683491bfe539ff39e0ad4440c3b89182ae"
     },
     {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/GameSubtitleEventTest.kt",
@@ -598,7 +606,7 @@
     },
     {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/GameTranslationMemoryTest.kt",
-      "sha256": "b950400684cecd8b6745bea50f70486f874fc7eeb8dda0d122f919686b5e9ce1"
+      "sha256": "01f3171e23cb094c3713befc3a4780cb99515bad28d230eb6496f1dc91741baa"
     },
     {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/GameTranslationPackFileTest.kt",
@@ -681,6 +689,10 @@
       "sha256": "1f6465bb55e4dfffa8e80f6ccf857403957bd1f7a54fb26958b48011381bb9e1"
     },
     {
+      "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/SpeakerColorTest.kt",
+      "sha256": "2dc5a2034ec84f0ddbd23489e4aa96928131c4cc1ee0306e3734b8a4e53e076d"
+    },
+    {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/SpeakerLabelTest.kt",
       "sha256": "2228e407c5721e934e1e0dc60d4bdec384646c4be3deed5a6b11be26281e905d"
     },
@@ -698,11 +710,15 @@
     },
     {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/SubtitleSourceSelectorTest.kt",
-      "sha256": "4cd9689f0dc66cc6ef3e3cfcad9b01f4dbc5234f311a2f5a3183ad6176817ba7"
+      "sha256": "ead806d1987f9c9ebf93ca59be2598cd1d0718ea85f506457b51085eb62583ea"
     },
     {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/TranslationCacheRepositoryTest.kt",
       "sha256": "6eda43d09075aef2d5ecb05c0a20619fd229e557dc6e60bfe7d9a1ec2f194120"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/TrialClaimsTest.kt",
+      "sha256": "20bccb00d96914e3f1dfb39c084172fcc2711b28b5686e535f50e32c31efd2e2"
     },
     {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/UnmatchedOcrPreparationTest.kt",
@@ -806,7 +822,7 @@
     },
     {
       "path": "assets/games/languages.json",
-      "sha256": "ca6c5fa2977c9eed602b140682a2281b57d3be9be56370163e5e13bab94c29da"
+      "sha256": "f52a379b4631da8b0142fbb94caef56d421991453a64474b625dd37ec3508655"
     },
     {
       "path": "assets/licenses/Inter-OFL.txt",
@@ -814,7 +830,7 @@
     },
     {
       "path": "assets/tv/samsung-receiver.zip",
-      "sha256": "66b75391659ab37cd2a301bf5e0ab6ff32b99f05a5f636f1f237e7402780cffa"
+      "sha256": "e3277a5f3e4da4f351527ac3344eeb587b73ef23781897c51854d82ad61456c7"
     },
     {
       "path": "BUILDING.md",
@@ -20938,19 +20954,19 @@
     },
     {
       "path": "lib/l10n/messages_ar.dart",
-      "sha256": "eca00a2a4bc853f920f2ec9bb82f094dc152955c063ec405f085f387849a8c5a"
+      "sha256": "da02448870160ccbf406175de651bc8fca3acbe7a764ee1969bab9cdd179cc4b"
     },
     {
       "path": "lib/l10n/messages_en.dart",
-      "sha256": "fc63e905d7ba02d70c66c9256d090f29f4588d5f72a60780b8dbee689b47d547"
+      "sha256": "61d3ef1dc2c1ae7ddb8147656d27db040c129fbb6fcdde36c043862d33d5c74a"
     },
     {
       "path": "lib/l10n/messages_hu.dart",
-      "sha256": "f6f370be6347eadc5f289863ec3badd3231463ac71028c31e0874e33619e766e"
+      "sha256": "285db77be6ccdd01e7c2c961bd58141495e887ac9f1b50a42531797119942fee"
     },
     {
       "path": "lib/l10n/messages_th.dart",
-      "sha256": "9a1ad148093433826acc3955611512c6ca4c01488f04aea1e62b0979c68dd3eb"
+      "sha256": "bc8de3d76f7b934ebbd52d20615c7c24a32bc7e05b9a39c1c4d5eb5e630e4ad2"
     },
     {
       "path": "lib/l10n/messages_tv_en.dart",
@@ -20958,7 +20974,7 @@
     },
     {
       "path": "lib/main.dart",
-      "sha256": "6122dea98b28ce8744e755c53b68e54205bcd29dd95f7ed3fea0ba49ba0edd04"
+      "sha256": "752983b1abd75c58937ee0e2c9d604955428e57f21765991ab6720b6aeca0b73"
     },
     {
       "path": "lib/models/game_catalog_entry.dart",
@@ -20970,15 +20986,15 @@
     },
     {
       "path": "lib/models/subtitle_cover.dart",
-      "sha256": "14dae61559cfd09c7c82a0518097fa75c1c2732158968b9845d05aa08e89a7bc"
+      "sha256": "c8b159529289ea773943ebf0e70b0ced3d9f1a1eafa5b59d2324e6dabe33477e"
     },
     {
       "path": "lib/models/subtitle_settings.dart",
-      "sha256": "cd7dad5c03552c2a994017446e59ed3959ae522e5953ab084dad5093e84f424d"
+      "sha256": "156eb9ce3b2b2e079294ebc57ade0eb4eb53695cb3fc52b3f46bcb92950fcec4"
     },
     {
       "path": "lib/screens/access_screen.dart",
-      "sha256": "c482bd9adf5bd4ef81b61821a510227ff44662db951666e9f4a112a3d1060521"
+      "sha256": "54dcdfedaa2ab6c9f3736280a673b0bab1cc7b2010025ad00b2659b4d25a149c"
     },
     {
       "path": "lib/screens/help_screen.dart",
@@ -20986,7 +21002,7 @@
     },
     {
       "path": "lib/screens/profile_tab.dart",
-      "sha256": "47046017d10a6dde711cf31ec342d838f7c0b99ebb9e8a473248133f6bf8df27"
+      "sha256": "6b75691e6bcac621352f7dc97efd8d70d6c259065282a784b3424991d8da2a61"
     },
     {
       "path": "lib/screens/ps5_registration_screen.dart",
@@ -20994,7 +21010,7 @@
     },
     {
       "path": "lib/screens/ps5_stream_screen.dart",
-      "sha256": "f873c1ed03df4659b1d843ae3d7409c99b3f200e919d946233bf086205e2c958"
+      "sha256": "717ab68305c80efadacf8eaad01117ba11cef5af38faf051c9296ef8d73c198f"
     },
     {
       "path": "lib/screens/psn_login_screen.dart",
@@ -21018,11 +21034,11 @@
     },
     {
       "path": "lib/services/access_service.dart",
-      "sha256": "6eb4550a0d8b3d99cda7fd043b8768081c8f08df3e6ed732e899b3b9f7e008b5"
+      "sha256": "71ffe11537bdc341571e002b4766be6486d2a1eda5e9503dfa1bb5e728c3582a"
     },
     {
       "path": "lib/services/app_links.dart",
-      "sha256": "19c33ebf180bb6e15ab525eddf5482fa25343c42d4674cf63490624b5b390cb6"
+      "sha256": "6fabf36dec3441acba9b5615c4082d518538a73799499827145f2de5f5ca7070"
     },
     {
       "path": "lib/services/deepl_languages.dart",
@@ -21078,7 +21094,7 @@
     },
     {
       "path": "lib/services/subtitle_presentation.dart",
-      "sha256": "a6aa0834cc9a7d87605e2df6120297ce1c7f2c0d7da4c4a2623ed401d611efc7"
+      "sha256": "fb787db783ee968b2cc868aef1fcea1c78967773054626acca37db45a97208f2"
     },
     {
       "path": "lib/services/subtitle_settings_store.dart",
@@ -21118,7 +21134,7 @@
     },
     {
       "path": "lib/widgets/game_subtitle_text.dart",
-      "sha256": "9cdffdbcf65d4f2011fd0907c8a45603bded25358004ef5f80d9c3e192b53e74"
+      "sha256": "85f4016119084b77c7e251511f832a76f77ba28a9bc42c2d6dffad3aa674aaa1"
     },
     {
       "path": "lib/widgets/gemini_settings_panel.dart",
@@ -21150,7 +21166,7 @@
     },
     {
       "path": "lib/widgets/subscription_offer_card.dart",
-      "sha256": "0682550e10aaa91778ab0e3a7be2a881e34b462bff5a73f17dfe46f714cc9453"
+      "sha256": "780b1673eee9bb7a6f34ef80b9f343eb958bb534df1258554f2ed2c90b45eb6c"
     },
     {
       "path": "lib/widgets/tv_platform_selector.dart",
@@ -21158,15 +21174,15 @@
     },
     {
       "path": "MODIFICATIONS.md",
-      "sha256": "f2032d3601cb7c6db0b524a1fe8d0d75c66de96b3f7949f24b12554f975c7742"
+      "sha256": "fe6f719b33e02d0d64dd07128460f3b9c18ccb1cfe6f408791e7a14dfa3a3b05"
     },
     {
       "path": "publication/legal.html",
-      "sha256": "c3e483036dd21bb28e620319590eb046bfeaca7f92ed1df43bebbf57a4dfd8a8"
+      "sha256": "301f0136748c7e78d1fe4b7bbed1e8e5b374750887d0ce867e09506798ae4a1d"
     },
     {
       "path": "publication/NOTICE.tr-en.txt",
-      "sha256": "e2b8917565e012bbd08b1bd8433fae9726396a654be972cb3af5521f414a4f62"
+      "sha256": "5cf5c5631454839fc6fcbd420f7bb20e3ce8dd4cda203d99fc6edf059523c96a"
     },
     {
       "path": "pubspec.lock",
@@ -21174,19 +21190,19 @@
     },
     {
       "path": "pubspec.yaml",
-      "sha256": "81010dd2533da5de53abef783c3d519c9af97195fcb1fffd41206d1a4dc43349"
+      "sha256": "5fec35e99c7d862859dff0c7b8ca61336df89119676a5df92af6e58e06e168e4"
     },
     {
       "path": "README.md",
-      "sha256": "b815db6e70a9a4ee49d36963e9c5080c0a1b70e7ddce49f6b802ea225962ecff"
+      "sha256": "a76bf518b44e5926a02aba2fb3cbf7af795dbde00a679527009290c955ab8841"
     },
     {
       "path": "release/checks.json",
-      "sha256": "e8eee275a69734d0c55dd1bf06147d1e520d3b5af45f07ce34fb4415e1e5b995"
+      "sha256": "564a85fa8b76404e1bc3447e850023bf4454bc1458bfe9b9baa7866d2067c13e"
     },
     {
       "path": "release/manual-sync.json",
-      "sha256": "a800e46deedd46793b6bf08daecc951381a1e8289c57ccce28e1a0e229bf2dad"
+      "sha256": "4bf6c423464332e4620fc37ae47b04e42e3f251b6d5c02e6219148c9bb04e3d9"
     },
     {
       "path": "release/maven-dependencies.json",
@@ -21210,7 +21226,7 @@
     },
     {
       "path": "release/publication.json",
-      "sha256": "11961d31edc25957d78c485b9e21ef23cebbbfe51c0c8a3306bd32c37c6f0945"
+      "sha256": "b5c02052db810908b8ea88249f591bb590e5db5a02ffbe66db1609e02bdeb990"
     },
     {
       "path": "release/receiver-source-check.json",
@@ -21222,23 +21238,23 @@
     },
     {
       "path": "release/SHA256SUMS",
-      "sha256": "832b8cc8d36f8a919b0024b128d43b0697653b4393a005e8790388d23c182037"
+      "sha256": "7bcc028b4ff2a7e21546eeb476fc528717eeb2d37b825919f4c565deb79c242f"
     },
     {
       "path": "release/snapshot-files.json",
-      "sha256": "c4be85d145782c8b4c5e8e43822c061a2c7c02f51905b53bf022bf18703b3f02"
+      "sha256": "84cdc62d67656204420dd16059afecc30d6e7ff17fe5ac77c3692b51c7b4bebd"
     },
     {
       "path": "release/source-sync.json",
-      "sha256": "ce332bdb8664f719f4409f2bd4ef7c4892f204e76d4b877aec504fc6f1552024"
+      "sha256": "a0a6e8f207dc3bf9dcac1bc8dcf4fd9345e95a2c96c63c0925ac74b025c459b5"
     },
     {
       "path": "release/validation.json",
-      "sha256": "55150b54cc16e765a9f7d797d0c9c1f06c51cb1557b515dd7a3e770cfe8a107a"
+      "sha256": "c5d6d976dcff550b5b3eca0cc5a8b64c559c09b3098c5edaf762bacc9a87ad0b"
     },
     {
       "path": "RELEASE-CHECKLIST.tr.md",
-      "sha256": "2f2e1f532a06615e94ad262307ae62ab718d4000d491317716f6b14d274e7861"
+      "sha256": "09a2b06c462230e01072d2c8f991ce984f8e166a0dd8acff9827f3e1e9299dc1"
     },
     {
       "path": "samsung_tv/app.js",
@@ -21274,11 +21290,11 @@
     },
     {
       "path": "samsung_tv/receiver.js",
-      "sha256": "e0f78f8b8ec0dd4cc253fa1d4cf0dfeac4b70ca9004e0d3d4a35b9366a4b6f49"
+      "sha256": "9c5dc3cf14720b7acddcc46ce934ffaba3bfa0f15b8e7f864a3b076c60f0e643"
     },
     {
       "path": "samsung_tv/receiver.test.cjs",
-      "sha256": "46966e9516e6ceff01814617a6861158da52ad6f4997ea7d969eac179e41fabf"
+      "sha256": "146ede9eb700987524b10dce3f97b4caf998c1f87f747578acd4bcd2c47f939a"
     },
     {
       "path": "samsung_tv/style.css",
@@ -21330,7 +21346,7 @@
     },
     {
       "path": "test/access_status_test.dart",
-      "sha256": "7a17c52d5f9419e251545d57d8f5ce7987b09c7afb94e2aa7d8657bc1e8acaf7"
+      "sha256": "702959de22542299428d5e0dbbfe475846ef7bf3a83a8161a0047793984955c0"
     },
     {
       "path": "test/account_deletion_test.dart",
@@ -21442,7 +21458,7 @@
     },
     {
       "path": "test/subtitle_region_settings_test.dart",
-      "sha256": "203102f3887902da1743704b22d4ef42d2ce64ea2009fd00a1de37ad4708738e"
+      "sha256": "429459191e4f8ce617b8b4ecc5bc56773ea85d7605768452bcee0cb05b98aa07"
     },
     {
       "path": "test/subtitle_settings_persistence_test.dart",

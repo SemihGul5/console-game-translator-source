@@ -45,6 +45,19 @@
       }, failure);
     } catch (error) { failure(error); }
   }
+  // Speaker names ("Lucia:") in the colour the game shows them in, when the
+  // phone's rich entry for the area is this very text.
+  function speakerSpans(rich, text) {
+    if (!rich || rich.text !== text || !Array.isArray(rich.speakerColors)) return [];
+    var spans = [], at = 0;
+    for (var j = 0; j < rich.speakerColors.length && spans.length < 8; j++) {
+      var span = rich.speakerColors[j] || {};
+      if (typeof span.start !== 'number' || typeof span.end !== 'number' || typeof span.color !== 'number') continue;
+      if (span.start < at || span.end <= span.start || span.end > text.length) continue;
+      spans.push(span); at = span.end;
+    }
+    return spans;
+  }
   function render(container, packet, height, doc) {
     while (container.firstChild) container.removeChild(container.firstChild);
     if (!packet || packet.type === 'clear') return;
@@ -77,7 +90,21 @@
         text.style.fontFamily = 'GameFont_' + style.fontSha256;
       }
       if (style.backgroundFitToText === false) text.style.width = '100%';
-      text.textContent = texts[i].slice(0, 12000); // Treat subtitles as text, never markup.
+      var value = texts[i].slice(0, 12000); // Treat subtitles as text, never markup.
+      var spans = speakerSpans(Array.isArray(packet.rich) ? packet.rich[i] : null, value);
+      if (!spans.length) text.textContent = value;
+      else {
+        var at = 0;
+        for (var k = 0; k <= spans.length; k++) {
+          var end = k < spans.length ? spans[k].start : value.length;
+          if (end > at) { var plain = doc.createElement('span'); plain.textContent = value.slice(at, end); text.appendChild(plain); }
+          if (k === spans.length) break;
+          var name = doc.createElement('span');
+          name.textContent = value.slice(spans[k].start, spans[k].end);
+          name.style.color = color(0xff000000 + (spans[k].color & 0xffffff), 1);
+          text.appendChild(name); at = spans[k].end;
+        }
+      }
       region.appendChild(text); container.appendChild(region);
     }
   }

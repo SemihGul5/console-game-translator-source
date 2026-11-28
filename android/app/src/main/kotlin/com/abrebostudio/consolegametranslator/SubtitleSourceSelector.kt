@@ -126,3 +126,49 @@ private const val MIN_REREAD_WORDS = 3
 private const val REREAD_INSIDE = 0.8
 private const val REREAD_COVERS = 0.7
 private val NEGATIONS = setOf("not", "no", "never", "cannot", "can't", "cant", "don't", "dont", "won't", "wont", "isn't", "isnt", "aren't", "arent", "didn't", "didnt")
+
+/**
+ * [reread] is [previous] cut short while it fades or is half drawn ("Jason:
+ * Well, that" for "Jason: Well, that changes everything."): its first words,
+ * with no sentence end after them. A pack row of those words ("Well, that…")
+ * would flash over the line still on screen (25 Nov log).
+ */
+internal fun isCutRereadOf(previous: String, reread: String): Boolean {
+    val trimmed = reread.trimEnd()
+    if (trimmed.isEmpty() || trimmed.last() in CUT_ENDS) return false
+    val old = selectorWords(previous)
+    val new = selectorWords(reread)
+    return new.size >= MIN_CUT_WORDS && new.size < old.size && old.subList(0, new.size) == new
+}
+
+/**
+ * Two pack rows the viewer sees as the same line: one speaker, one translation
+ * but for punctuation ("Lucia: Evet." / "Lucia: Evet.." for OCR's "Yeah." and
+ * "Yeah.."). Swapping between them only redraws the cover.
+ */
+internal fun showsSameLine(a: GameTranslationMatch, b: GameTranslationMatch): Boolean {
+    val letters = shownLetters(a.target)
+    return a.speaker == b.speaker && letters.isNotEmpty() && letters == shownLetters(b.target)
+}
+
+private fun shownLetters(text: String) = text.lowercase().filter(Char::isLetterOrDigit)
+
+private const val MIN_CUT_WORDS = 2
+private const val CUT_ENDS = ".!?…\"”’)"
+
+/**
+ * [read] is one or two words of [previous] as it fades ("work?" of "Jason: So
+ * really, nothing interesting at work?", 25 Nov log): the words stand in the
+ * same order in a line of four or more words. Too short to tell for itself, so
+ * it keeps that line instead of a machine translation flashing ("iş?").
+ */
+internal fun isFragmentOf(previous: String, read: String): Boolean {
+    val old = selectorWords(previous)
+    val new = selectorWords(read)
+    if (new.isEmpty() || new.size > MAX_FRAGMENT_WORDS || old.size < MIN_FRAGMENT_SOURCE) return false
+    return (0..old.size - new.size).any { start -> old.subList(start, start + new.size) == new }
+}
+
+private const val MAX_FRAGMENT_WORDS = 2
+private const val MIN_FRAGMENT_SOURCE = 4
+

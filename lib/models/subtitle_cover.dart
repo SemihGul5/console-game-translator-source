@@ -35,24 +35,104 @@ List<String> _iconList(Object? value) => value is List
     ? value.whereType<String>().where((icon) => icon.isNotEmpty).toList()
     : const <String>[];
 
-/// A translation with controller button icons cut from the game picture.
-/// [text] holds [buttonIconPlaceholder] where each icon of [icons] goes.
+/// A speaker's name in a translation ("Lucia:"), painted in the colour the
+/// game shows it in. [start] and [end] are UTF-16 offsets into the text,
+/// [color] is 0xRRGGBB.
+@immutable
+class SpeakerColorSpan {
+  const SpeakerColorSpan({
+    required this.start,
+    required this.end,
+    required this.color,
+  });
+
+  final int start;
+  final int end;
+  final int color;
+
+  Map<String, Object> toMap() => {'start': start, 'end': end, 'color': color};
+
+  @override
+  bool operator ==(Object other) =>
+      other is SpeakerColorSpan &&
+      other.start == start &&
+      other.end == end &&
+      other.color == color;
+
+  @override
+  int get hashCode => Object.hash(start, end, color);
+}
+
+/// The spans of [value] that fit inside a text of [length] characters, in
+/// order and not overlapping; anything else is dropped.
+List<SpeakerColorSpan> speakerColorSpans(Object? value, int length) {
+  if (value is! List) return const <SpeakerColorSpan>[];
+  final spans = <SpeakerColorSpan>[];
+  for (final raw in value) {
+    if (raw is! Map) continue;
+    final start = raw['start'];
+    final end = raw['end'];
+    final color = raw['color'];
+    if (start is! num || end is! num || color is! num) continue;
+    final from = start.toInt();
+    final to = end.toInt();
+    if (from < 0 || to <= from || to > length) continue;
+    if (spans.isNotEmpty && from < spans.last.end) continue;
+    spans.add(
+      SpeakerColorSpan(start: from, end: to, color: color.toInt() & 0xFFFFFF),
+    );
+    if (spans.length >= 8) break;
+  }
+  return List<SpeakerColorSpan>.unmodifiable(spans);
+}
+
+/// A translation drawn with more than plain text: controller button icons cut
+/// from the game picture ([text] holds [buttonIconPlaceholder] where each icon
+/// of [icons] goes) and speaker names in their game colour.
 @immutable
 class SubtitleRichText {
-  const SubtitleRichText({required this.text, required this.icons});
+  const SubtitleRichText({
+    required this.text,
+    required this.icons,
+    this.speakerColors = const <SpeakerColorSpan>[],
+  });
 
   final String text;
   final List<String> icons;
+  final List<SpeakerColorSpan> speakerColors;
 
   static SubtitleRichText? fromEvent(Map event) {
-    final text = event['richText'];
+    final richText = event['richText'];
     final icons = _iconList(event['icons']);
-    if (text is! String || icons.isEmpty) return null;
-    if (!text.contains(buttonIconPlaceholder)) return null;
-    return SubtitleRichText(text: text, icons: icons);
+    if (richText is String &&
+        icons.isNotEmpty &&
+        richText.contains(buttonIconPlaceholder)) {
+      return SubtitleRichText(
+        text: richText,
+        icons: icons,
+        speakerColors: speakerColorSpans(
+          event['richSpeakerColors'],
+          richText.length,
+        ),
+      );
+    }
+    final text = event['text'];
+    if (text is! String) return null;
+    final colors = speakerColorSpans(event['speakerColors'], text.length);
+    if (colors.isEmpty) return null;
+    return SubtitleRichText(
+      text: text,
+      icons: const <String>[],
+      speakerColors: colors,
+    );
   }
 
-  Map<String, Object> toMap() => {'text': text, 'icons': icons};
+  Map<String, Object> toMap() => {
+    'text': text,
+    'icons': icons,
+    if (speakerColors.isNotEmpty)
+      'speakerColors': [for (final span in speakerColors) span.toMap()],
+  };
 }
 
 /// One translation drawn directly over the English subtitle line it came from.
@@ -70,6 +150,7 @@ class SubtitleCover {
     this.icons = const <String>[],
     this.area = 0,
     this.fit = false,
+    this.speakerColors = const <SpeakerColorSpan>[],
   });
 
   final int id;
@@ -86,6 +167,9 @@ class SubtitleCover {
   /// One label of a button-prompt row ("SELECT", "BACK"): drawn at the English
   /// label's size so the game's buttons beside it stay visible.
   final bool fit;
+
+  /// Speaker names in [text] painted in their game colour.
+  final List<SpeakerColorSpan> speakerColors;
 
   static SubtitleCover? tryParse(Object? value) {
     if (value is! Map) return null;
@@ -122,6 +206,7 @@ class SubtitleCover {
           ? (value['area'] as num).toInt().clamp(0, 11).toInt()
           : 0,
       fit: value['fit'] == true,
+      speakerColors: speakerColorSpans(value['speakerColors'], text.length),
     );
   }
 
@@ -133,5 +218,7 @@ class SubtitleCover {
     if (icons.isNotEmpty) 'icons': icons,
     'area': area,
     if (fit) 'fit': true,
+    if (speakerColors.isNotEmpty)
+      'speakerColors': [for (final span in speakerColors) span.toMap()],
   };
 }

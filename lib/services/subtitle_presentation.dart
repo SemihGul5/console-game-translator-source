@@ -5,15 +5,7 @@ import 'game_fonts.dart';
 Map<String, Object> subtitlePresentation(SubtitleSettings settings) => {
   'enabled': true,
   'targetLanguage': settings.targetLanguageCode,
-  'textDirection':
-      const {
-        'ar',
-        'fa',
-        'he',
-        'ur',
-      }.contains(settings.targetLanguageCode.split('-').first)
-      ? 'rtl'
-      : 'ltr',
+  'textDirection': settings.subtitleTextDirection.name,
   ..._appearance(settings.settingsForSubtitle(0)),
   'subtitleBounds': settings.effectiveSubtitleRegions.first.toMap(),
   'subtitleRegions': settings.effectiveSubtitleRegions

@@ -23,8 +23,11 @@ internal fun splitSpeakerLabel(text: String): LabelledText {
     return LabelledText(label, body)
 }
 
-/** One to three words, each starting with a capital, then ":" and the line. */
-private val SPEAKER_LABEL = Regex("""^\s*(\p{Lu}[\p{L}\p{N}’'.-]*(?: \p{Lu}[\p{L}\p{N}’'.-]*){0,3}):\s+(.+)$""",
+/**
+ * One to four words, each starting with a capital, then ":" and the line. A mark
+ * or two read before the name ("|Lucia:") is the edge of the subtitle box.
+ */
+private val SPEAKER_LABEL = Regex("""^\s*(?:[^\p{L}\p{N}\s]{1,2}\s*)?(\p{Lu}[\p{L}\p{N}’'.-]*(?: \p{Lu}[\p{L}\p{N}’'.-]*){0,3}):\s+(.+)$""",
     RegexOption.DOT_MATCHES_ALL)
 
 /** Labels that are words of the interface, translated with the line. */

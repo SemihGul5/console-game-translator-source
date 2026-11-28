@@ -107,4 +107,25 @@ class GameSpeakerFallbackTest {
         assertNull(memory("Lucia", "\"Jason\":\"Jason\",\"Lucia\":\"Lucia\"")
             .findExact("JASON: What?"))
     }
+
+    @Test fun aMarkReadBeforeTheNameKeepsTheSpeaker() {
+        // "|Lucia: while Kat…" lost its label and the cover flashed without it (25 Nov log).
+        for (ocr in listOf("|Lucia: What?", "| Lucia: What?", "• Jason: What?")) {
+            val match = requireNotNull(memory(names = "\"Jason\":\"Jason\",\"Lucia\":\"Lucia\"").findExact(ocr))
+            assertEquals("Ne?", match.target)
+            assertEquals(ocr.substringBefore(':').trimStart('|', ' ', '•') + ": Ne?",
+                subtitleTextEvent(0, match.target, "none", match)["text"])
+        }
+        assertEquals("Lucia", splitSpeakerLabel("|Lucia: while Kat shows off.").label)
+    }
+
+    @Test fun aKnownSpeakerColourIsMarkedOnTheEvent() {
+        val match = requireNotNull(memory().findExact("Jason: What?"))
+        val colors = { name: String -> if (name.equals("jason", true)) 0x38d0c8 else null }
+        val event = subtitleTextEvent(0, match.target, "none", match, colors)
+        assertEquals("Jason: Ne?", event["text"])
+        assertEquals(listOf(mapOf("start" to 0, "end" to 6, "color" to 0x38d0c8)), event["speakerColors"])
+        // No colour known: the event is as before.
+        assertFalse("speakerColors" in subtitleTextEvent(0, match.target, "none", match))
+    }
 }

@@ -20,6 +20,8 @@ internal class RegisteredConsoleStore(context: Context) {
         val nickname: String,
         val registrationKey: ByteArray,
         val morning: ByteArray,
+        /** PS5 MAC from registration; null for consoles paired before it was stored. */
+        val serverMac: ByteArray? = null,
     )
 
     @Synchronized
@@ -29,6 +31,7 @@ internal class RegisteredConsoleStore(context: Context) {
             .put("nickname", console.nickname)
             .put("registrationKey", Base64.encodeToString(console.registrationKey, Base64.NO_WRAP))
             .put("morning", Base64.encodeToString(console.morning, Base64.NO_WRAP))
+            .apply { console.serverMac?.let { put("serverMac", Base64.encodeToString(it, Base64.NO_WRAP)) } }
             .toString()
             .toByteArray(Charsets.UTF_8)
 
@@ -57,6 +60,8 @@ internal class RegisteredConsoleStore(context: Context) {
             nickname = json.optString("nickname"),
             registrationKey = Base64.decode(json.getString("registrationKey"), Base64.NO_WRAP),
             morning = Base64.decode(json.getString("morning"), Base64.NO_WRAP),
+            serverMac = json.optString("serverMac").takeIf { it.isNotEmpty() }
+                ?.let { Base64.decode(it, Base64.NO_WRAP) },
         )
     }
 

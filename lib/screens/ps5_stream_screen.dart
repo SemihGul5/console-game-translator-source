@@ -1404,6 +1404,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
                     settings: settings,
                     fontSize: fontSize,
                     icons: cover.icons,
+                    speakerColors: cover.speakerColors,
                   ),
                 ),
               ),
@@ -1446,6 +1447,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
                 alignment: Alignment.centerLeft,
                 child: GameSubtitleText(
                   text: cover.text,
+                  speakerColors: cover.speakerColors,
                   settings: settings.copyWith(centered: false),
                   fontSize: math.max(
                     6.0,
@@ -1508,6 +1510,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
                 text: cover.text,
                 settings: settings,
                 fontSize: fontSize,
+                speakerColors: cover.speakerColors,
               ),
             ),
           ),
@@ -1590,6 +1593,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       settings: settings,
       fontSize: settings.fontSize * previewScale,
       icons: rich?.icons ?? const <String>[],
+      speakerColors: rich?.speakerColors ?? const <SpeakerColorSpan>[],
     );
     final decoration = BoxDecoration(
       color: Color(settings.effectiveBackgroundColor),
@@ -2524,6 +2528,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             ],
           ),
         ),
+        if (speakerColorsAvailable) _buildSpeakerColorSettings(),
       ],
     ],
   );
@@ -2555,6 +2560,135 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
           ),
         );
+
+  /// Speaker names in their game colour: off by default, a choice per user.
+  Widget _buildSpeakerColorSettings() {
+    final enabled = _subtitleSettings.speakerColors;
+    final fixed = _subtitleSettings.speakerFixedColor;
+    return _settingsCard(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SwitchListTile.adaptive(
+            key: const ValueKey('speaker-colors'),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+            activeThumbColor: const Color(0xFF36D6BE),
+            activeTrackColor: const Color(0xFF36D6BE).withValues(alpha: 0.45),
+            title: Text(context.tr("Konuşmacı adlarını renklendir")),
+            subtitle: Text(
+              enabled
+                  ? context.tr(
+                      "Açık: konuşmacı adı, oyunda hangi renkle yazılıyorsa çeviride de o renkte gösterilir.",
+                    )
+                  : context.tr(
+                      "Kapalı: konuşmacı adları yazı rengiyle gösterilir.",
+                    ),
+              style: const TextStyle(color: Color(0xFF929DB4), fontSize: 12),
+            ),
+            value: enabled,
+            onChanged: (value) => _updateSubtitleSettings(
+              _subtitleSettings.copyWith(speakerColors: value),
+            ),
+          ),
+          if (enabled) ...[
+            const SizedBox(height: 4),
+            Text(context.tr("Oyunda renksiz yazılan adlar için sabit renk")),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              children: [
+                _speakerFixedColorChoice(null),
+                for (final color in const [
+                  Color(0xFFFFEB3B),
+                  Color(0xFF80DEEA),
+                  Color(0xFFA5D6A7),
+                  Color(0xFFFFAB91),
+                  Color(0xFFCE93D8),
+                ])
+                  _speakerFixedColorChoice(color),
+              ],
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: _chooseSpeakerFixedColor,
+                icon: Icon(
+                  Icons.color_lens_outlined,
+                  color: fixed == 0 ? Colors.white54 : Color(fixed),
+                ),
+                label: Text(context.tr("Özel ad rengi seç")),
+              ),
+            ),
+            Text(
+              fixed == 0
+                  ? context.tr(
+                      "Renk seçilmedi: oyunda renksiz yazılan adlar yazı rengiyle kalır.",
+                    )
+                  : context.tr(
+                      "Oyun bir adı renksiz yazıyorsa ad bu renkte gösterilir; oyunun kendi renkleri değişmez.",
+                    ),
+              style: const TextStyle(color: Color(0xFF929DB4), fontSize: 12),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// One fixed name colour to pick; [color] null is "none".
+  Widget _speakerFixedColorChoice(Color? color) {
+    final fixed = _subtitleSettings.speakerFixedColor;
+    final selected = color == null
+        ? fixed == 0
+        : fixed != 0 &&
+              (fixed & 0x00FFFFFF) == (color.toARGB32() & 0x00FFFFFF);
+    return InkWell(
+      onTap: () => _updateSubtitleSettings(
+        _subtitleSettings.copyWith(speakerFixedColor: color?.toARGB32() ?? 0),
+      ),
+      borderRadius: BorderRadius.circular(24),
+      child: Tooltip(
+        message: color == null
+            ? context.tr("Sabit renk yok")
+            : '#${color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}',
+        child: Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: color ?? Colors.transparent,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: selected ? Colors.white : Colors.white38,
+              width: selected ? 3 : 1,
+            ),
+          ),
+          child: color == null
+              ? Icon(
+                  Icons.block,
+                  color: selected ? Colors.white : Colors.white54,
+                  size: 20,
+                )
+              : selected
+              ? const Icon(Icons.check, color: Colors.black, size: 18)
+              : null,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _chooseSpeakerFixedColor() async {
+    final fixed = _subtitleSettings.speakerFixedColor;
+    final color = await _pickSubtitleColor(
+      fixed == 0 ? const Color(0xFFFFEB3B) : Color(fixed),
+    );
+    if (color == null || !mounted) return;
+    _updateSubtitleSettings(
+      _subtitleSettings.copyWith(
+        speakerFixedColor: color.withValues(alpha: 1).toARGB32(),
+      ),
+    );
+  }
 
   Widget _textColorChoice(Color color) {
     final selected =
