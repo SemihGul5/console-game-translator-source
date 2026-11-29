@@ -84,6 +84,8 @@ internal class RemotePlayController private constructor(context: Context) : Cont
     }
 
     private val worker = Executors.newSingleThreadExecutor()
+    /** Updates the Android TV app over the TV's network debugging port. */
+    private val tvAppInstaller by lazy { TvAppInstaller(this) }
     private val gameMemoryWorker = Executors.newSingleThreadExecutor()
     private val gameMemoryIndexWriter = Executors.newSingleThreadExecutor()
     private val psnAuthWorker = Executors.newSingleThreadExecutor()
@@ -156,7 +158,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
     /** Ana iş parçacığında: seslendirme açılınca kurulur, kapanınca bırakılır. */
     private var phoneDubber: PhoneDubber? = null
     private val dubbingLines = DubbingLineTracker({ android.os.SystemClock.elapsedRealtime() })
-    private var normalizedOcrRegions = listOf(floatArrayOf(0.20f, 0.78f, 0.60f, 0.22f))
+    private var normalizedOcrRegions = listOf(floatArrayOf(0.21f, 0.78f, 0.58f, 0.22f))
     private var multicastLock: WifiManager.MulticastLock? = null
     private var registrationHost: String = ""
     @Volatile private var videoPlatformView: ChiakiVideoPlatformView? = null
@@ -333,6 +335,24 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                     }
                     "activateCachedGameTranslationMemory" -> activateCachedGameTranslationMemory(call, result)
                     "forgetGameTranslationMemory" -> forgetGameTranslationMemory(call, result)
+                    "startTvAppInstall" -> startTvAppInstall(call, result)
+                    "getTvAppInstallStatus" -> result.success(tvAppInstaller.status())
+                    "cancelTvAppInstall" -> {
+                        tvAppInstaller.cancel()
+                        result.success(null)
+                    }
+                    "getTvAppUpdatePrompted" -> result.success(
+                        personalizationPrefs.getInt("tv_app_update_prompted_code", 0),
+                    )
+                    "setTvAppUpdatePrompted" -> {
+                        val code = (call.arguments as? Number)?.toInt()
+                        if (code == null) {
+                            result.error("INVALID_ARGUMENT", "Sürüm kodu geçersiz.", null)
+                        } else {
+                            personalizationPrefs.edit().putInt("tv_app_update_prompted_code", code).apply()
+                            result.success(null)
+                        }
+                    }
                     "getIncompleteSetupWarningDismissed" -> result.success(
                         personalizationPrefs.getBoolean("incomplete_setup_warning_dismissed", false),
                     )
@@ -857,17 +877,17 @@ internal class RemotePlayController private constructor(context: Context) : Cont
     private fun getSubtitleSettings(result: MethodChannel.Result) {
         val prefs = subtitleSettingsPrefs
         val fallbackRegion = mapOf(
-            "left" to prefs.getFloat("ocr_left", 0.20f).toDouble(),
+            "left" to prefs.getFloat("ocr_left", 0.21f).toDouble(),
             "top" to prefs.getFloat("ocr_top", 0.78f).toDouble(),
-            "width" to prefs.getFloat("ocr_width", 0.60f).toDouble(),
+            "width" to prefs.getFloat("ocr_width", 0.58f).toDouble(),
             "height" to prefs.getFloat("ocr_height", 0.22f).toDouble(),
         )
         val regions = try {
             val parsed = JSONArray(prefs.getString("ocr_regions_json", "[]"))
             (0 until parsed.length()).map { index ->
                 val rect = parsed.getJSONObject(index)
-                mapOf("left" to rect.optDouble("left", 0.20), "top" to rect.optDouble("top", 0.78),
-                    "width" to rect.optDouble("width", 0.60), "height" to rect.optDouble("height", 0.22))
+                mapOf("left" to rect.optDouble("left", 0.21), "top" to rect.optDouble("top", 0.78),
+                    "width" to rect.optDouble("width", 0.58), "height" to rect.optDouble("height", 0.22))
             }.ifEmpty { listOf(fallbackRegion) }
         } catch (_: Exception) { listOf(fallbackRegion) }
         val subtitleRegions = try {
@@ -925,6 +945,8 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                 "speakerFixedColor" to prefs.getLong("speaker_fixed_color", 0L),
                 "turkishVoice" to prefs.getBoolean("turkish_voice", false),
                 "turkishVoiceUnknownFemale" to prefs.getBoolean("turkish_voice_unknown_female", false),
+                "gtaPhone" to prefs.getBoolean("gta_phone", true),
+                "gtaPhoneBeside" to prefs.getBoolean("gta_phone_beside", false),
             ),
         )
     }
@@ -1066,9 +1088,9 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             "left" to firstRegion["left"], "top" to firstRegion["top"],
             "width" to firstRegion["width"], "height" to firstRegion["height"],
         ) else settings["ocrRegion"]
-        saveRectValue(firstMap, "ocr", listOf(0.20f, 0.78f, 0.60f, 0.22f), editor)
+        saveRectValue(firstMap, "ocr", listOf(0.21f, 0.78f, 0.58f, 0.22f), editor)
         editor.putString("ocr_regions_json", if (regionsJson.length() == 0) "[]" else regionsJson.toString())
-        saveRect("subtitleBounds", "subtitle", listOf(0.20f, 0.78f, 0.60f, 0.22f), editor)
+        saveRect("subtitleBounds", "subtitle", listOf(0.21f, 0.78f, 0.58f, 0.22f), editor)
         val subtitleRegions = JSONArray()
         (settings["subtitleRegions"] as? List<*>)?.take(12)?.forEach { raw ->
             val rect = raw as? Map<*, *> ?: return@forEach
@@ -1151,6 +1173,8 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         (settings["speakerFixedColor"] as? Number)?.let {
             editor.putLong("speaker_fixed_color", it.toLong() and 0xFFFFFFFFL)
         }
+        (settings["gtaPhone"] as? Boolean)?.let { editor.putBoolean("gta_phone", it) }
+        (settings["gtaPhoneBeside"] as? Boolean)?.let { editor.putBoolean("gta_phone_beside", it) }
 
         if (!editor.commit()) {
             result.error("SUBTITLE_SETTINGS_SAVE_FAILED", "Altyazı ayarları kaydedilemedi.", null)
@@ -1168,6 +1192,8 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         else editor.putString("selected_game_id", gameId)
         if (editor.commit()) {
             if (subtitleOcrDelegate.isInitialized()) subtitleOcr.setGameSelected(!gameId.isNullOrBlank() || selectedGameMemory != null)
+            // The GTA 6 phone's area follows the selected game.
+            configureSubtitleOcr()
             result.success(true)
         }
         else result.error("GAME_SELECTION_SAVE_FAILED", "Oyun seçimi kaydedilemedi.", null)
@@ -1385,13 +1411,13 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             val parsed = JSONArray(prefs.getString("ocr_regions_json", "[]"))
             (0 until parsed.length()).map { index ->
                 val rect = parsed.getJSONObject(index)
-                floatArrayOf(rect.optDouble("left", 0.20).toFloat(), rect.optDouble("top", 0.78).toFloat(),
-                    rect.optDouble("width", 0.60).toFloat(), rect.optDouble("height", 0.22).toFloat())
+                floatArrayOf(rect.optDouble("left", 0.21).toFloat(), rect.optDouble("top", 0.78).toFloat(),
+                    rect.optDouble("width", 0.58).toFloat(), rect.optDouble("height", 0.22).toFloat())
             }
         } catch (_: Exception) { emptyList() }
         normalizedOcrRegions = regions.ifEmpty {
-            listOf(floatArrayOf(prefs.getFloat("ocr_left", 0.20f), prefs.getFloat("ocr_top", 0.78f),
-                prefs.getFloat("ocr_width", 0.60f), prefs.getFloat("ocr_height", 0.22f)))
+            listOf(floatArrayOf(prefs.getFloat("ocr_left", 0.21f), prefs.getFloat("ocr_top", 0.78f),
+                prefs.getFloat("ocr_width", 0.58f), prefs.getFloat("ocr_height", 0.22f)))
         }
     }
 
@@ -1465,6 +1491,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             prefs.getBoolean("turkish_voice_unknown_female", false),
         )
         if (!sessionConnected && !subtitleOcrDelegate.isInitialized()) return
+        applyGtaPhone(prefs.getBoolean("gta_phone", true), prefs.getBoolean("gta_phone_beside", false))
         subtitleOcr.configure(
             normalizedOcrRegions,
             sessionConnected && translationAccess.canProcessFrames(),
@@ -1518,7 +1545,11 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         val dialogueFilters = List(regions.size.coerceIn(1, 12)) { index ->
             rawDialogueFilters?.getOrNull(index) as? Boolean ?: fallbackDialogueFilter
         }
-        normalizedOcrRegions = regions.ifEmpty { listOf(floatArrayOf(0.20f, 0.78f, 0.60f, 0.22f)) }
+        normalizedOcrRegions = regions.ifEmpty { listOf(floatArrayOf(0.21f, 0.78f, 0.58f, 0.22f)) }
+        applyGtaPhone(
+            settings["gtaPhone"] as? Boolean ?: subtitleSettingsPrefs.getBoolean("gta_phone", true),
+            settings["gtaPhoneBeside"] as? Boolean ?: subtitleSettingsPrefs.getBoolean("gta_phone_beside", false),
+        )
         subtitleOcr.configure(
             normalizedOcrRegions,
             sessionConnected && translationAccess.canProcessFrames(),
@@ -1544,6 +1575,35 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             (settings["speakerFixedColor"] as? Number)?.toLong()?.takeIf { it != 0L }?.toInt(),
         )
         applyTurkishVoice(settings["turkishVoice"] == true, settings["turkishVoiceUnknownFemale"] == true)
+    }
+
+    /** Starts a TV app update; Dart then polls getTvAppInstallStatus. */
+    private fun startTvAppInstall(call: MethodCall, result: MethodChannel.Result) {
+        val arguments = call.arguments as? Map<*, *>
+        val host = (arguments?.get("host") as? String)?.trim().orEmpty()
+        val port = (arguments?.get("port") as? Number)?.toInt() ?: AdbClient.DEFAULT_PORT
+        val apks = (arguments?.get("apks") as? List<*>).orEmpty().mapNotNull { raw ->
+            val apk = raw as? Map<*, *> ?: return@mapNotNull null
+            val url = apk["url"] as? String ?: return@mapNotNull null
+            val sha256 = (apk["sha256"] as? String)?.takeIf { it.matches(Regex("[0-9a-fA-F]{64}")) } ?: return@mapNotNull null
+            val bytes = (apk["bytes"] as? Number)?.toLong()?.takeIf { it > 0 } ?: return@mapNotNull null
+            if (!url.startsWith("https://")) return@mapNotNull null
+            TvAppInstaller.Apk((apk["abi"] as? String) ?: "universal", url, sha256, bytes)
+        }
+        if (host.isEmpty() || host.contains('/') || port !in 1..65535 || apks.isEmpty()) {
+            result.error("INVALID_ARGUMENT", "TV adresi veya indirme bilgisi geçersiz.", null)
+            return
+        }
+        result.success(tvAppInstaller.start(host, port, apks))
+    }
+
+    /**
+     * "GTA 6 telefonunu çevir" works only while GTA 6 is the game selected in
+     * the game library; with any other game (or none) the phone is not read.
+     */
+    private fun applyGtaPhone(enabled: Boolean, beside: Boolean) {
+        val active = enabled && GtaPhone.isGta6(subtitleSettingsPrefs.getString("selected_game_id", null))
+        subtitleOcr.setGtaPhone(active, beside)
     }
 
     private fun translationEngine(): String {

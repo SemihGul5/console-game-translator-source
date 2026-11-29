@@ -1505,4 +1505,132 @@ const arabicMessages = <String, String>{
       "استماع",
   "Deneme sürümü: karakterler adlarına göre erkek ya da kadın sesiyle okunur; ses TV'ye gitmez.":
       "نسخة تجريبية: تُقرأ الشخصيات بصوت ذكر أو أنثى حسب أسمائها؛ لا يُرسل الصوت إلى التلفاز.",
+  "GTA 6 telefonunu çevir":
+      "ترجمة هاتف GTA 6",
+  "Açık: oyundaki telefonun mesajları balon balon çevrilir. Yalnız oyun kütüphanesinde GTA 6 seçiliyken çalışır.":
+      "تشغيل: تُترجم رسائل الهاتف داخل اللعبة فقاعةً فقاعة. يعمل فقط عند اختيار GTA 6 في مكتبة الألعاب.",
+  "Kapalı: oyundaki telefon okunmaz.":
+      "إيقاف: لا تتم قراءة الهاتف داخل اللعبة.",
+  "Telefon çevirisi nerede gösterilsin?":
+      "أين تظهر ترجمة الهاتف؟",
+  "Telefonun üzerinde":
+      "فوق الهاتف",
+  "Telefonun yanında":
+      "بجانب الهاتف",
+  "Telefonun yanında: sohbet telefonun solunda ayrı balonlarla gösterilir; karşı taraf solda, sen sağdasın. Telefondaki İngilizce yazılar görünür kalır.":
+      "بجانب الهاتف: تظهر المحادثة في فقاعات منفصلة على يسار الهاتف؛ الطرف الآخر على اليسار وأنت على اليمين. يبقى النص الإنجليزي على الهاتف ظاهرًا.",
+  "Telefonun üzerinde: her mesajın çevirisi kendi balonunun üstüne, balonun renginde yazılır.":
+      "فوق الهاتف: تُكتب ترجمة كل رسالة فوق فقاعتها وبلونها.",
+  "Çalışması için TV uygulaması en az {0} sürümü olmalı.":
+      "يتطلب إصدار تطبيق التلفاز {0} أو أحدث.",
+  "Siteden indir / güncelle":
+      "تنزيل / تحديث من الموقع",
+  "TV adresini kontrol et.":
+      "تحقق من عنوان التلفاز.",
+  "TV’de izin bekleniyor: “USB hata ayıklamaya izin verilsin mi?” penceresinde “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "بانتظار التلفاز: في نافذة «السماح بتصحيح أخطاء USB؟» اختر «السماح دائمًا من هذا الكمبيوتر» ثم اضغط سماح.",
+  "Yeni TV uygulaması indiriliyor…":
+      "جارٍ تنزيل تطبيق التلفاز الجديد…",
+  "TV’ye gönderiliyor…":
+      "جارٍ الإرسال إلى التلفاز…",
+  "TV’ye kuruluyor…":
+      "جارٍ التثبيت على التلفاز…",
+  "TV uygulaması açılıyor…":
+      "جارٍ فتح تطبيق التلفاز…",
+  "TV uygulaması güncellendi. Telefon birkaç saniye içinde TV’ye yeniden bağlanır.":
+      "تم تحديث تطبيق التلفاز. يعيد الهاتف الاتصال بالتلفاز خلال ثوانٍ.",
+  "TV’ye ulaşılamadı. TV’de Geliştirici seçenekleri → USB hata ayıklama açık mı, TV adresi doğru mu ve telefonla TV aynı ağda mı kontrol et.":
+      "تعذر الوصول إلى التلفاز. تأكد من تشغيل خيارات المطور ← تصحيح أخطاء USB، ومن صحة عنوان التلفاز، ومن أن الهاتف والتلفاز على الشبكة نفسها.",
+  "TV izin vermedi. Tekrar dene ve TV’de çıkan pencerede İzin ver’e bas.":
+      "لم يسمح التلفاز. حاول مرة أخرى واضغط سماح في النافذة على التلفاز.",
+  "TV’deki izin penceresine yanıt verilmedi. Tekrar dene; pencere çıkınca İzin ver’e bas.":
+      "لم يتم الرد على نافذة الإذن في التلفاز. حاول مرة أخرى واضغط سماح عند ظهور النافذة.",
+  "Bu TV yalnız kablosuz hata ayıklama eşleştirmesiyle bağlanıyor; bu yöntem henüz desteklenmiyor. TV uygulamasını siteden indirip kurabilirsin.":
+      "هذا التلفاز يتصل فقط عبر إقران التصحيح اللاسلكي، وهو غير مدعوم بعد. يمكنك تنزيل تطبيق التلفاز من الموقع وتثبيته.",
+  "Yeni TV uygulaması indirilemedi. İnternet bağlantını kontrol edip tekrar dene.":
+      "تعذر تنزيل تطبيق التلفاز الجديد. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.",
+  "İndirilen dosya doğrulanamadı. Tekrar dene.":
+      "تعذر التحقق من الملف الذي تم تنزيله. حاول مرة أخرى.",
+  "Dosya TV’ye gönderilemedi. TV’de yeterli boş yer olduğundan emin olup tekrar dene.":
+      "تعذر إرسال الملف إلى التلفاز. تأكد من وجود مساحة كافية على التلفاز وحاول مرة أخرى.",
+  "TV’deki uygulama başka bir imzayla kurulmuş (eski bir site sürümü olabilir). TV’den Oyun Çevirmeni TV’yi bir kez kaldırıp tekrar dene.":
+      "التطبيق على التلفاز مثبت بتوقيع مختلف (ربما إصدار قديم من الموقع). أزل تطبيق Console Game Translator TV من التلفاز مرة واحدة وحاول مرة أخرى.",
+  "TV’de bu sürümden daha yeni bir TV uygulaması kurulu.":
+      "يوجد على التلفاز تطبيق أحدث من هذا الإصدار.",
+  "TV’de yeterli boş yer yok.":
+      "لا توجد مساحة كافية على التلفاز.",
+  "TV uygulaması kurulamadı ({0}).":
+      "تعذر تثبيت تطبيق التلفاز ({0}).",
+  "Bu TV’nin işlemcisine uygun TV uygulaması yok ({0}).":
+      "لا يوجد تطبيق تلفاز يناسب معالج هذا التلفاز ({0}).",
+  "Güncelleme iptal edildi.":
+      "تم إلغاء التحديث.",
+  "TV ile bağlantı koptu. Tekrar dene.":
+      "انقطع الاتصال بالتلفاز. حاول مرة أخرى.",
+  "TV uygulamasını güncelle":
+      "تحديث تطبيق التلفاز",
+  "Yeni sürüm: {0}. TV’deki sürüm 1.0.7 veya daha eski.":
+      "الإصدار الجديد: {0}. الإصدار على التلفاز 1.0.7 أو أقدم.",
+  "Yeni sürüm: {0}. TV’deki sürüm: {1}.":
+      "الإصدار الجديد: {0}. إصدار التلفاز: {1}.",
+  "TV’de bir kez yapılacaklar":
+      "خطوات لمرة واحدة على التلفاز",
+  "TV’de Ayarlar → Sistem → Hakkında’ya gir (bazı TV’lerde Ayarlar → Cihaz Tercihleri → Hakkında).":
+      "على التلفاز افتح الإعدادات ← النظام ← حول (في بعض الأجهزة: الإعدادات ← تفضيلات الجهاز ← حول).",
+  "“Android TV OS derlemesi” (ya da “Derleme”) satırına art arda 7 kez bas. “Artık geliştiricisiniz” yazısı çıkar.":
+      "اضغط على سطر «إصدار Android TV OS» (أو «رقم الإصدار») 7 مرات متتالية. تظهر رسالة «أصبحت الآن مطورًا».",
+  "Geri dön, Sistem (ya da Cihaz Tercihleri) → Geliştirici seçenekleri’ni aç ve “USB hata ayıklama”yı aç. Listede “Ağ üzerinden hata ayıklama” varsa onu da aç.":
+      "ارجع وافتح النظام (أو تفضيلات الجهاز) ← خيارات المطور وشغّل «تصحيح أخطاء USB». إن وُجد «تصحيح الأخطاء عبر الشبكة» فشغّله أيضًا.",
+  "Aşağıdaki Güncelle’ye bas. TV’de “USB hata ayıklamaya izin verilsin mi?” penceresi çıkınca “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "اضغط تحديث في الأسفل. عند ظهور «السماح بتصحيح أخطاء USB؟» على التلفاز اختر «السماح دائمًا من هذا الكمبيوتر» ثم اضغط سماح.",
+  "Ayarların, eşleştirmen ve dil seçimin korunur. USB hata ayıklamayı açık bırakırsan sonraki güncellemeler tek dokunuşla olur.":
+      "تبقى إعداداتك والإقران واختيار اللغة كما هي. إذا تركت تصحيح أخطاء USB مفعّلًا فستتم التحديثات القادمة بلمسة واحدة.",
+  "TV adresi":
+      "عنوان التلفاز",
+  "Eşleşmiş TV’nin adresi otomatik yazılır. Gerekirse TV’de Ayarlar → Ağ’daki IP adresini gir.":
+      "يُكتب عنوان التلفاز المقترن تلقائيًا. عند الحاجة أدخل عنوان IP من الإعدادات ← الشبكة على التلفاز.",
+  "Güncelle":
+      "تحديث",
+  "Olmazsa: siteden indirip kendin kur":
+      "إن لم ينجح: نزّله من الموقع وثبّته بنفسك",
+  "TV uygulaması güncellendi":
+      "تم تحديث تطبيق التلفاز",
+  "TV uygulamasının yeni sürümü ({0}) çıktı. Yeni özelliklerin TV’de çalışması için güncelle. Telefondan güncelleyebilirsin; ayarların ve eşleştirmen korunur.":
+      "صدر إصدار جديد من تطبيق التلفاز ({0}). حدّثه لتعمل الميزات الجديدة على التلفاز. يمكنك التحديث من الهاتف؛ تبقى إعداداتك والإقران كما هي.",
+  "Sonra":
+      "لاحقًا",
+  "TV uygulamasının yeni sürümü var ({0}).":
+      "يتوفر إصدار جديد من تطبيق التلفاز ({0}).",
+  "TV uygulaması kuruldu ve TV’de açıldı. Şimdi TV’deki eşleştirme kodunu gir.":
+      "تم تثبيت تطبيق التلفاز وفتحه على التلفاز. أدخل الآن رمز الإقران الظاهر على التلفاز.",
+  "Kur":
+      "تثبيت",
+  "TV’nin IP adresini öğren: TV’de Ayarlar → Ağ ve İnternet → bağlı olduğun Wi-Fi ağına gir, IP adresi orada yazar.":
+      "اعرف عنوان IP للتلفاز: على التلفاز افتح الإعدادات ← الشبكة والإنترنت ← شبكة Wi-Fi المتصل بها، وستجد عنوان IP هناك.",
+  "Aşağıya TV’nin IP adresini yazıp Kur’a bas. TV’de “USB hata ayıklamaya izin verilsin mi?” penceresi çıkınca “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "اكتب عنوان IP للتلفاز في الأسفل واضغط تثبيت. عند ظهور «السماح بتصحيح أخطاء USB؟» على التلفاز اختر «السماح دائمًا من هذا الكمبيوتر» ثم اضغط سماح.",
+  "TV uygulamasını uzaktan kur":
+      "تثبيت تطبيق التلفاز عن بُعد",
+  "Kurulumdan sonra TV uygulaması açılır ve eşleştirme kodunu gösterir. USB hata ayıklamayı açık bırakırsan güncellemeler de telefondan tek dokunuşla olur.":
+      "بعد التثبيت يُفتح تطبيق التلفاز ويعرض رمز الإقران. إذا تركت تصحيح أخطاء USB مفعّلًا فستتم التحديثات أيضًا من الهاتف بلمسة واحدة.",
+  "TV’de Ayarlar → Ağ ve İnternet’te yazan IP adresini gir. Telefon ile TV aynı Wi-Fi ağında olmalı.":
+      "أدخل عنوان IP الظاهر في الإعدادات ← الشبكة والإنترنت على التلفاز. يجب أن يكون الهاتف والتلفاز على شبكة Wi-Fi نفسها.",
+  "Önce TV uygulamasını kur":
+      "ثبّت تطبيق التلفاز أولًا",
+  "**Oyun Çevirmeni TV**’yi telefondan uzaktan kurabilirsin. TV’de bir kez **USB hata ayıklama**yı açman yeterli, gerisini telefon yapar.":
+      "يمكنك تثبيت **Console Game Translator TV** عن بُعد من هاتفك. يكفي تشغيل **تصحيح أخطاء USB** على التلفاز مرة واحدة، والهاتف يتولى الباقي.",
+  "Uzaktan kur":
+      "تثبيت عن بُعد",
+  "TV ile telefon aynı Wi-Fi ağında olsun.":
+      "يجب أن يكون التلفاز والهاتف على شبكة Wi-Fi نفسها.",
+  "Aşağıda TV’yi ağda bul’a bas ve TV’ni seç (bulunamazsa IP adresini elle yaz), sonra Kur’a bas. TV’de “USB hata ayıklamaya izin verilsin mi?” penceresi çıkınca “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "اضغط «البحث عن التلفزيون على الشبكة» في الأسفل واختر تلفازك (إن لم يُعثر عليه فاكتب عنوان IP بنفسك)، ثم اضغط تثبيت. عند ظهور «السماح بتصحيح أخطاء USB؟» على التلفاز اختر «السماح دائمًا من هذا الكمبيوتر» ثم اضغط سماح.",
+  "TV bulunamazsa TV’de Ayarlar → Ağ ve İnternet → bağlı olduğun Wi-Fi ağında yazan IP adresini gir.":
+      "إن لم يُعثر على التلفاز فأدخل عنوان IP الظاهر على التلفاز في الإعدادات ← الشبكة والإنترنت ← شبكة Wi-Fi المتصل بها.",
+  "Ağ taranıyor…":
+      "جارٍ فحص الشبكة…",
+  "TV bulunamadı. USB hata ayıklamanın açık olduğundan emin olup tekrar dene ya da TV’nin IP adresini aşağıya elle yaz.":
+      "لم يُعثر على تلفاز. تأكد من تشغيل تصحيح أخطاء USB وحاول مرة أخرى، أو اكتب عنوان IP للتلفاز في الأسفل.",
+  "Bulunan cihazlar, seçmek için dokun:":
+      "الأجهزة التي عُثر عليها، اضغط للاختيار:",
 };

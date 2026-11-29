@@ -1,6 +1,6 @@
 {
   "preparedOn": "2026-11-29",
-  "filesChecked": 13249,
+  "filesChecked": 13258,
   "integrityAndPatternScanPassed": true,
   "publicationStatus": "prepared-not-published",
   "releaseReady": false,
@@ -9,7 +9,7 @@
     "test/fixtures/tv_tls/b-key.pem"
   ],
   "problems": [],
-  "developmentSourceHashesRechecked": 5233,
+  "developmentSourceHashesRechecked": 5242,
   "productionAppModified": false,
   "binarySourcePairingVerified": false,
   "publicRepositoryPublished": false

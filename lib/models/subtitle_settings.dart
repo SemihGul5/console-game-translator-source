@@ -1,10 +1,18 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 
-/// Whether the "colour speaker names" setting is shown. Off until the TV app
-/// that paints the colours is released. Hidden, it keeps its saved value: a
-/// phone where it was turned on still colours names.
-const speakerColorsAvailable = false;
+/// Whether the "colour speaker names" setting is shown: in every build. Its
+/// card says which TV app version draws the colours and links to the website.
+const speakerColorsAvailable = true;
+
+/// The first TV app version that draws speaker colours: its settings card
+/// asks for a TV app update while the paired TV's app is older. [name] is
+/// shown, [code] (the build number) is compared.
+const speakerColorsMinTvVersion = (name: '1.0.6', code: 8);
+
+/// The first TV app version that draws covers over the English, which the
+/// GTA 6 phone's translation is made of.
+const gtaPhoneMinTvVersion = (name: '1.0.5', code: 7);
 
 /// Whether the "Türkçe seslendirme" (Turkish dubbing) setting is shown and
 /// used. First stage: only debug builds have it, so it can be tried before it
@@ -86,10 +94,13 @@ class NormalizedRect {
 }
 
 /// Where OCR area 1 starts: centred at the bottom (the subtitle strip).
+/// x 0.21-0.79 holds the widest GTA 6 subtitle lines measured (0.221-0.776)
+/// and stops where the second area (the bottom-right corner) begins, so the
+/// two do not overlap.
 const defaultOcrRegion = NormalizedRect(
-  left: 0.20,
+  left: 0.21,
   top: 0.78,
-  width: 0.60,
+  width: 0.58,
   height: 0.22,
 );
 
@@ -97,7 +108,9 @@ const defaultOcrRegion = NormalizedRect(
 /// (a phone), the third in the top-left corner (notices, tips), later ones in
 /// the middle above the subtitles.
 NormalizedRect defaultAddedOcrRegion(int index) => switch (index) {
-  1 => const NormalizedRect(left: 0.743, top: 0.72, width: 0.257, height: 0.28),
+  // From x 0.79, where OCR area 1 ends: GTA 6's notification card starts at
+  // about 0.79 (its text at 0.80).
+  1 => const NormalizedRect(left: 0.79, top: 0.72, width: 0.21, height: 0.28),
   2 => const NormalizedRect(left: 0.0, top: 0.0, width: 0.328, height: 0.20),
   _ => const NormalizedRect(left: 0.28, top: 0.72, width: 0.44, height: 0.12),
 };
@@ -133,6 +146,8 @@ class SubtitleSettings {
     this.speakerFixedColor = 0,
     this.turkishVoice = false,
     this.turkishVoiceUnknownFemale = false,
+    this.gtaPhone = true,
+    this.gtaPhoneBeside = false,
   });
 
   final NormalizedRect ocrRegion;
@@ -231,6 +246,15 @@ class SubtitleSettings {
   final bool turkishVoiceUnknownFemale;
 
   bool get turkishVoiceActive => turkishVoiceAvailable && turkishVoice;
+
+  /// "GTA 6 telefonunu çevir": the in-game phone's messages are translated
+  /// bubble by bubble. On by default, but it only works while GTA 6 is the
+  /// game selected in the game library (the phone app decides that).
+  final bool gtaPhone;
+
+  /// With [gtaPhone] on: the translated chat stands beside the phone
+  /// ("Telefonun yanında") instead of over its bubbles (the default).
+  final bool gtaPhoneBeside;
 
   SubtitleAppearance get appearance => SubtitleAppearance(
     backgroundColor: backgroundColor,
@@ -378,6 +402,8 @@ class SubtitleSettings {
     int? speakerFixedColor,
     bool? turkishVoice,
     bool? turkishVoiceUnknownFemale,
+    bool? gtaPhone,
+    bool? gtaPhoneBeside,
   }) => SubtitleSettings(
     ocrRegion: ocrRegion ?? this.ocrRegion,
     ocrRegions: ocrRegions ?? this.ocrRegions,
@@ -412,6 +438,8 @@ class SubtitleSettings {
     turkishVoice: turkishVoice ?? this.turkishVoice,
     turkishVoiceUnknownFemale:
         turkishVoiceUnknownFemale ?? this.turkishVoiceUnknownFemale,
+    gtaPhone: gtaPhone ?? this.gtaPhone,
+    gtaPhoneBeside: gtaPhoneBeside ?? this.gtaPhoneBeside,
   );
 
   factory SubtitleSettings.fromMap(Object? value) {
@@ -525,6 +553,8 @@ class SubtitleSettings {
           : 0,
       turkishVoice: value['turkishVoice'] == true,
       turkishVoiceUnknownFemale: value['turkishVoiceUnknownFemale'] == true,
+      gtaPhone: value['gtaPhone'] is bool ? value['gtaPhone'] as bool : true,
+      gtaPhoneBeside: value['gtaPhoneBeside'] == true,
     );
   }
 
@@ -563,6 +593,8 @@ class SubtitleSettings {
     // Release builds never turn it on, even with an old debug value saved.
     'turkishVoice': turkishVoiceActive,
     'turkishVoiceUnknownFemale': turkishVoiceUnknownFemale,
+    'gtaPhone': gtaPhone,
+    'gtaPhoneBeside': gtaPhoneBeside,
   };
 }
 

@@ -1579,4 +1579,132 @@ const hungarianMessages = <String, String>{
       "Meghallgatás",
   "Deneme sürümü: karakterler adlarına göre erkek ya da kadın sesiyle okunur; ses TV'ye gitmez.":
       "Próbaverzió: a szereplőket a nevük alapján férfi vagy női hang olvassa fel; a hang nem megy a tévére.",
+  "GTA 6 telefonunu çevir":
+      "GTA 6 telefon fordítása",
+  "Açık: oyundaki telefonun mesajları balon balon çevrilir. Yalnız oyun kütüphanesinde GTA 6 seçiliyken çalışır.":
+      "Be: a játékbeli telefon üzenetei buborékonként fordítódnak. Csak akkor működik, ha a játékkönyvtárban a GTA 6 van kiválasztva.",
+  "Kapalı: oyundaki telefon okunmaz.":
+      "Ki: a játékbeli telefon nincs beolvasva.",
+  "Telefon çevirisi nerede gösterilsin?":
+      "Hol jelenjen meg a telefon fordítása?",
+  "Telefonun üzerinde":
+      "A telefonon",
+  "Telefonun yanında":
+      "A telefon mellett",
+  "Telefonun yanında: sohbet telefonun solunda ayrı balonlarla gösterilir; karşı taraf solda, sen sağdasın. Telefondaki İngilizce yazılar görünür kalır.":
+      "A telefon mellett: a beszélgetés külön buborékokban jelenik meg a telefontól balra; a másik fél balra, te jobbra. A telefonon az angol szöveg látható marad.",
+  "Telefonun üzerinde: her mesajın çevirisi kendi balonunun üstüne, balonun renginde yazılır.":
+      "A telefonon: minden üzenet fordítása a saját buborékára kerül, a buborék színében.",
+  "Çalışması için TV uygulaması en az {0} sürümü olmalı.":
+      "A működéshez legalább {0} verziójú TV-alkalmazás kell.",
+  "Siteden indir / güncelle":
+      "Letöltés / frissítés a webhelyről",
+  "TV adresini kontrol et.":
+      "Ellenőrizd a tévé címét.",
+  "TV’de izin bekleniyor: “USB hata ayıklamaya izin verilsin mi?” penceresinde “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "Várakozás a tévére: az „Engedélyezed az USB-hibakeresést?” ablakban jelöld be a „Mindig engedélyezés erről a számítógépről” lehetőséget, és nyomd meg az Engedélyezés gombot.",
+  "Yeni TV uygulaması indiriliyor…":
+      "Az új tévéalkalmazás letöltése…",
+  "TV’ye gönderiliyor…":
+      "Küldés a tévére…",
+  "TV’ye kuruluyor…":
+      "Telepítés a tévére…",
+  "TV uygulaması açılıyor…":
+      "A tévéalkalmazás megnyitása…",
+  "TV uygulaması güncellendi. Telefon birkaç saniye içinde TV’ye yeniden bağlanır.":
+      "A tévéalkalmazás frissült. A telefon néhány másodpercen belül újra csatlakozik a tévéhez.",
+  "TV’ye ulaşılamadı. TV’de Geliştirici seçenekleri → USB hata ayıklama açık mı, TV adresi doğru mu ve telefonla TV aynı ağda mı kontrol et.":
+      "A tévé nem érhető el. Ellenőrizd, hogy a Fejlesztői beállítások → USB-hibakeresés be van-e kapcsolva, a tévé címe helyes-e, és a telefon és a tévé ugyanazon a hálózaton van-e.",
+  "TV izin vermedi. Tekrar dene ve TV’de çıkan pencerede İzin ver’e bas.":
+      "A tévé nem engedélyezte. Próbáld újra, és nyomd meg az Engedélyezés gombot a tévén megjelenő ablakban.",
+  "TV’deki izin penceresine yanıt verilmedi. Tekrar dene; pencere çıkınca İzin ver’e bas.":
+      "Nem érkezett válasz a tévé engedélyablakára. Próbáld újra, és nyomd meg az Engedélyezés gombot, amikor megjelenik az ablak.",
+  "Bu TV yalnız kablosuz hata ayıklama eşleştirmesiyle bağlanıyor; bu yöntem henüz desteklenmiyor. TV uygulamasını siteden indirip kurabilirsin.":
+      "Ez a tévé csak vezeték nélküli hibakeresési párosítással csatlakozik, ami még nem támogatott. A tévéalkalmazást letöltheted és telepítheted a webhelyről.",
+  "Yeni TV uygulaması indirilemedi. İnternet bağlantını kontrol edip tekrar dene.":
+      "Az új tévéalkalmazás nem tölthető le. Ellenőrizd az internetkapcsolatot, és próbáld újra.",
+  "İndirilen dosya doğrulanamadı. Tekrar dene.":
+      "A letöltött fájl nem ellenőrizhető. Próbáld újra.",
+  "Dosya TV’ye gönderilemedi. TV’de yeterli boş yer olduğundan emin olup tekrar dene.":
+      "A fájl nem küldhető a tévére. Győződj meg róla, hogy van elég szabad hely a tévén, és próbáld újra.",
+  "TV’deki uygulama başka bir imzayla kurulmuş (eski bir site sürümü olabilir). TV’den Oyun Çevirmeni TV’yi bir kez kaldırıp tekrar dene.":
+      "A tévén lévő alkalmazás más aláírással lett telepítve (talán egy régi webhelyes változat). Távolítsd el egyszer a Console Game Translator TV-t a tévéről, és próbáld újra.",
+  "TV’de bu sürümden daha yeni bir TV uygulaması kurulu.":
+      "A tévén ennél újabb tévéalkalmazás van telepítve.",
+  "TV’de yeterli boş yer yok.":
+      "Nincs elég szabad hely a tévén.",
+  "TV uygulaması kurulamadı ({0}).":
+      "A tévéalkalmazás nem telepíthető ({0}).",
+  "Bu TV’nin işlemcisine uygun TV uygulaması yok ({0}).":
+      "Nincs a tévé processzorához illő tévéalkalmazás ({0}).",
+  "Güncelleme iptal edildi.":
+      "A frissítés megszakítva.",
+  "TV ile bağlantı koptu. Tekrar dene.":
+      "Megszakadt a kapcsolat a tévével. Próbáld újra.",
+  "TV uygulamasını güncelle":
+      "Tévéalkalmazás frissítése",
+  "Yeni sürüm: {0}. TV’deki sürüm 1.0.7 veya daha eski.":
+      "Új verzió: {0}. A tévén 1.0.7 vagy régebbi van.",
+  "Yeni sürüm: {0}. TV’deki sürüm: {1}.":
+      "Új verzió: {0}. A tévén lévő verzió: {1}.",
+  "TV’de bir kez yapılacaklar":
+      "Egyszeri teendők a tévén",
+  "TV’de Ayarlar → Sistem → Hakkında’ya gir (bazı TV’lerde Ayarlar → Cihaz Tercihleri → Hakkında).":
+      "A tévén nyisd meg a Beállítások → Rendszer → Névjegy menüt (egyes tévéken Beállítások → Eszközbeállítások → Névjegy).",
+  "“Android TV OS derlemesi” (ya da “Derleme”) satırına art arda 7 kez bas. “Artık geliştiricisiniz” yazısı çıkar.":
+      "Nyomd meg egymás után 7-szer az „Android TV OS build” (vagy „Build”) sort. Megjelenik a „Mostantól fejlesztő vagy” üzenet.",
+  "Geri dön, Sistem (ya da Cihaz Tercihleri) → Geliştirici seçenekleri’ni aç ve “USB hata ayıklama”yı aç. Listede “Ağ üzerinden hata ayıklama” varsa onu da aç.":
+      "Lépj vissza, nyisd meg a Rendszer (vagy Eszközbeállítások) → Fejlesztői beállítások menüt, és kapcsold be az „USB-hibakeresés” lehetőséget. Ha van „Hálózati hibakeresés”, azt is kapcsold be.",
+  "Aşağıdaki Güncelle’ye bas. TV’de “USB hata ayıklamaya izin verilsin mi?” penceresi çıkınca “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "Nyomd meg lent a Frissítés gombot. Amikor a tévén megjelenik az „Engedélyezed az USB-hibakeresést?” ablak, jelöld be a „Mindig engedélyezés erről a számítógépről” lehetőséget, és nyomd meg az Engedélyezés gombot.",
+  "Ayarların, eşleştirmen ve dil seçimin korunur. USB hata ayıklamayı açık bırakırsan sonraki güncellemeler tek dokunuşla olur.":
+      "A beállításaid, a párosítás és a nyelvválasztás megmarad. Ha bekapcsolva hagyod az USB-hibakeresést, a következő frissítések egy koppintással mennek.",
+  "TV adresi":
+      "Tévé címe",
+  "Eşleşmiş TV’nin adresi otomatik yazılır. Gerekirse TV’de Ayarlar → Ağ’daki IP adresini gir.":
+      "A párosított tévé címe automatikusan kitöltődik. Ha kell, add meg a tévén a Beállítások → Hálózat menüben látható IP-címet.",
+  "Güncelle":
+      "Frissítés",
+  "Olmazsa: siteden indirip kendin kur":
+      "Ha nem sikerül: töltsd le a webhelyről, és telepítsd magad",
+  "TV uygulaması güncellendi":
+      "A tévéalkalmazás frissült",
+  "TV uygulamasının yeni sürümü ({0}) çıktı. Yeni özelliklerin TV’de çalışması için güncelle. Telefondan güncelleyebilirsin; ayarların ve eşleştirmen korunur.":
+      "Megjelent a tévéalkalmazás új verziója ({0}). Frissítsd, hogy az új funkciók működjenek a tévén. A telefonról is frissítheted; a beállításaid és a párosítás megmarad.",
+  "Sonra":
+      "Később",
+  "TV uygulamasının yeni sürümü var ({0}).":
+      "Elérhető a tévéalkalmazás új verziója ({0}).",
+  "TV uygulaması kuruldu ve TV’de açıldı. Şimdi TV’deki eşleştirme kodunu gir.":
+      "A tévéalkalmazás települt és megnyílt a tévén. Most add meg a tévén látható párosítási kódot.",
+  "Kur":
+      "Telepítés",
+  "TV’nin IP adresini öğren: TV’de Ayarlar → Ağ ve İnternet → bağlı olduğun Wi-Fi ağına gir, IP adresi orada yazar.":
+      "Keresd meg a tévé IP-címét: a tévén nyisd meg a Beállítások → Hálózat és internet menüt, majd azt a Wi-Fi-hálózatot, amelyhez csatlakozik; ott látható az IP-cím.",
+  "Aşağıya TV’nin IP adresini yazıp Kur’a bas. TV’de “USB hata ayıklamaya izin verilsin mi?” penceresi çıkınca “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "Írd be lent a tévé IP-címét, és nyomd meg a Telepítés gombot. Amikor a tévén megjelenik az „Engedélyezed az USB-hibakeresést?” ablak, jelöld be a „Mindig engedélyezés erről a számítógépről” lehetőséget, és nyomd meg az Engedélyezés gombot.",
+  "TV uygulamasını uzaktan kur":
+      "Tévéalkalmazás távoli telepítése",
+  "Kurulumdan sonra TV uygulaması açılır ve eşleştirme kodunu gösterir. USB hata ayıklamayı açık bırakırsan güncellemeler de telefondan tek dokunuşla olur.":
+      "Telepítés után a tévéalkalmazás megnyílik, és megjeleníti a párosítási kódot. Ha bekapcsolva hagyod az USB-hibakeresést, a frissítések is egy koppintással mennek a telefonról.",
+  "TV’de Ayarlar → Ağ ve İnternet’te yazan IP adresini gir. Telefon ile TV aynı Wi-Fi ağında olmalı.":
+      "Add meg a tévén a Beállítások → Hálózat és internet menüben látható IP-címet. A telefonnak és a tévének ugyanazon a Wi-Fi-hálózaton kell lennie.",
+  "Önce TV uygulamasını kur":
+      "Előbb telepítsd a tévéalkalmazást",
+  "**Oyun Çevirmeni TV**’yi telefondan uzaktan kurabilirsin. TV’de bir kez **USB hata ayıklama**yı açman yeterli, gerisini telefon yapar.":
+      "A **Console Game Translator TV**-t távolról, a telefonodról is telepítheted. Elég egyszer bekapcsolni a tévén az **USB-hibakeresést**, a többit a telefon intézi.",
+  "Uzaktan kur":
+      "Távoli telepítés",
+  "TV ile telefon aynı Wi-Fi ağında olsun.":
+      "A tévé és a telefon ugyanazon a Wi-Fi-hálózaton legyen.",
+  "Aşağıda TV’yi ağda bul’a bas ve TV’ni seç (bulunamazsa IP adresini elle yaz), sonra Kur’a bas. TV’de “USB hata ayıklamaya izin verilsin mi?” penceresi çıkınca “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "Nyomd meg lent a Tévé keresése a hálózaton gombot, és válaszd ki a tévédet (ha nincs meg, írd be kézzel az IP-címét), majd nyomd meg a Telepítés gombot. Amikor a tévén megjelenik az „Engedélyezed az USB-hibakeresést?” ablak, jelöld be a „Mindig engedélyezés erről a számítógépről” lehetőséget, és nyomd meg az Engedélyezés gombot.",
+  "TV bulunamazsa TV’de Ayarlar → Ağ ve İnternet → bağlı olduğun Wi-Fi ağında yazan IP adresini gir.":
+      "Ha a tévé nem található, add meg a tévén a Beállítások → Hálózat és internet → csatlakoztatott Wi-Fi-hálózat alatt látható IP-címet.",
+  "Ağ taranıyor…":
+      "Hálózat keresése…",
+  "TV bulunamadı. USB hata ayıklamanın açık olduğundan emin olup tekrar dene ya da TV’nin IP adresini aşağıya elle yaz.":
+      "Nem található tévé. Ellenőrizd, hogy be van-e kapcsolva az USB-hibakeresés, és próbáld újra, vagy írd be lent a tévé IP-címét.",
+  "Bulunan cihazlar, seçmek için dokun:":
+      "Talált eszközök, koppints a kiválasztáshoz:",
 };

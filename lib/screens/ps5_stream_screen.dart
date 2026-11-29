@@ -1,6 +1,8 @@
 import '../l10n/app_localizations.dart';
 import 'dart:async';
 import '../services/access_service.dart';
+import '../services/tv_app_update.dart';
+import 'tv_app_update_screen.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -8,6 +10,7 @@ import 'package:flutter/services.dart';
 
 import '../models/subtitle_cover.dart';
 import '../models/subtitle_settings.dart';
+import '../services/subtitle_presentation.dart';
 import '../services/subtitle_settings_store.dart';
 import '../services/tv_output_service.dart';
 import '../widgets/normalized_rect_editor.dart';
@@ -82,6 +85,29 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
   double _coverFontScale = 1;
   double? _coverFontBase;
   bool get _coverModeActive => _subtitleSettings.coversAnyEnglish;
+
+  /// The game selected in the game library: "GTA 6 telefonunu çevir" is
+  /// offered (and works) only while it is GTA 6.
+  String? _selectedGameId;
+  bool get _gtaPhoneGame {
+    final id = _selectedGameId?.trim().toLowerCase();
+    if (id == null) return false;
+    return id == 'gta6' ||
+        id.startsWith('gta6-') ||
+        id.startsWith('gta6.') ||
+        id.startsWith('gta6_');
+  }
+
+  Future<void> _refreshSelectedGame() async {
+    try {
+      final id = await _ps5Channel.invokeMethod<String>('getSelectedGameId');
+      if (mounted && id != _selectedGameId) {
+        setState(() => _selectedGameId = id);
+      }
+    } on PlatformException {
+      // Without the answer the GTA 6 phone setting simply stays hidden.
+    }
+  }
   bool _coversArea(int index) => _subtitleSettings.coversEnglishFor(index);
   bool get _subtitleBoxLocked =>
       _editingSubtitleBounds && _coversArea(_selectedSubtitleIndex);
@@ -137,6 +163,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       onError: (Object error) => setState(() => _error = error.toString()),
     );
     unawaited(_refreshSessionState());
+    unawaited(_refreshSelectedGame());
     const SubtitleSettingsStore().load().then((settings) async {
       if (!mounted) return;
       setState(() {
@@ -490,6 +517,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     if (isOpening && _subtitleSettings.turkishVoiceActive) {
       unawaited(_checkTurkishVoice());
     }
+    if (isOpening) unawaited(_refreshSelectedGame());
     if (!isOpening) unawaited(_persistSubtitleSettings());
     setState(() {
       _subtitleSettingsVisible = !_subtitleSettingsVisible;
@@ -1239,9 +1267,10 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
                       child: _buildSubtitlePreview(index, size),
                     ),
                   ),
-            if (_coverModeActive && _remotePlayConnected)
+            if ((_coverModeActive || _gtaPhoneGame) && _remotePlayConnected)
               for (final cover in _subtitleCovers)
-                if (_coversArea(cover.area)) _buildSubtitleCover(cover, size),
+                if (_coversArea(cover.area) || isGtaPhoneArea(cover.area))
+                  _buildSubtitleCover(cover, size),
             if (_subtitleSettingsVisible &&
                 _subtitleBoxLocked &&
                 ((_coversByArea[_selectedSubtitleIndex]?.isEmpty ?? true) ||
@@ -1339,16 +1368,30 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
   /// margin around the English text and grows with the translation, but stays
   /// centred on the original line.
   Widget _buildSubtitleCover(SubtitleCover cover, Size size) {
-    final settings = _subtitleSettings
-        .settingsForSubtitle(cover.area)
-        .copyWith(centered: true);
+    final settings =
+        (isGtaPhoneArea(cover.area)
+                ? _gtaPhoneCoverSettings(cover.area)
+                : _subtitleSettings.settingsForSubtitle(cover.area))
+            .copyWith(centered: true);
     final tvHeightDp = _tvSubtitleClient.tvDisplayHeightDp;
     final previewScale = tvHeightDp == null || tvHeightDp <= 0
         ? 1.0
         : size.height / tvHeightDp;
     final box = _pixelsFor(cover.rect, size);
     if (cover.fit) {
-      return _buildLabelCover(cover, box, settings, previewScale);
+      return _buildLabelCover(
+        cover,
+        box,
+        settings,
+        previewScale,
+        // GTA 6 phone bubbles: round corners like the game's, as on the TV.
+        radius: isGtaPhoneArea(cover.area)
+            ? math.min(
+                cover.lineHeight * size.height * gtaPhoneCornerLines,
+                math.min(box.width, box.height) / 2,
+              )
+            : 3,
+      );
     }
     final margin = math.max(3.0, cover.lineHeight * size.height * 0.35);
     final minWidth = math.min(size.width, box.width + margin * 2);
@@ -1425,8 +1468,9 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     SubtitleCover cover,
     Rect box,
     SubtitleSettings settings,
-    double previewScale,
-  ) {
+    double previewScale, {
+    double radius = 3,
+  }) {
     final maxFont = settings.fontSize * previewScale;
     final background = Color(settings.effectiveBackgroundColor);
     // Several English lines (a phone message): the translation wraps inside the
@@ -1442,7 +1486,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             decoration: BoxDecoration(
               // Always fully opaque: the English text must not show through.
               color: background.withValues(alpha: 1),
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(radius),
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -1504,7 +1548,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
           decoration: BoxDecoration(
             // Always fully opaque: the English text must not show through.
             color: background.withValues(alpha: 1),
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(radius),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -2531,6 +2575,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             ],
           ),
         ),
+        if (_gtaPhoneGame) _buildGtaPhoneSettings(),
         if (speakerColorsAvailable) _buildSpeakerColorSettings(),
         if (turkishVoiceAvailable) _buildTurkishVoiceSettings(),
       ],
@@ -2565,6 +2610,148 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
           ),
         );
 
+  /// The look of a GTA 6 phone bubble's cover: the game's bubble colours, a
+  /// plain font. Matches the styles sent to the TV (subtitle_presentation).
+  SubtitleSettings _gtaPhoneCoverSettings(int area) =>
+      _subtitleSettings.settingsForSubtitle(0).copyWith(
+        backgroundColor: area == gtaPhoneOutgoingArea
+            ? gtaPhoneOutgoingBackground
+            : gtaPhoneIncomingBackground,
+        backgroundOpacity: 1,
+        textColor: gtaPhoneBubbleText,
+        useGameFont: false,
+        bold: false,
+        fontSize: 40,
+      );
+
+  /// "GTA 6 telefonunu çevir": shown while GTA 6 is the selected game. On by
+  /// default; the translation goes over each bubble or beside the phone.
+  Widget _buildGtaPhoneSettings() {
+    final enabled = _subtitleSettings.gtaPhone;
+    final beside = _subtitleSettings.gtaPhoneBeside;
+    return _settingsCard(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SwitchListTile.adaptive(
+            key: const ValueKey('gta-phone'),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+            activeThumbColor: const Color(0xFF36D6BE),
+            activeTrackColor: const Color(0xFF36D6BE).withValues(alpha: 0.45),
+            title: Text(context.tr("GTA 6 telefonunu çevir")),
+            subtitle: Text(
+              enabled
+                  ? context.tr(
+                      "Açık: oyundaki telefonun mesajları balon balon çevrilir. Yalnız oyun kütüphanesinde GTA 6 seçiliyken çalışır.",
+                    )
+                  : context.tr("Kapalı: oyundaki telefon okunmaz."),
+              style: const TextStyle(color: Color(0xFF929DB4), fontSize: 12),
+            ),
+            value: enabled,
+            onChanged: (value) => _updateSubtitleSettings(
+              _subtitleSettings.copyWith(gtaPhone: value),
+            ),
+          ),
+          _tvVersionNote(gtaPhoneMinTvVersion),
+          if (enabled) ...[
+            const SizedBox(height: 4),
+            Text(context.tr("Telefon çevirisi nerede gösterilsin?")),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                _formatChoice(
+                  label: context.tr("Telefonun üzerinde"),
+                  icon: Icons.smartphone,
+                  selected: !beside,
+                  onTap: () => _updateSubtitleSettings(
+                    _subtitleSettings.copyWith(gtaPhoneBeside: false),
+                  ),
+                ),
+                _formatChoice(
+                  label: context.tr("Telefonun yanında"),
+                  icon: Icons.chat_bubble_outline,
+                  selected: beside,
+                  onTap: () => _updateSubtitleSettings(
+                    _subtitleSettings.copyWith(gtaPhoneBeside: true),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              beside
+                  ? context.tr(
+                      "Telefonun yanında: sohbet telefonun solunda ayrı balonlarla gösterilir; karşı taraf solda, sen sağdasın. Telefondaki İngilizce yazılar görünür kalır.",
+                    )
+                  : context.tr(
+                      "Telefonun üzerinde: her mesajın çevirisi kendi balonunun üstüne, balonun renginde yazılır.",
+                    ),
+              style: const TextStyle(color: Color(0xFF929DB4), fontSize: 12),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// A setting the TV draws only from a given TV app version on: while the
+  /// paired Android TV's app is older, says so and opens the phone's TV app
+  /// update screen. A TV app before 1.0.8 does not say its version, so it
+  /// gets the note too; with no Android TV paired there is nothing to say.
+  Widget _tvVersionNote(({String name, int code}) minVersion) =>
+      ListenableBuilder(
+        listenable: TvAppUpdates.instance,
+        builder: (context, _) {
+          final tv = TvOutputService.instance;
+          final code = tv.androidTvAppVersionCode;
+          if (tv.kind != TvOutputKind.android ||
+              !tv.isConnected ||
+              (code != null && code >= minVersion.code)) {
+            return const SizedBox.shrink();
+          }
+          return _tvVersionNoteRow(minVersion.name);
+        },
+      );
+
+  Widget _tvVersionNoteRow(String minVersion) => Padding(
+    padding: const EdgeInsets.fromLTRB(4, 2, 4, 4),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        const Icon(Icons.tv_rounded, size: 16, color: Color(0xFFFFC46B)),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            context.tr(
+              "Çalışması için TV uygulaması en az {0} sürümü olmalı.",
+              [minVersion],
+            ),
+            style: const TextStyle(color: Color(0xFFFFC46B), fontSize: 12),
+          ),
+        ),
+        TextButton.icon(
+          key: ValueKey('tv-version-$minVersion'),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const TvAppUpdateScreen()),
+          ),
+          icon: const Icon(Icons.system_update_tv_rounded, size: 16),
+          label: Text(context.tr("Güncelle")),
+          style: TextButton.styleFrom(
+            foregroundColor: const Color(0xFF36D6BE),
+            visualDensity: VisualDensity.compact,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            textStyle: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
   /// Speaker names in their game colour: off by default, a choice per user.
   Widget _buildSpeakerColorSettings() {
     final enabled = _subtitleSettings.speakerColors;
@@ -2594,6 +2781,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
               _subtitleSettings.copyWith(speakerColors: value),
             ),
           ),
+          _tvVersionNote(speakerColorsMinTvVersion),
           if (enabled) ...[
             const SizedBox(height: 4),
             Text(context.tr("Oyunda renksiz yazılan adlar için sabit renk")),

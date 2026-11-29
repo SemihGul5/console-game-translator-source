@@ -126,7 +126,19 @@ internal class SubtitleOcrController(
     private val compareResults = LinkedHashMap<String, MutableMap<String, String>>(64, 0.75f, true)
     private val compareInFlight = mutableSetOf<Pair<String, String>>()
 
-    @Volatile private var regions = listOf(floatArrayOf(0.20f, 0.78f, 0.60f, 0.22f))
+    @Volatile private var regions = listOf(floatArrayOf(0.21f, 0.78f, 0.58f, 0.22f))
+    // "GTA 6 telefonunu çevir": an OCR area of its own after the user's areas
+    // while GTA 6 is selected and the setting is on (-1: none). See GtaPhone.
+    @Volatile private var gtaPhoneWanted = false
+    @Volatile private var gtaPhoneBeside = false
+    @Volatile private var phoneIndex = -1
+    /** Bubble boxes (frame) of the last phone read, with whether each is the player's (blue). */
+    @Volatile private var phoneSurfaces: List<Pair<CoverBox, Boolean>> = emptyList()
+    /** Last colour seen per phone cover id, so a frame without a measurement keeps it. */
+    private val phoneKinds = ConcurrentHashMap<Int, Boolean>()
+    /** The phone's text area in the frame and when it was last seen. */
+    @Volatile private var phoneScreen: CoverBox? = null
+    @Volatile private var phoneScreenAt = 0L
     /** Frame heights of certain subtitles this session; short lines there are not signs. */
     private val subtitleBand = SubtitleBand()
     /** "Over the English" covers per OCR area (only the first area offers the mode). */
@@ -206,6 +218,22 @@ internal class SubtitleOcrController(
         recoveryRevision.incrementAndGet()
         visualOcrCaches.clear()
         ocrRecovery.reset()
+    }
+
+    /**
+     * "GTA 6 telefonunu çevir": [active] when the setting is on and GTA 6 is the
+     * selected game; [beside] draws the chat beside the phone instead of over
+     * it. The phone's area itself is added or removed by the next [configure].
+     */
+    fun setGtaPhone(active: Boolean, beside: Boolean) {
+        gtaPhoneWanted = active
+        if (gtaPhoneBeside == beside) return
+        gtaPhoneBeside = beside
+        if (closed) return
+        recognitionExecutor.execute {
+            val index = phoneIndex
+            if (index >= 0) coverTrackers[index]?.current()?.let { emitCovers(index, it) }
+        }
     }
 
     /** Called only by the cache worker after translation has stopped. */
@@ -291,8 +319,14 @@ internal class SubtitleOcrController(
         deepLConfigSource = sourceLanguage
         deepLConfigTarget = targetLanguage
         val previousRegions = regions
-        regions = normalizedRegions.filter { it.size >= 4 }.take(12).map { it.copyOfRange(0, 4) }
-            .ifEmpty { listOf(floatArrayOf(0.20f, 0.78f, 0.60f, 0.22f)) }
+        val userRegions = normalizedRegions.filter { it.size >= 4 }.take(12).map { it.copyOfRange(0, 4) }
+            .ifEmpty { listOf(floatArrayOf(0.21f, 0.78f, 0.58f, 0.22f)) }
+        // The GTA 6 phone's own area comes after the user's areas.
+        val previousPhone = phoneIndex
+        val nextPhone = if (gtaPhoneWanted && userRegions.size <= GtaPhone.MAX_USER_REGIONS) userRegions.size else -1
+        if (previousPhone >= 0 && previousPhone != nextPhone) dropPhoneCovers(previousPhone)
+        regions = if (nextPhone >= 0) userRegions + listOf(GtaPhone.REGION) else userRegions
+        phoneIndex = nextPhone
         // Remembered subtitle heights belong to the old OCR areas.
         val regionsChanged = previousRegions.size != regions.size ||
             previousRegions.zip(regions).any { (old, new) -> !old.contentEquals(new) }
@@ -320,6 +354,7 @@ internal class SubtitleOcrController(
             imageDialogueFilters.getOrNull(index) ?: imageDialogueFilters.firstOrNull() ?: false
         }
         regionSettings = List(regions.size) { index ->
+            if (index == nextPhone) return@List GtaPhone.SETTINGS
             independentRegionSettings.getOrNull(index) ?: OcrRegionSettings(
                 sampleRateHz = rateHz.coerceIn(0.25, 20.0),
                 preprocessingMode = preprocessingModes[index],
@@ -982,6 +1017,7 @@ internal class SubtitleOcrController(
             // Only a wide, centred area holds subtitles; a phone or mission area
             // keeps its short UI lines (plates and tilted text are dropped everywhere).
             val subtitleRegion = region?.let(::isSubtitleShapedRegion) ?: true
+            val phoneArea = regionIndex == phoneIndex && regionIndex >= 0
             val sceneBlocks = result.textBlocks.map { block ->
                 val sceneLines = block.lines.map { it.toSceneTextLine(bitmap.width, bitmap.height) }
                 Triple(block, sceneLines, region?.let { scenePlacement(sceneLines, it) })
@@ -1009,7 +1045,8 @@ internal class SubtitleOcrController(
                 val moved = motion != null && sceneBox(sceneLines, bitmap.width, bitmap.height)
                     ?.let { box -> motion.moved(ocrStartedAt, now, block.text, box) } == true
                 val reason = shapeReasons[blockIndex] ?: when {
-                    debugOnly || isSceneExempt(sceneLines, placement) -> null
+                    // The phone sways in the hand; its own panel test stands in for these.
+                    debugOnly || phoneArea || isSceneExempt(sceneLines, placement) -> null
                     moved -> "moving"
                     sceneWords?.isSceneEcho(block.text, now) == true -> "scene_text_seen"
                     else -> null
@@ -1021,8 +1058,22 @@ internal class SubtitleOcrController(
             // A HUD area translates text the pack does not know only with some
             // evidence that it is the game's interface, not a sign behind it.
             // OCR 1 is the dialogue area whatever its shape: never delayed here.
-            val textBlocks = if (debugOnly || subtitleRegion || regionIndex == 0 || region == null) sceneKept
-                else hudEvidence(regionIndex, sceneKept, bitmap, region, now)
+            // Text on the GTA 6 phone's screen belongs to the phone's own area:
+            // other areas (the subtitle strip, a phone or notice area of the
+            // user's) leave it out while the phone is up.
+            val shielded = (if (debugOnly || phoneArea || region == null) sceneKept
+                else withoutPhoneText(regionIndex, sceneKept, bitmap.width, bitmap.height, region, now))
+                .let { blocks ->
+                    // The subtitle strip leaves text standing wholly inside one of the
+                    // user's notice areas to that area (ownedByOtherArea).
+                    if (debugOnly || phoneArea || region == null || !(subtitleRegion || regionIndex == 0)) blocks
+                    else withoutOtherAreasText(regionIndex, blocks, bitmap.width, bitmap.height, region)
+                }
+            val textBlocks = when {
+                phoneArea && !debugOnly && region != null -> phoneBlocks(regionIndex, shielded, bitmap, region, now)
+                debugOnly || subtitleRegion || regionIndex == 0 || region == null -> shielded
+                else -> hudEvidence(regionIndex, shielded, bitmap, region, now)
+            }
             // Over-the-English mode: the kept lines, split into one subtitle per
             // speaker; a row of button prompts into one label per button.
             var coverSender: String? = null
@@ -1034,7 +1085,7 @@ internal class SubtitleOcrController(
                 // even when its contact icon made it look like a button label. The
                 // message counts even while it is not translated yet (still settling).
                 val sender = if (subtitleRegion) null
-                    else senderHeader((if (textBlocks === sceneKept) wordLines else wordLinesOf(sceneKept)).map { it.line })
+                    else senderHeader((if (textBlocks === shielded) wordLines else wordLinesOf(shielded)).map { it.line })
                 coverSender = sender?.name
                 // A HUD area (not a subtitle strip) covers each short row on its own.
                 val split = splitCoverPrompts(if (sender == null) wordLines else wordLines.filterNot { it.line == sender.line },
@@ -1202,7 +1253,8 @@ internal class SubtitleOcrController(
             if (!closed && enabled && deepLRevision.get() == frameRevision) {
                 rememberIcons(regionIndex, text, current.icons)
                 if (current.selected.text != text) rememberIcons(regionIndex, current.selected.text, current.icons)
-                onRecognized(regionIndex, text, confidence, selected.memoryMatch)
+                // The phone's area only draws covers: no subtitle line, no dubbing.
+                if (regionIndex != phoneIndex) onRecognized(regionIndex, text, confidence, selected.memoryMatch)
                 // The normal path above runs unchanged; covers only add placement.
                 current.coverUnits?.let { units ->
                     updateCovers(regionIndex, units, current.memory, current.icons, selected.memoryMatch, current.coverSender)
@@ -1290,7 +1342,8 @@ internal class SubtitleOcrController(
             val dialogueFilter = settings.getOrNull(index)?.dialogueFilter ?: false
             val preprocessStartedAt = SystemClock.elapsedRealtime()
             val bitmap = preprocessCrop(crop, preprocessingMode)
-            val recoveryRaw = crop.takeIf { index == recoveryRegion && crop.width.toLong() * crop.height <= 1_500_000 }
+            val recoveryRaw = crop.takeIf { index == recoveryRegion && index != phoneIndex &&
+                crop.width.toLong() * crop.height <= 1_500_000 }
             if (bitmap !== crop && recoveryRaw == null) crop.recycle()
             val preprocessMs = SystemClock.elapsedRealtime() - preprocessStartedAt
             recognize(
@@ -2869,6 +2922,10 @@ internal class SubtitleOcrController(
 
     private fun emitCovers(index: Int, items: List<CoverItem>) {
         coverColorVersions[index] = speakerColors.version
+        if (index >= 0 && index == phoneIndex) {
+            emitPhoneCovers(items)
+            return
+        }
         if (diagnosticsEnabled()) Log.i(OCR_LOG_TAG, "SUBTITLE_COVERS area=${index + 1} items=${items.size} " +
             items.joinToString(" | ") { "#${it.id} top=${"%.3f".format(Locale.ROOT, it.box.top)} ${logText(it.text)}" })
         emit(mapOf(
@@ -2893,6 +2950,179 @@ internal class SubtitleOcrController(
                     (if (item.fit || hudCoverArea(index)) mapOf("fit" to true) else emptyMap())
             },
         ))
+    }
+
+    /**
+     * The GTA 6 phone's area keeps only text on the phone's screen: a flat light
+     * panel with dark text ([GtaPhone.isPhoneText]) that also passes the HUD
+     * rules (a light shirt or sign behind the phone is garbled, a sign or
+     * unsettled). Each kept block's bubble colour (the player's blue or the
+     * other side's cream) and the screen's place are remembered for
+     * [emitPhoneCovers] and [withoutPhoneText].
+     */
+    private fun phoneBlocks(
+        regionIndex: Int,
+        blocks: List<com.google.mlkit.vision.text.Text.TextBlock>,
+        bitmap: Bitmap,
+        region: FloatArray,
+        now: Long,
+    ): List<com.google.mlkit.vision.text.Text.TextBlock> {
+        if (bitmap.isRecycled) return emptyList()
+        fun luma(x: Int, y: Int): Int {
+            val pixel = bitmap.getPixel(x, y)
+            return (((pixel shr 16) and 0xff) * 299 + ((pixel shr 8) and 0xff) * 587 + (pixel and 0xff) * 114) / 1000
+        }
+        fun boxesOf(block: com.google.mlkit.vision.text.Text.TextBlock) =
+            block.lines.mapNotNull { line -> line.boundingBox?.let { intArrayOf(it.left, it.top, it.right, it.bottom) } }
+        val logged = hudPanelLogged.getOrPut(regionIndex) { LinkedHashSet() }
+        val onPanel = blocks.filter { block ->
+            val ink = GtaPhone.measure(bitmap.width, bitmap.height, boxesOf(block)) { x, y -> luma(x, y) }
+            val keep = GtaPhone.isPhoneText(ink)
+            val text = block.lines.joinToString(" ") { it.text }
+            if (diagnosticsEnabled() && logged.add("${if (keep) "panel" else "not_phone"}|${canonicalTranslationKey(text)}")) {
+                if (logged.size > 64) logged.remove(logged.first())
+                Log.i(OCR_LOG_TAG, "GTA_PHONE area=${regionIndex + 1} verdict=${if (keep) "panel" else "not_phone"} " +
+                    "ground=${ink?.ground ?: -1} spread=${ink?.spread ?: -1} dark=${ink?.dark ?: 0} text=${logText(text)}")
+            }
+            keep
+        }
+        // The bottom-right notification card ("Burned Man / I sent you the cut…")
+        // is also a light panel with dark text and pokes into this area. It is
+        // read by the user's own notice area; here only the phone held up
+        // counts (see GtaPhone.phoneText).
+        val phoneText = GtaPhone.phoneText(onPanel.map { block ->
+            block.boundingBox?.let { frameBox(it, bitmap.width, bitmap.height, region) }
+        }, region)
+        val onPhone = onPanel.filterIndexed { index, block ->
+            val keep = phoneText[index]
+            if (!keep && diagnosticsEnabled() && logged.add("notice|${canonicalTranslationKey(block.text)}")) {
+                if (logged.size > 64) logged.remove(logged.first())
+                Log.i(OCR_LOG_TAG, "GTA_PHONE area=${regionIndex + 1} verdict=not_on_phone text=${logText(block.text)}")
+            }
+            keep
+        }
+        val kept = if (onPhone.isEmpty()) onPhone else hudEvidence(regionIndex, onPhone, bitmap, region, now)
+        val frames = kept.mapNotNull { block ->
+            val frame = block.boundingBox?.let { frameBox(it, bitmap.width, bitmap.height, region) } ?: return@mapNotNull null
+            val ground = GtaPhone.groundColor(bitmap.width, bitmap.height, boxesOf(block)) { x, y -> bitmap.getPixel(x, y) and 0xffffff }
+            Triple(frame, ground, block)
+        }
+        val measured = frames.filter { it.second != null }
+        val outgoing = GtaPhone.outgoingFlags(measured.map { GtaPhone.blueness(it.second!!) })
+        phoneSurfaces = measured.mapIndexed { index, (frame, _, _) -> frame to outgoing[index] }
+        frames.map { it.first }.reduceOrNull(CoverBox::union)?.let { phoneScreen = it; phoneScreenAt = now }
+        return kept
+    }
+
+    /** See [ownedByOtherArea]: the owners are the user's HUD areas (not OCR 1, not the phone's own area). */
+    private fun withoutOtherAreasText(
+        regionIndex: Int,
+        blocks: List<com.google.mlkit.vision.text.Text.TextBlock>,
+        width: Int,
+        height: Int,
+        region: FloatArray,
+    ): List<com.google.mlkit.vision.text.Text.TextBlock> {
+        val all = regions
+        val phone = phoneIndex
+        fun owner(index: Int) = index != 0 && index != phone && all.getOrNull(index)?.let { !isSubtitleShapedRegion(it) } == true
+        if (all.indices.none { owner(it) }) return blocks
+        return blocks.filter { block ->
+            val box = block.boundingBox ?: return@filter true
+            val owned = ownedByOtherArea(frameBox(box, width, height, region), regionIndex, all, isOwnerArea = { owner(it) })
+            if (owned && diagnosticsEnabled()) Log.i(OCR_LOG_TAG,
+                "SCENE_TEXT_REJECTED area=${regionIndex + 1} reason=other_area text=${logText(block.text)}")
+            !owned
+        }
+    }
+
+    /** Blocks of another area that stand on the GTA 6 phone's screen (seen moments ago) are left out. */
+    private fun withoutPhoneText(
+        regionIndex: Int,
+        blocks: List<com.google.mlkit.vision.text.Text.TextBlock>,
+        width: Int,
+        height: Int,
+        region: FloatArray,
+        now: Long,
+    ): List<com.google.mlkit.vision.text.Text.TextBlock> {
+        val screen = phoneScreen ?: return blocks
+        if (phoneIndex < 0 || now - phoneScreenAt > GtaPhone.SHIELD_MILLIS) return blocks
+        return blocks.filter { block ->
+            val box = block.boundingBox ?: return@filter true
+            val frame = frameBox(box, width, height, region)
+            val inside = frame.centerX in (screen.left - PHONE_SHIELD_MARGIN)..(screen.right + PHONE_SHIELD_MARGIN) &&
+                frame.centerY in (screen.top - PHONE_SHIELD_MARGIN)..(screen.bottom + PHONE_SHIELD_MARGIN)
+            if (inside && diagnosticsEnabled()) Log.i(OCR_LOG_TAG,
+                "SCENE_TEXT_REJECTED area=${regionIndex + 1} reason=gta_phone text=${logText(block.text)}")
+            !inside
+        }
+    }
+
+    /** The phone's area is switched off (setting, game or areas changed): its covers go. */
+    private fun dropPhoneCovers(index: Int) {
+        coverLabelsSeen.remove(index)
+        coverTrackers.remove(index)?.reset()
+        phoneKinds.clear()
+        phoneSurfaces = emptyList()
+        phoneScreen = null
+        emit(mapOf(
+            "type" to "subtitleCovers",
+            "regionIndex" to GtaPhone.AREA_INCOMING,
+            "items" to emptyList<Map<String, Any?>>(),
+        ))
+    }
+
+    /**
+     * The phone's covers: each bubble in its own colour (style area 10 for the
+     * other side, 11 for the player), over its English or, with "Telefonun
+     * yanında", as a chat left of the phone. Receivers keep them under area 10.
+     */
+    private fun emitPhoneCovers(items: List<CoverItem>) {
+        val surfaces = phoneSurfaces
+        val bubbles = items.map { item ->
+            val measured = surfaces.maxByOrNull { overlapShare(it.first, item.box) }
+                ?.takeIf { overlapShare(it.first, item.box) >= 0.5f }
+            val outgoing = measured?.second?.also { phoneKinds[item.id] = it } ?: phoneKinds[item.id] ?: false
+            PhoneBubble(item.id, item.text, item.box, item.lineHeight, outgoing, item.icons)
+        }
+        phoneKinds.keys.retainAll(items.mapTo(HashSet()) { it.id })
+        val placed = if (gtaPhoneBeside && bubbles.isNotEmpty()) {
+            val textLeft = minOf(phoneScreen?.left ?: 1f, bubbles.minOf { it.box.left })
+            // The chat stays above the subtitle line (OCR 1, a strip at the bottom).
+            val subtitleTop = regions.firstOrNull()?.takeIf { isSubtitleShapedRegion(it) }?.get(1)
+            GtaPhoneLayout.beside(bubbles, textLeft - PHONE_BEZEL,
+                subtitleTop?.let { it - 0.01f } ?: GtaPhoneLayout.DEFAULT_MAX_BOTTOM)
+        } else bubbles.map { PlacedBubble(it, it.box) }
+        if (diagnosticsEnabled()) Log.i(OCR_LOG_TAG, "GTA_PHONE_COVERS beside=$gtaPhoneBeside items=${placed.size} " +
+            placed.joinToString(" | ") { "#${it.bubble.id} ${if (it.bubble.outgoing) "out" else "in"} " +
+                "top=${"%.3f".format(Locale.ROOT, it.box.top)} ${logText(it.bubble.text)}" })
+        emit(mapOf(
+            "type" to "subtitleCovers",
+            "regionIndex" to GtaPhone.AREA_INCOMING,
+            "items" to placed.map { placedBubble ->
+                val bubble = placedBubble.bubble
+                val box = placedBubble.box
+                mapOf(
+                    "id" to GtaPhone.AREA_INCOMING * COVER_ID_STRIDE + bubble.id,
+                    "text" to bubble.text,
+                    "left" to box.left.toDouble(),
+                    "top" to box.top.toDouble(),
+                    "width" to box.width.toDouble(),
+                    "height" to box.height.toDouble(),
+                    "lineHeight" to bubble.lineHeight.toDouble(),
+                    "area" to if (bubble.outgoing) GtaPhone.AREA_OUTGOING else GtaPhone.AREA_INCOMING,
+                    "fit" to true,
+                ) + (if (bubble.icons.isEmpty()) emptyMap() else mapOf("icons" to bubble.icons))
+            },
+        ))
+    }
+
+    /** Shared area of [a] and [b] over the smaller of the two. */
+    private fun overlapShare(a: CoverBox, b: CoverBox): Float {
+        val width = minOf(a.right, b.right) - maxOf(a.left, b.left)
+        val height = minOf(a.bottom, b.bottom) - maxOf(a.top, b.top)
+        if (width <= 0f || height <= 0f) return 0f
+        val smaller = minOf(a.width * a.height, b.width * b.height)
+        return if (smaller <= 0f) 0f else width * height / smaller
     }
 
     private fun com.google.mlkit.vision.text.Text.Line.toSceneTextLine(width: Int, height: Int): SceneTextLine {
@@ -3101,6 +3331,10 @@ internal class SubtitleOcrController(
         private const val COVER_LABEL_AREA = 99
         private const val COVER_LABEL_QUEUE = 1000
         private const val COVER_ID_STRIDE = 1_000_000
+        /** Other areas leave out text this close around the GTA 6 phone's text. */
+        private const val PHONE_SHIELD_MARGIN = 0.01f
+        /** From the phone's leftmost text to its left edge (bubble padding and bezel). */
+        private const val PHONE_BEZEL = 0.03f
         private const val COVER_LABEL_KEY_PREFIX = "hud-label:"
         private const val COVER_LABEL_CONTEXT = "A short label from a video game's on-screen HUD, such as a " +
             "controller button prompt or a menu option (for example SELECT, BACK, TALK). Translate it as a short UI command."

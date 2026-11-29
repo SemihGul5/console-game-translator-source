@@ -68,6 +68,16 @@ class TvOutputService {
   bool get usesSecureTransport => kind == TvOutputKind.android
       ? _android.usesSecureTransport
       : kind == TvOutputKind.lg && (_lg?.secure ?? false);
+  /// The Android TV app's version code (null: not paired, another TV kind,
+  /// or a TV app before 1.0.8 that did not report it).
+  int? get androidTvAppVersionCode =>
+      kind == TvOutputKind.android ? _android.tvAppVersionCode : null;
+  String? get androidTvAppVersionName =>
+      kind == TvOutputKind.android ? _android.tvAppVersionName : null;
+
+  /// The paired Android TV's address, for updating its app over the network.
+  String? get androidTvHost =>
+      kind == TvOutputKind.android ? _android.host : null;
   double? get tvDisplayHeightDp =>
       kind == TvOutputKind.android ? _android.tvDisplayHeightDp : 540;
   Stream<TvSubtitleConnectionState> get connectionStateChanges =>

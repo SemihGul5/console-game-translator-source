@@ -1485,4 +1485,132 @@ const thaiMessages = <String, String>{
       "ฟัง",
   "Deneme sürümü: karakterler adlarına göre erkek ya da kadın sesiyle okunur; ses TV'ye gitmez.":
       "เวอร์ชันทดลอง: ตัวละครจะถูกอ่านด้วยเสียงชายหรือหญิงตามชื่อ เสียงไม่ถูกส่งไปที่ทีวี",
+  "GTA 6 telefonunu çevir":
+      "แปลโทรศัพท์ใน GTA 6",
+  "Açık: oyundaki telefonun mesajları balon balon çevrilir. Yalnız oyun kütüphanesinde GTA 6 seçiliyken çalışır.":
+      "เปิด: ข้อความในโทรศัพท์ของเกมจะถูกแปลทีละบับเบิล ใช้ได้เฉพาะเมื่อเลือก GTA 6 ในคลังเกม",
+  "Kapalı: oyundaki telefon okunmaz.":
+      "ปิด: ไม่อ่านโทรศัพท์ในเกม",
+  "Telefon çevirisi nerede gösterilsin?":
+      "จะแสดงคำแปลโทรศัพท์ที่ใด",
+  "Telefonun üzerinde":
+      "บนโทรศัพท์",
+  "Telefonun yanında":
+      "ข้างโทรศัพท์",
+  "Telefonun yanında: sohbet telefonun solunda ayrı balonlarla gösterilir; karşı taraf solda, sen sağdasın. Telefondaki İngilizce yazılar görünür kalır.":
+      "ข้างโทรศัพท์: แชทจะแสดงเป็นบับเบิลแยกทางซ้ายของโทรศัพท์ อีกฝ่ายอยู่ซ้าย คุณอยู่ขวา ข้อความภาษาอังกฤษบนโทรศัพท์ยังมองเห็นได้",
+  "Telefonun üzerinde: her mesajın çevirisi kendi balonunun üstüne, balonun renginde yazılır.":
+      "บนโทรศัพท์: คำแปลของแต่ละข้อความจะเขียนทับบับเบิลของตัวเองในสีของบับเบิล",
+  "Çalışması için TV uygulaması en az {0} sürümü olmalı.":
+      "ต้องใช้แอปทีวีเวอร์ชัน {0} ขึ้นไป",
+  "Siteden indir / güncelle":
+      "ดาวน์โหลด / อัปเดตจากเว็บไซต์",
+  "TV adresini kontrol et.":
+      "ตรวจสอบที่อยู่ทีวี",
+  "TV’de izin bekleniyor: “USB hata ayıklamaya izin verilsin mi?” penceresinde “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "กำลังรอทีวี: ในหน้าต่าง “อนุญาตการแก้ไขข้อบกพร่อง USB หรือไม่” ให้เลือก “อนุญาตจากคอมพิวเตอร์เครื่องนี้เสมอ” แล้วกดอนุญาต",
+  "Yeni TV uygulaması indiriliyor…":
+      "กำลังดาวน์โหลดแอปทีวีเวอร์ชันใหม่…",
+  "TV’ye gönderiliyor…":
+      "กำลังส่งไปยังทีวี…",
+  "TV’ye kuruluyor…":
+      "กำลังติดตั้งบนทีวี…",
+  "TV uygulaması açılıyor…":
+      "กำลังเปิดแอปทีวี…",
+  "TV uygulaması güncellendi. Telefon birkaç saniye içinde TV’ye yeniden bağlanır.":
+      "อัปเดตแอปทีวีแล้ว โทรศัพท์จะเชื่อมต่อกับทีวีอีกครั้งภายในไม่กี่วินาที",
+  "TV’ye ulaşılamadı. TV’de Geliştirici seçenekleri → USB hata ayıklama açık mı, TV adresi doğru mu ve telefonla TV aynı ağda mı kontrol et.":
+      "เข้าถึงทีวีไม่ได้ ตรวจสอบว่าเปิด ตัวเลือกสำหรับนักพัฒนา → การแก้ไขข้อบกพร่อง USB แล้ว ที่อยู่ทีวีถูกต้อง และโทรศัพท์กับทีวีอยู่ในเครือข่ายเดียวกัน",
+  "TV izin vermedi. Tekrar dene ve TV’de çıkan pencerede İzin ver’e bas.":
+      "ทีวีไม่อนุญาต ลองอีกครั้งแล้วกดอนุญาตในหน้าต่างบนทีวี",
+  "TV’deki izin penceresine yanıt verilmedi. Tekrar dene; pencere çıkınca İzin ver’e bas.":
+      "ไม่มีการตอบหน้าต่างขออนุญาตบนทีวี ลองอีกครั้งแล้วกดอนุญาตเมื่อหน้าต่างปรากฏ",
+  "Bu TV yalnız kablosuz hata ayıklama eşleştirmesiyle bağlanıyor; bu yöntem henüz desteklenmiyor. TV uygulamasını siteden indirip kurabilirsin.":
+      "ทีวีเครื่องนี้เชื่อมต่อได้เฉพาะผ่านการจับคู่การแก้ไขข้อบกพร่องไร้สาย ซึ่งยังไม่รองรับ คุณสามารถดาวน์โหลดและติดตั้งแอปทีวีจากเว็บไซต์ได้",
+  "Yeni TV uygulaması indirilemedi. İnternet bağlantını kontrol edip tekrar dene.":
+      "ดาวน์โหลดแอปทีวีเวอร์ชันใหม่ไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง",
+  "İndirilen dosya doğrulanamadı. Tekrar dene.":
+      "ตรวจสอบไฟล์ที่ดาวน์โหลดไม่ได้ ลองอีกครั้ง",
+  "Dosya TV’ye gönderilemedi. TV’de yeterli boş yer olduğundan emin olup tekrar dene.":
+      "ส่งไฟล์ไปยังทีวีไม่ได้ ตรวจสอบว่าทีวีมีพื้นที่ว่างเพียงพอแล้วลองอีกครั้ง",
+  "TV’deki uygulama başka bir imzayla kurulmuş (eski bir site sürümü olabilir). TV’den Oyun Çevirmeni TV’yi bir kez kaldırıp tekrar dene.":
+      "แอปบนทีวีติดตั้งด้วยลายเซ็นอื่น (อาจเป็นเวอร์ชันเก่าจากเว็บไซต์) ถอนการติดตั้ง Console Game Translator TV จากทีวีหนึ่งครั้งแล้วลองอีกครั้ง",
+  "TV’de bu sürümden daha yeni bir TV uygulaması kurulu.":
+      "บนทีวีมีแอปทีวีที่ใหม่กว่าเวอร์ชันนี้ติดตั้งอยู่",
+  "TV’de yeterli boş yer yok.":
+      "ทีวีมีพื้นที่ว่างไม่เพียงพอ",
+  "TV uygulaması kurulamadı ({0}).":
+      "ติดตั้งแอปทีวีไม่ได้ ({0})",
+  "Bu TV’nin işlemcisine uygun TV uygulaması yok ({0}).":
+      "ไม่มีแอปทีวีที่เหมาะกับหน่วยประมวลผลของทีวีเครื่องนี้ ({0})",
+  "Güncelleme iptal edildi.":
+      "ยกเลิกการอัปเดตแล้ว",
+  "TV ile bağlantı koptu. Tekrar dene.":
+      "การเชื่อมต่อกับทีวีขาดหาย ลองอีกครั้ง",
+  "TV uygulamasını güncelle":
+      "อัปเดตแอปทีวี",
+  "Yeni sürüm: {0}. TV’deki sürüm 1.0.7 veya daha eski.":
+      "เวอร์ชันใหม่: {0} ทีวีมีเวอร์ชัน 1.0.7 หรือเก่ากว่า",
+  "Yeni sürüm: {0}. TV’deki sürüm: {1}.":
+      "เวอร์ชันใหม่: {0} เวอร์ชันบนทีวี: {1}",
+  "TV’de bir kez yapılacaklar":
+      "ขั้นตอนครั้งเดียวบนทีวี",
+  "TV’de Ayarlar → Sistem → Hakkında’ya gir (bazı TV’lerde Ayarlar → Cihaz Tercihleri → Hakkında).":
+      "บนทีวี ไปที่ การตั้งค่า → ระบบ → เกี่ยวกับ (บางรุ่น: การตั้งค่า → ค่ากำหนดอุปกรณ์ → เกี่ยวกับ)",
+  "“Android TV OS derlemesi” (ya da “Derleme”) satırına art arda 7 kez bas. “Artık geliştiricisiniz” yazısı çıkar.":
+      "กดแถว “บิลด์ Android TV OS” (หรือ “หมายเลขบิลด์”) ติดกัน 7 ครั้ง จะมีข้อความ “ตอนนี้คุณเป็นนักพัฒนาซอฟต์แวร์แล้ว”",
+  "Geri dön, Sistem (ya da Cihaz Tercihleri) → Geliştirici seçenekleri’ni aç ve “USB hata ayıklama”yı aç. Listede “Ağ üzerinden hata ayıklama” varsa onu da aç.":
+      "ย้อนกลับ เปิด ระบบ (หรือค่ากำหนดอุปกรณ์) → ตัวเลือกสำหรับนักพัฒนา แล้วเปิด “การแก้ไขข้อบกพร่อง USB” ถ้ามี “การแก้ไขข้อบกพร่องผ่านเครือข่าย” ให้เปิดด้วย",
+  "Aşağıdaki Güncelle’ye bas. TV’de “USB hata ayıklamaya izin verilsin mi?” penceresi çıkınca “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "กดอัปเดตด้านล่าง เมื่อ “อนุญาตการแก้ไขข้อบกพร่อง USB หรือไม่” ปรากฏบนทีวี ให้เลือก “อนุญาตจากคอมพิวเตอร์เครื่องนี้เสมอ” แล้วกดอนุญาต",
+  "Ayarların, eşleştirmen ve dil seçimin korunur. USB hata ayıklamayı açık bırakırsan sonraki güncellemeler tek dokunuşla olur.":
+      "การตั้งค่า การจับคู่ และภาษาของคุณจะยังอยู่ ถ้าเปิดการแก้ไขข้อบกพร่อง USB ไว้ การอัปเดตครั้งต่อไปจะทำได้ในแตะเดียว",
+  "TV adresi":
+      "ที่อยู่ทีวี",
+  "Eşleşmiş TV’nin adresi otomatik yazılır. Gerekirse TV’de Ayarlar → Ağ’daki IP adresini gir.":
+      "ที่อยู่ของทีวีที่จับคู่ไว้จะถูกกรอกให้อัตโนมัติ หากจำเป็นให้ใส่ที่อยู่ IP จาก การตั้งค่า → เครือข่าย บนทีวี",
+  "Güncelle":
+      "อัปเดต",
+  "Olmazsa: siteden indirip kendin kur":
+      "ถ้าไม่ได้ผล: ดาวน์โหลดจากเว็บไซต์แล้วติดตั้งเอง",
+  "TV uygulaması güncellendi":
+      "อัปเดตแอปทีวีแล้ว",
+  "TV uygulamasının yeni sürümü ({0}) çıktı. Yeni özelliklerin TV’de çalışması için güncelle. Telefondan güncelleyebilirsin; ayarların ve eşleştirmen korunur.":
+      "แอปทีวีเวอร์ชันใหม่ ({0}) ออกแล้ว อัปเดตเพื่อให้ฟีเจอร์ใหม่ใช้งานได้บนทีวี คุณอัปเดตจากโทรศัพท์ได้ การตั้งค่าและการจับคู่จะยังอยู่",
+  "Sonra":
+      "ภายหลัง",
+  "TV uygulamasının yeni sürümü var ({0}).":
+      "มีแอปทีวีเวอร์ชันใหม่ ({0})",
+  "TV uygulaması kuruldu ve TV’de açıldı. Şimdi TV’deki eşleştirme kodunu gir.":
+      "ติดตั้งแอปทีวีและเปิดบนทีวีแล้ว ตอนนี้ใส่รหัสจับคู่ที่แสดงบนทีวี",
+  "Kur":
+      "ติดตั้ง",
+  "TV’nin IP adresini öğren: TV’de Ayarlar → Ağ ve İnternet → bağlı olduğun Wi-Fi ağına gir, IP adresi orada yazar.":
+      "หาที่อยู่ IP ของทีวี: บนทีวีไปที่ การตั้งค่า → เครือข่ายและอินเทอร์เน็ต → เครือข่าย Wi-Fi ที่เชื่อมต่ออยู่ ที่อยู่ IP จะแสดงอยู่ตรงนั้น",
+  "Aşağıya TV’nin IP adresini yazıp Kur’a bas. TV’de “USB hata ayıklamaya izin verilsin mi?” penceresi çıkınca “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "พิมพ์ที่อยู่ IP ของทีวีด้านล่างแล้วกดติดตั้ง เมื่อ “อนุญาตการแก้ไขข้อบกพร่อง USB หรือไม่” ปรากฏบนทีวี ให้เลือก “อนุญาตจากคอมพิวเตอร์เครื่องนี้เสมอ” แล้วกดอนุญาต",
+  "TV uygulamasını uzaktan kur":
+      "ติดตั้งแอปทีวีจากระยะไกล",
+  "Kurulumdan sonra TV uygulaması açılır ve eşleştirme kodunu gösterir. USB hata ayıklamayı açık bırakırsan güncellemeler de telefondan tek dokunuşla olur.":
+      "หลังติดตั้ง แอปทีวีจะเปิดและแสดงรหัสจับคู่ ถ้าเปิดการแก้ไขข้อบกพร่อง USB ไว้ การอัปเดตก็ทำจากโทรศัพท์ได้ในแตะเดียว",
+  "TV’de Ayarlar → Ağ ve İnternet’te yazan IP adresini gir. Telefon ile TV aynı Wi-Fi ağında olmalı.":
+      "ใส่ที่อยู่ IP ที่แสดงใน การตั้งค่า → เครือข่ายและอินเทอร์เน็ต บนทีวี โทรศัพท์และทีวีต้องอยู่ในเครือข่าย Wi-Fi เดียวกัน",
+  "Önce TV uygulamasını kur":
+      "ติดตั้งแอปทีวีก่อน",
+  "**Oyun Çevirmeni TV**’yi telefondan uzaktan kurabilirsin. TV’de bir kez **USB hata ayıklama**yı açman yeterli, gerisini telefon yapar.":
+      "คุณติดตั้ง **Console Game Translator TV** จากโทรศัพท์ได้จากระยะไกล แค่เปิด **การแก้ไขข้อบกพร่อง USB** บนทีวีครั้งเดียว ที่เหลือโทรศัพท์จัดการให้",
+  "Uzaktan kur":
+      "ติดตั้งจากระยะไกล",
+  "TV ile telefon aynı Wi-Fi ağında olsun.":
+      "ทีวีและโทรศัพท์ควรอยู่ในเครือข่าย Wi-Fi เดียวกัน",
+  "Aşağıda TV’yi ağda bul’a bas ve TV’ni seç (bulunamazsa IP adresini elle yaz), sonra Kur’a bas. TV’de “USB hata ayıklamaya izin verilsin mi?” penceresi çıkınca “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "กด “ค้นหาทีวีในเครือข่าย” ด้านล่างแล้วเลือกทีวีของคุณ (ถ้าไม่พบให้พิมพ์ที่อยู่ IP เอง) จากนั้นกดติดตั้ง เมื่อ “อนุญาตการแก้ไขข้อบกพร่อง USB หรือไม่” ปรากฏบนทีวี ให้เลือก “อนุญาตจากคอมพิวเตอร์เครื่องนี้เสมอ” แล้วกดอนุญาต",
+  "TV bulunamazsa TV’de Ayarlar → Ağ ve İnternet → bağlı olduğun Wi-Fi ağında yazan IP adresini gir.":
+      "ถ้าไม่พบทีวี ให้ใส่ที่อยู่ IP ที่แสดงบนทีวีใน การตั้งค่า → เครือข่ายและอินเทอร์เน็ต → เครือข่าย Wi-Fi ที่เชื่อมต่ออยู่",
+  "Ağ taranıyor…":
+      "กำลังสแกนเครือข่าย…",
+  "TV bulunamadı. USB hata ayıklamanın açık olduğundan emin olup tekrar dene ya da TV’nin IP adresini aşağıya elle yaz.":
+      "ไม่พบทีวี ตรวจสอบว่าเปิดการแก้ไขข้อบกพร่อง USB แล้วลองอีกครั้ง หรือพิมพ์ที่อยู่ IP ของทีวีด้านล่าง",
+  "Bulunan cihazlar, seçmek için dokun:":
+      "อุปกรณ์ที่พบ แตะเพื่อเลือก:",
 };

@@ -2147,4 +2147,132 @@ const persianMessages = <String, String>{
       "در صفحه جفت‌سازی تلویزیون، LG webOS یا Samsung Tizen را انتخاب کنید. LG پس از جفت‌سازی با IP و یک درخواست مجوز روی تلویزیون از اعلان‌ها استفاده می‌کند؛ تلویزیون محل نمایش و تایپوگرافی را کنترل می‌کند. Samsung به یک گیرنده Tizen جداگانه نیاز دارد که از رایانه نصب می‌شود و یک آزمون HDMI + زیرنویس نمونه. اگر مشکلی دارید، مدل تلویزیون و یک نماگرفت را برای تیم پشتیبانی ما بفرستید. برای دستگاه‌های Philips و Sony با Android TV / Google TV از گزینه موجود Android TV استفاده کنید.",
   "Bu rehberdeki TV adımları Android TV içindir. LG webOS ve Samsung Tizen için TV eşleştirme ekranındaki ayrı seçeneği kullan ve kendi TV testini tamamla.":
       "مراحل تلویزیون در این راهنما برای Android TV است. برای LG webOS و Samsung Tizen از گزینه جداگانه در صفحه جفت‌سازی تلویزیون استفاده کنید و آزمون تلویزیون آن را کامل کنید.",
+  "GTA 6 telefonunu çevir":
+      "ترجمه گوشی GTA 6",
+  "Açık: oyundaki telefonun mesajları balon balon çevrilir. Yalnız oyun kütüphanesinde GTA 6 seçiliyken çalışır.":
+      "روشن: پیام‌های گوشی داخل بازی حباب به حباب ترجمه می‌شوند. فقط وقتی GTA 6 در کتابخانه بازی‌ها انتخاب شده باشد کار می‌کند.",
+  "Kapalı: oyundaki telefon okunmaz.":
+      "خاموش: گوشی داخل بازی خوانده نمی‌شود.",
+  "Telefon çevirisi nerede gösterilsin?":
+      "ترجمه گوشی کجا نمایش داده شود؟",
+  "Telefonun üzerinde":
+      "روی گوشی",
+  "Telefonun yanında":
+      "کنار گوشی",
+  "Telefonun yanında: sohbet telefonun solunda ayrı balonlarla gösterilir; karşı taraf solda, sen sağdasın. Telefondaki İngilizce yazılar görünür kalır.":
+      "کنار گوشی: گفتگو در حباب‌های جداگانه در سمت چپ گوشی نمایش داده می‌شود؛ طرف مقابل در چپ و شما در راست. متن انگلیسی روی گوشی دیده می‌شود.",
+  "Telefonun üzerinde: her mesajın çevirisi kendi balonunun üstüne, balonun renginde yazılır.":
+      "روی گوشی: ترجمه هر پیام روی حباب خودش و به رنگ همان حباب نوشته می‌شود.",
+  "Çalışması için TV uygulaması en az {0} sürümü olmalı.":
+      "برای کار کردن، نسخه برنامه تلویزیون باید دست‌کم {0} باشد.",
+  "Siteden indir / güncelle":
+      "دانلود / به‌روزرسانی از سایت",
+  "TV adresini kontrol et.":
+      "نشانی تلویزیون را بررسی کنید.",
+  "TV’de izin bekleniyor: “USB hata ayıklamaya izin verilsin mi?” penceresinde “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "در انتظار تلویزیون: در پنجره «اجازه اشکال‌زدایی USB؟» گزینه «همیشه از این رایانه اجازه داده شود» را بزنید و اجازه دهید.",
+  "Yeni TV uygulaması indiriliyor…":
+      "در حال دانلود برنامه جدید تلویزیون…",
+  "TV’ye gönderiliyor…":
+      "در حال ارسال به تلویزیون…",
+  "TV’ye kuruluyor…":
+      "در حال نصب روی تلویزیون…",
+  "TV uygulaması açılıyor…":
+      "در حال باز کردن برنامه تلویزیون…",
+  "TV uygulaması güncellendi. Telefon birkaç saniye içinde TV’ye yeniden bağlanır.":
+      "برنامه تلویزیون به‌روز شد. گوشی تا چند ثانیه دیگر دوباره به تلویزیون وصل می‌شود.",
+  "TV’ye ulaşılamadı. TV’de Geliştirici seçenekleri → USB hata ayıklama açık mı, TV adresi doğru mu ve telefonla TV aynı ağda mı kontrol et.":
+      "به تلویزیون دسترسی نشد. بررسی کنید گزینه‌های برنامه‌نویس ← اشکال‌زدایی USB روشن باشد، نشانی تلویزیون درست باشد و گوشی و تلویزیون در یک شبکه باشند.",
+  "TV izin vermedi. Tekrar dene ve TV’de çıkan pencerede İzin ver’e bas.":
+      "تلویزیون اجازه نداد. دوباره امتحان کنید و در پنجره تلویزیون «اجازه دادن» را بزنید.",
+  "TV’deki izin penceresine yanıt verilmedi. Tekrar dene; pencere çıkınca İzin ver’e bas.":
+      "به پنجره اجازه در تلویزیون پاسخی داده نشد. دوباره امتحان کنید و وقتی پنجره آمد «اجازه دادن» را بزنید.",
+  "Bu TV yalnız kablosuz hata ayıklama eşleştirmesiyle bağlanıyor; bu yöntem henüz desteklenmiyor. TV uygulamasını siteden indirip kurabilirsin.":
+      "این تلویزیون فقط با جفت‌سازی اشکال‌زدایی بی‌سیم وصل می‌شود که هنوز پشتیبانی نمی‌شود. می‌توانید برنامه تلویزیون را از سایت دانلود و نصب کنید.",
+  "Yeni TV uygulaması indirilemedi. İnternet bağlantını kontrol edip tekrar dene.":
+      "برنامه جدید تلویزیون دانلود نشد. اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.",
+  "İndirilen dosya doğrulanamadı. Tekrar dene.":
+      "فایل دانلودشده تأیید نشد. دوباره امتحان کنید.",
+  "Dosya TV’ye gönderilemedi. TV’de yeterli boş yer olduğundan emin olup tekrar dene.":
+      "فایل به تلویزیون ارسال نشد. مطمئن شوید تلویزیون فضای خالی کافی دارد و دوباره امتحان کنید.",
+  "TV’deki uygulama başka bir imzayla kurulmuş (eski bir site sürümü olabilir). TV’den Oyun Çevirmeni TV’yi bir kez kaldırıp tekrar dene.":
+      "برنامه روی تلویزیون با امضای دیگری نصب شده است (شاید نسخه قدیمی سایت). یک بار Console Game Translator TV را از تلویزیون حذف کنید و دوباره امتحان کنید.",
+  "TV’de bu sürümden daha yeni bir TV uygulaması kurulu.":
+      "روی تلویزیون نسخه‌ای جدیدتر از این نسخه نصب است.",
+  "TV’de yeterli boş yer yok.":
+      "تلویزیون فضای خالی کافی ندارد.",
+  "TV uygulaması kurulamadı ({0}).":
+      "برنامه تلویزیون نصب نشد ({0}).",
+  "Bu TV’nin işlemcisine uygun TV uygulaması yok ({0}).":
+      "برای پردازنده این تلویزیون برنامه‌ای وجود ندارد ({0}).",
+  "Güncelleme iptal edildi.":
+      "به‌روزرسانی لغو شد.",
+  "TV ile bağlantı koptu. Tekrar dene.":
+      "اتصال به تلویزیون قطع شد. دوباره امتحان کنید.",
+  "TV uygulamasını güncelle":
+      "به‌روزرسانی برنامه تلویزیون",
+  "Yeni sürüm: {0}. TV’deki sürüm 1.0.7 veya daha eski.":
+      "نسخه جدید: {0}. نسخه تلویزیون 1.0.7 یا قدیمی‌تر است.",
+  "Yeni sürüm: {0}. TV’deki sürüm: {1}.":
+      "نسخه جدید: {0}. نسخه تلویزیون: {1}.",
+  "TV’de bir kez yapılacaklar":
+      "کارهای یک‌باره روی تلویزیون",
+  "TV’de Ayarlar → Sistem → Hakkında’ya gir (bazı TV’lerde Ayarlar → Cihaz Tercihleri → Hakkında).":
+      "در تلویزیون به تنظیمات ← سیستم ← درباره بروید (در برخی تلویزیون‌ها تنظیمات ← تنظیمات دستگاه ← درباره).",
+  "“Android TV OS derlemesi” (ya da “Derleme”) satırına art arda 7 kez bas. “Artık geliştiricisiniz” yazısı çıkar.":
+      "روی ردیف «ساخت Android TV OS» (یا «شماره ساخت») ۷ بار پشت سر هم بزنید. پیام «اکنون برنامه‌نویس هستید» نمایش داده می‌شود.",
+  "Geri dön, Sistem (ya da Cihaz Tercihleri) → Geliştirici seçenekleri’ni aç ve “USB hata ayıklama”yı aç. Listede “Ağ üzerinden hata ayıklama” varsa onu da aç.":
+      "برگردید، سیستم (یا تنظیمات دستگاه) ← گزینه‌های برنامه‌نویس را باز کنید و «اشکال‌زدایی USB» را روشن کنید. اگر «اشکال‌زدایی از طریق شبکه» هست، آن را هم روشن کنید.",
+  "Aşağıdaki Güncelle’ye bas. TV’de “USB hata ayıklamaya izin verilsin mi?” penceresi çıkınca “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "دکمه به‌روزرسانی پایین را بزنید. وقتی «اجازه اشکال‌زدایی USB؟» روی تلویزیون آمد، «همیشه از این رایانه اجازه داده شود» را بزنید و اجازه دهید.",
+  "Ayarların, eşleştirmen ve dil seçimin korunur. USB hata ayıklamayı açık bırakırsan sonraki güncellemeler tek dokunuşla olur.":
+      "تنظیمات، جفت‌سازی و زبان شما حفظ می‌شود. اگر اشکال‌زدایی USB را روشن بگذارید، به‌روزرسانی‌های بعدی با یک لمس انجام می‌شود.",
+  "TV adresi":
+      "نشانی تلویزیون",
+  "Eşleşmiş TV’nin adresi otomatik yazılır. Gerekirse TV’de Ayarlar → Ağ’daki IP adresini gir.":
+      "نشانی تلویزیون جفت‌شده خودکار نوشته می‌شود. در صورت نیاز نشانی IP را از تنظیمات ← شبکه در تلویزیون وارد کنید.",
+  "Güncelle":
+      "به‌روزرسانی",
+  "Olmazsa: siteden indirip kendin kur":
+      "اگر نشد: از سایت دانلود کنید و خودتان نصب کنید",
+  "TV uygulaması güncellendi":
+      "برنامه تلویزیون به‌روز شد",
+  "TV uygulamasının yeni sürümü ({0}) çıktı. Yeni özelliklerin TV’de çalışması için güncelle. Telefondan güncelleyebilirsin; ayarların ve eşleştirmen korunur.":
+      "نسخه جدید برنامه تلویزیون ({0}) منتشر شد. برای کار کردن ویژگی‌های جدید روی تلویزیون آن را به‌روز کنید. می‌توانید از گوشی به‌روز کنید؛ تنظیمات و جفت‌سازی حفظ می‌شود.",
+  "Sonra":
+      "بعداً",
+  "TV uygulamasının yeni sürümü var ({0}).":
+      "نسخه جدید برنامه تلویزیون موجود است ({0}).",
+  "TV uygulaması kuruldu ve TV’de açıldı. Şimdi TV’deki eşleştirme kodunu gir.":
+      "برنامه تلویزیون نصب و روی تلویزیون باز شد. اکنون کد جفت‌سازی نمایش‌داده‌شده روی تلویزیون را وارد کنید.",
+  "Kur":
+      "نصب",
+  "TV’nin IP adresini öğren: TV’de Ayarlar → Ağ ve İnternet → bağlı olduğun Wi-Fi ağına gir, IP adresi orada yazar.":
+      "نشانی IP تلویزیون را پیدا کنید: در تلویزیون به تنظیمات ← شبکه و اینترنت ← شبکه Wi-Fi متصل بروید؛ نشانی IP آنجا نوشته شده است.",
+  "Aşağıya TV’nin IP adresini yazıp Kur’a bas. TV’de “USB hata ayıklamaya izin verilsin mi?” penceresi çıkınca “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "نشانی IP تلویزیون را پایین بنویسید و نصب را بزنید. وقتی «اجازه اشکال‌زدایی USB؟» روی تلویزیون آمد، «همیشه از این رایانه اجازه داده شود» را بزنید و اجازه دهید.",
+  "TV uygulamasını uzaktan kur":
+      "نصب از راه دور برنامه تلویزیون",
+  "Kurulumdan sonra TV uygulaması açılır ve eşleştirme kodunu gösterir. USB hata ayıklamayı açık bırakırsan güncellemeler de telefondan tek dokunuşla olur.":
+      "پس از نصب، برنامه تلویزیون باز می‌شود و کد جفت‌سازی را نشان می‌دهد. اگر اشکال‌زدایی USB را روشن بگذارید، به‌روزرسانی‌ها هم از گوشی با یک لمس انجام می‌شود.",
+  "TV’de Ayarlar → Ağ ve İnternet’te yazan IP adresini gir. Telefon ile TV aynı Wi-Fi ağında olmalı.":
+      "نشانی IP نوشته‌شده در تنظیمات ← شبکه و اینترنت تلویزیون را وارد کنید. گوشی و تلویزیون باید در یک شبکه Wi-Fi باشند.",
+  "Önce TV uygulamasını kur":
+      "اول برنامه تلویزیون را نصب کنید",
+  "**Oyun Çevirmeni TV**’yi telefondan uzaktan kurabilirsin. TV’de bir kez **USB hata ayıklama**yı açman yeterli, gerisini telefon yapar.":
+      "می‌توانید **Console Game Translator TV** را از راه دور با گوشی نصب کنید. کافی است یک بار **اشکال‌زدایی USB** را در تلویزیون روشن کنید؛ بقیه کار با گوشی است.",
+  "Uzaktan kur":
+      "نصب از راه دور",
+  "TV ile telefon aynı Wi-Fi ağında olsun.":
+      "تلویزیون و گوشی باید در یک شبکه Wi-Fi باشند.",
+  "Aşağıda TV’yi ağda bul’a bas ve TV’ni seç (bulunamazsa IP adresini elle yaz), sonra Kur’a bas. TV’de “USB hata ayıklamaya izin verilsin mi?” penceresi çıkınca “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "پایین «یافتن تلویزیون در شبکه» را بزنید و تلویزیون خود را انتخاب کنید (اگر پیدا نشد نشانی IP را خودتان بنویسید)، سپس نصب را بزنید. وقتی «اجازه اشکال‌زدایی USB؟» روی تلویزیون آمد، «همیشه از این رایانه اجازه داده شود» را بزنید و اجازه دهید.",
+  "TV bulunamazsa TV’de Ayarlar → Ağ ve İnternet → bağlı olduğun Wi-Fi ağında yazan IP adresini gir.":
+      "اگر تلویزیون پیدا نشد، نشانی IP نوشته‌شده در تنظیمات ← شبکه و اینترنت ← شبکه Wi-Fi متصل را وارد کنید.",
+  "Ağ taranıyor…":
+      "در حال جست‌وجوی شبکه…",
+  "TV bulunamadı. USB hata ayıklamanın açık olduğundan emin olup tekrar dene ya da TV’nin IP adresini aşağıya elle yaz.":
+      "تلویزیونی پیدا نشد. مطمئن شوید اشکال‌زدایی USB روشن است و دوباره امتحان کنید یا نشانی IP تلویزیون را پایین بنویسید.",
+  "Bulunan cihazlar, seçmek için dokun:":
+      "دستگاه‌های پیداشده، برای انتخاب بزنید:",
 };

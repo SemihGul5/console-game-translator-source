@@ -20,6 +20,8 @@ import 'services/game_translation_catalog.dart';
 import 'services/game_library_search.dart';
 import 'services/app_links.dart';
 import 'services/tv_output_service.dart';
+import 'services/tv_app_update.dart';
+import 'screens/tv_app_update_screen.dart';
 import 'widgets/smart_tv_setup_dialog.dart';
 import 'widgets/tv_platform_selector.dart';
 import 'services/access_service.dart';
@@ -426,6 +428,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _loadSetupGuideChecklist();
     _tvPairing = TvOutputService.instance.isConnected;
     _tvConnecting = TvOutputService.instance.isConnecting;
+    // "TV uygulaması güncellendi": checks the website's newest TV app whenever
+    // an Android TV pairs; the window shows once per new build.
+    TvAppUpdates.instance.addListener(_tvAppUpdatesChanged);
+    if (_tvPairing) unawaited(TvAppUpdates.instance.refresh());
     _tvStatusSubscription = TvOutputService.instance.connectionStateChanges
         .listen((connectionState) {
           if (mounted) {
@@ -953,12 +959,112 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _translationStateTimer?.cancel();
     _gameRefreshCooldownTimer?.cancel();
     _tvStatusSubscription?.cancel();
+    TvAppUpdates.instance.removeListener(_tvAppUpdatesChanged);
     _gameSearchController.dispose();
     super.dispose();
   }
 
   void _accessChanged() {
     if (mounted) setState(() {});
+  }
+
+  bool _tvUpdatePromptOpen = false;
+
+  void _tvAppUpdatesChanged() {
+    if (!mounted) return;
+    setState(() {});
+    unawaited(_maybePromptTvAppUpdate());
+  }
+
+  /// Shows "TV uygulaması güncellendi" once per new TV build, only while the
+  /// home screen is on top.
+  Future<void> _maybePromptTvAppUpdate() async {
+    if (_tvUpdatePromptOpen || !(ModalRoute.of(context)?.isCurrent ?? false)) {
+      return;
+    }
+    _tvUpdatePromptOpen = true;
+    try {
+      final updates = TvAppUpdates.instance;
+      if (!await updates.shouldPrompt() || !mounted) return;
+      if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+      final latest = updates.latest!;
+      await updates.markPrompted();
+      if (!mounted) return;
+      final update = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          icon: const Icon(Icons.system_update_tv_rounded, color: cyan),
+          title: Text(context.tr("TV uygulaması güncellendi")),
+          content: Text(
+            context.tr(
+              "TV uygulamasının yeni sürümü ({0}) çıktı. Yeni özelliklerin TV’de çalışması için güncelle. Telefondan güncelleyebilirsin; ayarların ve eşleştirmen korunur.",
+              [latest.version],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(context.tr("Sonra")),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(context.tr("Güncelle")),
+            ),
+          ],
+        ),
+      );
+      if (update == true && mounted) await _openTvAppUpdate();
+    } finally {
+      _tvUpdatePromptOpen = false;
+    }
+  }
+
+  Future<void> _openTvAppUpdate() => Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => const TvAppUpdateScreen()),
+  );
+
+  /// Under the TV card while the TV's app is older than the website's.
+  Widget _buildTvAppUpdateButton() {
+    final latest = TvAppUpdates.instance.latest;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+        decoration: BoxDecoration(
+          color: cyan.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: cyan.withValues(alpha: 0.45)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.system_update_tv_rounded, color: cyan, size: 20),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                context.tr("TV uygulamasının yeni sürümü var ({0}).", [
+                  latest?.version ?? '',
+                ]),
+                style: const TextStyle(fontSize: 12, height: 1.35),
+              ),
+            ),
+            const SizedBox(width: 8),
+            FilledButton(
+              onPressed: _openTvAppUpdate,
+              style: FilledButton.styleFrom(
+                backgroundColor: cyan,
+                foregroundColor: Colors.black,
+                visualDensity: VisualDensity.compact,
+                textStyle: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              child: Text(context.tr("TV uygulamasını güncelle")),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _refreshAccessStatus() async {
@@ -3766,6 +3872,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ? _retryTvConnection
                     : null,
               ),
+              if (_tvPairing && TvAppUpdates.instance.updateAvailable)
+                _buildTvAppUpdateButton(),
               const SizedBox(height: 24),
               _buildLanguageCard(),
               const SizedBox(height: 12),

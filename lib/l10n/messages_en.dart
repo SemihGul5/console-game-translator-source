@@ -1449,4 +1449,132 @@ const englishMessages = <String, String>{
       "Listen",
   "Deneme sürümü: karakterler adlarına göre erkek ya da kadın sesiyle okunur; ses TV'ye gitmez.":
       "Trial version: characters are read with a male or female voice based on their names; sound is not sent to the TV.",
+  "GTA 6 telefonunu çevir":
+      "Translate the GTA 6 phone",
+  "Açık: oyundaki telefonun mesajları balon balon çevrilir. Yalnız oyun kütüphanesinde GTA 6 seçiliyken çalışır.":
+      "On: the in-game phone's messages are translated bubble by bubble. Works only while GTA 6 is selected in the game library.",
+  "Kapalı: oyundaki telefon okunmaz.":
+      "Off: the in-game phone is not read.",
+  "Telefon çevirisi nerede gösterilsin?":
+      "Where should the phone translation appear?",
+  "Telefonun üzerinde":
+      "On the phone",
+  "Telefonun yanında":
+      "Beside the phone",
+  "Telefonun yanında: sohbet telefonun solunda ayrı balonlarla gösterilir; karşı taraf solda, sen sağdasın. Telefondaki İngilizce yazılar görünür kalır.":
+      "Beside the phone: the chat is shown in separate bubbles to the left of the phone; the other person on the left, you on the right. The English text on the phone stays visible.",
+  "Telefonun üzerinde: her mesajın çevirisi kendi balonunun üstüne, balonun renginde yazılır.":
+      "On the phone: each message's translation is written over its own bubble, in the bubble's colour.",
+  "Çalışması için TV uygulaması en az {0} sürümü olmalı.":
+      "Requires TV app version {0} or later.",
+  "Siteden indir / güncelle":
+      "Download / update from website",
+  "TV adresini kontrol et.":
+      "Check the TV address.",
+  "TV’de izin bekleniyor: “USB hata ayıklamaya izin verilsin mi?” penceresinde “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "Waiting for the TV: in the “Allow USB debugging?” window, tick “Always allow from this computer” and press Allow.",
+  "Yeni TV uygulaması indiriliyor…":
+      "Downloading the new TV app…",
+  "TV’ye gönderiliyor…":
+      "Sending to the TV…",
+  "TV’ye kuruluyor…":
+      "Installing on the TV…",
+  "TV uygulaması açılıyor…":
+      "Opening the TV app…",
+  "TV uygulaması güncellendi. Telefon birkaç saniye içinde TV’ye yeniden bağlanır.":
+      "The TV app was updated. The phone reconnects to the TV in a few seconds.",
+  "TV’ye ulaşılamadı. TV’de Geliştirici seçenekleri → USB hata ayıklama açık mı, TV adresi doğru mu ve telefonla TV aynı ağda mı kontrol et.":
+      "Could not reach the TV. Check that Developer options → USB debugging is on, the TV address is right and the phone and TV are on the same network.",
+  "TV izin vermedi. Tekrar dene ve TV’de çıkan pencerede İzin ver’e bas.":
+      "The TV did not allow it. Try again and press Allow in the window on the TV.",
+  "TV’deki izin penceresine yanıt verilmedi. Tekrar dene; pencere çıkınca İzin ver’e bas.":
+      "No answer in the TV’s permission window. Try again and press Allow when the window appears.",
+  "Bu TV yalnız kablosuz hata ayıklama eşleştirmesiyle bağlanıyor; bu yöntem henüz desteklenmiyor. TV uygulamasını siteden indirip kurabilirsin.":
+      "This TV connects only through wireless debugging pairing, which is not supported yet. You can download and install the TV app from the website.",
+  "Yeni TV uygulaması indirilemedi. İnternet bağlantını kontrol edip tekrar dene.":
+      "Could not download the new TV app. Check your internet connection and try again.",
+  "İndirilen dosya doğrulanamadı. Tekrar dene.":
+      "The downloaded file could not be verified. Try again.",
+  "Dosya TV’ye gönderilemedi. TV’de yeterli boş yer olduğundan emin olup tekrar dene.":
+      "Could not send the file to the TV. Make sure the TV has enough free space and try again.",
+  "TV’deki uygulama başka bir imzayla kurulmuş (eski bir site sürümü olabilir). TV’den Oyun Çevirmeni TV’yi bir kez kaldırıp tekrar dene.":
+      "The app on the TV was installed with a different signature (maybe an old website build). Uninstall Console Game Translator TV from the TV once and try again.",
+  "TV’de bu sürümden daha yeni bir TV uygulaması kurulu.":
+      "A newer TV app than this version is installed on the TV.",
+  "TV’de yeterli boş yer yok.":
+      "The TV does not have enough free space.",
+  "TV uygulaması kurulamadı ({0}).":
+      "The TV app could not be installed ({0}).",
+  "Bu TV’nin işlemcisine uygun TV uygulaması yok ({0}).":
+      "There is no TV app for this TV’s processor ({0}).",
+  "Güncelleme iptal edildi.":
+      "Update cancelled.",
+  "TV ile bağlantı koptu. Tekrar dene.":
+      "The connection to the TV was lost. Try again.",
+  "TV uygulamasını güncelle":
+      "Update TV app",
+  "Yeni sürüm: {0}. TV’deki sürüm 1.0.7 veya daha eski.":
+      "New version: {0}. The TV has 1.0.7 or older.",
+  "Yeni sürüm: {0}. TV’deki sürüm: {1}.":
+      "New version: {0}. TV version: {1}.",
+  "TV’de bir kez yapılacaklar":
+      "One-time steps on the TV",
+  "TV’de Ayarlar → Sistem → Hakkında’ya gir (bazı TV’lerde Ayarlar → Cihaz Tercihleri → Hakkında).":
+      "On the TV, go to Settings → System → About (on some TVs Settings → Device Preferences → About).",
+  "“Android TV OS derlemesi” (ya da “Derleme”) satırına art arda 7 kez bas. “Artık geliştiricisiniz” yazısı çıkar.":
+      "Press the “Android TV OS build” (or “Build”) row 7 times in a row. “You are now a developer” appears.",
+  "Geri dön, Sistem (ya da Cihaz Tercihleri) → Geliştirici seçenekleri’ni aç ve “USB hata ayıklama”yı aç. Listede “Ağ üzerinden hata ayıklama” varsa onu da aç.":
+      "Go back, open System (or Device Preferences) → Developer options and turn on “USB debugging”. If the list has “Network debugging”, turn that on too.",
+  "Aşağıdaki Güncelle’ye bas. TV’de “USB hata ayıklamaya izin verilsin mi?” penceresi çıkınca “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "Press Update below. When “Allow USB debugging?” appears on the TV, tick “Always allow from this computer” and press Allow.",
+  "Ayarların, eşleştirmen ve dil seçimin korunur. USB hata ayıklamayı açık bırakırsan sonraki güncellemeler tek dokunuşla olur.":
+      "Your settings, pairing and language choice are kept. If you leave USB debugging on, future updates take one tap.",
+  "TV adresi":
+      "TV address",
+  "Eşleşmiş TV’nin adresi otomatik yazılır. Gerekirse TV’de Ayarlar → Ağ’daki IP adresini gir.":
+      "The paired TV’s address is filled in automatically. If needed, enter the IP address from Settings → Network on the TV.",
+  "Güncelle":
+      "Update",
+  "Olmazsa: siteden indirip kendin kur":
+      "If it does not work: download it from the website and install it yourself",
+  "TV uygulaması güncellendi":
+      "TV app updated",
+  "TV uygulamasının yeni sürümü ({0}) çıktı. Yeni özelliklerin TV’de çalışması için güncelle. Telefondan güncelleyebilirsin; ayarların ve eşleştirmen korunur.":
+      "A new version of the TV app ({0}) is out. Update it so new features work on the TV. You can update it from the phone; your settings and pairing are kept.",
+  "Sonra":
+      "Later",
+  "TV uygulamasının yeni sürümü var ({0}).":
+      "A new version of the TV app is available ({0}).",
+  "TV uygulaması kuruldu ve TV’de açıldı. Şimdi TV’deki eşleştirme kodunu gir.":
+      "The TV app is installed and open on the TV. Now enter the pairing code shown on the TV.",
+  "Kur":
+      "Install",
+  "TV’nin IP adresini öğren: TV’de Ayarlar → Ağ ve İnternet → bağlı olduğun Wi-Fi ağına gir, IP adresi orada yazar.":
+      "Find the TV’s IP address: on the TV, go to Settings → Network & Internet → the Wi-Fi network you are on; the IP address is shown there.",
+  "Aşağıya TV’nin IP adresini yazıp Kur’a bas. TV’de “USB hata ayıklamaya izin verilsin mi?” penceresi çıkınca “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "Type the TV’s IP address below and press Install. When “Allow USB debugging?” appears on the TV, tick “Always allow from this computer” and press Allow.",
+  "TV uygulamasını uzaktan kur":
+      "Install TV app remotely",
+  "Kurulumdan sonra TV uygulaması açılır ve eşleştirme kodunu gösterir. USB hata ayıklamayı açık bırakırsan güncellemeler de telefondan tek dokunuşla olur.":
+      "After installing, the TV app opens and shows the pairing code. If you leave USB debugging on, updates also take one tap from the phone.",
+  "TV’de Ayarlar → Ağ ve İnternet’te yazan IP adresini gir. Telefon ile TV aynı Wi-Fi ağında olmalı.":
+      "Enter the IP address shown in Settings → Network & Internet on the TV. The phone and TV must be on the same Wi-Fi network.",
+  "Önce TV uygulamasını kur":
+      "First install the TV app",
+  "**Oyun Çevirmeni TV**’yi telefondan uzaktan kurabilirsin. TV’de bir kez **USB hata ayıklama**yı açman yeterli, gerisini telefon yapar.":
+      "You can install **Console Game Translator TV** remotely from your phone. Just turn on **USB debugging** on the TV once; the phone does the rest.",
+  "Uzaktan kur":
+      "Install remotely",
+  "TV ile telefon aynı Wi-Fi ağında olsun.":
+      "The TV and phone should be on the same Wi-Fi network.",
+  "Aşağıda TV’yi ağda bul’a bas ve TV’ni seç (bulunamazsa IP adresini elle yaz), sonra Kur’a bas. TV’de “USB hata ayıklamaya izin verilsin mi?” penceresi çıkınca “Bu bilgisayardan her zaman izin ver”i işaretleyip İzin ver’e bas.":
+      "Press Find TV on network below and choose your TV (if it is not found, type its IP address), then press Install. When “Allow USB debugging?” appears on the TV, tick “Always allow from this computer” and press Allow.",
+  "TV bulunamazsa TV’de Ayarlar → Ağ ve İnternet → bağlı olduğun Wi-Fi ağında yazan IP adresini gir.":
+      "If the TV is not found, enter the IP address shown on the TV in Settings → Network & Internet → the Wi-Fi network you are on.",
+  "Ağ taranıyor…":
+      "Scanning the network…",
+  "TV bulunamadı. USB hata ayıklamanın açık olduğundan emin olup tekrar dene ya da TV’nin IP adresini aşağıya elle yaz.":
+      "No TV found. Make sure USB debugging is on and try again, or type the TV’s IP address below.",
+  "Bulunan cihazlar, seçmek için dokun:":
+      "Devices found, tap to choose:",
 };

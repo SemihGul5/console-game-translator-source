@@ -40,6 +40,8 @@ class TvSubtitleClient {
   List<Map<String, Object>> _rich = const [];
   bool _coverMode = false;
   double? _tvDisplayHeightDp;
+  int? _tvAppVersionCode;
+  String? _tvAppVersionName;
   bool _manuallyDisconnected = false;
   bool _hasPaired = false;
   bool _socketPaired = false;
@@ -68,6 +70,18 @@ class TvSubtitleClient {
   String? get certificateFingerprint => _certificateFingerprint;
   bool get usesSecureTransport => _address?.startsWith('wss://') == true;
   double? get tvDisplayHeightDp => _tvDisplayHeightDp;
+
+  /// The TV app's version code, as the TV reported it when it paired. Null
+  /// until then, and for TV apps before 1.0.8, which did not report it.
+  int? get tvAppVersionCode => _tvAppVersionCode;
+  String? get tvAppVersionName => _tvAppVersionName;
+
+  /// The TV's IP address or host name, without scheme or port.
+  String? get host {
+    final address = _address;
+    return address == null ? null : _parseAddress(address)?.host;
+  }
+
   Stream<bool> get statusChanges => _statusController.stream;
   Stream<TvSubtitleConnectionState> get connectionStateChanges =>
       _connectionStateController.stream;
@@ -212,6 +226,8 @@ class TvSubtitleClient {
     _reconnectExhausted = false;
     _restoreCancelled = false;
     _tvDisplayHeightDp = null;
+    _tvAppVersionCode = null;
+    _tvAppVersionName = null;
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
     _address = endpoint.address;
@@ -276,6 +292,8 @@ class TvSubtitleClient {
     _certificateFingerprint = null;
     _hasPaired = false;
     _tvDisplayHeightDp = null;
+    _tvAppVersionCode = null;
+    _tvAppVersionName = null;
     _address = null;
     _reconnectAttempts = 0;
     final socket = _socket;
@@ -445,6 +463,14 @@ class TvSubtitleClient {
             displayHeight > 0) {
           _tvDisplayHeightDp = displayHeight.toDouble();
         }
+        final versionCode = value['appVersionCode'];
+        _tvAppVersionCode = versionCode is num && versionCode > 0
+            ? versionCode.toInt()
+            : null;
+        final versionName = value['appVersionName'];
+        _tvAppVersionName = versionName is String && versionName.isNotEmpty
+            ? versionName
+            : null;
         _emitConnectionState();
         _pairCompleter?.complete();
         _pairCompleter = null;

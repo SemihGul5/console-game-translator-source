@@ -1,7 +1,7 @@
 import '../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-import '../services/app_links.dart';
+import '../screens/tv_app_update_screen.dart';
 
 const setupNoticeColor = Color(0xFFFFC56D);
 
@@ -116,7 +116,7 @@ class TvAppInstallNotice extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                context.tr("Önce TV uygulamasını indir"),
+                context.tr("Önce TV uygulamasını kur"),
                 style: const TextStyle(
                   color: setupNoticeColor,
                   fontSize: 13,
@@ -131,7 +131,7 @@ class TvAppInstallNotice extends StatelessWidget {
           TextSpan(
             children: _boldSpans(
               context.tr(
-                'TV’de Play Store’dan **Oyun Çevirmeni TV**’yi kur. TV İngilizceyse **Console Game Translator TV** ara. En güncel sürüm her zaman sitede.',
+                '**Oyun Çevirmeni TV**’yi telefondan uzaktan kurabilirsin. TV’de bir kez **USB hata ayıklama**yı açman yeterli, gerisini telefon yapar.',
               ),
             ),
           ),
@@ -142,27 +142,17 @@ class TvAppInstallNotice extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 9),
-        Row(
-          children: [
-            Expanded(
-              child: _NoticeButton(
-                icon: Icons.shop_rounded,
-                label: context.tr('Google Play’de aç'),
-                onPressed: () =>
-                    AppLinks.openWeb(context, AppLinks.tvAppPlayStoreUrl),
-              ),
+        // Installs the website's newest TV app over the TV's network
+        // debugging port; the screen still links to the website as a fallback.
+        _NoticeButton(
+          key: const ValueKey('tv-app-remote-install'),
+          icon: Icons.install_mobile_rounded,
+          label: context.tr('Uzaktan kur'),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const TvAppUpdateScreen(install: true),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              // Google Play rolls out TV updates slowly; the website always has the latest APK.
-              child: _NoticeButton(
-                key: const ValueKey('tv-app-latest-website'),
-                icon: Icons.download_rounded,
-                label: context.tr('Siteden indir'),
-                onPressed: () => AppLinks.openTvSetup(context, 'android'),
-              ),
-            ),
-          ],
+          ),
         ),
       ],
     ),
