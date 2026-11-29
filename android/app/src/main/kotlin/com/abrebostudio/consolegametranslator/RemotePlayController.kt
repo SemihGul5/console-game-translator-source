@@ -947,6 +947,12 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                 "turkishVoiceUnknownFemale" to prefs.getBoolean("turkish_voice_unknown_female", false),
                 "gtaPhone" to prefs.getBoolean("gta_phone", true),
                 "gtaPhoneBeside" to prefs.getBoolean("gta_phone_beside", false),
+                "screenText" to prefs.getBoolean("screen_text", false),
+                "screenTextMission" to prefs.getBoolean("screen_text_mission", true),
+                "screenTextHelp" to prefs.getBoolean("screen_text_help", true),
+                "screenTextOther" to prefs.getBoolean("screen_text_other", true),
+                "screenTextMenu" to prefs.getBoolean("screen_text_menu", true),
+                "screenTextMenuBeside" to prefs.getBoolean("screen_text_menu_beside", false),
             ),
         )
     }
@@ -1175,6 +1181,12 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         }
         (settings["gtaPhone"] as? Boolean)?.let { editor.putBoolean("gta_phone", it) }
         (settings["gtaPhoneBeside"] as? Boolean)?.let { editor.putBoolean("gta_phone_beside", it) }
+        (settings["screenText"] as? Boolean)?.let { editor.putBoolean("screen_text", it) }
+        (settings["screenTextMission"] as? Boolean)?.let { editor.putBoolean("screen_text_mission", it) }
+        (settings["screenTextHelp"] as? Boolean)?.let { editor.putBoolean("screen_text_help", it) }
+        (settings["screenTextOther"] as? Boolean)?.let { editor.putBoolean("screen_text_other", it) }
+        (settings["screenTextMenu"] as? Boolean)?.let { editor.putBoolean("screen_text_menu", it) }
+        (settings["screenTextMenuBeside"] as? Boolean)?.let { editor.putBoolean("screen_text_menu_beside", it) }
 
         if (!editor.commit()) {
             result.error("SUBTITLE_SETTINGS_SAVE_FAILED", "Altyazı ayarları kaydedilemedi.", null)
@@ -1492,6 +1504,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         )
         if (!sessionConnected && !subtitleOcrDelegate.isInitialized()) return
         applyGtaPhone(prefs.getBoolean("gta_phone", true), prefs.getBoolean("gta_phone_beside", false))
+        applyScreenText(null)
         subtitleOcr.configure(
             normalizedOcrRegions,
             sessionConnected && translationAccess.canProcessFrames(),
@@ -1550,6 +1563,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             settings["gtaPhone"] as? Boolean ?: subtitleSettingsPrefs.getBoolean("gta_phone", true),
             settings["gtaPhoneBeside"] as? Boolean ?: subtitleSettingsPrefs.getBoolean("gta_phone_beside", false),
         )
+        applyScreenText(settings)
         subtitleOcr.configure(
             normalizedOcrRegions,
             sessionConnected && translationAccess.canProcessFrames(),
@@ -1604,6 +1618,22 @@ internal class RemotePlayController private constructor(context: Context) : Cont
     private fun applyGtaPhone(enabled: Boolean, beside: Boolean) {
         val active = enabled && GtaPhone.isGta6(subtitleSettingsPrefs.getString("selected_game_id", null))
         subtitleOcr.setGtaPhone(active, beside)
+    }
+
+    /** "Ekran yazılarını otomatik çevir" (off by default) and its kinds; [settings] wins over saved values. */
+    private fun applyScreenText(settings: Map<*, *>?) {
+        val prefs = subtitleSettingsPrefs
+        fun flag(key: String, pref: String, default: Boolean) = settings?.get(key) as? Boolean ?: prefs.getBoolean(pref, default)
+        subtitleOcr.setScreenText(
+            flag("screenText", "screen_text", false),
+            ScreenTextOptions(
+                mission = flag("screenTextMission", "screen_text_mission", true),
+                help = flag("screenTextHelp", "screen_text_help", true),
+                menu = flag("screenTextMenu", "screen_text_menu", true),
+                other = flag("screenTextOther", "screen_text_other", true),
+            ),
+            menuBeside = flag("screenTextMenuBeside", "screen_text_menu_beside", false),
+        )
     }
 
     private fun translationEngine(): String {

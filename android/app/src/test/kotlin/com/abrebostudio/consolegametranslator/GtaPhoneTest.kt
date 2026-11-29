@@ -134,4 +134,95 @@ class GtaPhoneTest {
         assertTrue(many >= 3)
         assertTrue(widest <= 0.2f)
     }
+
+    /** A bubble and its line tilted by [degrees] around (300, 150): text 24 px tall, the bubble 18 px wider each side. */
+    private fun tiltedBubble(degrees: Double): Pair<(Int, Int) -> Int, IntArray> {
+        val a = Math.toRadians(degrees)
+        val cos = Math.cos(a); val sin = Math.sin(a)
+        fun local(x: Int, y: Int): Pair<Double, Double> {
+            val dx = x - 300.0; val dy = y - 150.0
+            return (dx * cos + dy * sin) to (-dx * sin + dy * cos)
+        }
+        val luma = { x: Int, y: Int ->
+            val (u, v) = local(x, y)
+            when {
+                kotlin.math.abs(u) <= 180 && kotlin.math.abs(v) <= 12 -> if (((u + 180).toInt() / 3) % 2 == 0) 40 else 235
+                kotlin.math.abs(u) <= 200 && kotlin.math.abs(v) <= 30 -> 235
+                else -> 50
+            }
+        }
+        fun corner(u: Double, v: Double) = intArrayOf((300 + u * cos - v * sin).toInt(), (150 + u * sin + v * cos).toInt())
+        val quad = corner(-180.0, -12.0) + corner(180.0, -12.0) + corner(180.0, 12.0) + corner(-180.0, 12.0)
+        return luma to quad
+    }
+
+    @Test fun aPhoneTiltedWhileWalkingStillShowsItsBubble() {
+        val (luma, quad) = tiltedBubble(12.0)
+        val xs = intArrayOf(quad[0], quad[2], quad[4], quad[6]); val ys = intArrayOf(quad[1], quad[3], quad[5], quad[7])
+        val axis = intArrayOf(xs.minOrNull()!!, ys.minOrNull()!!, xs.maxOrNull()!!, ys.maxOrNull()!!)
+        // The line's own edges find the bubble…
+        assertTrue(GtaPhone.isPhoneText(GtaPhone.measureQuads(600, 300, listOf(quad), luma)))
+        // …the upright box around the tilted line reaches past it (why walking lost the phone).
+        assertFalse(GtaPhone.isPhoneText(GtaPhone.measure(600, 300, listOf(axis), luma)))
+        // Upright, both agree.
+        val (flat, flatQuad) = tiltedBubble(0.0)
+        assertTrue(GtaPhone.isPhoneText(GtaPhone.measureQuads(600, 300, listOf(flatQuad), flat)))
+    }
+
+    /** The capture area shrunk to 168×90: dark scene, a light phone screen with text from frame x [from] to [to]. */
+    private fun captureWithPhone(from: Float?, to: Float?): IntArray {
+        val capture = GtaPhone.CAPTURE
+        return IntArray(168 * 90) { i ->
+            val x = i % 168; val y = i / 168
+            val frameX = capture[0] + capture[2] * (x + 0.5f) / 168
+            if (from != null && to != null && frameX in from..to && y in 15..80) {
+                if (y % 6 == 0 && x % 3 != 0) 40 else 225
+            } else 60
+        }
+    }
+
+    @Test fun thePhoneIsFoundInEitherHand() {
+        val capture = GtaPhone.CAPTURE
+        // Right hand (screen about x 0.60-0.81).
+        val right = GtaPhone.locate(captureWithPhone(0.60f, 0.81f), 168, 90, capture)!!
+        assertTrue(right[0] <= 0.60f && right[0] + right[2] >= 0.81f)
+        // Left hand: left of the middle, outside the old right-hand area.
+        val left = GtaPhone.locate(captureWithPhone(0.22f, 0.43f), 168, 90, capture)!!
+        assertTrue(left[0] <= 0.22f && left[0] + left[2] >= 0.43f && left[0] + left[2] < 0.54f)
+        // No phone: the right-hand area is read as before.
+        assertNull(GtaPhone.locate(captureWithPhone(null, null), 168, 90, capture))
+    }
+
+    @Test fun besideALeftHandPhoneTheChatStandsRightOfIt() {
+        val bubbles = listOf(
+            PhoneBubble(1, "Nerdesin?", CoverBox(0.25f, 0.30f, 0.36f, 0.34f), lineHeight, outgoing = false),
+            PhoneBubble(2, "Geliyorum", CoverBox(0.30f, 0.40f, 0.40f, 0.44f), lineHeight, outgoing = true),
+        )
+        val placed = GtaPhoneLayout.besideRight(bubbles, 0.45f)
+        assertEquals(2, placed.size)
+        assertTrue(placed.all { it.box.left >= 0.45f && it.box.right <= 1f })
+        val incoming = placed.first { !it.bubble.outgoing }.box
+        val outgoing = placed.first { it.bubble.outgoing }.box
+        // The player still on the right.
+        assertTrue(outgoing.right > incoming.right)
+    }
+
+    @Test fun aBubblesSideIsTheEdgeItKeepsTo() {
+        // A chat on a light screen (x 40-259 of 300) between the phone's dark edges.
+        val texts = listOf(intArrayOf(55, 60, 160, 80), intArrayOf(150, 120, 245, 140), intArrayOf(55, 180, 245, 200))
+        val luma = { x: Int, y: Int ->
+            when {
+                x < 40 || x >= 260 -> 20
+                texts.any { x in it[0]..it[2] && y in it[1]..it[3] } && x % 4 == 0 -> 40
+                else -> 230
+            }
+        }
+        val span = GtaPhone.screenSpan(300, 500, texts, luma)!!
+        assertTrue(span[0] in 38..44 && span[1] in 255..261)
+        fun box(t: IntArray) = CoverBox(t[0].toFloat(), t[1].toFloat(), t[2].toFloat(), t[3].toFloat())
+        val left = span[0].toFloat(); val right = span[1].toFloat()
+        assertEquals(false, GtaPhone.sideOf(box(texts[0]), left, right)) // the other side's, on the left
+        assertEquals(true, GtaPhone.sideOf(box(texts[1]), left, right)) // the player's, on the right
+        assertNull(GtaPhone.sideOf(box(texts[2]), left, right)) // fills the screen: its colour decides
+    }
 }

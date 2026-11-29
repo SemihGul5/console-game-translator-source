@@ -1613,4 +1613,22 @@ const thaiMessages = <String, String>{
       "ไม่พบทีวี ตรวจสอบว่าเปิดการแก้ไขข้อบกพร่อง USB แล้วลองอีกครั้ง หรือพิมพ์ที่อยู่ IP ของทีวีด้านล่าง",
   "Bulunan cihazlar, seçmek için dokun:":
       "อุปกรณ์ที่พบ แตะเพื่อเลือก:",
+  "Ekran yazılarını otomatik çevir":
+      "แปลข้อความบนหน้าจออัตโนมัติ",
+  "Neler çevrilsin?":
+      "ต้องการแปลอะไรบ้าง?",
+  "Görev ve hedef yazısı":
+      "ข้อความภารกิจและเป้าหมาย",
+  "Yardım kutuları ve tuş ipuçları":
+      "กล่องคำแนะนำและคำใบ้ปุ่ม",
+  "Diğer ekran yazıları":
+      "ข้อความอื่นบนหน้าจอ",
+  "En fazla 9 OCR alanıyla çalışır; fazlası olunca ekran yazıları okunmaz.":
+      "ใช้ได้สูงสุด 9 พื้นที่ OCR หากมากกว่านั้นจะไม่อ่านข้อความบนหน้าจอ",
+  "Görev, yardım kutuları, menüler ve ekrandaki diğer yazılar.":
+      "ภารกิจ กล่องคำแนะนำ เมนู และข้อความอื่นบนหน้าจอ",
+  "Menüler (duraklatma, harita, ayarlar)":
+      "เมนู (หยุดชั่วคราว แผนที่ การตั้งค่า)",
+  "Menülerde Türkçeyi yanına yaz":
+      "เขียนคำแปลไว้ข้างข้อความเมนู",
 };

@@ -193,6 +193,25 @@ class SubtitleCoverTrackerTest {
         assertNull(tracker.observe(listOf(seen(unit, null)), 300))
     }
 
+    @Test fun thePhonesOldScreenGoesAtOnce() {
+        fun unit(text: String, top: Float) = CoverUnit(text, CoverBox(.62f, top, .78f, top + .03f), .03f)
+        fun read(vararg texts: Pair<String, Float>) = texts.map { (text, top) -> seen(unit(text, top), CoverMatch("k:$text", text, true)) }
+        for (drop in listOf(false, true)) {
+            val tracker = SubtitleCoverTracker(missMillis = 1300L).apply { dropCovered = drop }
+            tracker.observe(read("Harika gidiyorsun" to .20f, "Aklım hep Mattia'da" to .30f), 0)
+            // The message list comes up where the chat was: other texts, other places.
+            val items = tracker.observe(read("Mesajlar" to .45f, "Evet, iyiyiz." to .55f), 250)!!
+            val texts = items.map { it.text }
+            if (drop) assertEquals(listOf("Mesajlar", "Evet, iyiyiz."), texts)
+            else assertEquals(4, texts.size)
+        }
+        // The same chat scrolled: what is still read stays, what it scrolled away goes once covered.
+        val tracker = SubtitleCoverTracker(missMillis = 1300L).apply { dropCovered = true }
+        tracker.observe(read("Bir" to .20f, "İki" to .40f), 0)
+        val scrolled = tracker.observe(read("İki" to .21f, "Üç" to .40f), 250)!!
+        assertEquals(listOf("İki", "Üç"), scrolled.map { it.text })
+    }
+
     private fun line(text: String, top: Float, height: Float = .04f, left: Float = .20f, right: Float = .80f) =
         CoverLine(text, CoverBox(left, top, right, top + height))
 

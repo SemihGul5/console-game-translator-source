@@ -23,9 +23,40 @@ Map<String, Object> subtitlePresentation(SubtitleSettings settings) => {
         // box. Older receivers ignore the flag and keep the fixed box.
         if (settings.coversEnglishFor(index)) 'coverEnglish': true,
       },
-    ...gtaPhoneStyles(settings),
+    ...extraCoverStyles(settings),
   ],
 };
+
+/// Cover area of "Ekran yazılarını otomatik çevir" (screen text outside the
+/// user's areas): the first area's look, drawn over the English.
+const screenTextArea = 9;
+
+bool isScreenTextArea(int area) => area == screenTextArea;
+
+/// Styles after the user's areas, up to the 12 receivers know: the screen
+/// text's ([screenTextArea]) and the GTA 6 phone's ([gtaPhoneStyles]), with
+/// empty fillers between.
+List<Map<String, Object>> extraCoverStyles(SubtitleSettings settings) {
+  final areas = settings.effectiveSubtitleRegions.length;
+  final phone = gtaPhoneStyles(settings);
+  final extra = <int, Map<String, Object>>{
+    if (settings.screenTextActive && areas <= screenTextArea)
+      screenTextArea: {
+        ..._appearance(settings.settingsForSubtitle(0)),
+        'coverEnglish': true,
+      },
+    if (phone.isNotEmpty) ...{
+      gtaPhoneIncomingArea: phone[0],
+      gtaPhoneOutgoingArea: phone[1],
+    },
+  };
+  if (extra.isEmpty) return const [];
+  final last = extra.keys.reduce((a, b) => a > b ? a : b);
+  return [
+    for (var index = areas; index <= last; index++)
+      extra[index] ?? const <String, Object>{},
+  ];
+}
 
 /// Cover areas of the GTA 6 phone's bubbles ("GTA 6 telefonunu çevir"): the
 /// other side's ([gtaPhoneIncomingArea]) and the player's
@@ -46,6 +77,7 @@ const gtaPhoneCornerLines = 0.45;
 bool isGtaPhoneArea(int area) =>
     area == gtaPhoneIncomingArea || area == gtaPhoneOutgoingArea;
 
+/// The two bubble styles (incoming, outgoing), or none.
 List<Map<String, Object>> gtaPhoneStyles(SubtitleSettings settings) {
   final areas = settings.effectiveSubtitleRegions.length;
   if (!settings.gtaPhone || areas > gtaPhoneIncomingArea) return const [];
@@ -64,8 +96,6 @@ List<Map<String, Object>> gtaPhoneStyles(SubtitleSettings settings) {
     'coverCornerLines': gtaPhoneCornerLines,
   };
   return [
-    for (var index = areas; index < gtaPhoneIncomingArea; index++)
-      const <String, Object>{},
     bubble(gtaPhoneIncomingBackground),
     bubble(gtaPhoneOutgoingBackground),
   ];

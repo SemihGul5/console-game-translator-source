@@ -704,7 +704,10 @@ class TvSubtitleClient {
   }
 
   Map<String, Object> _presentationFrom(SubtitleSettings settings) {
-    _coverMode = settings.coversAnyEnglish;
+    // The GTA 6 phone's and the screen text's covers come without any user
+    // area in the cover mode (their own styles carry the flag).
+    _coverMode =
+        settings.coversAnyEnglish || extraCoverStyles(settings).isNotEmpty;
     if (!_coverMode) _covers = const [];
     return subtitlePresentation(settings);
   }

@@ -1577,4 +1577,22 @@ const englishMessages = <String, String>{
       "No TV found. Make sure USB debugging is on and try again, or type the TV’s IP address below.",
   "Bulunan cihazlar, seçmek için dokun:":
       "Devices found, tap to choose:",
+  "Ekran yazılarını otomatik çevir":
+      "Translate screen text automatically",
+  "Neler çevrilsin?":
+      "What should be translated?",
+  "Görev ve hedef yazısı":
+      "Objective and mission text",
+  "Yardım kutuları ve tuş ipuçları":
+      "Help boxes and button hints",
+  "Diğer ekran yazıları":
+      "Other screen text",
+  "En fazla 9 OCR alanıyla çalışır; fazlası olunca ekran yazıları okunmaz.":
+      "Works with up to 9 OCR areas; with more, screen text is not read.",
+  "Görev, yardım kutuları, menüler ve ekrandaki diğer yazılar.":
+      "Objectives, help boxes, menus and other text on screen.",
+  "Menüler (duraklatma, harita, ayarlar)":
+      "Menus (pause, map, settings)",
+  "Menülerde Türkçeyi yanına yaz":
+      "Write the translation beside menu text",
 };

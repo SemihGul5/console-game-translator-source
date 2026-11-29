@@ -217,6 +217,42 @@ class SceneTextFilterTest {
         ).forEach { assertEquals(it, it, stripSceneWordsBeforeSpeaker(it)) }
     }
 
+    @Test fun aPlateReadWithoutItsDigitsIsStillAPlate() {
+        // 30 Nov log: "D1D LRR" was a plate, "DID LRR" / "DiD LRR" went to the translator ("LRR yaptı").
+        listOf("DID LRR", "DiD LRR", "DLD LRR", "DLU LRR", "D10 LRR", "D1D LRR").forEach {
+            assertEquals(it, "plate", sceneTextReason(listOf(line(it))))
+        }
+        // Spoken words have vowels; menus and HUD lines outside the subtitle strip are left alone.
+        listOf("OK GO", "BEST CAR", "Did it", "NO WAY", "Get out", "GTA 6", "RUN!", "I DID").forEach {
+            assertNull(it, sceneTextReason(listOf(line(it))))
+        }
+        assertNull(sceneTextReason(listOf(line("DID LRR")), subtitleRegion = false))
+    }
+
+    @Test fun signsOfShortUpperCaseLinesAreSceneText() {
+        assertEquals("sign", sceneTextReason(listOf(line("RACE FANS", top = .40f), line("WELCOME", top = .52f))))
+        assertEquals("sign", sceneTextReason(listOf(line("AKB", top = .40f), line("GLORIANA.", top = .52f))))
+        // Shouted dialogue marks its first line; mixed case and questions are speech.
+        assertNull(sceneTextReason(listOf(line("NO!", top = .40f), line("GET DOWN!", top = .52f))))
+        assertNull(sceneTextReason(listOf(line("WHAT?", top = .40f), line("WHY", top = .52f))))
+        assertNull(sceneTextReason(listOf(line("Open", top = .40f), line("all night", top = .52f))))
+        // Menus stacked in another area are not signs.
+        assertNull(sceneTextReason(listOf(line("MAP", top = .40f), line("BRIEF", top = .52f)), subtitleRegion = false))
+    }
+
+    @Test fun aPlateReadAgainWithOtherLookAlikeLettersIsAnEcho() {
+        val memory = SceneWordMemory()
+        memory.remember("D1D LRR", 1_000, plate = true)
+        listOf("DID LRR", "DLD LRR", "DLU LRR", "DiD LRR", "D10 LRR", "Din LRR", "ni0 LRR").forEach { assertTrue(it, memory.isSceneEcho(it, 2_000)) }
+        // A word only like the plate's, with nothing exactly the same, is no echo.
+        listOf("DID IT", "Did it.", "BUD LAB", "Did you see that").forEach { assertFalse(it, memory.isSceneEcho(it, 2_000)) }
+        assertEquals("OIO", foldLookAlikes("D1D"))
+        assertEquals("OIO", foldLookAlikes("DLD"))
+        // Look-alike letters count only for a plate's words.
+        val sign = SceneWordMemory().apply { remember("DID LRR", 1_000) }
+        assertFalse(sign.isSceneEcho("DLU LRR", 2_000))
+    }
+
     private fun line(
         text: String,
         top: Float = .45f,

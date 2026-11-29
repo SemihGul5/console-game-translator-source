@@ -80,6 +80,10 @@ internal fun sceneTextReason(
     if (lines.any(::isTiltedLine)) return "tilted"
     if (isPlateLike(lines)) return "plate"
     if (!subtitleRegion) return null
+    // A plate read without its digits ("DID LRR" for "D1D LRR", 30 Nov log) and a sign of short
+    // upper-case lines ("RACE FANS / WELCOME") only in the subtitle strip: menus and HUD prompts elsewhere look alike.
+    if (lines.size == 1 && isLetterPlate(lines[0].text)) return "plate"
+    if (isSignLines(lines)) return "sign"
     if (isLowConfidenceFragment(lines, text)) return "low_confidence"
     if (placement != null && isShortSceneLabel(lines, text, placement, band)) return "short_scene_label"
     return null
@@ -176,6 +180,48 @@ internal fun isPlateLike(lines: List<SceneTextLine>): Boolean {
     if (texts.any { it.split(SCENE_WHITESPACE).size > MAX_PLATE_TOKENS }) return false
     return texts.any(::isPlateCode)
 }
+
+/**
+ * A plate read as letters only: two short tokens (2–4 letters each, 5–8 in
+ * all), upper case (OCR's lower-case "i" and "l" for the plate's "1" allowed),
+ * no punctuation, and a token of three or more letters with no vowel ("LRR"),
+ * which no spoken word has. OCR reads a plate's digits as letters ("D1D" ->
+ * "DID", "DLD", "DiD"), so [isPlateCode] (a digit needed) misses those reads.
+ */
+internal fun isLetterPlate(text: String): Boolean {
+    val folded = text.trim().map { if (it == 'i' || it == 'l') it.uppercaseChar() else it }.joinToString("")
+    val tokens = folded.split(SCENE_WHITESPACE).filter { it.isNotEmpty() }
+    if (tokens.size != 2 || tokens.any { token -> token.length !in 2..4 || !token.all { it in 'A'..'Z' || it in '0'..'9' } }) return false
+    if (tokens.sumOf { it.length } !in MIN_LETTER_PLATE..MAX_LETTER_PLATE) return false
+    return tokens.any { token -> token.length >= 3 && token.all { it in 'A'..'Z' } && token.none { it in PLATE_VOWELS } }
+}
+
+/**
+ * A sign or plate of short upper-case lines read as one block ("AKB /
+ * FLORIANA", "RACE FANS / WELCOME"): at least two lines, each at most three
+ * words and [MAX_SIGN_LINE] characters, no lower case, no question mark, no
+ * dash of a dialogue turn; only the last line may end with a mark, and only
+ * when it is one word (OCR reads a plate's edge as "." or "!"). Shouted lines
+ * ("NO! / GET DOWN!") carry a mark on their first line. Idea from CouchSubs
+ * (SceneText.isSign; no code taken).
+ */
+internal fun isSignLines(lines: List<SceneTextLine>): Boolean {
+    val texts = lines.map { it.text.trim() }.filter { it.isNotEmpty() }
+    if (texts.size < 2) return false
+    val signLine = texts.all { text ->
+        text.length <= MAX_SIGN_LINE && text.any(Char::isUpperCase) && text.none(Char::isLowerCase) &&
+            '?' !in text && text[0] !in "-–—" && SCENE_WORD.findAll(text).count() <= MAX_PLATE_TOKENS
+    }
+    if (!signLine) return false
+    if (texts.dropLast(1).any { SCENE_SENTENCE_PUNCTUATION.containsMatchIn(it) }) return false
+    val last = texts.last()
+    return !SCENE_SENTENCE_PUNCTUATION.containsMatchIn(last) || SCENE_WORD.findAll(last).count() <= 1
+}
+
+private const val MIN_LETTER_PLATE = 5
+private const val MAX_LETTER_PLATE = 8
+private const val MAX_SIGN_LINE = 20
+private const val PLATE_VOWELS = "AEIOUY"
 
 /**
  * [text] without a licence plate read after its last sentence ("… hang on.
@@ -289,6 +335,19 @@ private fun normalizeSceneToken(value: String): String {
     return upper.map { when (it) { '1' -> 'I'; '5' -> 'S'; '0' -> 'O'; else -> it } }.joinToString("")
 }
 
+/** [token] with the letters OCR mixes up on plates and signs made one ("D1D", "DID", "DLD", "D0D"). */
+internal fun foldLookAlikes(token: String): String = token.map { c ->
+    when (c) {
+        'I', 'L', '1', 'J', '|' -> 'I'
+        'O', '0', 'D', 'Q' -> 'O'
+        'S', '5' -> 'S'
+        'B', '8' -> 'B'
+        'Z', '2' -> 'Z'
+        'G', '6' -> 'G'
+        else -> c
+    }
+}.joinToString("")
+
 /** Two OCR readings of the same word: equal, one letter apart, or one inside the other ("TSUIT"/"SUIT"). */
 internal fun similarSceneToken(a: String, b: String): Boolean {
     if (a == b) return true
@@ -334,20 +393,28 @@ internal class SceneWordMemory(
     private val capacity: Int = SCENE_WORD_CAPACITY,
 ) {
     private val words = LinkedHashMap<String, Long>()
+    /** Words learned from a plate ("DID", "LRR"): short ones are everyday words too, never an echo alone. */
+    private val plateWords = HashSet<String>()
 
-    @Synchronized fun remember(text: String, now: Long) {
+    /** Remembers [text]'s words; [plate]: a plate's or a sign's, also matched by look-alike letters. */
+    @Synchronized fun remember(text: String, now: Long, plate: Boolean = false) {
         sceneTokens(text).filterNot { it in SCENE_STOP_WORDS }.forEach { word ->
             words.remove(word)
             words[word] = now
+            if (plate) plateWords.add(word) else plateWords.remove(word)
         }
         while (words.size > capacity) words.remove(words.keys.first())
+        plateWords.retainAll(words.keys)
     }
 
     /** True when every (or, from four words, three in four) word of [text] was just seen on a rejected sign. */
     @Synchronized fun isSceneEcho(text: String, now: Long): Boolean {
         words.entries.removeAll { now - it.value > holdMillis }
+        plateWords.retainAll(words.keys)
         if (words.isEmpty()) return false
         val tokens = sceneTokens(text).filterNot { it in SCENE_STOP_WORDS }
+        // One short word that only a plate had ("Did it." after "D1D LRR") is speech.
+        if (tokens.size == 1 && tokens[0].length < 4 && tokens[0] in plateWords) return false
         if (tokens.isEmpty()) {
             // A two-letter scrap of a remembered word ("SA" of "ISA").
             val short = sceneTokens(text, 2)
@@ -355,10 +422,24 @@ internal class SceneWordMemory(
         }
         if (tokens.size > MAX_SCENE_ECHO_WORDS) return false
         val known = tokens.count { token -> words.keys.any { similarSceneToken(token, it) } }
-        return if (tokens.size < 4) known == tokens.size else known * 4 >= tokens.size * 3
+        if (if (tokens.size < 4) known == tokens.size else known * 4 >= tokens.size * 3) return true
+        // A plate read again with other look-alike letters ("DLD LRR", "DLU LRR" after "D1D LRR"):
+        // every short word the same up to them, or one letter off when another word is exactly the same.
+        if (tokens.size !in 2..3 || known == 0 || tokens.none { it in plateWords }) return false
+        return tokens.all { token -> words.keys.any { similarSceneToken(token, it) || lookAlike(token, it) } }
     }
 
-    @Synchronized fun clear() = words.clear()
+    private fun lookAlike(a: String, b: String): Boolean {
+        if (a.length != b.length || a.length !in 3..4) return false
+        val x = foldLookAlikes(a)
+        val y = foldLookAlikes(b)
+        return x.indices.count { x[it] != y[it] } <= 1
+    }
+
+    @Synchronized fun clear() {
+        words.clear()
+        plateWords.clear()
+    }
 }
 
 /** A block's box in crop pixels and its line height. */

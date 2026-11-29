@@ -1707,4 +1707,22 @@ const hungarianMessages = <String, String>{
       "Nem található tévé. Ellenőrizd, hogy be van-e kapcsolva az USB-hibakeresés, és próbáld újra, vagy írd be lent a tévé IP-címét.",
   "Bulunan cihazlar, seçmek için dokun:":
       "Talált eszközök, koppints a kiválasztáshoz:",
+  "Ekran yazılarını otomatik çevir":
+      "Képernyőszövegek automatikus fordítása",
+  "Neler çevrilsin?":
+      "Mi legyen lefordítva?",
+  "Görev ve hedef yazısı":
+      "Küldetés- és célszöveg",
+  "Yardım kutuları ve tuş ipuçları":
+      "Súgódobozok és gombtippek",
+  "Diğer ekran yazıları":
+      "Egyéb képernyőszövegek",
+  "En fazla 9 OCR alanıyla çalışır; fazlası olunca ekran yazıları okunmaz.":
+      "Legfeljebb 9 OCR-területtel működik; többnél a képernyőszövegek nem kerülnek beolvasásra.",
+  "Görev, yardım kutuları, menüler ve ekrandaki diğer yazılar.":
+      "Küldetések, súgódobozok, menük és egyéb szövegek a képernyőn.",
+  "Menüler (duraklatma, harita, ayarlar)":
+      "Menük (szünet, térkép, beállítások)",
+  "Menülerde Türkçeyi yanına yaz":
+      "A fordítás a menüszöveg mellé kerüljön",
 };

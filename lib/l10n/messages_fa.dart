@@ -2275,4 +2275,22 @@ const persianMessages = <String, String>{
       "تلویزیونی پیدا نشد. مطمئن شوید اشکال‌زدایی USB روشن است و دوباره امتحان کنید یا نشانی IP تلویزیون را پایین بنویسید.",
   "Bulunan cihazlar, seçmek için dokun:":
       "دستگاه‌های پیداشده، برای انتخاب بزنید:",
+  "Ekran yazılarını otomatik çevir":
+      "ترجمه خودکار متن‌های صفحه",
+  "Neler çevrilsin?":
+      "چه چیزهایی ترجمه شود؟",
+  "Görev ve hedef yazısı":
+      "متن مأموریت و هدف",
+  "Yardım kutuları ve tuş ipuçları":
+      "کادرهای راهنما و نکته‌های دکمه",
+  "Diğer ekran yazıları":
+      "دیگر متن‌های صفحه",
+  "En fazla 9 OCR alanıyla çalışır; fazlası olunca ekran yazıları okunmaz.":
+      "حداکثر با ۹ ناحیه OCR کار می‌کند؛ با بیشتر از آن، متن‌های صفحه خوانده نمی‌شوند.",
+  "Görev, yardım kutuları, menüler ve ekrandaki diğer yazılar.":
+      "مأموریت‌ها، کادرهای راهنما، منوها و دیگر متن‌های روی صفحه.",
+  "Menüler (duraklatma, harita, ayarlar)":
+      "منوها (توقف، نقشه، تنظیمات)",
+  "Menülerde Türkçeyi yanına yaz":
+      "ترجمه را کنار متن منوها بنویس",
 };

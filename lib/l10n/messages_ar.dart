@@ -1633,4 +1633,22 @@ const arabicMessages = <String, String>{
       "لم يُعثر على تلفاز. تأكد من تشغيل تصحيح أخطاء USB وحاول مرة أخرى، أو اكتب عنوان IP للتلفاز في الأسفل.",
   "Bulunan cihazlar, seçmek için dokun:":
       "الأجهزة التي عُثر عليها، اضغط للاختيار:",
+  "Ekran yazılarını otomatik çevir":
+      "ترجمة نصوص الشاشة تلقائيًا",
+  "Neler çevrilsin?":
+      "ما الذي يُترجم؟",
+  "Görev ve hedef yazısı":
+      "نص المهمة والهدف",
+  "Yardım kutuları ve tuş ipuçları":
+      "مربعات المساعدة وتلميحات الأزرار",
+  "Diğer ekran yazıları":
+      "نصوص الشاشة الأخرى",
+  "En fazla 9 OCR alanıyla çalışır; fazlası olunca ekran yazıları okunmaz.":
+      "يعمل مع 9 مناطق OCR كحد أقصى؛ إذا زادت لا تُقرأ نصوص الشاشة.",
+  "Görev, yardım kutuları, menüler ve ekrandaki diğer yazılar.":
+      "المهام ومربعات المساعدة والقوائم والنصوص الأخرى على الشاشة.",
+  "Menüler (duraklatma, harita, ayarlar)":
+      "القوائم (الإيقاف المؤقت، الخريطة، الإعدادات)",
+  "Menülerde Türkçeyi yanına yaz":
+      "اكتب الترجمة بجانب نص القوائم",
 };

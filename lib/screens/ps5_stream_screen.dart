@@ -1267,9 +1267,15 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
                       child: _buildSubtitlePreview(index, size),
                     ),
                   ),
-            if ((_coverModeActive || _gtaPhoneGame) && _remotePlayConnected)
+            if ((_coverModeActive ||
+                    _gtaPhoneGame ||
+                    _subtitleSettings.screenTextActive) &&
+                _remotePlayConnected)
               for (final cover in _subtitleCovers)
-                if (_coversArea(cover.area) || isGtaPhoneArea(cover.area))
+                if (_coversArea(cover.area) ||
+                    isGtaPhoneArea(cover.area) ||
+                    (isScreenTextArea(cover.area) &&
+                        _subtitleSettings.screenTextActive))
                   _buildSubtitleCover(cover, size),
             if (_subtitleSettingsVisible &&
                 _subtitleBoxLocked &&
@@ -1371,7 +1377,10 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     final settings =
         (isGtaPhoneArea(cover.area)
                 ? _gtaPhoneCoverSettings(cover.area)
-                : _subtitleSettings.settingsForSubtitle(cover.area))
+                // Screen text has the first area's look (subtitle_presentation).
+                : _subtitleSettings.settingsForSubtitle(
+                    isScreenTextArea(cover.area) ? 0 : cover.area,
+                  ))
             .copyWith(centered: true);
     final tvHeightDp = _tvSubtitleClient.tvDisplayHeightDp;
     final previewScale = tvHeightDp == null || tvHeightDp <= 0
@@ -2575,6 +2584,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             ],
           ),
         ),
+        _buildScreenTextSettings(),
         if (_gtaPhoneGame) _buildGtaPhoneSettings(),
         if (speakerColorsAvailable) _buildSpeakerColorSettings(),
         if (turkishVoiceAvailable) _buildTurkishVoiceSettings(),
@@ -2690,6 +2700,153 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
                     ),
               style: const TextStyle(color: Color(0xFF929DB4), fontSize: 12),
             ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// "Ekran yazılarını otomatik çevir": screen text outside the OCR areas
+  /// (objectives, help boxes and button prompts, other labels), for every
+  /// game. Off by default; each kind has its own chip.
+  Widget _buildScreenTextSettings() {
+    final settings = _subtitleSettings;
+    final enabled = settings.screenText;
+    const accent = Color(0xFF36D6BE);
+    const muted = Color(0xFF929DB4);
+    // Each kind is its own row with a clear tick, so what is on reads at a glance.
+    Widget kind({
+      required String label,
+      required IconData icon,
+      required bool selected,
+      required SubtitleSettings Function(bool) toggle,
+    }) => InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: () => _updateSubtitleSettings(toggle(!selected)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: selected ? accent : muted),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(color: selected ? null : muted),
+              ),
+            ),
+            Checkbox(
+              value: selected,
+              activeColor: accent,
+              checkColor: Colors.black,
+              side: const BorderSide(color: muted, width: 1.5),
+              onChanged: (value) =>
+                  _updateSubtitleSettings(toggle(value ?? false)),
+            ),
+          ],
+        ),
+      ),
+    );
+    return _settingsCard(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SwitchListTile.adaptive(
+            key: const ValueKey('screen-text'),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+            activeThumbColor: accent,
+            activeTrackColor: accent.withValues(alpha: 0.45),
+            title: Text(context.tr("Ekran yazılarını otomatik çevir")),
+            subtitle: Text(
+              context.tr(
+                "Görev, yardım kutuları, menüler ve ekrandaki diğer yazılar.",
+              ),
+              style: const TextStyle(color: muted, fontSize: 12),
+            ),
+            value: enabled,
+            onChanged: (value) =>
+                _updateSubtitleSettings(settings.copyWith(screenText: value)),
+          ),
+          _tvVersionNote(screenTextMinTvVersion),
+          if (enabled) ...[
+            const SizedBox(height: 6),
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.04),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
+                    child: Text(
+                      context.tr("Neler çevrilsin?"),
+                      style: const TextStyle(color: muted, fontSize: 12),
+                    ),
+                  ),
+                  kind(
+                    label: context.tr("Menüler (duraklatma, harita, ayarlar)"),
+                    icon: Icons.menu,
+                    selected: settings.screenTextMenu,
+                    toggle: (value) => settings.copyWith(screenTextMenu: value),
+                  ),
+                  if (settings.screenTextMenu)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 32),
+                      child: SwitchListTile.adaptive(
+                        key: const ValueKey('screen-text-menu-beside'),
+                        dense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                        ),
+                        activeThumbColor: accent,
+                        activeTrackColor: accent.withValues(alpha: 0.45),
+                        title: Text(
+                          context.tr("Menülerde Türkçeyi yanına yaz"),
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                        value: settings.screenTextMenuBeside,
+                        onChanged: (value) => _updateSubtitleSettings(
+                          settings.copyWith(screenTextMenuBeside: value),
+                        ),
+                      ),
+                    ),
+                  kind(
+                    label: context.tr("Görev ve hedef yazısı"),
+                    icon: Icons.flag_outlined,
+                    selected: settings.screenTextMission,
+                    toggle: (value) =>
+                        settings.copyWith(screenTextMission: value),
+                  ),
+                  kind(
+                    label: context.tr("Yardım kutuları ve tuş ipuçları"),
+                    icon: Icons.help_outline,
+                    selected: settings.screenTextHelp,
+                    toggle: (value) => settings.copyWith(screenTextHelp: value),
+                  ),
+                  kind(
+                    label: context.tr("Diğer ekran yazıları"),
+                    icon: Icons.text_fields,
+                    selected: settings.screenTextOther,
+                    toggle: (value) =>
+                        settings.copyWith(screenTextOther: value),
+                  ),
+                ],
+              ),
+            ),
+            if (settings.effectiveSubtitleRegions.length > screenTextArea)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  context.tr(
+                    "En fazla 9 OCR alanıyla çalışır; fazlası olunca ekran yazıları okunmaz.",
+                  ),
+                  style: const TextStyle(color: Color(0xFFFFB86B), fontSize: 12),
+                ),
+              ),
           ],
         ],
       ),

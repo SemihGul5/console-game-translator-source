@@ -107,9 +107,20 @@ internal data class CoverItem(
  *   translation ([setLiveText]) covers all of its English as one box.
  */
 internal class SubtitleCoverTracker(
-    private val missMillis: Long = DEFAULT_MISS_MILLIS,
+    /** How long a cover stays after its text was last read (the whole screen's area changes it: menus). */
+    @Volatile var missMillis: Long = DEFAULT_MISS_MILLIS,
     private val confirmFrames: Int = DEFAULT_CONFIRM_FRAMES,
 ) {
+    /**
+     * Covers missed in a read go at once where a read cover overlaps them, or
+     * when the read is another screen (the GTA 6 phone: a scrolled chat, the
+     * message list after a chat), instead of mixing with the new ones.
+     */
+    @Volatile var dropCovered: Boolean = false
+
+    private fun overlaps(a: CoverBox, b: CoverBox) =
+        minOf(a.right, b.right) > maxOf(a.left, b.left) && minOf(a.bottom, b.bottom) > maxOf(a.top, b.top)
+
     private class Shown(
         val id: Int,
         var key: String,
@@ -181,6 +192,7 @@ internal class SubtitleCoverTracker(
         val candidates = candidatesFrom(observations)
         val unassigned = candidates.toMutableList()
         val claimed = HashSet<Shown>()
+        val added = ArrayList<Shown>()
         // The same source line first, wherever OCR now places it; then by place.
         for (item in shown) {
             val sameKey = unassigned.firstOrNull { it.key == item.key } ?: continue
@@ -188,6 +200,8 @@ internal class SubtitleCoverTracker(
             claimed.add(item)
             keep(item, sameKey, now)
         }
+        // Several texts read and none of them shown: another screen of the phone.
+        val otherScreen = dropCovered && claimed.isEmpty() && candidates.size >= OTHER_SCREEN_TEXTS
         for (item in shown) {
             if (item in claimed) continue
             val atPlace = unassigned.filter { samePlace(item, it) }.minByOrNull { abs(it.box.centerY - item.box.centerY) } ?: continue
@@ -205,11 +219,17 @@ internal class SubtitleCoverTracker(
             if (candidate.immediate || pending.count >= confirmFrames) {
                 pendingNew.remove(candidate.key)
                 shown.add(Shown(nextId++, candidate.key, candidate.text, candidate.box, candidate.lineHeight, now,
-                    candidate.icons, candidate.fit))
+                    candidate.icons, candidate.fit).also { added.add(it) })
             }
         }
         pendingNew.entries.removeAll { it.value.lastFrame < frame }
         shown.removeAll { now - it.lastSeen > missMillis }
+        // A cover not read this time where a read one now stands is old text that moved
+        // away (a scrolled chat, another screen): it goes at once, not after missMillis.
+        if (dropCovered) {
+            val read = claimed + added
+            shown.removeAll { item -> item !in read && (otherScreen || read.any { overlaps(it.box, item.box) }) }
+        }
         return publish(shown.sortedWith(compareBy<Shown> { it.box.top }.thenBy { it.box.left })
             .map { CoverItem(it.id, it.text, it.box, it.lineHeight, it.icons, it.fit) })
     }
@@ -321,6 +341,8 @@ internal class SubtitleCoverTracker(
 
     companion object {
         const val DEFAULT_MISS_MILLIS = 800L
+        /** A read of this many texts, none of them shown, is another screen ([dropCovered]). */
+        private const val OTHER_SCREEN_TEXTS = 2
         const val DEFAULT_CONFIRM_FRAMES = 2
         private const val LIVE_KEY_PREFIX = "live:"
         private const val MOVE_LINES = 0.5f

@@ -14,6 +14,10 @@ const speakerColorsMinTvVersion = (name: '1.0.6', code: 8);
 /// GTA 6 phone's translation is made of.
 const gtaPhoneMinTvVersion = (name: '1.0.5', code: 7);
 
+/// "Ekran yazılarını otomatik çevir" draws with the same cover code as the
+/// GTA 6 phone (TV app 1.0.5).
+const screenTextMinTvVersion = (name: '1.0.5', code: 7);
+
 /// Whether the "Türkçe seslendirme" (Turkish dubbing) setting is shown and
 /// used. First stage: only debug builds have it, so it can be tried before it
 /// is finished; release builds never send it as on. Set to true for the
@@ -148,6 +152,12 @@ class SubtitleSettings {
     this.turkishVoiceUnknownFemale = false,
     this.gtaPhone = true,
     this.gtaPhoneBeside = false,
+    this.screenText = false,
+    this.screenTextMission = true,
+    this.screenTextHelp = true,
+    this.screenTextOther = true,
+    this.screenTextMenu = true,
+    this.screenTextMenuBeside = false,
   });
 
   final NormalizedRect ocrRegion;
@@ -255,6 +265,32 @@ class SubtitleSettings {
   /// With [gtaPhone] on: the translated chat stands beside the phone
   /// ("Telefonun yanında") instead of over its bubbles (the default).
   final bool gtaPhoneBeside;
+
+  /// "Ekran yazılarını otomatik çevir": screen text outside the user's OCR
+  /// areas (objectives, help boxes and prompts, other labels) is read over
+  /// the whole frame and drawn translated over the English. Off by default,
+  /// for every game.
+  final bool screenText;
+
+  /// Kinds of screen text translated while [screenText] is on.
+  final bool screenTextMission;
+  final bool screenTextHelp;
+  final bool screenTextOther;
+
+  /// Game menus (pause menu, map, settings): while one is up the whole screen
+  /// is translated and the OCR areas wait.
+  final bool screenTextMenu;
+
+  /// "Menülerde Türkçeyi yanına yaz": a menu label's translation stands next
+  /// to its English instead of over it, where there is room.
+  final bool screenTextMenuBeside;
+
+  bool get screenTextActive =>
+      screenText &&
+      (screenTextMission ||
+          screenTextHelp ||
+          screenTextMenu ||
+          screenTextOther);
 
   SubtitleAppearance get appearance => SubtitleAppearance(
     backgroundColor: backgroundColor,
@@ -404,6 +440,12 @@ class SubtitleSettings {
     bool? turkishVoiceUnknownFemale,
     bool? gtaPhone,
     bool? gtaPhoneBeside,
+    bool? screenText,
+    bool? screenTextMission,
+    bool? screenTextHelp,
+    bool? screenTextOther,
+    bool? screenTextMenu,
+    bool? screenTextMenuBeside,
   }) => SubtitleSettings(
     ocrRegion: ocrRegion ?? this.ocrRegion,
     ocrRegions: ocrRegions ?? this.ocrRegions,
@@ -440,6 +482,12 @@ class SubtitleSettings {
         turkishVoiceUnknownFemale ?? this.turkishVoiceUnknownFemale,
     gtaPhone: gtaPhone ?? this.gtaPhone,
     gtaPhoneBeside: gtaPhoneBeside ?? this.gtaPhoneBeside,
+    screenText: screenText ?? this.screenText,
+    screenTextMission: screenTextMission ?? this.screenTextMission,
+    screenTextHelp: screenTextHelp ?? this.screenTextHelp,
+    screenTextOther: screenTextOther ?? this.screenTextOther,
+    screenTextMenu: screenTextMenu ?? this.screenTextMenu,
+    screenTextMenuBeside: screenTextMenuBeside ?? this.screenTextMenuBeside,
   );
 
   factory SubtitleSettings.fromMap(Object? value) {
@@ -555,6 +603,12 @@ class SubtitleSettings {
       turkishVoiceUnknownFemale: value['turkishVoiceUnknownFemale'] == true,
       gtaPhone: value['gtaPhone'] is bool ? value['gtaPhone'] as bool : true,
       gtaPhoneBeside: value['gtaPhoneBeside'] == true,
+      screenText: value['screenText'] == true,
+      screenTextMission: value['screenTextMission'] != false,
+      screenTextHelp: value['screenTextHelp'] != false,
+      screenTextOther: value['screenTextOther'] != false,
+      screenTextMenu: value['screenTextMenu'] != false,
+      screenTextMenuBeside: value['screenTextMenuBeside'] == true,
     );
   }
 
@@ -595,6 +649,12 @@ class SubtitleSettings {
     'turkishVoiceUnknownFemale': turkishVoiceUnknownFemale,
     'gtaPhone': gtaPhone,
     'gtaPhoneBeside': gtaPhoneBeside,
+    'screenText': screenText,
+    'screenTextMission': screenTextMission,
+    'screenTextHelp': screenTextHelp,
+    'screenTextOther': screenTextOther,
+    'screenTextMenu': screenTextMenu,
+    'screenTextMenuBeside': screenTextMenuBeside,
   };
 }
 

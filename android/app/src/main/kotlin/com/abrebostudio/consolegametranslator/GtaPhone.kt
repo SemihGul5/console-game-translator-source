@@ -24,6 +24,81 @@ internal object GtaPhone {
      */
     val REGION: FloatArray get() = floatArrayOf(0.54f, 0.08f, 0.35f, 0.90f)
 
+    /**
+     * What the phone's area copies from the frame: wide enough for a phone in
+     * either hand (held in the left one it stands left of the middle). Before
+     * OCR only the phone's part is cut out ([locate]; else [REGION], the right
+     * hand), so OCR costs what it did with the right-hand area alone.
+     * CouchSubs looks for the phone over the whole frame (idea; no code).
+     */
+    val CAPTURE: FloatArray get() = floatArrayOf(0.08f, 0.08f, 0.84f, 0.90f)
+
+    /** The phone's screen is about this wide (frame share). */
+    const val SCREEN_WIDTH = 0.21f
+
+    /** Space kept around the phone's screen in the cut-out, each side (frame share). */
+    const val CUT_MARGIN = 0.05f
+
+    /** A cut-out is at least as wide as the right-hand area. */
+    const val MIN_CUT_WIDTH = 0.30f
+
+    /** Light, even screen: this share of a column's points light… */
+    const val SCREEN_LIGHT = 150
+    const val MIN_SCREEN_SHARE = 0.55f
+
+    /** …with some dark ink (text) among them. */
+    const val INK_DARK = 100
+    const val MIN_INK_SHARE = 0.02f
+
+    /**
+     * Where the phone is in [luma] (brightness of the [capture] area shrunk to
+     * [width]×[height]): the window as wide as the phone's screen with the most
+     * light points and some dark text, as a frame cut-out [left, top, width,
+     * height]; null when no window looks like the phone (the right-hand area is
+     * read as before).
+     */
+    fun locate(luma: IntArray, width: Int, height: Int, capture: FloatArray): FloatArray? {
+        if (width <= 0 || height <= 0 || luma.size < width * height) return null
+        val top = height * 12 / 100
+        val bottom = height * 92 / 100
+        val rows = (bottom - top).coerceAtLeast(1)
+        val light = IntArray(width)
+        val dark = IntArray(width)
+        for (x in 0 until width) for (y in top until bottom) {
+            val value = luma[y * width + x]
+            if (value >= SCREEN_LIGHT) light[x]++ else if (value <= INK_DARK) dark[x]++
+        }
+        val window = ((SCREEN_WIDTH / capture[2]) * width).toInt().coerceIn(1, width)
+        var best = -1
+        var bestShare = 0f
+        var lightSum = (0 until window).sumOf { light[it] }
+        var darkSum = (0 until window).sumOf { dark[it] }
+        for (start in 0..width - window) {
+            if (start > 0) {
+                lightSum += light[start + window - 1] - light[start - 1]
+                darkSum += dark[start + window - 1] - dark[start - 1]
+            }
+            val share = lightSum.toFloat() / (window * rows)
+            val ink = darkSum.toFloat() / (window * rows)
+            if (share >= MIN_SCREEN_SHARE && ink >= MIN_INK_SHARE && share > bestShare) {
+                best = start
+                bestShare = share
+            }
+        }
+        if (best < 0) return null
+        val left = capture[0] + capture[2] * best / width
+        return around(left, left + capture[2] * window / width, capture)
+    }
+
+    /** The cut-out around a phone screen from [left] to [right] (frame shares), inside [capture]. */
+    fun around(left: Float, right: Float, capture: FloatArray): FloatArray {
+        val center = (left + right) / 2f
+        val half = max((right - left) / 2f + CUT_MARGIN, MIN_CUT_WIDTH / 2f)
+        val from = max(capture[0], center - half)
+        val to = min(capture[0] + capture[2], center + half)
+        return floatArrayOf(from, capture[1], to - from, capture[3])
+    }
+
     /** Original picture (the panel test needs real colours), 4 reads a second. */
     val SETTINGS = OcrRegionSettings(
         sampleRateHz = 4.0,
@@ -169,12 +244,149 @@ internal object GtaPhone {
         return (reds[reds.size / 2] shl 16) or (greens[greens.size / 2] shl 8) or blues[blues.size / 2]
     }
 
+    /**
+     * [measure] for lines as the recognizer found them, tilted with the phone:
+     * [quads] are each line's four corners (x, y pairs clockwise from the top
+     * left). The ring and the ink are sampled along the line's own edges, so a
+     * phone held at an angle while walking still shows its bubble's ground
+     * (with axis boxes the ring of a tilted line reached past the bubble).
+     * CouchSubs flattens the phone's screen for the same reason (idea; no code).
+     */
+    fun measureQuads(width: Int, height: Int, quads: List<IntArray>, luma: (Int, Int) -> Int): PhoneInk? {
+        if (quads.isEmpty() || width <= 0 || height <= 0) return null
+        val ground = ArrayList<Int>()
+        val inside = ArrayList<Int>()
+        for (quad in quads) eachSample(quad, width, height, quads,
+            ring = { x, y -> ground += luma(x, y) }, ink = { x, y -> inside += luma(x, y) })
+        if (ground.size < MIN_INK_POINTS || inside.size < MIN_INK_POINTS) return null
+        ground.sort()
+        inside.sort()
+        val median = ground[ground.size / 2]
+        return PhoneInk(median, ground[ground.size * 3 / 4] - ground[ground.size / 4], median - inside[inside.size / 10])
+    }
+
+    /** [groundColor] along the lines' own edges (see [measureQuads]). */
+    fun groundColorQuads(width: Int, height: Int, quads: List<IntArray>, rgb: (Int, Int) -> Int): Int? {
+        if (quads.isEmpty() || width <= 0 || height <= 0) return null
+        val reds = ArrayList<Int>()
+        val greens = ArrayList<Int>()
+        val blues = ArrayList<Int>()
+        for (quad in quads) eachSample(quad, width, height, quads, ring = { x, y ->
+            val color = rgb(x, y)
+            reds += (color shr 16) and 0xff
+            greens += (color shr 8) and 0xff
+            blues += color and 0xff
+        }, ink = { _, _ -> })
+        if (reds.size < MIN_RING_POINTS) return null
+        reds.sort(); greens.sort(); blues.sort()
+        return (reds[reds.size / 2] shl 16) or (greens[greens.size / 2] shl 8) or blues[blues.size / 2]
+    }
+
+    /** Points a quarter line above and below [quad]'s long edges (ring) and between them (ink). */
+    private fun eachSample(
+        quad: IntArray, width: Int, height: Int, all: List<IntArray>,
+        ring: (Int, Int) -> Unit, ink: (Int, Int) -> Unit,
+    ) {
+        val (x0, y0, x1, y1) = listOf(quad[0], quad[1], quad[2], quad[3]).map(Int::toFloat)
+        val (x2, y2, x3, y3) = listOf(quad[4], quad[5], quad[6], quad[7]).map(Int::toFloat)
+        // Top edge 0→1, bottom edge 3→2; the line's height runs from the top edge to the bottom one.
+        val lineHeight = kotlin.math.hypot((x3 - x0).toDouble(), (y3 - y0).toDouble()).toFloat().coerceAtLeast(1f)
+        val gap = max(2f, lineHeight / 4f) / lineHeight
+        for (step in 0..INK_SAMPLES) {
+            val t = step.toFloat() / INK_SAMPLES
+            val topX = x0 + (x1 - x0) * t; val topY = y0 + (y1 - y0) * t
+            val bottomX = x3 + (x2 - x3) * t; val bottomY = y3 + (y2 - y3) * t
+            val downX = bottomX - topX; val downY = bottomY - topY
+            fun outside(x: Float, y: Float) {
+                val px = x.toInt(); val py = y.toInt()
+                if (px in 0 until width && py in 0 until height && all.none { inQuad(it, x, y) }) ring(px, py)
+            }
+            outside(topX - downX * gap, topY - downY * gap)
+            outside(bottomX + downX * gap, bottomY + downY * gap)
+            if (step in 1 until INK_SAMPLES) for (row in 1 until 6) {
+                val x = (topX + downX * row / 6f).toInt(); val y = (topY + downY * row / 6f).toInt()
+                if (x in 0 until width && y in 0 until height) ink(x, y)
+            }
+        }
+    }
+
+    /** Whether ([x], [y]) stands inside the convex [quad] (corners clockwise). */
+    private fun inQuad(quad: IntArray, x: Float, y: Float): Boolean {
+        var sign = 0
+        for (i in 0 until 4) {
+            val ax = quad[i * 2].toFloat(); val ay = quad[i * 2 + 1].toFloat()
+            val bx = quad[(i * 2 + 2) % 8].toFloat(); val by = quad[(i * 2 + 3) % 8].toFloat()
+            val cross = (bx - ax) * (y - ay) - (by - ay) * (x - ax)
+            val side = if (cross > 0f) 1 else if (cross < 0f) -1 else 0
+            if (side != 0) {
+                if (sign == 0) sign = side else if (side != sign) return false
+            }
+        }
+        return true
+    }
+
+    /**
+     * The phone screen's left and right edge (pixels) around the text [boxes]:
+     * the run of columns that are light (the chat behind the bubbles) through
+     * the rows of the chat, from the text's middle outwards; a few dark columns
+     * (letters) do not end it. Null when it cannot be told.
+     */
+    fun screenSpan(width: Int, height: Int, boxes: List<IntArray>, luma: (Int, Int) -> Int): IntArray? {
+        if (boxes.isEmpty() || width <= 2 || height <= 2) return null
+        val top = boxes.minOf { it[1] }.coerceIn(0, height - 1)
+        val bottom = boxes.maxOf { it[3] }.coerceIn(top, height - 1)
+        val rows = IntArray(SPAN_ROWS) { top + (bottom - top) * it / (SPAN_ROWS - 1) }
+        val share = FloatArray(width) { x -> rows.count { y -> luma(x, y) >= SPAN_LIGHT }.toFloat() / rows.size }
+        val center = boxes.map { (it[0] + it[2]) / 2 }.sorted()[boxes.size / 2].coerceIn(0, width - 1)
+        fun edge(step: Int): Int {
+            var x = center
+            var last = center
+            var dark = 0
+            while (x + step in 0 until width) {
+                x += step
+                if (share[x] >= SPAN_SHARE) { last = x; dark = 0 } else if (++dark > SPAN_GAP) break
+            }
+            return last
+        }
+        val left = edge(-1)
+        val right = edge(1)
+        return if (right - left >= width / 8) intArrayOf(left, right) else null
+    }
+
+    /**
+     * Whose message a bubble is, from the edge it keeps to on the phone's
+     * screen ([screenLeft]..[screenRight], same units as [box]): right
+     * (the player's, true) or left (the other side's, false); null when it
+     * fills the screen or stands in the middle — then its colour decides.
+     * CouchSubs tells the sides the same way (idea; no code): by colour alone
+     * (29 Nov log) every message of a chat came out as the player's.
+     */
+    fun sideOf(box: CoverBox, screenLeft: Float, screenRight: Float): Boolean? {
+        val width = screenRight - screenLeft
+        if (width <= 0f) return null
+        val left = (box.left - screenLeft) / width
+        val right = (screenRight - box.right) / width
+        if (left < WIDE_MARGIN && right < WIDE_MARGIN) return null
+        if (right < left * SIDE_RATIO) return true
+        if (left < right * SIDE_RATIO) return false
+        return null
+    }
+
+    private const val SPAN_ROWS = 24
+    private const val SPAN_LIGHT = 140
+    private const val SPAN_SHARE = 0.55f
+    private const val SPAN_GAP = 3
+    /** A bubble this close to both edges (share of the screen width) fills the screen. */
+    private const val WIDE_MARGIN = 0.08f
+    /** One side's margin under this share of the other's: the bubble keeps to that side. */
+    private const val SIDE_RATIO = 0.5f
+
     const val PHONE_TEXT_MAX_LEFT = 0.74f
     private const val EDGE_MARGIN = 0.004f
     private const val MIN_GROUND = 150
     private const val MIN_INK = 45
     private const val MAX_SPREAD = 24
-    private const val OUTGOING_BLUE = 15
+    const val OUTGOING_BLUE = 15
     private const val INK_SAMPLES = 24
     private const val MIN_INK_POINTS = 12
     private const val RING_SAMPLES = 16
@@ -212,6 +424,24 @@ internal object GtaPhoneLayout {
      * [maxBottom]: lowest the chat may reach (above the subtitle line);
      * [aspect]: frame width / height.
      */
+    /**
+     * The phone in the left hand: the chat stands right of it ([phoneRight]),
+     * laid out as the mirror image of [beside] (the player still on the right).
+     */
+    fun besideRight(
+        bubbles: List<PhoneBubble>,
+        phoneRight: Float,
+        maxBottom: Float = DEFAULT_MAX_BOTTOM,
+        aspect: Float = 16f / 9f,
+    ): List<PlacedBubble> {
+        fun mirror(box: CoverBox) = CoverBox(1f - box.right, box.top, 1f - box.left, box.bottom)
+        val mirrored = bubbles.map { it.copy(box = mirror(it.box), outgoing = !it.outgoing) }
+        return beside(mirrored, 1f - phoneRight, maxBottom, aspect).map { placed ->
+            val original = bubbles.first { it.id == placed.bubble.id }
+            PlacedBubble(original, mirror(placed.box))
+        }
+    }
+
     fun beside(
         bubbles: List<PhoneBubble>,
         phoneLeft: Float,
