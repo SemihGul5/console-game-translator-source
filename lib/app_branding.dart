@@ -8,6 +8,7 @@ class AppBranding {
   static const arabicName = 'مترجم ألعاب الكونسول';
   static const thaiName = 'ตัวแปลเกมคอนโซล';
   static const hungarianName = 'Konzoljáték-fordító';
+  static const persianName = 'مترجم بازی کنسول';
   static const internationalIcon = 'assets/branding/app_icon_all.png';
   static const turkishIcon = 'assets/branding/app_icon_tr.png';
 
@@ -22,6 +23,7 @@ class AppBranding {
         'ar' => arabicName,
         'th' => thaiName,
         'hu' => hungarianName,
+        'fa' => persianName,
         _ => englishName,
       };
 

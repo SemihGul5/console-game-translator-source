@@ -1427,4 +1427,26 @@ const englishMessages = <String, String>{
       "This PSN account, phone or PS5 has already used the free trial. Choose a plan to continue.",
   "Deneme daha önce kullanılmış":
       "Trial already used",
+  "Türkçe seslendirme":
+      "Turkish voice-over",
+  "Açık: çeviriler telefonun Türkçe sesiyle okunur. Ses telefondan çıkar.":
+      "On: translations are read aloud with the phone's Turkish voice. Sound plays from the phone.",
+  "Kapalı: çeviriler yalnız yazı olarak gösterilir.":
+      "Off: translations are shown as text only.",
+  "Seslendirme yalnız çeviri dili Türkçeyken çalışır.":
+      "Voice-over works only when the translation language is Turkish.",
+  "Telefonda Türkçe ses bulunamadı. Metin okuma ayarlarından Türkçe ses paketini indir.":
+      "No Turkish voice was found on the phone. Download the Turkish voice pack in text-to-speech settings.",
+  "Türkçe ses paketini aç":
+      "Open Turkish voice pack",
+  "Adı tanınmayan karakterlerin sesi":
+      "Voice for characters with unrecognized names",
+  "Erkek":
+      "Male",
+  "Kadın":
+      "Female",
+  "Dinle":
+      "Listen",
+  "Deneme sürümü: karakterler adlarına göre erkek ya da kadın sesiyle okunur; ses TV'ye gitmez.":
+      "Trial version: characters are read with a male or female voice based on their names; sound is not sent to the TV.",
 };

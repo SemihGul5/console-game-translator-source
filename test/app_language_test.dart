@@ -7,6 +7,7 @@ import 'package:gametranslate/l10n/app_language.dart';
 import 'package:gametranslate/l10n/messages_ar.dart';
 import 'package:gametranslate/l10n/messages_th.dart';
 import 'package:gametranslate/l10n/messages_hu.dart';
+import 'package:gametranslate/l10n/messages_fa.dart';
 import 'package:gametranslate/l10n/messages_en.dart';
 import 'package:gametranslate/main.dart';
 import 'package:gametranslate/models/subtitle_settings.dart';
@@ -134,7 +135,7 @@ void main() {
               return nativeRunning;
             case 'getTranslationLanguageModels':
               return [
-                for (final code in ['en', 'tr', 'ar', 'th', 'hu', 'de'])
+                for (final code in ['en', 'tr', 'ar', 'th', 'hu', 'fa', 'de'])
                   {
                     'code': code,
                     'name': code,
@@ -777,6 +778,85 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
+
+  test('Persian covers all messages and preserves placeholders', () {
+    expect(persianMessages.keys.toSet(), englishMessages.keys.toSet());
+    final pattern = RegExp(r'\{\d+\}');
+    for (final entry in persianMessages.entries) {
+      expect(entry.value.trim(), isNotEmpty, reason: entry.key);
+      expect(
+        pattern.allMatches(entry.value).map((m) => m[0]).toList()..sort(),
+        pattern.allMatches(entry.key).map((m) => m[0]).toList()..sort(),
+        reason: entry.key,
+      );
+    }
+    expect(AppLanguage.resolve(const Locale('fa', 'IR')), const Locale('fa'));
+    expect(AppLocalizations.delegate.isSupported(const Locale('fa')), isTrue);
+    const fa = AppLocalizations(Locale('fa'));
+    expect(
+      fa.message('Ghost of Tsushima seçili'),
+      'Ghost of Tsushima انتخاب شد',
+    );
+    expect(fa.message('Çeviri başarısız (503)'), 'ترجمه ناموفق بود (503)');
+    expect(fa.text('{0} seçili', [r'$game {1}']), r'$game {1} انتخاب شد');
+  });
+
+  testWidgets(
+    'Persian system locale uses Persian branding, RTL layout and Model B target',
+    (tester) async {
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      await _open(tester, const Locale('fa', 'IR'));
+      expect(find.text('مترجم بازی کنسول'), findsOneWidget);
+      for (final label in ['زیرنویس‌ها', 'خانه', 'نمایه']) {
+        expect(
+          find.widgetWithText(NavigationDestination, label),
+          findsOneWidget,
+        );
+      }
+      expect(find.text('شروع ترجمه'), findsOneWidget);
+      expect(savedSettings.targetLanguageCode, 'fa');
+      expect(
+        Directionality.of(tester.element(find.byType(HomeScreen))),
+        TextDirection.rtl,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets('Persian choice persists and help fits a small screen', (
+    tester,
+  ) async {
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _open(tester, const Locale('en'));
+    await _pickLanguage(tester, 'fa');
+    expect(savedLanguage, 'fa');
+    expect(savedSettings.targetLanguageCode, 'fa');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _open(tester, const Locale('en'));
+    expect(find.widgetWithText(NavigationDestination, 'خانه'), findsOneWidget);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 640);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    await tester.pumpAndSettle();
+    await _tab(tester, 'نمایه');
+    await _revealProfile(tester, 'پرسش‌های متداول');
+    await tester.tap(find.text('پرسش‌های متداول'));
+    await tester.pumpAndSettle();
+    final question = find.text('PS5 من پیدا نمی‌شود یا وصل نمی‌شود. چه کنم؟');
+    await tester.ensureVisible(question);
+    await tester.pumpAndSettle();
+    await tester.tap(question);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('گوشی و PS5 شما باید در یک شبکه محلی باشند'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   test('translations retain every placeholder and preserve dynamic values', () {
     final placeholders = RegExp(r'\{\d+\}');

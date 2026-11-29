@@ -1483,4 +1483,26 @@ const arabicMessages = <String, String>{
       "سبق استخدام التجربة المجانية مع حساب PSN هذا أو هذا الهاتف أو جهاز PS5 هذا. اختر باقة للمتابعة.",
   "Deneme daha önce kullanılmış":
       "سبق استخدام التجربة",
+  "Türkçe seslendirme":
+      "التعليق الصوتي بالتركية",
+  "Açık: çeviriler telefonun Türkçe sesiyle okunur. Ses telefondan çıkar.":
+      "تشغيل: تُقرأ الترجمات بصوت الهاتف التركي. يصدر الصوت من الهاتف.",
+  "Kapalı: çeviriler yalnız yazı olarak gösterilir.":
+      "إيقاف: تُعرض الترجمات كنص فقط.",
+  "Seslendirme yalnız çeviri dili Türkçeyken çalışır.":
+      "يعمل التعليق الصوتي فقط عندما تكون لغة الترجمة التركية.",
+  "Telefonda Türkçe ses bulunamadı. Metin okuma ayarlarından Türkçe ses paketini indir.":
+      "لم يُعثر على صوت تركي في الهاتف. نزّل حزمة الصوت التركية من إعدادات تحويل النص إلى كلام.",
+  "Türkçe ses paketini aç":
+      "فتح حزمة الصوت التركية",
+  "Adı tanınmayan karakterlerin sesi":
+      "صوت الشخصيات ذات الأسماء غير المعروفة",
+  "Erkek":
+      "ذكر",
+  "Kadın":
+      "أنثى",
+  "Dinle":
+      "استماع",
+  "Deneme sürümü: karakterler adlarına göre erkek ya da kadın sesiyle okunur; ses TV'ye gitmez.":
+      "نسخة تجريبية: تُقرأ الشخصيات بصوت ذكر أو أنثى حسب أسمائها؛ لا يُرسل الصوت إلى التلفاز.",
 };

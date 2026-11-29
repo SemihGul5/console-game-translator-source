@@ -1,9 +1,16 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 
 /// Whether the "colour speaker names" setting is shown. Off until the TV app
 /// that paints the colours is released. Hidden, it keeps its saved value: a
 /// phone where it was turned on still colours names.
 const speakerColorsAvailable = false;
+
+/// Whether the "Türkçe seslendirme" (Turkish dubbing) setting is shown and
+/// used. First stage: only debug builds have it, so it can be tried before it
+/// is finished; release builds never send it as on. Set to true for the
+/// update that releases it.
+const turkishVoiceAvailable = kDebugMode;
 
 const subtitleOcrSamplingRatesHz = <double>[0.25, 0.5, 1, 2, 5, 10, 15, 20];
 const subtitleOcrCaptureScales = <double>[1, 1.5, 2];
@@ -124,6 +131,8 @@ class SubtitleSettings {
     this.backgroundFitToText = true,
     this.speakerColors = false,
     this.speakerFixedColor = 0,
+    this.turkishVoice = false,
+    this.turkishVoiceUnknownFemale = false,
   });
 
   final NormalizedRect ocrRegion;
@@ -212,6 +221,16 @@ class SubtitleSettings {
   /// With [speakerColors] on: the colour (ARGB) of names the game writes
   /// without one. 0: such names keep the text colour.
   final int speakerFixedColor;
+
+  /// Translations read aloud with the phone's Turkish voice (Turkish target
+  /// only). Off by default; see [turkishVoiceAvailable].
+  final bool turkishVoice;
+
+  /// With [turkishVoice] on: characters whose name says nothing of their
+  /// gender (and unnamed lines) speak with a female voice. Default male.
+  final bool turkishVoiceUnknownFemale;
+
+  bool get turkishVoiceActive => turkishVoiceAvailable && turkishVoice;
 
   SubtitleAppearance get appearance => SubtitleAppearance(
     backgroundColor: backgroundColor,
@@ -357,6 +376,8 @@ class SubtitleSettings {
     bool? backgroundFitToText,
     bool? speakerColors,
     int? speakerFixedColor,
+    bool? turkishVoice,
+    bool? turkishVoiceUnknownFemale,
   }) => SubtitleSettings(
     ocrRegion: ocrRegion ?? this.ocrRegion,
     ocrRegions: ocrRegions ?? this.ocrRegions,
@@ -388,6 +409,9 @@ class SubtitleSettings {
     backgroundFitToText: backgroundFitToText ?? this.backgroundFitToText,
     speakerColors: speakerColors ?? this.speakerColors,
     speakerFixedColor: speakerFixedColor ?? this.speakerFixedColor,
+    turkishVoice: turkishVoice ?? this.turkishVoice,
+    turkishVoiceUnknownFemale:
+        turkishVoiceUnknownFemale ?? this.turkishVoiceUnknownFemale,
   );
 
   factory SubtitleSettings.fromMap(Object? value) {
@@ -499,6 +523,8 @@ class SubtitleSettings {
       speakerFixedColor: value['speakerFixedColor'] is num
           ? (value['speakerFixedColor'] as num).toInt() & 0xFFFFFFFF
           : 0,
+      turkishVoice: value['turkishVoice'] == true,
+      turkishVoiceUnknownFemale: value['turkishVoiceUnknownFemale'] == true,
     );
   }
 
@@ -534,6 +560,9 @@ class SubtitleSettings {
     'backgroundFitToText': backgroundFitToText,
     'speakerColors': speakerColors,
     'speakerFixedColor': speakerFixedColor,
+    // Release builds never turn it on, even with an old debug value saved.
+    'turkishVoice': turkishVoiceActive,
+    'turkishVoiceUnknownFemale': turkishVoiceUnknownFemale,
   };
 }
 

@@ -1463,4 +1463,26 @@ const thaiMessages = <String, String>{
       "บัญชี PSN โทรศัพท์ หรือ PS5 นี้เคยใช้สิทธิ์ทดลองใช้ฟรีไปแล้ว เลือกแพ็กเกจเพื่อดำเนินการต่อ",
   "Deneme daha önce kullanılmış":
       "เคยใช้สิทธิ์ทดลองแล้ว",
+  "Türkçe seslendirme":
+      "เสียงพากย์ภาษาตุรกี",
+  "Açık: çeviriler telefonun Türkçe sesiyle okunur. Ses telefondan çıkar.":
+      "เปิด: คำแปลจะถูกอ่านออกเสียงด้วยเสียงภาษาตุรกีของโทรศัพท์ เสียงออกจากโทรศัพท์",
+  "Kapalı: çeviriler yalnız yazı olarak gösterilir.":
+      "ปิด: คำแปลแสดงเป็นข้อความเท่านั้น",
+  "Seslendirme yalnız çeviri dili Türkçeyken çalışır.":
+      "เสียงพากย์ทำงานเฉพาะเมื่อภาษาคำแปลเป็นภาษาตุรกี",
+  "Telefonda Türkçe ses bulunamadı. Metin okuma ayarlarından Türkçe ses paketini indir.":
+      "ไม่พบเสียงภาษาตุรกีในโทรศัพท์ ดาวน์โหลดชุดเสียงภาษาตุรกีในการตั้งค่าการอ่านออกเสียงข้อความ",
+  "Türkçe ses paketini aç":
+      "เปิดชุดเสียงภาษาตุรกี",
+  "Adı tanınmayan karakterlerin sesi":
+      "เสียงของตัวละครที่ไม่รู้จักชื่อ",
+  "Erkek":
+      "ชาย",
+  "Kadın":
+      "หญิง",
+  "Dinle":
+      "ฟัง",
+  "Deneme sürümü: karakterler adlarına göre erkek ya da kadın sesiyle okunur; ses TV'ye gitmez.":
+      "เวอร์ชันทดลอง: ตัวละครจะถูกอ่านด้วยเสียงชายหรือหญิงตามชื่อ เสียงไม่ถูกส่งไปที่ทีวี",
 };

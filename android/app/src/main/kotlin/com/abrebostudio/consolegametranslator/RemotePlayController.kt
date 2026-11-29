@@ -150,6 +150,12 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         }
     }
     private val subtitleOcr by subtitleOcrDelegate
+    /** Türkçe seslendirme (ilk aşama, yayında gizli): ayardan açılır, çeviriler bu telefondan okunur. */
+    @Volatile private var turkishVoiceEnabled = false
+    @Volatile private var turkishVoiceUnknownFemale = false
+    /** Ana iş parçacığında: seslendirme açılınca kurulur, kapanınca bırakılır. */
+    private var phoneDubber: PhoneDubber? = null
+    private val dubbingLines = DubbingLineTracker({ android.os.SystemClock.elapsedRealtime() })
     private var normalizedOcrRegions = listOf(floatArrayOf(0.20f, 0.78f, 0.60f, 0.22f))
     private var multicastLock: WifiManager.MulticastLock? = null
     private var registrationHost: String = ""
@@ -277,6 +283,9 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                     "getSavedConsole" -> getSavedConsole(result)
                     "getSubtitleSettings" -> getSubtitleSettings(result)
                     "saveSubtitleSettings" -> saveSubtitleSettings(call, result)
+                    "getTurkishVoiceStatus" -> turkishVoiceStatus(result)
+                    "previewTurkishVoice" -> previewTurkishVoice(call, result)
+                    "openTurkishVoiceSettings" -> openTurkishVoiceSettings(result)
                     "getSelectedGameId" -> result.success(
                         subtitleSettingsPrefs.getString("selected_game_id", null),
                     )
@@ -848,17 +857,17 @@ internal class RemotePlayController private constructor(context: Context) : Cont
     private fun getSubtitleSettings(result: MethodChannel.Result) {
         val prefs = subtitleSettingsPrefs
         val fallbackRegion = mapOf(
-            "left" to prefs.getFloat("ocr_left", 0.10f).toDouble(),
+            "left" to prefs.getFloat("ocr_left", 0.20f).toDouble(),
             "top" to prefs.getFloat("ocr_top", 0.78f).toDouble(),
-            "width" to prefs.getFloat("ocr_width", 0.80f).toDouble(),
+            "width" to prefs.getFloat("ocr_width", 0.60f).toDouble(),
             "height" to prefs.getFloat("ocr_height", 0.22f).toDouble(),
         )
         val regions = try {
             val parsed = JSONArray(prefs.getString("ocr_regions_json", "[]"))
             (0 until parsed.length()).map { index ->
                 val rect = parsed.getJSONObject(index)
-                mapOf("left" to rect.optDouble("left", 0.10), "top" to rect.optDouble("top", 0.78),
-                    "width" to rect.optDouble("width", 0.80), "height" to rect.optDouble("height", 0.22))
+                mapOf("left" to rect.optDouble("left", 0.20), "top" to rect.optDouble("top", 0.78),
+                    "width" to rect.optDouble("width", 0.60), "height" to rect.optDouble("height", 0.22))
             }.ifEmpty { listOf(fallbackRegion) }
         } catch (_: Exception) { listOf(fallbackRegion) }
         val subtitleRegions = try {
@@ -914,6 +923,8 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                 "backgroundFitToText" to prefs.getBoolean("background_fit_text", true),
                 "speakerColors" to prefs.getBoolean("speaker_colors", false),
                 "speakerFixedColor" to prefs.getLong("speaker_fixed_color", 0L),
+                "turkishVoice" to prefs.getBoolean("turkish_voice", false),
+                "turkishVoiceUnknownFemale" to prefs.getBoolean("turkish_voice_unknown_female", false),
             ),
         )
     }
@@ -1044,9 +1055,9 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         inputRegions?.take(12)?.forEach { raw ->
             val rect = raw as? Map<*, *> ?: return@forEach
             val normalized = JSONObject()
-            normalized.put("left", number(rect["left"], 0.10f).coerceIn(0f, 0.98f).toDouble())
+            normalized.put("left", number(rect["left"], 0.20f).coerceIn(0f, 0.98f).toDouble())
             normalized.put("top", number(rect["top"], 0.78f).coerceIn(0f, 0.98f).toDouble())
-            normalized.put("width", number(rect["width"], 0.80f).coerceIn(0.02f, 1f - number(rect["left"], 0.10f).coerceIn(0f, 0.98f)).toDouble())
+            normalized.put("width", number(rect["width"], 0.60f).coerceIn(0.02f, 1f - number(rect["left"], 0.20f).coerceIn(0f, 0.98f)).toDouble())
             normalized.put("height", number(rect["height"], 0.22f).coerceIn(0.02f, 1f - number(rect["top"], 0.78f).coerceIn(0f, 0.98f)).toDouble())
             regionsJson.put(normalized)
         }
@@ -1133,6 +1144,10 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             editor.putBoolean("background_fit_text", it)
         }
         (settings["speakerColors"] as? Boolean)?.let { editor.putBoolean("speaker_colors", it) }
+        (settings["turkishVoice"] as? Boolean)?.let { editor.putBoolean("turkish_voice", it) }
+        (settings["turkishVoiceUnknownFemale"] as? Boolean)?.let {
+            editor.putBoolean("turkish_voice_unknown_female", it)
+        }
         (settings["speakerFixedColor"] as? Number)?.let {
             editor.putLong("speaker_fixed_color", it.toLong() and 0xFFFFFFFFL)
         }
@@ -1370,13 +1385,13 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             val parsed = JSONArray(prefs.getString("ocr_regions_json", "[]"))
             (0 until parsed.length()).map { index ->
                 val rect = parsed.getJSONObject(index)
-                floatArrayOf(rect.optDouble("left", 0.10).toFloat(), rect.optDouble("top", 0.78).toFloat(),
-                    rect.optDouble("width", 0.80).toFloat(), rect.optDouble("height", 0.22).toFloat())
+                floatArrayOf(rect.optDouble("left", 0.20).toFloat(), rect.optDouble("top", 0.78).toFloat(),
+                    rect.optDouble("width", 0.60).toFloat(), rect.optDouble("height", 0.22).toFloat())
             }
         } catch (_: Exception) { emptyList() }
         normalizedOcrRegions = regions.ifEmpty {
-            listOf(floatArrayOf(prefs.getFloat("ocr_left", 0.10f), prefs.getFloat("ocr_top", 0.78f),
-                prefs.getFloat("ocr_width", 0.80f), prefs.getFloat("ocr_height", 0.22f)))
+            listOf(floatArrayOf(prefs.getFloat("ocr_left", 0.20f), prefs.getFloat("ocr_top", 0.78f),
+                prefs.getFloat("ocr_width", 0.60f), prefs.getFloat("ocr_height", 0.22f)))
         }
     }
 
@@ -1445,6 +1460,10 @@ internal class RemotePlayController private constructor(context: Context) : Cont
 
     private fun configureSubtitleOcr() {
         val prefs = subtitleSettingsPrefs
+        applyTurkishVoice(
+            prefs.getBoolean("turkish_voice", false),
+            prefs.getBoolean("turkish_voice_unknown_female", false),
+        )
         if (!sessionConnected && !subtitleOcrDelegate.isInitialized()) return
         subtitleOcr.configure(
             normalizedOcrRegions,
@@ -1524,6 +1543,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             settings["speakerColors"] == true,
             (settings["speakerFixedColor"] as? Number)?.toLong()?.takeIf { it != 0L }?.toInt(),
         )
+        applyTurkishVoice(settings["turkishVoice"] == true, settings["turkishVoiceUnknownFemale"] == true)
     }
 
     private fun translationEngine(): String {
@@ -2231,7 +2251,77 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                 "result=${if (!access) "access_denied" else if (sink == null) "no_listener" else "sent"} " +
                 "id=${(event["translationMemory"] as? Map<*, *>)?.get("id") ?: "-"}")
             if (access) sink?.success(if (diagnostics) event + ("diagnostics" to true) else event)
+            if (access) dubSubtitle(event)
         }
+    }
+
+    private fun dubber(): PhoneDubber = phoneDubber
+        ?: PhoneDubber(applicationContext, subtitleSettingsPrefs, turkishVoiceUnknownFemale).also { phoneDubber = it }
+
+    /** Ana iş parçacığında: gösterilen altyazının yeni cümlelerini Türkçe seslendirir. */
+    private fun dubSubtitle(event: Map<String, Any?>) {
+        when (event["type"]) {
+            "subtitleCleared", "stopped", "disconnected" -> {
+                dubbingLines.reset()
+                phoneDubber?.stop()
+            }
+            "subtitleText" -> {
+                if (!turkishVoiceEnabled) return
+                val index = event["regionIndex"] as? Int ?: return
+                if (!subtitleOcrDelegate.isInitialized() || !subtitleOcr.isDubbingArea(index)) return
+                val text = event["text"] as? String ?: return
+                val lines = dubbingLines.newLines(index, text, event["speaker"] as? String)
+                if (lines.isNotEmpty()) dubber().say(lines)
+            }
+        }
+    }
+
+    private fun applyTurkishVoice(enabled: Boolean, unknownFemale: Boolean) {
+        turkishVoiceEnabled = enabled && TURKISH_VOICE_AVAILABLE
+        turkishVoiceUnknownFemale = unknownFemale
+        runOnUiThread {
+            if (!turkishVoiceEnabled) {
+                phoneDubber?.release()
+                phoneDubber = null
+                dubbingLines.reset()
+            } else phoneDubber?.setUnknownFemale(turkishVoiceUnknownFemale)
+        }
+    }
+
+    /** Ayarlardaki durum: telefonda Türkçe ses var mı (null: TTS açılamadı / zaman aşımı). */
+    private fun turkishVoiceStatus(result: MethodChannel.Result) {
+        val dubber = dubber()
+        Thread {
+            val status = dubber.turkishVoiceStatus()
+            runOnUiThread {
+                if (!turkishVoiceEnabled && phoneDubber === dubber) { dubber.release(); phoneDubber = null }
+                result.success(mapOf("ready" to (status != null), "turkish" to (status == true)))
+            }
+        }.apply { isDaemon = true; name = "turkish-voice-status" }.start()
+    }
+
+    private fun previewTurkishVoice(call: MethodCall, result: MethodChannel.Result) {
+        val female = (call.arguments as? Map<*, *>)?.get("female") == true
+        dubber().preview(female)
+        result.success(null)
+    }
+
+    /** Telefonun Türkçe ses paketi ekranı; yoksa metin okuma ayarları. */
+    private fun openTurkishVoiceSettings(result: MethodChannel.Result) {
+        val intents = listOf(
+            Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA),
+            Intent("com.android.settings.TTS_SETTINGS"),
+            Intent(Settings.ACTION_SETTINGS),
+        )
+        val activity = activityReference.get()
+        for (intent in intents) {
+            val opened = runCatching {
+                if (activity != null) activity.startActivity(intent)
+                else startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }.isSuccess
+            if (opened) { result.success(true); return }
+        }
+        result.success(false)
     }
 
     private fun isValidIpv4(value: String): Boolean {

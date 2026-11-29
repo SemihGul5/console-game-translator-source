@@ -46,6 +46,8 @@ void main() {
       Locale('th', 'TH'),
       Locale('hu', 'HU'),
       Locale('hu'),
+      Locale('fa', 'IR'),
+      Locale('fa'),
       Locale('th'),
       Locale('tr', 'TR'),
     ]) {
@@ -57,6 +59,7 @@ void main() {
         'ar' => 'مترجم ألعاب الكونسول',
         'th' => 'ตัวแปลเกมคอนโซล',
         'hu' => 'Konzoljáték-fordító',
+        'fa' => 'مترجم بازی کنسول',
         _ => 'Console Game Translator',
       };
       expect(find.text(expectedName), findsOneWidget);

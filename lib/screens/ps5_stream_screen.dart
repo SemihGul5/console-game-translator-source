@@ -487,6 +487,9 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
 
   void _openSubtitleSettings() {
     final isOpening = !_subtitleSettingsVisible;
+    if (isOpening && _subtitleSettings.turkishVoiceActive) {
+      unawaited(_checkTurkishVoice());
+    }
     if (!isOpening) unawaited(_persistSubtitleSettings());
     setState(() {
       _subtitleSettingsVisible = !_subtitleSettingsVisible;
@@ -2529,6 +2532,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
           ),
         ),
         if (speakerColorsAvailable) _buildSpeakerColorSettings(),
+        if (turkishVoiceAvailable) _buildTurkishVoiceSettings(),
       ],
     ],
   );
@@ -2634,6 +2638,142 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         ],
       ),
     );
+  }
+
+  /// Turkish dubbing (first stage, debug builds only): the phone reads the
+  /// Turkish subtitles aloud with its own Turkish voice.
+  Widget _buildTurkishVoiceSettings() {
+    final enabled = _subtitleSettings.turkishVoice;
+    final female = _subtitleSettings.turkishVoiceUnknownFemale;
+    final turkishTarget = _subtitleSettings.targetLanguageCode.startsWith('tr');
+    return _settingsCard(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SwitchListTile.adaptive(
+            key: const ValueKey('turkish-voice'),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+            activeThumbColor: const Color(0xFF36D6BE),
+            activeTrackColor: const Color(0xFF36D6BE).withValues(alpha: 0.45),
+            title: Text(context.tr("Türkçe seslendirme")),
+            subtitle: Text(
+              enabled
+                  ? context.tr(
+                      "Açık: çeviriler telefonun Türkçe sesiyle okunur. Ses telefondan çıkar.",
+                    )
+                  : context.tr(
+                      "Kapalı: çeviriler yalnız yazı olarak gösterilir.",
+                    ),
+              style: const TextStyle(color: Color(0xFF929DB4), fontSize: 12),
+            ),
+            value: enabled,
+            onChanged: (value) {
+              _updateSubtitleSettings(
+                _subtitleSettings.copyWith(turkishVoice: value),
+              );
+              if (value) unawaited(_checkTurkishVoice());
+            },
+          ),
+          if (enabled) ...[
+            if (!turkishTarget)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  context.tr(
+                    "Seslendirme yalnız çeviri dili Türkçeyken çalışır.",
+                  ),
+                  style: const TextStyle(
+                    color: Color(0xFFFFB74D),
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            if (_turkishVoiceMissing)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.tr(
+                        "Telefonda Türkçe ses bulunamadı. Metin okuma ayarlarından Türkçe ses paketini indir.",
+                      ),
+                      style: const TextStyle(
+                        color: Color(0xFFFFB74D),
+                        fontSize: 12,
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => _ps5Channel
+                          .invokeMethod<bool>('openTurkishVoiceSettings')
+                          .catchError((Object _) => false),
+                      icon: const Icon(Icons.download_outlined),
+                      label: Text(context.tr("Türkçe ses paketini aç")),
+                    ),
+                  ],
+                ),
+              ),
+            Text(context.tr("Adı tanınmayan karakterlerin sesi")),
+            const SizedBox(height: 6),
+            SegmentedButton<bool>(
+              segments: [
+                ButtonSegment(
+                  value: false,
+                  icon: const Icon(Icons.man_outlined),
+                  label: Text(context.tr("Erkek")),
+                ),
+                ButtonSegment(
+                  value: true,
+                  icon: const Icon(Icons.woman_outlined),
+                  label: Text(context.tr("Kadın")),
+                ),
+              ],
+              selected: {female},
+              showSelectedIcon: false,
+              onSelectionChanged: (selection) => _updateSubtitleSettings(
+                _subtitleSettings.copyWith(
+                  turkishVoiceUnknownFemale: selection.first,
+                ),
+              ),
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => _ps5Channel
+                    .invokeMethod<void>('previewTurkishVoice', {
+                      'female': female,
+                    })
+                    .catchError((Object _) {}),
+                icon: const Icon(Icons.volume_up_outlined),
+                label: Text(context.tr("Dinle")),
+              ),
+            ),
+            Text(
+              context.tr(
+                "Deneme sürümü: karakterler adlarına göre erkek ya da kadın sesiyle okunur; ses TV'ye gitmez.",
+              ),
+              style: const TextStyle(color: Color(0xFF929DB4), fontSize: 12),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Whether the last check found no Turkish voice on this phone.
+  bool _turkishVoiceMissing = false;
+
+  Future<void> _checkTurkishVoice() async {
+    try {
+      final status = await _ps5Channel.invokeMapMethod<String, Object?>(
+        'getTurkishVoiceStatus',
+      );
+      if (!mounted || status == null) return;
+      setState(() => _turkishVoiceMissing = status['turkish'] != true);
+    } on PlatformException {
+      // A phone without a speech engine shows the same note.
+      if (mounted) setState(() => _turkishVoiceMissing = true);
+    }
   }
 
   /// One fixed name colour to pick; [color] null is "none".

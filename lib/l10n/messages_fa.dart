@@ -1,0 +1,2150 @@
+// Persian (Farsi) interface messages, keyed by Turkish source text.
+// Keep application names, product names and protocol identifiers unchanged.
+const persianMessages = <String, String>{
+  "Kişiselleştir":
+      "شخصی‌سازی",
+  "Uygulama dili Model B’nin hedef dilini otomatik ayarlar.":
+      "زبان برنامه به‌طور خودکار زبان مقصد Model B را تنظیم می‌کند.",
+  "Temizle":
+      "پاک کردن",
+  "Yenile":
+      "به‌روزرسانی",
+  "1,5× · dengeli":
+      "1.5× · متعادل",
+  "Bu oyunun çeviri paketi telefonun belleğine sığmadı. Diğer uygulamaları kapatıp tekrar dene.":
+      "بسته ترجمه این بازی در حافظه گوشی جا نشد. برنامه‌های دیگر را ببندید و دوباره امتحان کنید.",
+  "Ücretsiz denemen hazır. Remote Play bağlantısıyla başlar.":
+      "دوره آزمایشی رایگان شما آماده است. با اتصال Remote Play شروع می‌شود.",
+  "Geliştirmeye katkıda bulun":
+      "به بهبود برنامه کمک کنید",
+  "Geliştiriciye gönder":
+      "ارسال به توسعه‌دهنده",
+  "İstersen son çevirilerinden bir dosyayı geliştiriciyle paylaşabilirsin. E-posta için en fazla 5.000 kayıt ve 5 MiB hazırlanır.":
+      "در صورت تمایل می‌توانید فایلی از ترجمه‌های اخیر خود را با توسعه‌دهنده به اشتراک بگذارید. حداکثر ۵٬۰۰۰ مورد و 5 MiB برای ایمیل آماده می‌شود.",
+  "Dosyada yalnızca çeviri kayıtları bulunur; API anahtarların ve uygulama hesabı bilgilerin eklenmez. Paylaştığın kayıtlar uygulamayı geliştirmek için kullanılır.":
+      "این فایل فقط شامل سوابق ترجمه است؛ کلیدهای API و اطلاعات حساب برنامه شما در آن قرار نمی‌گیرد. سوابق اشتراک‌گذاشته‌شده برای بهبود برنامه استفاده می‌شوند.",
+  "{0} kayıt • {1} MiB\nAlıcı: {2}":
+      "{0} مورد • {1} MiB\nگیرنده: {2}",
+  "Dosyayı açılan e-postanın ekinden inceleyebilirsin. Gönderimi e-posta uygulamasında sen tamamlarsın.":
+      "می‌توانید پیوست را در پیش‌نویس ایمیل بررسی کنید. ارسال را خودتان در برنامه ایمیل انجام می‌دهید.",
+  "E-posta taslağını aç":
+      "باز کردن پیش‌نویس ایمیل",
+  "E-posta uygulaması seç":
+      "انتخاب برنامه ایمیل",
+  "{0} - Çeviri kaydı katkısı":
+      "{0} - مشارکت در ترجمه",
+  "Çeviri kayıtlarını uygulamanın geliştirilmesi amacıyla isteğe bağlı olarak paylaşıyorum.\n\nÇeviri dosyası ektedir.":
+      "من داوطلبانه سوابق ترجمه را برای کمک به بهبود برنامه به اشتراک می‌گذارم.\n\nفایل ترجمه پیوست شده است.",
+  "Paylaşılacak çeviri kaydı yok.":
+      "هیچ سابقه ترجمه‌ای برای اشتراک‌گذاری وجود ندارد.",
+  "Gönderimi e-posta uygulamasından tamamlayabilirsin.":
+      "می‌توانید ارسال را در برنامه ایمیل خود کامل کنید.",
+  "E-posta taslağı açılamadı. Önbelleği dışarı aktararak bize gönderebilirsin.":
+      "پیش‌نویس ایمیل باز نشد. می‌توانید حافظه پنهان را خروجی بگیرید و برای ما بفرستید.",
+  "E-posta uygulaması bulunamadı. Önbelleği dışarı aktararak abrebostudio@gmail.com adresine gönderebilirsin.":
+      "هیچ برنامه ایمیلی پیدا نشد. می‌توانید حافظه پنهان را خروجی بگیرید و به abrebostudio@gmail.com بفرستید.",
+  "Gelişmiş":
+      "پیشرفته",
+  "Çeviri önbelleği":
+      "حافظه پنهان ترجمه",
+  "Saklama sınırları, yedekleme ve temizleme":
+      "محدودیت‌های نگهداری، پشتیبان‌گیری و پاک‌سازی",
+  "Gemini ve DeepL çevirilerini cihazında sakla; tekrar eden altyazılarda API isteğini azalt.":
+      "ترجمه‌های Gemini و DeepL را روی دستگاه نگه دارید تا درخواست‌های API برای زیرنویس‌های تکراری کمتر شود.",
+  "Kayıtlı çeviriler":
+      "ترجمه‌های ذخیره‌شده",
+  "{0} çeviri • {1} MiB":
+      "{0} ترجمه • {1} MiB",
+  "Her sağlayıcı için saklama sınırları":
+      "محدودیت‌های نگهداری برای هر ارائه‌دهنده",
+  "Saklama süresi":
+      "مدت نگهداری",
+  "En fazla çeviri":
+      "حداکثر تعداد ترجمه",
+  "En fazla alan":
+      "حداکثر فضا",
+  "{0} gün":
+      "{0} روز",
+  "{0} çeviri":
+      "{0} ترجمه",
+  "{0} MiB":
+      "{0} MiB",
+  "Gün sınırı kayıt tarihinden hesaplanır. Sınırları azaltmak eski kayıtları kaldırabilir; okumak saklama süresini uzatmaz.":
+      "سن هر ترجمه از تاریخ ذخیره شدن آن محاسبه می‌شود. کاهش محدودیت‌ها ممکن است موارد قدیمی‌تر را حذف کند؛ خواندن یک مورد مدت نگهداری آن را تمدید نمی‌کند.",
+  "Sınırları kaydet":
+      "ذخیره محدودیت‌ها",
+  "Varsayılana dön":
+      "بازگردانی پیش‌فرض‌ها",
+  "Yedekle ve geri yükle":
+      "پشتیبان‌گیری و بازیابی",
+  "Dosya altyazı metinlerini içerir; API anahtarlarını ve hesap bilgilerini içermez. İçeri aktarma mevcut kayıtları birleştirir; ayarlarını değiştirmez. Model A/B oturum önbelleği yedeğe dahil değildir.":
+      "این فایل شامل متن زیرنویس است، اما کلیدهای API یا اطلاعات حساب در آن نیست. وارد کردن، موارد ذخیره‌شده را بدون تغییر تنظیمات شما ادغام می‌کند. حافظه پنهان جلسات Model A/B شامل نمی‌شود.",
+  "Dışarı aktar":
+      "خروجی گرفتن",
+  "İçeri aktar":
+      "وارد کردن",
+  "Önbelleği içeri aktar":
+      "وارد کردن حافظه پنهان ترجمه",
+  "Geçerli kayıt: {0}\nSüresi dolmuş veya ileri tarihli: {1}\nDosya içindeki tekrarlar: {2}\n\nMevcut kayıtlarla birleştirilir; aynı çevirinin en yenisi korunur. Seçtiğin saklama sınırları uygulanır.":
+      "موارد معتبر: {0}\nمنقضی یا با تاریخ آینده: {1}\nموارد تکراری در فایل: {2}\n\nموارد با حافظه پنهان شما ادغام می‌شوند و جدیدترین نسخه هر ترجمه نگه داشته می‌شود. محدودیت‌های نگهداری شما همچنان اعمال می‌شوند.",
+  "{0} önbelleği temizlensin mi?":
+      "حافظه پنهان {0} پاک شود؟",
+  "Kaydedilmiş çeviriler kaldırılır. Aynı metinler için yeniden çeviri isteği gerekebilir.":
+      "ترجمه‌های ذخیره‌شده حذف می‌شوند. ترجمه دوباره همان متن ممکن است به درخواست API دیگری نیاز داشته باشد.",
+  "Önbelleği temizle":
+      "پاک کردن حافظه پنهان",
+  "Önbellek sınırları kaydedildi.":
+      "محدودیت‌های حافظه پنهان ذخیره شد.",
+  "Seçilen önbellek temizlendi.":
+      "حافظه پنهان انتخاب‌شده پاک شد.",
+  "Önbellek dosyası kaydedildi.":
+      "پشتیبان حافظه پنهان ذخیره شد.",
+  "Önbellek içeri alındı.":
+      "حافظه پنهان وارد شد.",
+  "Önbellek yönetimi bu platformda kullanılamıyor.":
+      "مدیریت حافظه پنهان در این پلتفرم در دسترس نیست.",
+  "Önbellek bilgileri alınamadı. Tekrar dene.":
+      "اطلاعات حافظه پنهان بارگیری نشد. دوباره امتحان کنید.",
+  "Önbelleği değiştirmeden önce çeviriyi durdur.":
+      "پیش از تغییر حافظه پنهان، ترجمه را متوقف کنید.",
+  "Önbellek işleminin tamamlanmasını bekle.":
+      "صبر کنید تا عملیات حافظه پنهان تمام شود.",
+  "Önbellek işlemi tamamlanamadı. Dosyayı ve kullanılabilir alanı kontrol et.":
+      "عملیات حافظه پنهان کامل نشد. فایل و فضای ذخیره‌سازی موجود را بررسی کنید.",
+  "Önce açık dosya seçimini tamamla.":
+      "ابتدا انتخاب فایل فعلی را تمام کنید.",
+  "Dosya seçimi için uygulamayı aç.":
+      "برای انتخاب فایل، برنامه را باز کنید.",
+  "Bu cihazda dosya seçici açılamadı.":
+      "انتخابگر فایل در این دستگاه باز نشد.",
+  "En fazla 5 anahtar ekleyebilirsin. Bir anahtar sınıra ulaşırsa hazır diğer anahtara geçilir; hepsi bekliyorsa önbellek ve yüklü Model A/B kullanılır.":
+      "می‌توانید حداکثر ۵ کلید اضافه کنید. اگر یکی به سقف خود برسد، از کلید در دسترس دیگری استفاده می‌شود. وقتی همه کلیدها در انتظار باشند، ترجمه‌های ذخیره‌شده و Model A/B نصب‌شده جایگزین می‌شوند.",
+  "Aynı Google projesindeki anahtarlar ortak kotayı kullanır. Anahtar eklemek proje kotasını artırmaz; diğer anahtarın da kullanılabilir kotası olmalıdır.":
+      "کلیدهای یک پروژه Google سهمیه مشترکی دارند. افزودن کلید سهمیه پروژه را افزایش نمی‌دهد؛ کلید دیگر هم باید سهمیه در دسترس داشته باشد.",
+  "Anahtar {0}":
+      "کلید {0}",
+  "Kullanılıyor":
+      "در حال استفاده",
+  "Bu anahtarı sil":
+      "حذف این کلید",
+  "Tüm anahtarları sil":
+      "حذف همه کلیدها",
+  "Test et ve ekle":
+      "آزمایش و افزودن",
+  "Bu Gemini anahtarı zaten kayıtlı.":
+      "این کلید Gemini قبلاً ذخیره شده است.",
+  "En fazla 5 Gemini anahtarı kaydedebilirsin.":
+      "می‌توانید حداکثر ۵ کلید Gemini ذخیره کنید.",
+  "Gemini beklerken önce önbellek, ardından bu dil çifti için yüklü Model A veya Model B kullanılır. İkisi de hazırsa Model A seçilir. Yerel paketleri ilgili modelin dil paketleri bölümünden indirebilirsin.":
+      "وقتی Gemini در انتظار است، ابتدا از ترجمه‌های ذخیره‌شده و سپس از Model A یا Model B نصب‌شده برای این جفت زبان استفاده می‌شود. وقتی هر دو آماده باشند، Model A اولویت دارد. بسته‌های محلی را از بخش بسته‌های زبان مدل مربوطه دانلود کنید.",
+  "Model A ile yerel çeviri kullanılıyor.":
+      "از Model A برای ترجمه محلی استفاده می‌شود.",
+  "Model B ile yerel çeviri kullanılıyor.":
+      "از Model B برای ترجمه محلی استفاده می‌شود.",
+  "Bu dil çifti için yerel paket yüklü değil. Model A veya B dil paketini indir. Önbellekteki çeviriler kullanılabilir.":
+      "هیچ بسته محلی برای این جفت زبان نصب نشده است. یک بسته زبان Model A یا B دانلود کنید. ترجمه‌های ذخیره‌شده همچنان در دسترس‌اند.",
+  "Yerel paket açılamadı. Model A veya B dil paketini yeniden indir. Önbellekteki çeviriler kullanılabilir.":
+      "بسته محلی باز نشد. بسته زبان Model A یا B را دوباره دانلود کنید. ترجمه‌های ذخیره‌شده همچنان در دسترس‌اند.",
+  "Yerel paketler kontrol ediliyor.":
+      "در حال بررسی بسته‌های زبان محلی.",
+  "Gemini bekliyor. Model A ile yerel çeviri kullanılıyor.":
+      "Gemini در انتظار است. از Model A برای ترجمه محلی استفاده می‌شود.",
+  "Gemini bekliyor. Model B ile yerel çeviri kullanılıyor.":
+      "Gemini در انتظار است. از Model B برای ترجمه محلی استفاده می‌شود.",
+  "Gemini bekliyor. Bu dil çifti için yerel paket yüklü değil. Model A veya B dil paketini indir. Önbellekteki çeviriler kullanılabilir.":
+      "Gemini در انتظار است. هیچ بسته محلی برای این جفت زبان نصب نشده است. یک بسته زبان Model A یا B دانلود کنید. ترجمه‌های ذخیره‌شده همچنان در دسترس‌اند.",
+  "Gemini bekliyor. Yerel paket açılamadı. Model A veya B dil paketini yeniden indir. Önbellekteki çeviriler kullanılabilir.":
+      "Gemini در انتظار است. بسته محلی باز نشد. بسته زبان Model A یا B را دوباره دانلود کنید. ترجمه‌های ذخیره‌شده همچنان در دسترس‌اند.",
+  "Gemini günlük kotası doldu. Yerel paketler kontrol ediliyor.":
+      "سهمیه روزانه Gemini تمام شده است. در حال بررسی بسته‌های زبان محلی.",
+  "Hemen abone olun":
+      "همین حالا مشترک شوید",
+  "İsterseniz abone olmadan {0} dakika ücretsiz deneyebilirsiniz.":
+      "همچنین می‌توانید بدون اشتراک، {0} دقیقه رایگان امتحان کنید.",
+  "Paketleri ve fiyatları görün":
+      "مشاهده طرح‌ها و قیمت‌ها",
+  "Premium paketlerini ve fiyatlarını inceleyebilirsiniz.":
+      "طرح‌ها و قیمت‌های Premium را ببینید.",
+  "Ücretsiz denemeniz devam ediyor. Kalan süre: {0}.":
+      "دوره آزمایشی رایگان شما فعال است. زمان باقی‌مانده: {0}.",
+  "Ücretsiz denemeniz sona erdi. Devam etmek için bir paket seçebilirsiniz.":
+      "دوره آزمایشی رایگان شما تمام شده است. برای ادامه یک طرح انتخاب کنید.",
+  "Abone olmadan deneyin":
+      "امتحان بدون اشتراک",
+  "Google hesabınızla {0} dakika ücretsiz deneyebilirsiniz.":
+      "با حساب Google خود {0} دقیقه رایگان امتحان کنید.",
+  "Ücretsiz deneme süresi kontrol ediliyor.":
+      "در حال بررسی مدت دوره آزمایشی رایگان.",
+  "Gemini hazır. Güncel altyazı bekleniyor.":
+      "Gemini آماده است. در انتظار زیرنویس فعلی.",
+  "Gemini bekliyor. {0} sn sonra güncel altyazıyla yeniden denenecek.":
+      "Gemini در انتظار است. تا {0} ثانیه دیگر با زیرنویس فعلی دوباره تلاش می‌کند.",
+  "Gemini (ücretsiz katman)":
+      "Gemini (سطح رایگان)",
+  "Gemini 3.5 Flash-Lite":
+      "Gemini 3.5 Flash-Lite",
+  "Ücretsiz Gemini API anahtarı al":
+      "دریافت کلید API رایگان Gemini",
+  "Google AI Studio kullanım ve limitleri":
+      "استفاده و محدودیت‌های Google AI Studio",
+  "Gemini API anahtarı":
+      "کلید API ‏Gemini",
+  "Gemini API anahtarı gerekli":
+      "کلید API ‏Gemini لازم است",
+  "Gemini bölümüne anahtarını girip test et ve kaydet.":
+      "کلید خود را در بخش Gemini وارد کنید، سپس آن را آزمایش و ذخیره کنید.",
+  "Gemini internet ve kendi API anahtarını gerektirir. Altyazı metinleri Google’a gönderilir. Ücretsiz katmanda bu içerikler Google ürünlerini geliştirmek için kullanılabilir.":
+      "Gemini به اینترنت و کلید API خودتان نیاز دارد. متن زیرنویس به Google ارسال می‌شود. در سطح رایگان، این محتوا ممکن است برای بهبود محصولات Google استفاده شود.",
+  "Google AI Studio’da Google hesabınla giriş yap, bir proje ve API anahtarı oluştur. Ücretsiz kullanım için projen Free Tier olmalı; faturalandırmayı etkinleştirme. Anahtarı aşağıya yapıştır.":
+      "با حساب Google خود وارد Google AI Studio شوید و یک پروژه و کلید API بسازید. برای استفاده رایگان، پروژه شما باید در Free Tier باشد؛ صورت‌حساب را فعال نکنید. کلید خود را در زیر جای‌گذاری کنید.",
+  "Ücretsiz kullanım sınırlıdır; istek ve token kotaları projene göre değişir. Ücretli bir proje anahtarı kullanırsan Google ücretlendirebilir. Bağlantı testi kısa bir çeviri isteği gönderir.":
+      "استفاده رایگان محدود است؛ سهمیه درخواست و توکن در هر پروژه متفاوت است. اگر از کلید پروژه پولی استفاده کنید، Google ممکن است هزینه دریافت کند. آزمون اتصال یک درخواست ترجمه کوتاه ارسال می‌کند.",
+  "Anahtar yalnızca cihazda şifreli saklanır.":
+      "کلید شما فقط روی همین دستگاه و به‌صورت رمزگذاری‌شده ذخیره می‌شود.",
+  "Geçerli bir Gemini API anahtarı gir.":
+      "یک کلید API معتبر Gemini وارد کنید.",
+  "Gemini anahtarı silindi.":
+      "کلید Gemini حذف شد.",
+  "Gemini bağlantısı başarılı. Çeviri için hazır.":
+      "اتصال به Gemini موفق بود. آماده ترجمه است.",
+  "Gemini işlemi tamamlanamadı. Tekrar dene.":
+      "عملیات Gemini کامل نشد. دوباره امتحان کنید.",
+  "Gemini bu platformda kullanılamıyor.":
+      "Gemini در این پلتفرم در دسترس نیست.",
+  "Gemini için metin ve dil seçimini kontrol et.":
+      "متن و انتخاب زبان را برای Gemini بررسی کنید.",
+  "Gemini bu altyazı için çeviri döndürmedi.":
+      "Gemini برای این زیرنویس ترجمه‌ای برنگرداند.",
+  "Gemini bu altyazı için tam bir çeviri döndürmedi.":
+      "Gemini ترجمه کاملی برای این زیرنویس برنگرداند.",
+  "Gemini çeviri yanıtı geçersiz.":
+      "پاسخ ترجمه Gemini نامعتبر است.",
+  "Gemini bağlantısı kurulamadı. İnternet bağlantını kontrol et.":
+      "اتصال به Gemini برقرار نشد. اتصال اینترنت خود را بررسی کنید.",
+  "Gemini günlük kotası doldu. Google AI Studio kullanım ekranını kontrol et.":
+      "سهمیه روزانه Gemini شما تمام شده است. میزان استفاده را در Google AI Studio بررسی کنید.",
+  "Gemini istek sınırına ulaşıldı. Biraz bekle veya Google AI Studio limitlerini kontrol et.":
+      "به محدودیت نرخ Gemini رسیدید. کمی صبر کنید یا محدودیت‌های Google AI Studio خود را بررسی کنید.",
+  "Gemini API anahtarı kabul edilmedi. Anahtarı ve proje erişimini kontrol et.":
+      "Gemini کلید API را رد کرد. کلید و دسترسی پروژه را بررسی کنید.",
+  "Gemini isteği kabul edilmedi. API anahtarını, bölge uygunluğunu ve proje ayarlarını kontrol et.":
+      "Gemini درخواست را رد کرد. کلید API، دسترس‌پذیری منطقه‌ای و تنظیمات پروژه را بررسی کنید.",
+  "Gemini modeli bu projede kullanılamıyor. Google AI Studio erişimini kontrol et.":
+      "مدل Gemini در این پروژه در دسترس نیست. دسترسی را در Google AI Studio بررسی کنید.",
+  "Gemini şu anda yanıt veremiyor. Biraz sonra tekrar dene.":
+      "Gemini در حال حاضر در دسترس نیست. کمی بعد دوباره امتحان کنید.",
+  "Gemini anahtarı okunamadı. Anahtarı yeniden gir.":
+      "کلید Gemini شما خوانده نشد. دوباره آن را وارد کنید.",
+  "Gemini anahtarı kaydedilemedi. Tekrar dene.":
+      "کلید Gemini شما ذخیره نشد. دوباره امتحان کنید.",
+  "Ücretsiz dene":
+      "امتحان رایگان",
+  "ÜCRETSİZ DENEME":
+      "دوره آزمایشی رایگان",
+  "{0} dakika ücretsiz çeviri":
+      "{0} دقیقه ترجمه رایگان",
+  "Google ile {0} dk ücretsiz dene":
+      "{0} دقیقه امتحان رایگان با Google",
+  "Ödeme bilgisi gerekmez. Otomatik abonelik başlamaz.":
+      "بدون نیاز به اطلاعات پرداخت. بدون اشتراک خودکار.",
+  "Premium paketleri":
+      "طرح‌های Premium",
+  "Planını seç":
+      "طرح خود را انتخاب کنید",
+  "Önce ücretsiz dene":
+      "اول رایگان امتحان کنید",
+  "{0} dakika ücretsiz dene":
+      "{0} دقیقه امتحان رایگان",
+  "tek ödeme":
+      "یک‌باره",
+  "Google Play ile güvenli ödeme":
+      "پرداخت امن با Google Play",
+  "İstediğin zaman iptal":
+      "لغو در هر زمان",
+  "Diyaloglar, görevler ve menüler oynarken çevrilir":
+      "دیالوگ‌ها، مأموریت‌ها و منوها هنگام بازی ترجمه می‌شوند",
+  "Altyazılar TV’de oyunun üstünde görünür":
+      "زیرنویس‌ها روی بازی در تلویزیون شما نمایش داده می‌شوند",
+  "Desteklenen oyunlarda hazır, özenli çeviriler":
+      "ترجمه‌های با دقت آماده‌شده برای بازی‌های پشتیبانی‌شده",
+  "Görsel kurulum rehberi (PDF)":
+      "راهنمای تصویری راه‌اندازی (PDF)",
+  "Oklarla adım adım anlatım • Türkçe • PS5 + Android TV / Google TV":
+      "دستورالعمل گام‌به‌گام با فلش • ترکی • PS5 + Android TV / Google TV",
+  "Oyun iste":
+      "درخواست بازی",
+  "{0} - Oyun isteği":
+      "{0} - درخواست بازی",
+  "Oyun adı: {0}\nİstenen dil:\n\nEk not:":
+      "نام بازی: {0}\nزبان درخواستی:\n\nتوضیحات بیشتر:",
+  "İsteği kopyala":
+      "کپی درخواست",
+  "İstek metni kopyalandı.":
+      "متن درخواست کپی شد.",
+  "Altyazı dili":
+      "زبان زیرنویس",
+  "Bu dilde henüz oyun paketi yok.":
+      "هنوز هیچ بسته بازی‌ای به این زبان موجود نیست.",
+  "Bu seçim arayüz dilini ve oyun kütüphanesindeki dil filtresini belirler.":
+      "این گزینه زبان رابط کاربری و فیلتر زبان کتابخانه بازی را تنظیم می‌کند.",
+  "Dil değiştirilemez":
+      "تغییر زبان ممکن نیست",
+  "Dili veya oyunu değiştirmek için çeviriyi durdur.":
+      "برای تغییر زبان یا بازی، ترجمه را متوقف کنید.",
+  "Seçili: {0} · {1}":
+      "انتخاب‌شده: {0} · {1}",
+  "Seçili model bu dili desteklemiyor. Yalnızca oyun paketindeki metinler gösterilir.":
+      "مدل انتخاب‌شده از این زبان پشتیبانی نمی‌کند. فقط متن بسته بازی نمایش داده می‌شود.",
+  "Kullanımı göster":
+      "نمایش میزان استفاده",
+  "DeepL (önerilen)":
+      "DeepL (توصیه‌شده)",
+  "Kalan: {0} karakter (%{1})":
+      "باقی‌مانده: {0} نویسه ({1}%)",
+  "Kalan: Limitsiz":
+      "باقی‌مانده: نامحدود",
+  "Ücretsiz DeepL API anahtarı al":
+      "دریافت کلید API رایگان DeepL",
+  "DeepL’nin sitesinde ücretsiz bir API hesabı oluştur, API anahtarını buraya yapıştır.":
+      "در وب‌سایت DeepL یک حساب API رایگان بسازید، سپس کلید API خود را اینجا جای‌گذاری کنید.",
+  "DeepL hesabı: {0} / {1} karakter":
+      "حساب DeepL: {0} / {1} نویسه",
+  "Limitsiz":
+      "نامحدود",
+  "DeepL sayacı birkaç dakika gecikmeli güncellenebilir.":
+      "به‌روزرسانی میزان استفاده DeepL ممکن است چند دقیقه طول بکشد.",
+  "DeepL kullanım bilgisi alınamadı. Tekrar dene.":
+      "میزان استفاده DeepL دریافت نشد. دوباره امتحان کنید.",
+  "DeepL API anahtarı":
+      "کلید API ‏DeepL",
+  "DeepL API anahtarı gerekli":
+      "کلید API ‏DeepL لازم است",
+  "DeepL bölümüne anahtarını girip test et ve kaydet.":
+      "کلید خود را در بخش DeepL وارد کنید، سپس آن را آزمایش و ذخیره کنید.",
+  "DeepL internet bağlantısı ve kendi API anahtarını gerektirir. Altyazı metinleri çeviri için DeepL’ye gönderilir; kullanım DeepL hesabının kotasından düşer.":
+      "DeepL به اتصال اینترنت و کلید API خودتان نیاز دارد. متن زیرنویس برای ترجمه به DeepL ارسال می‌شود و از سهمیه حساب DeepL شما کم می‌شود.",
+  "Anahtar kayıtlı • değiştirmek için yaz":
+      "کلید ذخیره شد • برای جایگزینی تایپ کنید",
+  "Free / Pro otomatik seçilir. Anahtar cihazda şifreli saklanır.":
+      "Free / Pro به‌طور خودکار انتخاب می‌شود. کلید شما به‌صورت رمزگذاری‌شده روی این دستگاه ذخیره می‌شود.",
+  "Anahtarı göster":
+      "نمایش کلید",
+  "Anahtarı gizle":
+      "پنهان کردن کلید",
+  "Test et ve kaydet":
+      "آزمایش و ذخیره",
+  "Anahtarı sil":
+      "حذف کلید",
+  "DeepL anahtarı silindi.":
+      "کلید DeepL حذف شد.",
+  "DeepL bağlantısı başarılı. Çeviri için hazır.":
+      "اتصال به DeepL موفق بود. آماده ترجمه است.",
+  "Geçerli bir DeepL API anahtarı gir.":
+      "یک کلید API معتبر DeepL وارد کنید.",
+  "DeepL API anahtarı kabul edilmedi. Anahtarını kontrol et.":
+      "DeepL کلید API را رد کرد. کلید خود را بررسی کنید.",
+  "DeepL karakter kotası doldu. DeepL hesabını kontrol et.":
+      "سهمیه نویسه DeepL شما تمام شده است. حساب DeepL خود را بررسی کنید.",
+  "DeepL istek sınırına ulaşıldı. Biraz sonra tekrar dene.":
+      "به محدودیت نرخ DeepL رسیدید. کمی بعد دوباره امتحان کنید.",
+  "DeepL dil seçimini kontrol et.":
+      "انتخاب زبان DeepL را بررسی کنید.",
+  "DeepL şu anda yanıt veremiyor. Biraz sonra tekrar dene.":
+      "DeepL در حال حاضر در دسترس نیست. کمی بعد دوباره امتحان کنید.",
+  "DeepL bağlantısı kurulamadı. İnternet bağlantını kontrol et.":
+      "اتصال به DeepL برقرار نشد. اتصال اینترنت خود را بررسی کنید.",
+  "DeepL çeviri yanıtı geçersiz.":
+      "پاسخ ترجمه DeepL نامعتبر است.",
+  "DeepL anahtarı okunamadı. Anahtarı yeniden gir.":
+      "کلید DeepL شما خوانده نشد. دوباره آن را وارد کنید.",
+  "DeepL anahtarı kaydedilemedi. Tekrar dene.":
+      "کلید DeepL شما ذخیره نشد. دوباره امتحان کنید.",
+  "DeepL işlemi tamamlanamadı. Tekrar dene.":
+      "عملیات DeepL کامل نشد. دوباره امتحان کنید.",
+  "DeepL bu platformda kullanılamıyor.":
+      "DeepL در این پلتفرم در دسترس نیست.",
+  "Her altyazı alanının konumunu ve görünümünü ayrı düzenleyebilirsin. Yeni alanlar varsayılan ayarlarla eklenir.":
+      "موقعیت و ظاهر هر ناحیه زیرنویس را جداگانه ویرایش کنید. ناحیه‌های جدید با تنظیمات پیش‌فرض شروع می‌شوند.",
+  "Her OCR alanının konumunu ve tarama ayarlarını ayrı düzenleyebilirsin. Yeni alanlar varsayılan ayarlarla eklenir.":
+      "موقعیت و تنظیمات اسکن هر ناحیه OCR را جداگانه ویرایش کنید. ناحیه‌های جدید با تنظیمات پیش‌فرض شروع می‌شوند.",
+  "OCR {0} tarama sıklığı: {1}":
+      "نرخ اسکن OCR {0}: {1}",
+  "Yazı tipi":
+      "قلم",
+  "Oyun fontu":
+      "قلم بازی",
+  "Sistem fontu":
+      "قلم سیستم",
+  "Oyun fontu yoksa sistem fontu kullanılır. Diğer görünüm ve konum ayarların korunur.":
+      "وقتی قلم بازی در دسترس نباشد، از قلم سیستم استفاده می‌شود. سایر تنظیمات ظاهر و موقعیت شما حفظ می‌شوند.",
+  "İndirilen çevirileri sil?":
+      "ترجمه‌های دانلودشده حذف شوند؟",
+  "{0} oyununun telefondaki çevirileri silinir. Seçiliyse seçim kaldırılır. Oyunu tekrar seçerek çevirileri yeniden indirebilirsin.":
+      "ترجمه‌های {0} از این گوشی حذف می‌شوند. اگر انتخاب شده باشد، انتخاب آن هم پاک می‌شود. برای دانلود دوباره ترجمه‌ها، بازی را دوباره انتخاب کنید.",
+  "Sil":
+      "حذف",
+  "İndirilen çeviriler silindi.":
+      "ترجمه‌های دانلودشده حذف شدند.",
+  "İndirildi":
+      "دانلودشده",
+  "Çeviriler silinemedi. Tekrar dene.":
+      "ترجمه‌ها حذف نشدند. دوباره امتحان کنید.",
+  "En avantajlı":
+      "بهترین ارزش",
+  "Uzun vadeli kullanım için tek ödeme.":
+      "یک پرداخت برای استفاده طولانی‌مدت.",
+  "Haftalık plana göre %{0} tasarruf":
+      "{0}% صرفه‌جویی نسبت به طرح هفتگی",
+  "12 aylık ödemeye göre %{0} tasarruf":
+      "{0}% صرفه‌جویی نسبت به ۱۲ پرداخت ماهانه",
+  "Çeviri dosyası indiriliyor…":
+      "در حال دانلود فایل ترجمه…",
+  "Çeviri belleğe yükleniyor…":
+      "در حال بارگیری ترجمه‌ها در حافظه…",
+  "Oyun listesini yenile":
+      "به‌روزرسانی کتابخانه بازی",
+  "Henüz oyun eklenmedi.":
+      "هنوز هیچ بازی‌ای اضافه نشده است.",
+  "Oyun adıyla ara":
+      "جستجو با نام بازی",
+  "Aramayı temizle":
+      "پاک کردن جستجو",
+  "Aramana uygun oyun bulunamadı.":
+      "هیچ بازی‌ای با جستجوی شما مطابقت ندارد.",
+  "Oyun seçilmedi":
+      "هیچ بازی‌ای انتخاب نشده",
+  "Daha hızlı ve doğru çeviri için oyun kütüphanesinde oyunun varsa seç. Listede yoksa oyun seçmeden devam edebilirsin.":
+      "برای ترجمه‌های سریع‌تر و دقیق‌تر، اگر بازی شما در کتابخانه بازی هست، آن را انتخاب کنید. اگر در فهرست نیست، می‌توانید بدون انتخاب بازی ادامه دهید.",
+  "Seçmeden devam et":
+      "ادامه بدون بازی",
+  "Oyun kütüphanesini aç":
+      "باز کردن کتابخانه بازی",
+  "Oyun çevirileri hazırlanıyor…":
+      "در حال آماده‌سازی ترجمه‌های بازی…",
+  "Oyun çevirileri yüklenemedi":
+      "ترجمه‌های بازی بارگیری نشد",
+  "Oyun listesi yenilenemedi. Kayıtlı oyunlarını kullanabilirsin.":
+      "کتابخانه بازی به‌روز نشد. بازی‌های ذخیره‌شده شما همچنان در دسترس‌اند.",
+  "Oyun erişimi doğrulanamadı.":
+      "دسترسی به کتابخانه بازی تأیید نشد.",
+  "Oyun çeviri dosyası doğrulanamadı.":
+      "فایل ترجمه بازی تأیید نشد.",
+  "Oyun dosyası indirilemedi.":
+      "فایل بازی دانلود نشد.",
+  "Oyun dosyası çok büyük.":
+      "فایل بازی خیلی بزرگ است.",
+  "Konsol: {0}\n":
+      "کنسول: {0}\n",
+  "Çevrildi · {0} Yerel":
+      "ترجمه‌شده · {0} محلی",
+  "Console Game Translator":
+      "مترجم بازی کنسول",
+  "Oyun Çevirmeni":
+      "مترجم بازی کنسول",
+  "Oyununu kendi dilinde yaşa":
+      "بازی‌تان را به زبان خودتان تجربه کنید",
+  "Ayar kaydedilemedi":
+      "تنظیم ذخیره نشد",
+  "Uygulama dili":
+      "زبان برنامه",
+  "Uygulamanın arayüzü şu anda Türkçe. Çeviri kaynak ve hedef dilleri ana ekrandaki dil bölümünden seçebilirsin.":
+      "زبان رابط کاربری برنامه را انتخاب کنید. زبان‌های ترجمه بازی جداگانه در صفحه اصلی انتخاب می‌شوند.",
+  "Model C hazır":
+      "Model C آماده است",
+  "HPLT İngilizce → Türkçe paketi çevrimdışı kullanıma hazır.":
+      "بسته HPLT انگلیسی → ترکی برای استفاده آفلاین آماده است.",
+  "Model C indirilemedi":
+      "Model C دانلود نشد",
+  "İnternet bağlantını kontrol edip tekrar dene.":
+      "اتصال اینترنت خود را بررسی کنید و دوباره امتحان کنید.",
+  "Dil paketi hazır":
+      "بسته زبان آماده است",
+  "Seçilen hedef dil çevrimdışı kullanıma hazır.":
+      "زبان مقصد انتخاب‌شده برای استفاده آفلاین آماده است.",
+  "Model indirilemedi":
+      "مدل دانلود نشد",
+  "İnternet bağlantını kontrol et.":
+      "اتصال اینترنت خود را بررسی کنید.",
+  "Dil seçilemedi":
+      "زبان انتخاب نشد",
+  "Tekrar dene.":
+      "دوباره امتحان کنید.",
+  "Model değiştirilemez":
+      "تغییر مدل ممکن نیست",
+  "Çeviri devam ederken model değiştirilemez. Önce çeviriyi durdurup tekrar dene.":
+      "هنگام اجرای ترجمه نمی‌توانید مدل را تغییر دهید. ترجمه را متوقف کنید و دوباره امتحان کنید.",
+  "Motor seçilemedi":
+      "موتور انتخاب نشد",
+  "Dil çiftine uygun paketi seçip indir.":
+      "بسته مربوط به جفت زبان خود را انتخاب و دانلود کنید.",
+  "Kurulum henüz tamamlanmadı":
+      "راه‌اندازی هنوز کامل نشده است",
+  "{0} / {1} adım tamamlandı":
+      "{0} / {1} مرحله انجام شد",
+  "PS5 ve TV bağlantıların hazır. En iyi deneyim için kurulum rehberindeki eksik adımları tamamlamanı öneririz. İstersen çeviriyi şimdi de başlatabilirsin.":
+      "اتصال‌های PS5 و تلویزیون شما آماده‌اند. برای بهترین تجربه، توصیه می‌کنیم مراحل باقی‌مانده راه‌اندازی را کامل کنید. همچنین می‌توانید همین حالا ترجمه را شروع کنید.",
+  "Bir daha gösterme":
+      "دیگر نشان نده",
+  "Yine de başlat":
+      "با این حال شروع کن",
+  "Kurulumu tamamla":
+      "تکمیل راه‌اندازی",
+  "Tercih kaydedilemedi. Kurulum uyarısı tekrar görünebilir.":
+      "ترجیح شما ذخیره نشد. یادآوری راه‌اندازی ممکن است دوباره نمایش داده شود.",
+  "Android TV’yi eşleştir":
+      "جفت کردن Android TV",
+  "TV açık ve telefonla aynı Wi-Fi ağına bağlı olsun. İlk eşleştirme için TV uygulamasını açıp ekrandaki 6 haneli kodu gir. Eşleştirmeden sonra TV uygulamasını açmadan bağlanabilirsin.":
+      "تلویزیون را روشن و به همان شبکه Wi-Fi گوشی متصل نگه دارید. برای اولین جفت‌سازی، برنامه تلویزیون را باز کنید و کد ۶ رقمی نمایش‌داده‌شده روی صفحه را وارد کنید. پس از جفت شدن، می‌توانید بدون باز کردن برنامه تلویزیون متصل شوید.",
+  "TV bulunamadı. TV’nin açık ve iki cihazın aynı Wi-Fi ağında olduğundan emin ol.":
+      "هیچ تلویزیونی پیدا نشد. مطمئن شوید تلویزیون روشن است و هر دو دستگاه در یک شبکه Wi-Fi هستند.",
+  "Bir TV bulundu.":
+      "یک تلویزیون پیدا شد.",
+  "{0} TV bulundu. Kendi TV ekranındaki adresle eşleşeni seç.":
+      "{0} تلویزیون پیدا شد. نشانی نمایش‌داده‌شده روی صفحه تلویزیون را انتخاب کنید.",
+  "Ağ taraması yapılamadı. Aynı Wi-Fi ağını kontrol et.":
+      "شبکه اسکن نشد. بررسی کنید که هر دو دستگاه در یک شبکه Wi-Fi باشند.",
+  "TV aranıyor…":
+      "در حال جستجوی تلویزیون…",
+  "TV’yi ağda bul":
+      "یافتن تلویزیون در شبکه",
+  "TV ekranındaki adresle eşleşeni seç":
+      "نشانی نمایش‌داده‌شده روی تلویزیون را انتخاب کنید",
+  "TV ekranındaki adres":
+      "نشانی نمایش‌داده‌شده روی تلویزیون",
+  "TV ekranındaki 6 haneli kod":
+      "کد ۶ رقمی نمایش‌داده‌شده روی تلویزیون",
+  "Bağlantıyı iptal et":
+      "لغو اتصال",
+  "İptal":
+      "لغو",
+  "TV kimliğini doğrula":
+      "تأیید هویت تلویزیون",
+  "Bu değer TV ekranındaki “Güvenli bağlantı kimliği” ile aynı mı? Yalnızca tamamı eşleşiyorsa onayla.":
+      "آیا این با «شناسه اتصال امن» روی صفحه تلویزیون شما مطابقت دارد؟ فقط در صورتی تأیید کنید که کل مقدار مطابقت داشته باشد.",
+  "Eşleşmiyor / İptal":
+      "مطابقت ندارد / لغو",
+  "Tamamı eşleşiyor":
+      "همه چیز مطابقت دارد",
+  "Android TV eşleştirildi. Altyazılar bağlantı açılınca TV’ye gönderilir.":
+      "Android TV جفت شد. پس از اتصال، زیرنویس‌ها به تلویزیون ارسال می‌شوند.",
+  "TV’ye bağlanılamadı. Adres, kod ve aynı Wi-Fi ağını kontrol et.":
+      "اتصال به تلویزیون برقرار نشد. نشانی، کد و شبکه Wi-Fi را بررسی کنید.",
+  "Bağlanıyor…":
+      "در حال اتصال…",
+  "Eşleştir ve bağlan":
+      "جفت کردن و اتصال",
+  "Türkçe":
+      "ترکی",
+  "Oyun seçilmedi · canlı çeviri kullanılıyor":
+      "هیچ بازی‌ای انتخاب نشده · استفاده از ترجمه زنده",
+  "Oyun çeviri dosyası yükleniyor…":
+      "در حال بارگیری فایل ترجمه بازی…",
+  "Seçili oyun katalogda bulunamadı.":
+      "بازی انتخاب‌شده در کاتالوگ پیدا نشد.",
+  "Oyun kataloğu okunamadı.":
+      "کاتالوگ بازی خوانده نشد.",
+  "Oyun çeviri verisi belleğe alınamadı.":
+      "داده‌های ترجمه بازی در حافظه بارگیری نشد.",
+  "{0} seçili":
+      "{0} انتخاب شد",
+  "Unable to load asset":
+      "بارگیری منبع ممکن نشد",
+  "Oyun çeviri dosyası bulunamadı.":
+      "فایل ترجمه بازی پیدا نشد.",
+  "Oyun çeviri verisi okunamadı.":
+      "داده‌های ترجمه بازی خوانده نشد.",
+  "Seçili modelin dil paketleri okunamadı.":
+      "بسته‌های زبان مدل انتخاب‌شده خوانده نشد.",
+  "Dil paketi indirilemedi.":
+      "بسته زبان دانلود نشد.",
+  "Dil paketi indirilemedi":
+      "بسته زبان دانلود نشد",
+  "Bağlantını kontrol edip tekrar dene.":
+      "اتصال خود را بررسی کنید و دوباره امتحان کنید.",
+  "Model C • HPLT v2.0":
+      "Model C • HPLT v2.0",
+  "İngilizce → Türkçe • çevrimdışı • yaklaşık 80 MB • 64-bit ARM Android. HPLT v2.0 tabanlı INT8 CTranslate2 paketi.":
+      "انگلیسی → ترکی • آفلاین • حدود 80 MB • Android با ARM ‏64 بیتی. بسته INT8 ‏CTranslate2 بر پایه HPLT v2.0.",
+  "HPLT İngilizce → Türkçe":
+      "HPLT انگلیسی → ترکی",
+  "İndirildi • cihazda hazır":
+      "دانلودشده • آماده روی دستگاه",
+  "İndirilmedi":
+      "دانلود نشده",
+  "Hazır":
+      "آماده",
+  "İndir":
+      "دانلود",
+  "Atıf: HPLT, translate-en-tr-v2.0-hplt_opus; WindyTranslate INT8 dönüşümü. CC BY 4.0.":
+      "انتساب: HPLT، translate-en-tr-v2.0-hplt_opus؛ تبدیل INT8 توسط WindyTranslate. ‏CC BY 4.0.",
+  "Model A hedef dilleri":
+      "زبان‌های مقصد Model A",
+  "Model B dilleri":
+      "زبان‌های Model B",
+  "İngilizceden seçtiğin dile çevrimdışı paket indir.":
+      "برای ترجمه از انگلیسی به زبان انتخابی خود، یک بسته آفلاین دانلود کنید.",
+  "İndirilen diller seçili çeviri motorunda kullanılabilir.":
+      "زبان‌های دانلودشده را می‌توان با موتور ترجمه انتخاب‌شده استفاده کرد.",
+  "Durumu yenile":
+      "به‌روزرسانی وضعیت",
+  "Dil seçenekleri yüklenemedi.":
+      "گزینه‌های زبان بارگیری نشد.",
+  "Yeniden dene":
+      "دوباره امتحان کنید",
+  "İndirildi • İngilizceden kullanılabilir":
+      "دانلودشده • قابل استفاده از انگلیسی",
+  "İndirilmedi • yaklaşık 20 MB":
+      "دانلود نشده • حدود 20 MB",
+  "Seçili":
+      "انتخاب‌شده",
+  "Seç":
+      "انتخاب",
+  "İndirildi • çeviri seçiminde kullanılabilir":
+      "دانلودشده • قابل استفاده برای ترجمه",
+  "Android TV’ye bağlanılıyor":
+      "در حال اتصال به Android TV",
+  "Bağlantı tamamlanınca çeviriyi başlatabilirsin.":
+      "پس از اتصال می‌توانید ترجمه را شروع کنید.",
+  "Hedef dil paketi gerekli":
+      "بسته زبان مقصد لازم است",
+  "Model A için seçili hedef dil paketini önce indir.":
+      "ابتدا بسته زبان مقصد انتخاب‌شده را برای Model A دانلود کنید.",
+  "Model C paketi gerekli":
+      "بسته Model C لازم است",
+  "HPLT İngilizce → Türkçe paketini önce indir.":
+      "ابتدا بسته HPLT انگلیسی → ترکی را دانلود کنید.",
+  "Çeviri durdu":
+      "ترجمه متوقف شد",
+  "Remote Play oturumu artık etkin değil.":
+      "جلسه Remote Play دیگر فعال نیست.",
+  "Çeviri durdurulamadı":
+      "ترجمه متوقف نشد",
+  "Önce PlayStation 5’i kurup kaydet.":
+      "ابتدا PlayStation 5 خود را راه‌اندازی و ثبت کنید.",
+  "Android TV gerekli":
+      "Android TV لازم است",
+  "Önce Android TV’yi eşleştirip bağla.":
+      "ابتدا Android TV خود را جفت و متصل کنید.",
+  "Dil paketleri hazırlanamadı":
+      "بسته‌های زبان آماده نشدند",
+  "Çeviri başlatılamadı":
+      "ترجمه شروع نشد",
+  "PS5 durumu okunamadı":
+      "وضعیت PS5 خوانده نشد",
+  "Lütfen birkaç saniye sonra tekrar dene.":
+      "لطفاً چند ثانیه دیگر دوباره امتحان کنید.",
+  "PS5’e bağlanılıyor":
+      "در حال اتصال به PS5",
+  "Bağlantı tamamlanana kadar PS5 kaydını kaldıramazsın. Biraz bekleyip tekrar dene.":
+      "هنگام اتصال نمی‌توانید ثبت PS5 را حذف کنید. کمی صبر کنید و دوباره امتحان کنید.",
+  "PS5 görüntüsü yenileniyor":
+      "در حال تازه‌سازی تصویر PS5",
+  "Remote Play bağlantısı açık. Görüntü yüzeyi hazırlanıyor.":
+      "Remote Play متصل است. سطح تصویر در حال آماده‌سازی است.",
+  "Remote Play bağlantısı kesilsin mi?":
+      "اتصال Remote Play قطع شود؟",
+  "PS5’teki Remote Play oturumu ve devam eden çeviri durur. PS5 kaydın korunur; daha sonra yeniden bağlanabilirsin.":
+      "جلسه Remote Play ‏PS5 و ترجمه فعلی متوقف می‌شوند. ثبت PS5 شما حفظ می‌شود تا بعداً دوباره متصل شوید.",
+  "Bağlantıyı kes":
+      "قطع اتصال",
+  "Remote Play kesildi. PS5 kaydı korundu.":
+      "اتصال Remote Play قطع شد. ثبت PS5 حفظ شد.",
+  "Bağlantı kesilemedi":
+      "قطع اتصال انجام نشد",
+  "Kayıtlı PS5 kaldırılsın mı?":
+      "PS5 ثبت‌شده حذف شود؟",
+  "Bu işlem telefondaki kayıtlı PS5 ve PSN eşleştirme bilgilerini siler. Tekrar eklemek için Sony hesabını doğrulayıp PS5’i yeniden kaydetmen gerekir. Kurulum genellikle yaklaşık 2–5 dakika sürer; Sony hesabı doğrulaması veya ağ bağlantısı yavaşsa daha uzun sürebilir.\n\nDevam etmek istiyor musun?":
+      "با این کار اطلاعات جفت‌سازی ذخیره‌شده PS5 و PSN از گوشی شما حذف می‌شود. برای افزودن دوباره، باید حساب Sony خود را تأیید و PS5 را دوباره ثبت کنید. راه‌اندازی معمولاً حدود ۲ تا ۵ دقیقه طول می‌کشد؛ تأیید حساب Sony یا شبکه کند ممکن است زمان بیشتری بگیرد.\n\nآیا می‌خواهید ادامه دهید؟",
+  "PS5’i kaldır":
+      "حذف PS5",
+  "Remote Play açık":
+      "Remote Play فعال است",
+  "Önce Remote Play bağlantısını kes. PS5 kaydı bağlantı kapandıktan sonra kaldırılabilir.":
+      "ابتدا اتصال Remote Play را قطع کنید. پس از قطع اتصال می‌توانید ثبت PS5 را حذف کنید.",
+  "PS5 kayıtlı cihazlardan kaldırıldı.":
+      "PS5 از دستگاه‌های ذخیره‌شده حذف شد.",
+  "PS5 kaldırılamadı":
+      "PS5 حذف نشد",
+  "Çeviri başladı":
+      "ترجمه شروع شد",
+  "Daha doğru sonuç için oyundaki yazıların bulunduğu OCR alanlarını ve çevrilen altyazının ekranda gösterileceği alanı ayarla. Bu ayarlar her oyun görüntüsüne göre değişebilir.":
+      "برای نتایج دقیق‌تر، ناحیه‌های OCR را دور متن بازی و ناحیه نمایش زیرنویس‌های ترجمه‌شده تنظیم کنید. این تنظیمات ممکن است در هر بازی متفاوت باشد.",
+  "Daha sonra":
+      "بعداً",
+  "Alanları ayarla":
+      "تنظیم ناحیه‌ها",
+  "Altyazı":
+      "زیرنویس‌ها",
+  "Ana sayfa":
+      "خانه",
+  "Profil":
+      "نمایه",
+  "Ayarlar":
+      "تنظیمات",
+  "Oyununu seç, altyazı görünümünü düzenle.":
+      "بازی خود را انتخاب کنید و زیرنویس‌هایتان را شخصی‌سازی کنید.",
+  "Görünüm ve alanlar":
+      "ظاهر و ناحیه‌ها",
+  "Altyazı görünümü":
+      "ظاهر زیرنویس",
+  "Ekran önizlemesi, OCR alanları ve altyazı ayarları":
+      "پیش‌نمایش صفحه، ناحیه‌های OCR و تنظیمات زیرنویس",
+  "Yeni veya kullanılmamış PSN hesabı gerekli":
+      "یک حساب PSN جدید یا استفاده‌نشده لازم است",
+  "Remote Play bağlı":
+      "Remote Play متصل است",
+  "Çeviri açık • görüntü yenileniyor":
+      "ترجمه روشن • در حال تازه‌سازی تصویر",
+  "Çeviri açık • PS5 yeniden bağlanıyor, lütfen bekleyin":
+      "ترجمه روشن • در حال اتصال دوباره به PS5، لطفاً صبر کنید",
+  "PS5 kaydı hazır":
+      "ثبت PS5 آماده است",
+  "Kurulu değil":
+      "راه‌اندازی نشده",
+  "Bağlı":
+      "متصل",
+  "Yeniden bağlanıyor":
+      "در حال اتصال دوباره",
+  "Bağlanıyor":
+      "در حال اتصال",
+  "Görüntü yenileniyor":
+      "در حال تازه‌سازی تصویر",
+  "Lütfen bekleyin":
+      "لطفاً صبر کنید",
+  "PS5 kaydı kontrol ediliyor…":
+      "در حال بررسی ثبت PS5…",
+  "PS5 açılıyor…":
+      "در حال باز کردن PS5…",
+  "Görüntü yenileniyor…":
+      "در حال تازه‌سازی تصویر…",
+  "PS5 yeniden bağlanıyor…":
+      "در حال اتصال دوباره به PS5…",
+  "PS5’e bağlanıyor…":
+      "در حال اتصال به PS5…",
+  "Remote Play’e dön":
+      "بازگشت به Remote Play",
+  "Remote Play’i aç":
+      "باز کردن Remote Play",
+  "PS5’i listeden kaldır":
+      "حذف PS5 از فهرست",
+  "Android TV":
+      "Android TV",
+  "TV’ye bağlantı kuruluyor":
+      "در حال اتصال به تلویزیون",
+  "Bağlı • {0}":
+      "متصل • {0}",
+  "Şifreli":
+      "رمزگذاری‌شده",
+  "Şifresiz":
+      "بدون رمزگذاری",
+  "Altyazıları TV ekranında göster":
+      "نمایش زیرنویس‌ها روی صفحه تلویزیون",
+  "Eşleştirme kayıtlı • TV bağlı değil":
+      "جفت‌سازی ذخیره شد • اتصال تلویزیون قطع است",
+  "Bağlı değil":
+      "قطع",
+  "Kontrol ediliyor":
+      "در حال بررسی",
+  "TV’ye bağlanıyor…":
+      "در حال اتصال به تلویزیون…",
+  "TV durumu kontrol ediliyor…":
+      "در حال بررسی وضعیت تلویزیون…",
+  "TV’yi yeniden eşleştir":
+      "جفت کردن دوباره تلویزیون",
+  "TV’yi eşleştir":
+      "جفت کردن تلویزیون",
+  "Tekrar dene":
+      "دوباره امتحان کنید",
+  "{0}  •  OYUNUNA KENDİ DİLİNDE DEVAM ET":
+      "{0}  •  به زبان خودتان بازی کنید",
+  "Kayıtlı":
+      "ذخیره شد",
+  "ÇEVİRİ DİLLERİ":
+      "زبان‌های ترجمه",
+  "Oyun Kütüphanesi":
+      "کتابخانه بازی",
+  "Daha hızlı ve kaliteli bir çeviri deneyimi için oynadığın oyun listede varsa seç.":
+      "اگر بازی شما در فهرست هست، آن را انتخاب کنید تا تجربه ترجمه‌ای سریع‌تر و باکیفیت‌تر داشته باشید.",
+  "Oyun listesi yükleniyor…":
+      "در حال بارگیری بازی‌ها…",
+  "Güncel oyun listesi alınamadı. İnternet bağlantını kontrol edip tekrar dene.":
+      "فهرست بازی‌ها به‌روز نشد. اتصال اینترنت خود را بررسی کنید و دوباره امتحان کنید.",
+  "seçili":
+      "انتخاب‌شده",
+  "Oyun seçimini kaldır":
+      "پاک کردن انتخاب بازی",
+  "ÇEVİRİ MODELİ":
+      "مدل ترجمه",
+  "En iyi çeviri için Oyun Kütüphanesi’ni öneriyoruz. Oyunun listede yoksa DeepL veya Gemini’yi, bunlara erişimin yoksa yerel modelleri kullanabilirsin.":
+      "برای بهترین ترجمه، کتابخانه بازی را توصیه می‌کنیم. اگر بازی شما در فهرست نیست، DeepL یا Gemini را امتحان کنید. اگر به آن‌ها دسترسی ندارید، از یک مدل محلی استفاده کنید.",
+  "Model A - Yerel Kaliteli":
+      "Model A - محلی، کیفیت بالا",
+  "Model B - Yerel Hızlı":
+      "Model B - محلی، سریع",
+  "Önce yaklaşık 80 MB HPLT model paketini indir.":
+      "ابتدا بسته مدل HPLT را دانلود کنید (حدود 80 MB).",
+  "İngilizceden seçtiğin hedef dile ait paketi indir.":
+      "بسته انگلیسی به زبان مقصد انتخاب‌شده را دانلود کنید.",
+  "Seçtiğin kaynak ve hedef dillerin paketlerini indir.":
+      "بسته‌های زبان مبدأ و مقصد انتخاب‌شده را دانلود کنید.",
+  "Dilleri görüntüle ve indir":
+      "مشاهده و دانلود زبان‌ها",
+  "Bu motor için kaynak dili İngilizce, hedef dili yukarıdaki seçim olmalı.":
+      "برای این موتور، انگلیسی را به‌عنوان مبدأ و زبان مقصد انتخاب‌شده در بالا را استفاده کنید.",
+  "Model C yalnızca İngilizce → Türkçe dil çiftiyle çalışır.":
+      "Model C فقط از انگلیسی → ترکی پشتیبانی می‌کند.",
+  "Diller yükleniyor…":
+      "در حال بارگیری زبان‌ها…",
+  "Kaynak dil seçin":
+      "انتخاب زبان مبدأ",
+  "Hedef dil seçin":
+      "انتخاب زبان مقصد",
+  "Hedef dil seçilmedi":
+      "هیچ زبان مقصدی انتخاب نشده",
+  "Çeviriye başlamadan önce altyazıların çevrileceği dili seç.":
+      "پیش از شروع، زبانی را که زیرنویس‌ها به آن ترجمه می‌شوند انتخاب کنید.",
+  "durum kontrol ediliyor":
+      "در حال بررسی وضعیت",
+  "ÇEVİRİYİ DURDUR":
+      "توقف ترجمه",
+  "ÇEVİRİYİ BAŞLAT":
+      "شروع ترجمه",
+  "Bağlantı hazırlanıyor…":
+      "در حال آماده‌سازی اتصال…",
+  "Android TV’ye bağlanılıyor…":
+      "در حال اتصال به Android TV…",
+  "Remote Play ve altyazı akışı durdurulur":
+      "Remote Play و پخش زیرنویس را متوقف می‌کند",
+  "Önce PS5 kurulumunu tamamla":
+      "ابتدا راه‌اندازی PS5 را کامل کنید",
+  "Başlamak için Android TV’yi eşleştir":
+      "برای شروع، Android TV خود را جفت کنید",
+  "PS5’e bağlanır ve altyazılar TV’de başlar":
+      "به PS5 متصل می‌شود و زیرنویس‌ها را روی تلویزیون شما شروع می‌کند",
+  "Kurulum rehberi":
+      "راهنمای راه‌اندازی",
+  "Oyun kataloğunda \"{0}\" alanı eksik.":
+      "فیلد «{0}» در کاتالوگ بازی وجود ندارد.",
+  "Hesabını sil":
+      "حذف حساب کاربری",
+  "Uygulamadaki hesabın kalıcı olarak silinir ve oturumun kapatılır. Tekrarlanan denemeleri önleyen bitiş kaydı saklanır. Bu işlem Google Play aboneliğini iptal etmez; aboneliğini Google Play’den yönetebilirsin.":
+      "حساب برنامه شما برای همیشه حذف می‌شود و از حساب خارج می‌شوید. برای جلوگیری از دوره‌های آزمایشی تکراری، سابقه پایان دوره آزمایشی نگه داشته می‌شود. این کار اشتراک Google Play شما را لغو نمی‌کند؛ می‌توانید آن را در Google Play مدیریت کنید.",
+  "Vazgeç":
+      "لغو",
+  "Hesabımı sil":
+      "حذف حساب من",
+  "Hesabın silindi ve oturumun kapatıldı.":
+      "حساب شما حذف شد و از حساب خارج شدید.",
+  "Sayfa açılamadı. Biraz sonra tekrar dene.":
+      "صفحه باز نشد. بعداً دوباره امتحان کنید.",
+  "Haftalık":
+      "هفتگی",
+  "Aylık":
+      "ماهانه",
+  "Yıllık":
+      "سالانه",
+  "Süresiz":
+      "مادام‌العمر",
+  "Premium":
+      "Premium",
+  "yıl":
+      "سال",
+  "dönem":
+      "دوره",
+  "Kalan deneme: {0}. Süre Remote Play bağlantısı başladığında kesintisiz işler. Uygulamayı kapatsan da süre devam eder. Otomatik ücret alınmaz.":
+      "زمان باقی‌مانده آزمایشی: {0}. زمان از اتصال Remote Play به‌طور پیوسته می‌گذرد، حتی اگر برنامه را ببندید. هیچ هزینه‌ای به‌طور خودکار دریافت نمی‌شود.",
+  "Google girişin tamamlandı. Ücretsiz denemen, Çeviriyi başlat düğmesine basıp Remote Play bağlantısı kurulduğunda başlayacak.":
+      "با Google وارد شده‌اید. دوره آزمایشی رایگان شما وقتی شروع می‌شود که «شروع ترجمه» را بزنید و Remote Play متصل شود.",
+  "Deneme henüz hazır değil. İnternet bağlantını kontrol edip tekrar dene.":
+      "دوره آزمایشی شما هنوز آماده نیست. اتصال اینترنت خود را بررسی کنید و دوباره امتحان کنید.",
+  "Ücretsiz denemen sona erdi. Çeviriye devam etmek için bir paket seçebilirsin.":
+      "دوره آزمایشی رایگان شما تمام شده است. برای ادامه ترجمه یک طرح انتخاب کنید.",
+  "Ücretsiz çeviriyi dene":
+      "ترجمه را رایگان امتحان کنید",
+  "Google ile ücretsiz dene":
+      "امتحان رایگان با Google",
+  "Deneme süresi alınamadı. İnternet bağlantını kontrol edip aşağı çekerek yenile.":
+      "مدت دوره آزمایشی بارگیری نشد. اتصال خود را بررسی کنید و برای تازه‌سازی به پایین بکشید.",
+  "Google Play denemen {0} tarihine kadar aktif. Ücret alınmasını istemiyorsan deneme bitmeden Google Play’den iptal et.":
+      "دوره آزمایشی Google Play شما تا {0} فعال است. برای جلوگیری از کسر هزینه، پیش از پایان دوره آزمایشی آن را در Google Play لغو کنید.",
+  "Deneme aboneliğinin yenilenmesi iptal edildi. {0} tarihine kadar çeviriyi kullanabilirsin.":
+      "تمدید اشتراک آزمایشی لغو شده است. می‌توانید تا {0} به ترجمه ادامه دهید.",
+  "Premium aktif. Aboneliğini Google Play’den yönetebilirsin.":
+      "Premium فعال است. می‌توانید اشتراک خود را در Google Play مدیریت کنید.",
+  "Yenileme iptal edildi. {0} tarihine kadar Premium erişimin sürer.":
+      "تمدید لغو شده است. دسترسی Premium شما تا {0} ادامه دارد.",
+  "Süresiz Premium erişimin aktif.":
+      "دسترسی Premium مادام‌العمر شما فعال است.",
+  "Satın alma durumu doğrulanamadı. İnternete bağlanıp durumu yenile.":
+      "وضعیت خرید تأیید نشد. به اینترنت متصل شوید و تازه‌سازی کنید.",
+  "{0} · tek ödeme, otomatik yenilenmez.":
+      "{0} · پرداخت یک‌باره، بدون تمدید خودکار.",
+  "{0} / {1}. Aboneliğin otomatik yenilenir; Google Play’den iptal edebilirsin.":
+      "{0} / {1}. اشتراک شما به‌طور خودکار تمدید می‌شود؛ می‌توانید در Google Play لغو کنید.",
+  "Süresiz satın al":
+      "خرید دسترسی مادام‌العمر",
+  "Abone ol":
+      "اشتراک",
+  "Premium aktif":
+      "Premium فعال است",
+  "Erişim durumunu yenilemek için aşağı çek.":
+      "برای تازه‌سازی وضعیت دسترسی، به پایین بکشید.",
+  "Çeviriye devam et":
+      "ادامه ترجمه",
+  "Deneme için Google ile giriş yap":
+      "برای دوره آزمایشی با Google وارد شوید",
+  "Satın alınabilir paket bulunamadı. Biraz sonra tekrar dene.":
+      "هیچ طرحی برای خرید موجود نیست. بعداً دوباره امتحان کنید.",
+  "Deneme uygunluğu ve son ödeme koşulları Google Play ekranında gösterilir.":
+      "شرایط واجد شرایط بودن برای دوره آزمایشی و شرایط نهایی پرداخت در Google Play نمایش داده می‌شود.",
+  "Geri yükleme için biraz bekle":
+      "لطفاً پیش از بازیابی دوباره صبر کنید",
+  "Satın alımları geri yükle":
+      "بازیابی خریدها",
+  "Google hesabı":
+      "حساب Google",
+  "Çıkış yap":
+      "خروج از حساب",
+  "Google Play aboneliğini yönet / iptal et":
+      "مدیریت / لغو اشتراک Google Play",
+  "Gizlilik politikası":
+      "سیاست حفظ حریم خصوصی",
+  "Kullanım şartları":
+      "شرایط استفاده",
+  "Sık Sorulan Sorular":
+      "پرسش‌های متداول",
+  "Yanıtları görmek için bir soruya dokun.":
+      "برای دیدن پاسخ، روی یک پرسش ضربه بزنید.",
+  "Süresiz erişim aktif":
+      "دسترسی مادام‌العمر فعال است",
+  "Kalan deneme: {0}":
+      "زمان باقی‌مانده آزمایشی: {0}",
+  "Mağaza denemesi aktif":
+      "دوره آزمایشی فروشگاه فعال است",
+  "Deneme süresi sona erdi":
+      "دوره آزمایشی تمام شد",
+  "Erişim doğrulaması gerekiyor":
+      "تأیید دسترسی لازم است",
+  "Paketleri ve erişim durumunu görüntüle":
+      "مشاهده طرح‌ها و وضعیت دسترسی",
+  "Hesabın, Premium erişimin ve uygulama ayarların. Yenilemek için aşağı çek.":
+      "حساب شما، دسترسی Premium و تنظیمات برنامه. برای تازه‌سازی به پایین بکشید.",
+  "Oyununa kaldığın yerden devam et":
+      "از همان جایی که بودید ادامه دهید",
+  "Google hesabın":
+      "حساب Google شما",
+  "Deneme ve hesap işlemleri için Google hesabınla giriş yap.":
+      "برای گزینه‌های دوره آزمایشی و حساب، با حساب Google خود وارد شوید.",
+  "Google ile giriş yap":
+      "ورود با Google",
+  "Aboneliğim":
+      "اشتراک من",
+  "Hediye kodunu kullan":
+      "استفاده از کد هدیه",
+  "Google Play hediye veya promosyon kodu":
+      "کد هدیه یا تبلیغاتی Google Play",
+  "Tekrar denemeden önce kısa bir süre bekle.":
+      "پیش از تلاش دوباره کمی صبر کنید.",
+  "Önceki satın alımlarını Google Play’den geri getir.":
+      "خریدهای قبلی Google Play خود را بازیابی کنید.",
+  "PS5 bulundu. Eşleştirme için 8 haneli konsol PIN’ini gir.":
+      "PS5 پیدا شد. برای جفت کردن، PIN هشت‌رقمی کنسول را وارد کنید.",
+  "PS5 kayıt işlemi başlatılıyor…":
+      "در حال شروع ثبت PS5…",
+  "PS5 kaydı başarılı.\n{0}":
+      "PS5 با موفقیت ثبت شد.\n{0}",
+  "Kayıt sonucu alınamadı.":
+      "هیچ نتیجه‌ای از ثبت دریافت نشد.",
+  "{0}\nHata kodu: {1}":
+      "{0}\nکد خطا: {1}",
+  "PS5 kaydı başarısız.":
+      "ثبت PS5 ناموفق بود.",
+  "Beklenmeyen hata: {0}":
+      "خطای غیرمنتظره: {0}",
+  "PS5 bağlantısı hazır!":
+      "اتصال PS5 آماده است!",
+  "{0} başarıyla eşleştirildi.\n\nArtık ana menüden çeviriyi başlatabilirsin.":
+      "{0} با موفقیت جفت شد.\n\nاکنون می‌توانید ترجمه را از صفحه اصلی شروع کنید.",
+  "PS5 Bağlantısı":
+      "اتصال PS5",
+  "Adım 2/2":
+      "مرحله ۲/۲",
+  "PS5 konsolunu kaydet":
+      "PS5 خود را ثبت کنید",
+  "Telefon ve PS5 aynı yerel ağda olmalı. PS5 IP adresini konsolun ağ ayarlarında bulabilirsin.":
+      "گوشی و PS5 شما باید در یک شبکه محلی باشند. نشانی IP دستگاه PS5 را می‌توانید در تنظیمات شبکه کنسول پیدا کنید.",
+  "PS5’te bağladığın PSN hesabına geç. Ayarlar → Sistem → Uzaktan Oynatma → Uzaktan Oynatmayı Etkinleştir seçeneğini aç. Ardından Cihazı Eşleştir ile aldığın 8 haneli kodu aşağıya gir.":
+      "به حساب PSN که روی PS5 خود پیوند داده‌اید بروید. به Settings → System → Remote Play → Enable Remote Play بروید. سپس Link Device را انتخاب کنید و کد هشت‌رقمی زیر را وارد کنید.",
+  "Kayıtlı PS5: {0}":
+      "PS5 ثبت‌شده: {0}",
+  "PS5 kayıtlı":
+      "PS5 ثبت شد",
+  "Remote Play ekranını aç":
+      "باز کردن صفحه Remote Play",
+  "Yerel ağ taranıyor…":
+      "در حال اسکن شبکه محلی…",
+  "Ağda PS5 ara":
+      "یافتن PS5 در شبکه",
+  "PS5 bulunamazsa IP adresini elle yazabilirsin.":
+      "اگر PS5 شما پیدا نشد، می‌توانید نشانی IP آن را دستی وارد کنید.",
+  "PS5 IPv4 adresini gir.":
+      "نشانی IPv4 دستگاه PS5 خود را وارد کنید.",
+  "Geçerli bir IPv4 adresi gir.":
+      "یک نشانی IPv4 معتبر وارد کنید.",
+  "Eşleştirmeden önce PSN hesabını doğrula. Account ID uygulamada güvenli olarak alınır.":
+      "پیش از جفت‌سازی، حساب PSN خود را تأیید کنید. Account ID شما به‌صورت امن در برنامه دریافت می‌شود.",
+  "PSN hesabını doğrula":
+      "تأیید حساب PSN",
+  "PSN hesabı doğrulandı":
+      "حساب PSN تأیید شد",
+  "Uzaktan erişim PIN kodu":
+      "PIN دسترسی از راه دور",
+  "PIN kodu 8 rakam olmalı.":
+      "PIN باید ۸ رقم باشد.",
+  "PS5 bağlantısını başlat":
+      "شروع اتصال PS5",
+  "OCR bekliyor":
+      "در انتظار OCR",
+  "Arka plan dönüşü için Remote Play yeniden kuruluyor.":
+      "بازیابی Remote Play پس از بازگشت از پس‌زمینه.",
+  "Bağlandı":
+      "متصل",
+  "PS5 kullanıcı giriş PIN’i gerekiyor":
+      "PIN ورود کاربر PS5 لازم است",
+  "Konsol kullanıcı PIN ekranını bekliyor. Bu uygulamada PIN girişi henüz eklenmedi.":
+      "کنسول منتظر PIN کاربر است. وارد کردن PIN هنوز در این برنامه در دسترس نیست.",
+  "Bağlantı kesildi":
+      "قطع",
+  "already in use":
+      "در حال استفاده است",
+  "yüzey":
+      "سطح",
+  "arka plan":
+      "پس‌زمینه",
+  "Bağlantı hatası":
+      "خطای اتصال",
+  "kopya {0} ms, kırpma {1} ms, filtre {2} ms, OCR {3} ms (güven {4}) , {5}×{6}":
+      "کپی {0} ms، برش {1} ms، فیلتر {2} ms، OCR {3} ms (اطمینان {4})، {5}×{6}",
+  "kıyas":
+      "مقایسه",
+  "Çeviri erişimi sona erdi veya doğrulanamadı. Premium ekranını kontrol et.":
+      "دسترسی ترجمه پایان یافته یا تأیید نشد. صفحه Premium را بررسی کنید.",
+  "Altyazı ayarları kaydedilemedi: {0}":
+      "تنظیمات زیرنویس ذخیره نشد: {0}",
+  "Altyazı ayarları kaydedildi.":
+      "تنظیمات زیرنویس ذخیره شد.",
+  "Remote Play açık değil":
+      "Remote Play فعال نیست",
+  "Seçili alan tek karede taranıyor…":
+      "در حال اسکن ناحیه انتخاب‌شده در یک فریم…",
+  "Seçili alan sıfırlandı ve kaydedildi.":
+      "ناحیه انتخاب‌شده بازنشانی و ذخیره شد.",
+  "Tam ortaya hizala · %50":
+      "تراز در مرکز · 50%",
+  "Bu ölçü için konum sabit.":
+      "موقعیت برای این اندازه ثابت است.",
+  "Arka plan konumu ve boyutu":
+      "موقعیت و اندازه پس‌زمینه",
+  "Konum ve boyut":
+      "موقعیت و اندازه",
+  "Tümünü ortala":
+      "همه در مرکز",
+  "Alanı sürükleyebilir veya değerleri hassas biçimde ayarlayabilirsin.":
+      "ناحیه را بکشید یا مقادیر را دقیق تنظیم کنید.",
+  "Yatay merkez":
+      "مرکز افقی",
+  "Dikey merkez":
+      "مرکز عمودی",
+  "Genişlik":
+      "عرض",
+  "Yükseklik":
+      "ارتفاع",
+  "Remote Play bağlantısı korunuyor; görüntü yüzeyi yenileniyor.":
+      "Remote Play متصل می‌ماند؛ سطح تصویر در حال تازه‌سازی است.",
+  "Canlı oyun görüntüsü bağlantı kurulunca görünür.":
+      "پس از اتصال، تصویر زنده بازی نمایش داده می‌شود.",
+  "Altyazı alanı":
+      "ناحیه زیرنویس",
+  "Arka plan alanı":
+      "ناحیه پس‌زمینه",
+  "OCR alanı":
+      "ناحیه OCR",
+  "Altyazı önizlemesi":
+      "پیش‌نمایش زیرنویس",
+  "Önizleme üzerinde hangi alanı ayarlayacaksın?":
+      "کدام ناحیه را می‌خواهید در پیش‌نمایش تنظیم کنید؟",
+  "Altyazı yeri":
+      "موقعیت زیرنویس",
+  "Turkuaz çerçeveler çevirinin gösterileceği yerlerdir. Her alanı seçip görüntüde taşıyabilir ve boyutlandırabilirsin.":
+      "قاب‌های فیروزه‌ای محل نمایش ترجمه‌ها را نشان می‌دهند. هر ناحیه را انتخاب کنید تا در پیش‌نمایش جابه‌جا و تغییر اندازه دهید.",
+  "Sarı çerçeve oyundaki yazının taranacağı OCR alanıdır.":
+      "قاب زرد ناحیه OCR است که متن بازی در آن اسکن می‌شود.",
+  "Altyazı {0}":
+      "زیرنویس {0}",
+  "Altyazı alanı ekle":
+      "افزودن ناحیه زیرنویس",
+  "Seçili alanı sil":
+      "حذف ناحیه انتخاب‌شده",
+  "SARI ALANLAR • OCR NEREDEN OKUSUN?":
+      "ناحیه‌های زرد • OCR کجا را بخواند؟",
+  "Oyun görüntüsünde metnin bulunduğu yeri seç. OCR yalnızca seçtiğin alanları tarar. Her alanı ayrı taşıyıp boyutlandırabilirsin.":
+      "ناحیه‌هایی را که متن بازی در آن‌هاست انتخاب کنید. OCR فقط ناحیه‌های انتخاب‌شده را اسکن می‌کند. می‌توانید هر کدام را جداگانه جابه‌جا و تغییر اندازه دهید.",
+  "OCR alanı ekle":
+      "افزودن ناحیه OCR",
+  "Seçili OCR alanını sil":
+      "حذف ناحیه OCR انتخاب‌شده",
+  "TURKUAZ KUTULAR • ALTYAZILAR NEREDE GÖRÜNSÜN?":
+      "کادرهای فیروزه‌ای • زیرنویس‌ها کجا نمایش داده شوند؟",
+  "Her turkuaz alan aynı çevrilmiş altyazıyı seçtiğin konumda gösterir. OCR alanlarından bağımsızdır; birden fazla yere ekleyebilirsin.":
+      "هر ناحیه فیروزه‌ای همان زیرنویس ترجمه‌شده را در موقعیت انتخابی شما نمایش می‌دهد. ناحیه‌های زیرنویس از ناحیه‌های OCR مستقل‌اند؛ می‌توانید بیش از یکی اضافه کنید.",
+  "OCR ipucu: Oyun ayarları izin veriyorsa İngilizce altyazının arka planını açıp opaklığını artır. Koyu zemin ve açık renk yazı, metnin daha net okunmasına ve çevirinin iyileşmesine yardımcı olabilir.":
+      "نکته OCR: اگر تنظیمات بازی اجازه می‌دهد، پس‌زمینه زیرنویس انگلیسی را فعال کنید و کدری آن را افزایش دهید. متن روشن روی پس‌زمینه تیره خواندن متن را آسان‌تر می‌کند و به بهبود ترجمه کمک می‌کند.",
+  "Altyazı kutusunu sıfırla":
+      "بازنشانی کادر زیرنویس",
+  "Seçili OCR alanını sıfırla":
+      "بازنشانی ناحیه OCR انتخاب‌شده",
+  "Son OCR: {0}\n{1}":
+      "آخرین OCR: {0}\n{1}",
+  "Ham/filtreli OCR kıyasla":
+      "مقایسه OCR خام / فیلترشده",
+  "OCR tarama sıklığı: {0}":
+      "تناوب اسکن OCR: {0}",
+  "Düşük değer daha az pil harcar; metni daha geç yakalayabilir.":
+      "مقادیر کمتر باتری کمتری مصرف می‌کنند اما ممکن است متن را دیرتر تشخیص دهند.",
+  "OCR {0} diyalog filtresi":
+      "فیلتر دیالوگ OCR {0}",
+  "Konuşmacı adı, cümle yapısı ve konuma göre diyalog benzeri satırları seçer.":
+      "سطرهای شبیه دیالوگ را با استفاده از نام گوینده‌ها، ساختار جمله و موقعیت انتخاب می‌کند.",
+  "Kapalı: seçili OCR alanındaki tüm metinler tanınır.":
+      "خاموش: همه متن‌های ناحیه OCR انتخاب‌شده را تشخیص می‌دهد.",
+  "Çeviriyi İngilizce altyazının üstünde göster":
+      "نمایش ترجمه روی زیرنویس انگلیسی",
+  "Açık: çeviri, okunan İngilizce metnin tam üstünde çıkar; art arda konuşan kişiler ayrı ayrı, düğme ipuçları (SEÇ, GERİ…) her biri kendi yazısının üstünde gösterilir ve oyundaki düğme simgeleri görünür kalır. Bu alanın sabit altyazı konumu kullanılmaz.":
+      "روشن: ترجمه درست روی متن انگلیسی خوانده‌شده ظاهر می‌شود؛ گوینده‌های پشت سر هم جداگانه نمایش داده می‌شوند و راهنمای دکمه‌ها (SELECT، BACK…) هر کدام روی برچسب خودشان قرار می‌گیرند، در حالی که نماد دکمه‌های بازی دیده می‌شوند. موقعیت ثابت زیرنویس این ناحیه استفاده نمی‌شود.",
+  "Kapalı: çeviri, Altyazı {0} için seçtiğin sabit yerde gösterilir.":
+      "خاموش: ترجمه در موقعیت ثابتی که برای زیرنویس {0} انتخاب کرده‌اید نمایش داده می‌شود.",
+  "Altyazı {0} İngilizce metnin üstünde":
+      "زیرنویس {0} روی متن انگلیسی است",
+  "Çeviri, OCR {0} alanının okuduğu İngilizce metnin tam üstünde görünür ve onunla birlikte yer değiştirir; art arda konuşan kişiler ayrı kutularda, düğme ipuçları tek tek gösterilir. Bu yüzden sabit konum ayarı kapalı. Yazı boyutu, renk ve arka plan ayarları geçerli.":
+      "ترجمه درست روی متن انگلیسی خوانده‌شده توسط OCR {0} ظاهر می‌شود و همراه آن حرکت می‌کند؛ گوینده‌های پشت سر هم کادرهای جداگانه می‌گیرند و راهنمای دکمه‌ها یکی‌یکی پوشانده می‌شوند. به همین دلیل تنظیم موقعیت ثابت خاموش است. تنظیمات اندازه متن، رنگ و پس‌زمینه همچنان اعمال می‌شوند.",
+  "Sabit konuma dön":
+      "بازگشت به موقعیت ثابت",
+  "Altyazı {0}, OCR {1} alanıyla birlikte taşınsın":
+      "جابه‌جایی زیرنویس {0} همراه ناحیه OCR {1}",
+  "Açıkken altyazı OCR alanının tam üstünde durur ve onu taşıdıkça o da taşınır. Altyazı kutusunu elle taşırsan kendi yerinde kalır.":
+      "وقتی روشن باشد، زیرنویس درست روی ناحیه OCR قرار می‌گیرد و همراه آن حرکت می‌کند. اگر کادر زیرنویس را خودتان جابه‌جا کنید، جای خودش را حفظ می‌کند.",
+  "OCR {0} görüntü ön işlemesi":
+      "پیش‌پردازش تصویر OCR {0}",
+  "Ham görüntü":
+      "تصویر خام",
+  "Gri tonlama + kontrast":
+      "خاکستری + کنتراست",
+  "Adaptif eşikleme":
+      "آستانه تطبیقی",
+  "Kenar keskinleştirme":
+      "تیزکردن لبه‌ها",
+  "Yerel kontrast (ışık/parlama)":
+      "کنتراست محلی (نور / بازتاب)",
+  "Hassas eşik · açık yazı":
+      "آستانه دقیق · متن روشن",
+  "Hassas eşik · koyu yazı":
+      "آستانه دقیق · متن تیره",
+  "Hassas eşik · otomatik yön":
+      "آستانه دقیق · قطبیت خودکار",
+  "Sarı yazı · mavi/soğuk zemin":
+      "متن زرد · پس‌زمینه آبی / سرد",
+  "Otomatik renk kanalı":
+      "کانال رنگ خودکار",
+  "OCR görüntü ön işlemesi":
+      "پیش‌پردازش تصویر OCR",
+  "Yalnızca seçili OCR kırpımına uygulanır. Otomatik renk kanalı her karede kırpımdaki RGB kanallarının kontrastını ölçüp o sahnede en çok ayrım sağlayanı seçer; farklı yazı ve arka plan renklerine uyum sağlamayı dener. Sarı yazı seçeneği yalnızca sarı yazı/mavi-soğuk zemin içindir.":
+      "فقط روی برش OCR انتخاب‌شده اعمال می‌شود. کانال رنگ خودکار کنتراست کانال‌های RGB را در هر فریم اندازه می‌گیرد و کانالی را که واضح‌ترین تفکیک را دارد انتخاب می‌کند تا با رنگ‌های مختلف متن و پس‌زمینه سازگار شود. گزینه متن زرد فقط برای متن زرد روی پس‌زمینه آبی یا سرد است.",
+  "OCR alanı büyütme":
+      "بزرگ‌نمایی ناحیه OCR",
+  "1× · hızlı":
+      "1× · سریع",
+  "2× · küçük yazı":
+      "2× · متن کوچک",
+  "Ölçek uygulamadan seçilir ve yalnızca OCR kırpımına uygulanır; oyun görüntüsü değişmez. 1× en hızlısı, 1,5× genelde dengeli seçim, 2× küçük karakterler içindir. 1600 piksel genişlik sınırı korunur.":
+      "بزرگ‌نمایی در برنامه انتخاب می‌شود و فقط روی برش OCR اعمال می‌شود؛ تصویر بازی تغییری نمی‌کند. 1× سریع‌ترین است، 1.5× معمولاً متعادل است و 2× برای نویسه‌های کوچک است. محدودیت عرض ۱۶۰۰ پیکسل همچنان اعمال می‌شود.",
+  "OCR alanı boş kalırsa tut: {0} sn":
+      "نگه داشتن زیرنویس‌ها وقتی ناحیه OCR خالی است: {0} ثانیه",
+  "Metin yenilenmezse gizle: {0} sn":
+      "پنهان کردن اگر متن به‌روز نشود: {0} ثانیه",
+  "OCR alanında yeni metin algılanmazsa altyazı seçtiğin süre sonunda gizlenir.":
+      "اگر متن جدیدی در ناحیه OCR تشخیص داده نشود، زیرنویس‌ها پس از زمان انتخاب‌شده پنهان می‌شوند.",
+  "Altyazı {0} genişliği: {1}%":
+      "عرض زیرنویس {0}: {1}%",
+  "Altyazı {0} yüksekliği: {1}%":
+      "ارتفاع زیرنویس {0}: {1}%",
+  "Yazı boyutu: {0}":
+      "اندازه قلم: {0}",
+  "Arka plan saydamlığı: {0}%":
+      "شفافیت پس‌زمینه: {0}%",
+  "Saydamlık %0 iken arka plan tamamen opaktır. Saydamlık %100 iken arka plan tamamen görünmez olur.":
+      "در شفافیت 0%، پس‌زمینه کاملاً کدر است. در 100%، کاملاً نامرئی است.",
+  "Arka plan kutusu":
+      "کادر پس‌زمینه",
+  "Yalnızca yazı kadar":
+      "متناسب با متن",
+  "Seçili alanı doldur":
+      "پر کردن ناحیه انتخاب‌شده",
+  "Arka plan yazıyla birlikte büyüyüp küçülür.":
+      "پس‌زمینه همراه متن بزرگ و کوچک می‌شود.",
+  "Arka plan turkuaz alanın tamamını doldurur. Kutuyu sürükleyebilir, kenarlarından boyutlandırabilir veya alan ayarlarını kullanabilirsin.":
+      "پس‌زمینه کل ناحیه فیروزه‌ای را پر می‌کند. کادر را بکشید، لبه‌هایش را تغییر اندازه دهید یا از کنترل‌های ناحیه استفاده کنید.",
+  "Arka plan alanını ayarla":
+      "تنظیم ناحیه پس‌زمینه",
+  "Arka plan rengi":
+      "رنگ پس‌زمینه",
+  "Özel arka plan rengi seç":
+      "انتخاب رنگ سفارشی پس‌زمینه",
+  "Yazı rengi":
+      "رنگ متن",
+  "Özel yazı rengi seç · #{0}":
+      "انتخاب رنگ سفارشی متن · #{0}",
+  "Hizalama ve kalınlık":
+      "تراز و ضخامت",
+  "Sola hizala":
+      "تراز چپ",
+  "Kalın":
+      "پررنگ",
+  "Normal":
+      "معمولی",
+  "Renk seç · #{0}":
+      "انتخاب رنگ · #{0}",
+  "Parlaklık":
+      "روشنایی",
+  "Rengi uygula":
+      "اعمال رنگ",
+  "Anladım":
+      "متوجه شدم",
+  "Görüntü alanı hazırlanıyor…":
+      "در حال آماده‌سازی ناحیه تصویر…",
+  "Görüntü alanı hazır değil":
+      "ناحیه تصویر آماده نیست",
+  "Remote Play görüntüsü oluşturulamadı. Ekranı yenileyip tekrar dene.":
+      "نمای Remote Play ساخته نشد. صفحه را تازه‌سازی کنید و دوباره امتحان کنید.",
+  "Bağlantı başlatılamadı":
+      "اتصال شروع نشد",
+  "Remote Play yeniden bağlanıyor… {0} sn. Lütfen bekleyin ({1}/4)":
+      "اتصال دوباره Remote Play… {0} ثانیه. لطفاً صبر کنید ({1}/4)",
+  "PS5 bağlantısı kapatılıyor…":
+      "در حال بستن اتصال PS5…",
+  "PS5 Remote Play":
+      "PS5 Remote Play",
+  "Görüntü gizli • Remote Play ve OCR çalışıyor":
+      "تصویر پنهان • Remote Play و OCR در حال اجرا هستند",
+  "Görüntüyü göster":
+      "نمایش تصویر",
+  "Mobil görüntüyü gizle":
+      "پنهان کردن تصویر گوشی",
+  "Çeviri hazırlanıyor…":
+      "در حال آماده‌سازی ترجمه…",
+  "Deneme bitti":
+      "دوره آزمایشی تمام شد",
+  "Ana kullanıcıda oynamak için Remote Play oturumunu açık tut. PS5’e bağlı kumandada PS tuşuna basıp ana kullanıcıyı seç; Remote Play hesabından çıkma veya bağlantıyı kesme.":
+      "برای بازی با کاربر اصلی خود، جلسه Remote Play را باز نگه دارید. دکمه PS را روی دسته متصل به PS5 فشار دهید و کاربر اصلی خود را انتخاب کنید؛ از حساب Remote Play خارج نشوید و اتصال را قطع نکنید.",
+  "Altyazı alanlarını ve ayarlarını aç":
+      "باز کردن ناحیه‌ها و تنظیمات زیرنویس",
+  "Bağlantı kesiliyor…":
+      "در حال قطع اتصال…",
+  "PS5 yeniden denenecek…":
+      "PS5 دوباره تلاش می‌کند…",
+  "Çeviriyi durdur":
+      "توقف ترجمه",
+  "PS5’e bağlan":
+      "اتصال به PS5",
+  "PS5 kaydı siliniyor…":
+      "در حال حذف ثبت PS5…",
+  "Bağlantıyı kes, kayıtları sil ve çık":
+      "قطع اتصال، حذف سوابق و خروج",
+  "Doğrulama başarılı. PS5 konsolunu bağlamak için sonraki adıma devam et.":
+      "تأیید موفق بود. برای اتصال PS5 به مرحله بعد بروید.",
+  "Güvenli bağlantı doğrulanıyor…":
+      "در حال تأیید اتصال امن…",
+  "PSN Account ID alınıyor…":
+      "در حال دریافت Account ID حساب PSN…",
+  "Tarayıcı açılamadı. Lütfen tekrar dene.":
+      "مرورگر باز نشد. لطفاً دوباره امتحان کنید.",
+  "PSN giriş sayfası açılamadı.":
+      "صفحه ورود PSN باز نشد.",
+  "Panoda yapıştırılacak bir bağlantı yok.":
+      "هیچ پیوندی برای جای‌گذاری در کلیپ‌بورد نیست.",
+  "Panodaki bağlantı okunamadı. Tekrar dene.":
+      "پیوند کلیپ‌بورد خوانده نشد. دوباره امتحان کنید.",
+  "URL içinde geçerli bir authorization code bulunamadı. Yönlendirme URL’sini kontrol et.":
+      "هیچ کد مجوز معتبری در نشانی پیدا نشد. نشانی تغییر مسیر را بررسی کنید.",
+  "Sony hesabı doğrulanıyor…":
+      "در حال تأیید حساب Sony…",
+  "PSN hesabı doğrulanamadı. Tekrar dene.":
+      "حساب PSN تأیید نشد. دوباره امتحان کنید.",
+  "PSN doğrulaması başarısız.":
+      "تأیید PSN ناموفق بود.",
+  "PSN Hesap Bağlantısı":
+      "اتصال حساب PSN",
+  "Adım 1/2":
+      "مرحله ۱/۲",
+  "PSN hesabını bağla":
+      "حساب PSN خود را متصل کنید",
+  "PSN giriş sayfasını tarayıcıda aç. Giriş yaptıktan sonra \"redirect\" yazan beyaz bir sayfa açılır. Bu sayfa açıkken tarayıcının adres çubuğundaki bağlantının tamamını kopyalayıp buraya yapıştır. Sayfadaki yazıyı değil, adres çubuğundaki linki kopyala.":
+      "صفحه ورود PSN را در مرورگر باز کنید. پس از ورود، صفحه‌ای سفید با عبارت «redirect» نمایش داده می‌شود. وقتی در آن صفحه هستید، کل پیوند را از نوار نشانی مرورگر کپی و اینجا جای‌گذاری کنید. پیوند نوار نشانی را کپی کنید، نه متن روی صفحه را.",
+  "Bu bağlantı için yeni bir PSN hesabı oluştur veya şu anda kullanmadığın bir hesabı bağla, ana hesabını bağlama. Bağlayacağın PSN hesabı PlayStation 5’te de kullanıcı olarak ekli olmalı. Ana hesaptan oyunu oynayacaksın.":
+      "یک حساب PSN جدید بسازید یا حسابی را که در حال حاضر از آن استفاده نمی‌کنید متصل کنید؛ حساب اصلی خود را متصل نکنید. حساب PSN متصل‌شده باید به‌عنوان کاربر روی PlayStation 5 شما هم اضافه شده باشد. شما با حساب اصلی خود بازی می‌کنید.",
+  "Tarayıcı açılıyor...":
+      "در حال باز کردن مرورگر…",
+  "PSN ile giriş yap":
+      "ورود با PSN",
+  "Yönlendirme URL’si":
+      "نشانی تغییر مسیر",
+  "Yapıştır":
+      "جای‌گذاری",
+  "PSN doğrulanıyor…":
+      "در حال تأیید PSN…",
+  "Sonraki adım: PS5 konsolunu bağla":
+      "مرحله بعد: PS5 خود را متصل کنید",
+  "Yardım":
+      "راهنما",
+  "Bağlantı ve çeviri hakkında yanıtlar":
+      "پاسخ پرسش‌ها درباره اتصال و ترجمه",
+  "Tamamladığın adımları yeniden incele":
+      "مراحل انجام‌شده را مرور کنید",
+  "Bize e-posta gönder":
+      "ایمیل به ما",
+  "Uygulama hakkında":
+      "درباره برنامه",
+  "Sürüm":
+      "نسخه",
+  "İlerleme bu telefonda saklanır. Konsol veya TV bağlantısını kaldırırsan ilgili adımı yeniden tamamlaman gerekir.":
+      "پیشرفت روی این گوشی ذخیره می‌شود. اگر اتصال کنسول یا تلویزیون را حذف کنید، باید مرحله مربوطه را دوباره انجام دهید.",
+  "Kurulum adımları":
+      "مراحل راه‌اندازی",
+  "Adımları sırayla uygula. Tamamladıklarını işaretle; uygulama bağlantı adımlarını kendisi de tanır.":
+      "مراحل را به ترتیب دنبال کنید. مراحل انجام‌شده را علامت بزنید؛ برنامه مراحل اتصال را هم به‌طور خودکار تشخیص می‌دهد.",
+  "Kurulum videosu":
+      "ویدیوی راه‌اندازی",
+  "Video hazır olduğunda burada görünecek":
+      "ویدیو وقتی آماده شود اینجا نمایش داده می‌شود",
+  "Videoyu izle":
+      "تماشای ویدیو",
+  "PS5 kurulumunu aç":
+      "باز کردن راه‌اندازی PS5",
+  "TV eşleştirmeyi aç":
+      "باز کردن جفت‌سازی تلویزیون",
+  "{0} varsayılan profil seçildi.":
+      "{0} به‌عنوان نمایه پیش‌فرض انتخاب شد.",
+  "Bu isimde bir oyun profili zaten var.":
+      "نمایه بازی با این نام از قبل وجود دارد.",
+  "Altyazı ayarları":
+      "تنظیمات زیرنویس",
+  "Oyun profili ekle":
+      "افزودن نمایه بازی",
+  "Henüz oyun profili yok. Her oyun için OCR alanlarını ve altyazı görünümünü ayrı kaydedebilirsin.":
+      "هنوز هیچ نمایه بازی‌ای وجود ندارد. ناحیه‌های OCR و ظاهر زیرنویس جداگانه‌ای برای هر بازی ذخیره کنید.",
+  "İlk profili oluştur":
+      "اولین نمایه خود را بسازید",
+  "Bir oyun profilini açıp OCR ve altyazı konumunu ayrı ayrı düzenle. Yıldızlı profil uygulama açılışında varsayılan olarak kullanılır.":
+      "یک نمایه بازی را باز کنید تا موقعیت OCR و زیرنویس را جداگانه تنظیم کنید. نمایه ستاره‌دار هنگام شروع برنامه به‌طور پیش‌فرض استفاده می‌شود.",
+  "{0} → {1} · {2} OCR alanı":
+      "{0} → {1} · {2} ناحیه OCR",
+  "Varsayılan profil":
+      "نمایه پیش‌فرض",
+  "Uygulama açılışında varsayılan yap":
+      "پیش‌فرض هنگام شروع برنامه",
+  "Oyun profili oluştur":
+      "ساخت نمایه بازی",
+  "Oyun adı":
+      "نام بازی",
+  "Oluştur":
+      "ساختن",
+  "Devam eden işlemin tamamlanmasını bekle.":
+      "صبر کنید تا کار فعلی تمام شود.",
+  "Tekrar denemek için {0} saniye bekle.":
+      "{0} ثانیه صبر کنید و دوباره امتحان کنید.",
+  "Satın alma sistemi şu anda Android için kullanılabilir.":
+      "خرید در حال حاضر در Android در دسترس است.",
+  "Satın alma hizmeti henüz kullanıma hazır değil.":
+      "سرویس خرید هنوز آماده نیست.",
+  "Satın alma durumu alınamadı.":
+      "وضعیت خرید دریافت نشد.",
+  "Google hesabı doğrulanamadı.":
+      "حساب Google تأیید نشد.",
+  "Deneme başlatılamadı.":
+      "دوره آزمایشی شروع نشد.",
+  "Hesabını silmek için önce giriş yap.":
+      "پیش از حذف حساب، وارد شوید.",
+  "Uygulamadaki hesabın silindi. Oturum temizliği tamamlanamadı; uygulamayı kapatıp yeniden aç.":
+      "حساب برنامه شما حذف شد. پاک‌سازی خروج کامل نشد؛ برنامه را ببندید و دوباره باز کنید.",
+  "Oturumun değişti. Hesap silme işlemini yeniden başlat.":
+      "جلسه شما تغییر کرد. حذف حساب را دوباره شروع کنید.",
+  "Google hesabı doğrulanamadı. Hesabın silinmedi.":
+      "حساب Google تأیید نشد. حساب شما حذف نشده است.",
+  "Abonelik planı yüklenemedi. Paketleri yenileyip tekrar dene.":
+      "طرح اشتراک بارگیری نشد. طرح‌ها را تازه‌سازی کنید و دوباره امتحان کنید.",
+  "Satın alma yanıtı doğrulanamadı. Satın alımları geri yüklemeyi dene.":
+      "پاسخ خرید تأیید نشد. بازیابی خریدها را امتحان کنید.",
+  "Google Play satın alımın bulundu ancak Premium erişimin doğrulanamadı. Yeniden ödeme yapma. Satın alımları geri yükle veya destekle iletişime geç.":
+      "خرید Google Play شما پیدا شد، اما دسترسی Premium تأیید نشد. دوباره پرداخت نکنید. خریدها را بازیابی کنید یا با پشتیبانی تماس بگیرید.",
+  "Aktif satın alma bulunamadı. Ödeme bekliyorsa tamamlandıktan sonra tekrar dene.":
+      "هیچ خرید فعالی پیدا نشد. اگر پرداخت در انتظار است، پس از تکمیل آن دوباره امتحان کنید.",
+  "Google girişi tamamlanmadı. İptal etmediysen tekrar dene; sorun sürerse destekle iletişime geç.":
+      "ورود با Google کامل نشد. اگر لغو نکردید، دوباره امتحان کنید؛ اگر مشکل ادامه داشت با پشتیبانی تماس بگیرید.",
+  "Google girişi bu sürümde kullanılamıyor. Destekle iletişime geç.":
+      "ورود با Google در این نسخه در دسترس نیست. با پشتیبانی تماس بگیرید.",
+  "Google hesabına giriş yapılamadı. Tekrar dene.":
+      "ورود به Google انجام نشد. دوباره امتحان کنید.",
+  "Google hesabı doğrulanamadı. İnternet bağlantını kontrol edip tekrar dene.":
+      "حساب Google تأیید نشد. اتصال اینترنت خود را بررسی کنید و دوباره امتحان کنید.",
+  "Uygulamada giriş yaptığın Google hesabını seçerek tekrar dene.":
+      "دوباره امتحان کنید و حساب Google را که در برنامه با آن وارد شده‌اید انتخاب کنید.",
+  "Hesabını silmek için yeniden giriş yapıp tekrar dene.":
+      "دوباره وارد شوید و حذف حساب را دوباره امتحان کنید.",
+  "Google hesabı doğrulanamadı. Tekrar giriş yapmayı dene.":
+      "حساب Google تأیید نشد. دوباره وارد شوید.",
+  "Erişim durumu alınamadı. Tekrar dene.":
+      "وضعیت دسترسی دریافت نشد. دوباره امتحان کنید.",
+  "Bu satın alım Google Play hesabında zaten aktif. Satın alımları geri yükle.":
+      "این خرید از قبل در حساب Google Play شما فعال است. خریدها را بازیابی کنید.",
+  "Ödemen Google Play onayı bekliyor. Tamamlandığında erişim durumunu yenile.":
+      "پرداخت شما در انتظار تأیید Google Play است. پس از تکمیل، وضعیت دسترسی را تازه‌سازی کنید.",
+  "Satın alma hizmetine bağlanılamadı. İnternet bağlantını kontrol edip tekrar dene.":
+      "اتصال به سرویس خرید برقرار نشد. اتصال اینترنت خود را بررسی کنید و دوباره امتحان کنید.",
+  "Satın alım başka bir hesaba bağlı görünüyor. Satın aldığın Google Play hesabını kontrol et veya destekle iletişime geç.":
+      "به نظر می‌رسد این خرید متعلق به حساب دیگری است. حساب Google Play که با آن خرید کرده‌اید را بررسی کنید یا با پشتیبانی تماس بگیرید.",
+  "Google Play bu hesapta satın almaya izin vermiyor. Mağaza hesabını kontrol et.":
+      "Google Play اجازه خرید در این حساب را نمی‌دهد. حساب فروشگاه خود را بررسی کنید.",
+  "Satın alma hizmeti şu anda kullanılamıyor. Destekle iletişime geç.":
+      "سرویس خرید در حال حاضر در دسترس نیست. با پشتیبانی تماس بگیرید.",
+  "İşlem tamamlanamadı. Biraz sonra tekrar dene.":
+      "کار انجام نشد. بعداً دوباره امتحان کنید.",
+  "Hizmete bağlanılamadı. İnternet bağlantını kontrol edip tekrar dene.":
+      "اتصال به سرویس برقرار نشد. اتصال اینترنت خود را بررسی کنید و دوباره امتحان کنید.",
+  "Sürüm bilgisi alınamadı":
+      "اطلاعات نسخه در دسترس نیست",
+  "Bağlantı henüz hazır değil. Lütfen daha sonra tekrar dene.":
+      "این پیوند هنوز آماده نیست. لطفاً بعداً دوباره امتحان کنید.",
+  "Bağlantı açılamadı. Lütfen tekrar dene.":
+      "پیوند باز نشد. لطفاً دوباره امتحان کنید.",
+  "E-posta uygulaması açılamadı. Bu adresten bize ulaşabilirsin:":
+      "برنامه ایمیل باز نشد. می‌توانید از طریق این نشانی با ما تماس بگیرید:",
+  "E-posta adresi kopyalandı.":
+      "نشانی ایمیل کپی شد.",
+  "Adresi kopyala":
+      "کپی نشانی",
+  "Oyun kataloğu bir liste değil.":
+      "کاتالوگ بازی یک فهرست نیست.",
+  "Oyun kataloğu kaydı geçersiz.":
+      "مورد کاتالوگ بازی نامعتبر است.",
+  "Oyun kataloğunda yinelenen ID var.":
+      "کاتالوگ بازی شناسه‌های تکراری دارد.",
+  "user_id pozitif bir tam sayı olmalıdır.":
+      "user_id باید یک عدد صحیح مثبت باشد.",
+  "user_id geçerli bir sayısal değer değil.":
+      "user_id عدد معتبری نیست.",
+  "TV sertifikası doğrulanamadı.":
+      "گواهی تلویزیون تأیید نشد.",
+  "TV sertifika kaydı geçersiz.":
+      "سابقه گواهی تلویزیون نامعتبر است.",
+  "TV adresi veya 6 haneli kod geçersiz.":
+      "نشانی تلویزیون یا کد ۶ رقمی نامعتبر است.",
+  "TV kimliği ekrandan doğrulanmalı.":
+      "هویت تلویزیون را روی صفحه تأیید کنید.",
+  "TV bağlantı denemesi iptal edildi.":
+      "تلاش برای اتصال به تلویزیون لغو شد.",
+  "TV kimliği doğrulanmadı.":
+      "هویت تلویزیون تأیید نشد.",
+  "User disconnected":
+      "کاربر اتصال را قطع کرد",
+  "Connection cancelled":
+      "اتصال لغو شد",
+  "TV bağlantı güvenliği değişti.":
+      "امنیت اتصال تلویزیون تغییر کرده است.",
+  "Pairing failed":
+      "جفت‌سازی ناموفق بود",
+  "TV eşleştirme kodunu kabul etmedi.":
+      "تلویزیون کد جفت‌سازی را رد کرد.",
+  "TV bağlantısı eşleştirme tamamlanmadan kapandı.":
+      "اتصال تلویزیون پیش از تکمیل جفت‌سازی بسته شد.",
+  "Pairing stopped":
+      "جفت‌سازی متوقف شد",
+  "Pairing rejected":
+      "جفت‌سازی رد شد",
+  "Invalid pairing data":
+      "داده‌های جفت‌سازی نامعتبر است",
+  "Pairing timed out":
+      "مهلت جفت‌سازی تمام شد",
+  "Süresiz Premium aktif":
+      "Premium مادام‌العمر فعال است",
+  "Premium aboneliğin aktif":
+      "اشتراک Premium شما فعال است",
+  "Premium durumun değişti":
+      "وضعیت Premium شما تغییر کرد",
+  "Premium ayrıntıları":
+      "جزئیات Premium",
+  "Abonelik ayrıntıları":
+      "جزئیات اشتراک",
+  "Güncel erişim durumunu ve satın alımlarını ayrıntılar ekranından kontrol edebilirsin.":
+      "وضعیت دسترسی فعلی و خریدهای خود را در صفحه جزئیات بررسی کنید.",
+  "Premium çeviri özelliklerine süresiz erişimin var. Tek seferlik satın alımın için otomatik yenileme veya tekrar ödeme yok.":
+      "شما دسترسی مادام‌العمر به قابلیت‌های ترجمه Premium دارید. خرید یک‌باره شما تمدید خودکار یا پرداخت اضافه ندارد.",
+  "Google Play deneme aboneliğin aktif. {0}{1}":
+      "اشتراک آزمایشی Google Play شما فعال است. {0}{1}",
+  "Deneme bitişi: {0}. ":
+      "پایان دوره آزمایشی: {0}. ",
+  "Deneme sonunda ücretli olarak yenilenir.":
+      "پس از دوره آزمایشی به اشتراک پولی تبدیل می‌شود.",
+  "Otomatik yenileme kapalı.":
+      "تمدید خودکار خاموش است.",
+  "Premium çeviri özelliklerini kullanabilirsin.\n\n{0}{1}":
+      "می‌توانید از قابلیت‌های ترجمه Premium استفاده کنید.\n\n{0}{1}",
+  "Otomatik yenileme açık.":
+      "تمدید خودکار روشن است.",
+  "Otomatik yenileme kapalı; mevcut dönem sonuna kadar erişimin devam eder.":
+      "تمدید خودکار خاموش است؛ دسترسی شما تا پایان دوره فعلی ادامه دارد.",
+  "Sonraki yenileme":
+      "تمدید بعدی",
+  "Erişim bitişi":
+      "پایان دسترسی",
+  "Önce TV uygulamasını indir":
+      "ابتدا برنامه تلویزیون را دانلود کنید",
+  "Sistem dili":
+      "زبان سیستم",
+  "Dil tercihi kaydedilemedi. Tekrar dene.":
+      "ترجیح زبان ذخیره نشد. دوباره امتحان کنید.",
+  "Kapat":
+      "بستن",
+  "Tamam":
+      "تأیید",
+  "Kaydet":
+      "ذخیره",
+  "Geri":
+      "بازگشت",
+  "Devam":
+      "ادامه",
+  "Hata":
+      "خطا",
+  "Kaynak":
+      "مبدأ",
+  "Hedef":
+      "مقصد",
+  "hafta":
+      "هفته",
+  "ay":
+      "ماه",
+  "PS5 gerekli":
+      "PS5 لازم است",
+  "PS5’i kur":
+      "راه‌اندازی PS5",
+  "Abonelik":
+      "اشتراک",
+  "Hesap":
+      "حساب",
+  "PS5 IPv4 adresi":
+      "نشانی IPv4 ‏PS5",
+  "PS5 kaydediliyor…":
+      "در حال ثبت PS5…",
+  "Ortala":
+      "مرکز",
+  "Ton":
+      "فام",
+  "Doygunluk":
+      "اشباع",
+  "Oyun":
+      "بازی",
+  "indirildi":
+      "دانلودشده",
+  "indirilmedi":
+      "دانلودنشده",
+  "{0} • indirilmedi":
+      "{0} • دانلودنشده",
+  "Dil paketi gerekli":
+      "بسته زبان لازم است",
+  "Model B için seçili kaynak ve hedef dil paketlerini önce indir.":
+      "ابتدا بسته‌های مبدأ و مقصد انتخاب‌شده را برای Model B دانلود کنید.",
+  "{0} Destek":
+      "پشتیبانی {0}",
+  "Deneme için Google hesabınla giriş yap.":
+      "برای دوره آزمایشی با Google وارد شوید.",
+  "Hesap zamanı doğrulanamadı.":
+      "زمان حساب تأیید نشد.",
+  "Deneme kaydı geçersiz.":
+      "سابقه دوره آزمایشی نامعتبر است.",
+  "JSONL satır {0} okunamadı.":
+      "سطر {0} فایل JSONL خوانده نشد.",
+  "JSONL satır {0}: ID eksik.":
+      "سطر {0} فایل JSONL: شناسه وجود ندارد.",
+  "JSONL satır {0}: yinelenen ID {1}.":
+      "سطر {0} فایل JSONL: شناسه تکراری {1}.",
+  "HPLT modeli kapalı.":
+      "مدل HPLT غیرفعال است.",
+  "HPLT model.bin bulunamadı.":
+      "فایل model.bin مدل HPLT پیدا نشد.",
+  "HPLT İngilizce sözlüğü açılamadı.":
+      "واژگان انگلیسی HPLT باز نشد.",
+  "HPLT Türkçe sözlüğü açılamadı.":
+      "واژگان ترکی HPLT باز نشد.",
+  "HPLT modeli yüklenemedi.":
+      "مدل HPLT بارگیری نشد.",
+  "OPUS-MT SentencePiece sözlüğü açılamadı":
+      "واژگان SentencePiece ‏OPUS-MT باز نشد",
+  "Almanca":
+      "آلمانی",
+  "Katalanca":
+      "کاتالان",
+  "Fransızca":
+      "فرانسوی",
+  "İspanyolca":
+      "اسپانیایی",
+  "İtalyanca":
+      "ایتالیایی",
+  "Felemenkçe":
+      "هلندی",
+  "Yunanca":
+      "یونانی",
+  "Rusça":
+      "روسی",
+  "PSN giriş kodu kabul edilmedi. PSN ile yeniden giriş yap.":
+      "کد ورود PSN رد شد. دوباره با PSN وارد شوید.",
+  "Güvenlik doğrulaması tamamlanamadı. Tekrar dene.":
+      "تأیید امنیتی کامل نشد. دوباره امتحان کنید.",
+  "Çok fazla doğrulama denemesi yapıldı. Bir dakika sonra tekrar dene.":
+      "تلاش‌های تأیید بیش از حد. یک دقیقه دیگر دوباره امتحان کنید.",
+  "PSN hesap doğrulama hizmeti henüz hazır değil.":
+      "سرویس تأیید حساب PSN هنوز آماده نیست.",
+  "PSN hesap doğrulama hizmetine ulaşılamadı. Tekrar dene.":
+      "دسترسی به سرویس تأیید حساب PSN ممکن نشد. دوباره امتحان کنید.",
+  "PSN hesap yanıtı geçersiz.":
+      "پاسخ حساب PSN نامعتبر است.",
+  "PSN hesap doğrulama sunucusu yapılandırılmamış.":
+      "سرور تأیید حساب PSN پیکربندی نشده است.",
+  "Güvenlik doğrulaması zaman aşımına uğradı. Tekrar dene.":
+      "مهلت تأیید امنیتی تمام شد. دوباره امتحان کنید.",
+  "Güvenlik doğrulaması için güvenli bağlantı kurulamadı.":
+      "اتصال امن برای تأیید برقرار نشد.",
+  "Güvenlik doğrulama sayfası açılamadı. Tekrar dene.":
+      "صفحه تأیید امنیتی باز نشد. دوباره امتحان کنید.",
+  "Güvenlik doğrulaması kesildi. Tekrar deneyebilirsin.":
+      "تأیید امنیتی قطع شد. می‌توانید دوباره امتحان کنید.",
+  "Güvenlik doğrulama adresi geçersiz.":
+      "نشانی تأیید امنیتی نامعتبر است.",
+  "Güvenli bağlantı":
+      "اتصال امن",
+  "Güvenlik doğrulaması iptal edildi. Tekrar deneyebilirsin.":
+      "تأیید امنیتی لغو شد. می‌توانید دوباره امتحان کنید.",
+  "Konsol bilgileri güvenli depoya yazılamadı.":
+      "اطلاعات کنسول در فضای ذخیره‌سازی امن ذخیره نشد.",
+  "Güvenli kayıt silinemedi.":
+      "سابقه امن حذف نشد.",
+  "PSN Account ID güvenli depodan silinemedi.":
+      "Account ID حساب PSN از فضای ذخیره‌سازی امن حذف نشد.",
+  "PSN Account ID 8 bayt olmalı.":
+      "Account ID حساب PSN باید ۸ بایت باشد.",
+  "PSN Account ID güvenli depoya yazılamadı.":
+      "Account ID حساب PSN در فضای ذخیره‌سازی امن ذخیره نشد.",
+  "Kayıtlı PSN Account ID geçersiz.":
+      "Account ID ذخیره‌شده PSN نامعتبر است.",
+  "Uyarı tercihi geçersiz.":
+      "ترجیح یادآوری نامعتبر است.",
+  "Uyarı tercihi kaydedilemedi.":
+      "ترجیح یادآوری ذخیره نشد.",
+  "Kurulum işaretleri geçersiz.":
+      "فهرست بررسی راه‌اندازی نامعتبر است.",
+  "Çeviri motoru seçimi geçersiz.":
+      "انتخاب موتور ترجمه نامعتبر است.",
+  "TV eşleştirme bilgileri geçersiz.":
+      "اطلاعات جفت‌سازی تلویزیون نامعتبر است.",
+  "TV eşleştirmesi kaydedilemedi.":
+      "جفت‌سازی تلویزیون ذخیره نشد.",
+  "Kayıtlı PSN ve PS5 bilgileri silinemedi.":
+      "اطلاعات ذخیره‌شده PSN و PS5 حذف نشد.",
+  "Bildirim izni isteği zaten açık.":
+      "یک درخواست مجوز اعلان از قبل باز است.",
+  "Çeviri bildirimi başlatılamadı.":
+      "اعلان ترجمه شروع نشد.",
+  "Ekran kapalıyken çeviri":
+      "ترجمه با صفحه خاموش",
+  "Şimdi değil":
+      "اکنون نه",
+  "Ayarları aç":
+      "باز کردن تنظیمات",
+  "Bir PS5 kayıt işlemi zaten çalışıyor.":
+      "ثبت PS5 از قبل در حال انجام است.",
+  "Güvenli PSN kaydı açılamadı. PSN hesabını yeniden doğrula.":
+      "سابقه امن PSN باز نشد. حساب PSN خود را دوباره تأیید کنید.",
+  "Önce PSN hesabını doğrula.":
+      "ابتدا حساب PSN خود را تأیید کنید.",
+  "Chiaki kayıt işlemi başlatılamadı.":
+      "ثبت Chiaki شروع نشد.",
+  "Kayıt başlatılırken hata oluştu.":
+      "هنگام شروع ثبت خطایی رخ داد.",
+  "PS5 kaydı alındı ancak güvenli depoya yazılamadı.":
+      "ثبت PS5 دریافت شد اما به‌صورت امن ذخیره نشد.",
+  "Chiaki-ng PS5 kaydını tamamlayamadı. Host ve PIN bilgilerini kontrol edip yeniden dene.":
+      "Chiaki-ng نتوانست ثبت PS5 را کامل کند. میزبان و PIN را بررسی کنید و دوباره امتحان کنید.",
+  "PS5 kayıt işlemi iptal edildi.":
+      "ثبت PS5 لغو شد.",
+  "Kayıtlı PS5 bilgileri çözülemedi. Yeniden eşleştirmen gerekebilir.":
+      "اطلاعات ذخیره‌شده PS5 رمزگشایی نشد. ممکن است لازم باشد دوباره جفت کنید.",
+  "Oyun profilleri okunamadı.":
+      "نمایه‌های بازی خوانده نشد.",
+  "PS5 görüntü alanı hazır değil.":
+      "ناحیه تصویر PS5 آماده نیست.",
+  "PS5 karesini alamadım. Remote Play görüntüsü açıkken yeniden dene.":
+      "فریمی از PS5 گرفته نشد. در حالی که تصویر Remote Play دیده می‌شود دوباره امتحان کنید.",
+  "PS5 ekran görüntüsü uygulama alanına kaydedilemedi.":
+      "نماگرفت PS5 در فضای برنامه ذخیره نشد.",
+  "Kayıtlı ekran görüntüsü bulunamadı.":
+      "نماگرفت ذخیره‌شده پیدا نشد.",
+  "Altyazı ayarları okunamadı.":
+      "تنظیمات زیرنویس خوانده نشد.",
+  "Altyazı ayarları kaydedilemedi.":
+      "تنظیمات زیرنویس ذخیره نشد.",
+  "Oyun seçimi kaydedilemedi.":
+      "انتخاب بازی ذخیره نشد.",
+  "Oyun çeviri dosyası okunamadı.":
+      "فایل ترجمه بازی خوانده نشد.",
+  "Model C için 64-bit ARM Android gerekiyor.":
+      "Model C به Android با ARM ‏64 بیتی نیاز دارد.",
+  "Model klasörü oluşturulamadı.":
+      "پوشه مدل ساخته نشد.",
+  "{0} dosyası eksik veya boyutu doğrulanamadı.":
+      "فایل {0} وجود ندارد یا اندازه آن تأیید نشد.",
+  "{0} dosyasının SHA-256 doğrulaması başarısız.":
+      "تأیید SHA-256 برای {0} ناموفق بود.",
+  "Eski {0} dosyası değiştirilemedi.":
+      "فایل قدیمی {0} جایگزین نشد.",
+  "{0} dosyası kaydedilemedi.":
+      "فایل {0} ذخیره نشد.",
+  "HPLT model paketi doğrulanamadı.":
+      "بسته مدل HPLT تأیید نشد.",
+  "Bu çevrimdışı dil modeli henüz desteklenmiyor.":
+      "این مدل زبان آفلاین هنوز پشتیبانی نمی‌شود.",
+  "Dil seçimi okunamadı.":
+      "انتخاب زبان خوانده نشد.",
+  "Bu çevrimdışı dil henüz sunulmuyor.":
+      "این زبان آفلاین هنوز در دسترس نیست.",
+  "İndirilen model doğrulanamadı.":
+      "مدل دانلودشده تأیید نشد.",
+  "Çevrimdışı model dosyaları beklenen dil modeliyle uyuşmuyor.":
+      "فایل‌های مدل آفلاین با مدل زبان مورد انتظار مطابقت ندارند.",
+  "Çevrimdışı model dosyaları eksik veya sürümleri uyuşmuyor.":
+      "فایل‌های مدل آفلاین وجود ندارند یا نسخه‌هایشان مطابقت ندارد.",
+  "Çevrimdışı dil modeli indirilemedi.":
+      "مدل زبان آفلاین دانلود نشد.",
+  "Kaynak ve hedef dil seçimini kontrol et.":
+      "انتخاب زبان مبدأ و مقصد را بررسی کنید.",
+  "Çeviri dil paketleri indirilemedi. İnternet bağlantını kontrol et.":
+      "بسته‌های زبان ترجمه دانلود نشد. اتصال اینترنت خود را بررسی کنید.",
+  "Bu çeviri dili desteklenmiyor.":
+      "این زبان ترجمه پشتیبانی نمی‌شود.",
+  "Dil paketi indirilemedi. İnternet bağlantını kontrol edip yeniden dene.":
+      "بسته زبان دانلود نشد. اتصال اینترنت خود را بررسی کنید و دوباره امتحان کنید.",
+  "PSN yönlendirme kodu geçersiz.":
+      "کد تغییر مسیر PSN نامعتبر است.",
+  "PSN hesabı zaten doğrulanıyor.":
+      "تأیید حساب PSN از قبل در حال انجام است.",
+  "Doğrulama için uygulamayı yeniden aç.":
+      "برای تأیید، برنامه را دوباره باز کنید.",
+  "PSN hesabı doğrulanamadı.":
+      "حساب PSN تأیید نشد.",
+  "Hesap doğrulama sunucusundan yanıt alınamadı. Tekrar dene.":
+      "پاسخی از سرور تأیید حساب دریافت نشد. دوباره امتحان کنید.",
+  "Hesap doğrulama sunucusunun TLS sertifikası doğrulanamadı.":
+      "گواهی TLS سرور حساب تأیید نشد.",
+  "PSN hesabı doğrulanamadı. Giriş akışını yeniden başlatıp tekrar dene.":
+      "حساب PSN تأیید نشد. ورود را از نو شروع کنید و دوباره امتحان کنید.",
+  "Güvenlik doğrulaması açılamadı. Android System WebView'i kontrol edip tekrar dene.":
+      "تأیید امنیتی باز نشد. Android System WebView را بررسی کنید و دوباره امتحان کنید.",
+  "Bir Remote Play oturumu zaten açık.":
+      "یک جلسه Remote Play از قبل فعال است.",
+  "Kayıtlı PS5 bilgileri okunamadı. Yeniden PS5 eşleştirmen gerekebilir.":
+      "اطلاعات ذخیره‌شده PS5 خوانده نشد. ممکن است لازم باشد PS5 را دوباره جفت کنید.",
+  "Önce bir PS5'i kaydet.":
+      "ابتدا یک PS5 ثبت کنید.",
+  "Arka plan çeviri servisi başlatılamadı.":
+      "سرویس ترجمه پس‌زمینه شروع نشد.",
+  "PS5 bağlantısı iptal edildi.":
+      "اتصال PS5 لغو شد.",
+  "Chiaki oturumu başlatılamadı: {0}":
+      "جلسه Chiaki شروع نشد: {0}",
+  "Remote Play oturumu başlatılamadı.":
+      "جلسه Remote Play شروع نشد.",
+  "Chiaki oturumu kapatılamadı: {0}":
+      "جلسه Chiaki بسته نشد: {0}",
+  "Remote Play oturumu kapatılırken hata oluştu.":
+      "هنگام بستن Remote Play خطایی رخ داد.",
+  "Yerel ağ keşfi başlatılamadı: {0}":
+      "کشف شبکه محلی شروع نشد: {0}",
+  "Bildirim izni isteği tamamlanamadı.":
+      "درخواست مجوز اعلان کامل نشد.",
+  "Çeviri modeli hazır değil":
+      "مدل ترجمه آماده نیست",
+  "OCR kapalı":
+      "OCR خاموش است",
+  "Önceki OCR karesi hâlâ işleniyor":
+      "فریم OCR قبلی هنوز در حال پردازش است",
+  "Video karesi henüz hazır değil":
+      "فریم تصویر هنوز آماده نیست",
+  "OCR alanı boş":
+      "ناحیه OCR خالی است",
+  "Video karesi işlenemedi":
+      "فریم تصویر پردازش نشد",
+  "Seçili alanda metin bulunamadı":
+      "متنی در ناحیه انتخاب‌شده پیدا نشد",
+  "OCR işlenemedi: {0}":
+      "پردازش OCR ناموفق بود: {0}",
+  "OCR hatası":
+      "خطای OCR",
+  "Çeviri hazırlanıyor":
+      "در حال آماده‌سازی ترجمه",
+  "Çevrildi":
+      "ترجمه شد",
+  "Çeviri başarısız":
+      "ترجمه ناموفق بود",
+  "Yerel çeviri paketi açılamadı":
+      "بسته ترجمه محلی باز نشد",
+  "HPLT modeli açılamadı":
+      "مدل HPLT باز نشد",
+  "HPLT çevirisi hazırlanıyor":
+      "در حال آماده‌سازی ترجمه HPLT",
+  "Çevrildi · HPLT":
+      "ترجمه شد · HPLT",
+  "HPLT çevirisi başarısız":
+      "ترجمه HPLT ناموفق بود",
+  "Çeviri için aktif deneme veya Premium gerekiyor.":
+      "برای ترجمه، دوره آزمایشی فعال یا Premium لازم است.",
+  "Satın alma kontrolü devam ediyor.":
+      "تأیید خرید در حال انجام است.",
+  "Hesap değişti.":
+      "حساب تغییر کرد.",
+  "Satın alma durumu alınamadı. İnternete bağlanıp tekrar dene.":
+      "وضعیت خرید دریافت نشد. به اینترنت متصل شوید و دوباره امتحان کنید.",
+  "Erişim kontrolü devam ediyor.":
+      "تأیید دسترسی در حال انجام است.",
+  "Deneme durumu alınamadı. Google girişini ve internet bağlantını kontrol et.":
+      "وضعیت دوره آزمایشی دریافت نشد. ورود به Google و اتصال اینترنت خود را بررسی کنید.",
+  "Çeviri beklemede":
+      "ترجمه در انتظار است",
+  "İlk video karesi henüz alınmadı. Bildirim açık kalıyor.":
+      "در انتظار اولین فریم تصویر. اعلان فعال می‌ماند.",
+  "Yeni video karesi yok. Görüntü gelince çeviri sürdürülecek.":
+      "فریم تصویر جدیدی نیست. وقتی تصویر برگردد، ترجمه ادامه می‌یابد.",
+  "Çeviri çalışıyor":
+      "ترجمه در حال اجراست",
+  "Menüye dönmek için dokun.":
+      "برای بازگشت به منو ضربه بزنید.",
+  "Çeviri durumu":
+      "وضعیت ترجمه",
+  "Remote Play altyazı çevirisi":
+      "ترجمه زیرنویس Remote Play",
+  "PS5 bağlantısı arka planda sürüyor. Menüye dönmek için dokun.":
+      "PS5 در پس‌زمینه متصل می‌ماند. برای بازگشت به منو ضربه بزنید.",
+  "Remote Play oturumu":
+      "جلسه Remote Play",
+  "Durdur":
+      "توقف",
+  "PS5’im bulunmuyor veya bağlanmıyor. Ne yapmalıyım?":
+      "PS5 من پیدا نمی‌شود یا وصل نمی‌شود. چه کنم؟",
+  "Telefon ve PS5 aynı yerel ağda olmalı; PS5 Ethernet, telefon Wi-Fi kullanabilir. Konsolu açıp Remote Play’i etkinleştir. Ağda bulunmazsa PS5’in Ayarlar → Ağ → Bağlantı Durumu bölümündeki IP adresini elle gir. Kayıtta kullandığın PSN hesabı konsolda kullanıcı olarak da ekli olmalı. Cihazı Bağla ekranındaki güncel 8 haneli PIN ile tekrar dene.":
+      "گوشی و PS5 شما باید در یک شبکه محلی باشند؛ PS5 می‌تواند از Ethernet استفاده کند و گوشی از Wi-Fi. کنسول را روشن کنید و Remote Play را فعال کنید. اگر کشف ناموفق بود، نشانی IP را از Settings → Network → Connection Status روی PS5 وارد کنید. حساب PSN استفاده‌شده برای ثبت باید به‌عنوان کاربر کنسول هم اضافه شده باشد. با PIN هشت‌رقمی فعلی از Link Device دوباره امتحان کنید.",
+  "PS5 bağlı görünüyor ama telefondaki görüntü siyah. Ne yapmalıyım?":
+      "PS5 من متصل به نظر می‌رسد، اما پیش‌نمایش گوشی سیاه است. چه کنم؟",
+  "Mobil görüntüyü gizlediysen Görüntüyü göster’e dokun. Ana sayfada olmak veya önizlemeyi gizlemek çeviriyi durdurmaz. Önizleme açıkken de görüntü yoksa PS5 kartından Remote Play’e dön; bağlantı veya görüntü yenileniyorsa bekle. Sorun sürerse çeviriyi durdurup yeniden başlat. PS5’te bağlantı bildirimi görünmesi tek başına video akışının hazır olduğunu göstermez.":
+      "اگر پیش‌نمایش گوشی را پنهان کرده‌اید، «نمایش تصویر» را بزنید. بازگشت به صفحه اصلی یا پنهان کردن پیش‌نمایش ترجمه را متوقف نمی‌کند. اگر پیش‌نمایش نمایان همچنان خالی است، از کارت PS5 به Remote Play برگردید و صبر کنید تا اتصال یا تصویر بازیابی شود. در صورت نیاز، ترجمه را متوقف کنید و دوباره شروع کنید. اعلان اتصال روی PS5 به‌تنهایی به این معنا نیست که جریان تصویر آماده است.",
+  "Uygulamadaki PS5 görüntüsü nereden geliyor?":
+      "تصویر PS5 در برنامه از کجا می‌آید؟",
+  "Telefondaki görüntü PS5’ten Remote Play ile alınan canlı akıştır. OCR, bu görüntüde seçtiğin alanlardaki metni okur. TV’de PS5’in HDMI girişini izlersin; çevrilen altyazıyı Android TV uygulaması bu görüntünün üzerinde gösterir.":
+      "گوشی یک جریان زنده Remote Play از PS5 شما دریافت می‌کند. OCR متن داخل ناحیه‌هایی را که در آن تصویر انتخاب می‌کنید می‌خواند. روی تلویزیون، ورودی HDMI ‏PS5 را تماشا می‌کنید؛ برنامه Android TV زیرنویس‌های ترجمه‌شده را روی آن تصویر نمایش می‌دهد.",
+  "Altyazıları PS5’in HDMI görüntüsünde göstermek için ne gerekli?":
+      "برای نمایش زیرنویس روی تصویر HDMI ‏PS5 به چه چیزی نیاز دارم؟",
+  "Telefon uygulaması, PS5 ve OyunÇevirmeni TV uygulamasını çalıştırabilen bir Android TV gerekir. TV uygulamasına diğer uygulamaların üzerinde gösterim izni ver, telefonu TV ile eşleştir ve telefonda çeviriyi başlat. TV’de altyazı gösterimi açık olmalı. Sonra PS5’in bağlı olduğu HDMI girişine geç. HDMI üzerinde gösterim desteği TV’nin sistemine bağlıdır.":
+      "به برنامه گوشی، یک PS5 و یک Android TV که بتواند Console Game Translator TV را اجرا کند نیاز دارید. به برنامه تلویزیون اجازه نمایش روی برنامه‌های دیگر بدهید، گوشی را با تلویزیون جفت کنید و ترجمه را روی گوشی شروع کنید. نمایش زیرنویس باید روی تلویزیون فعال باشد. سپس به ورودی HDMI ‏PS5 بروید. پشتیبانی از لایه روی HDMI به سیستم تلویزیون بستگی دارد.",
+  "Telefon oyun görüntüsünü TV’ye gönderiyor mu?":
+      "آیا گوشی من تصویر بازی را به تلویزیون می‌فرستد؟",
+  "Hayır. Oyun görüntüsü PS5’in HDMI bağlantısından gelir. Telefon, Remote Play görüntüsünü metni okumak için kullanır; TV’ye çevrilmiş altyazı metnini ve görünüm ayarlarını gönderir. TV uygulaması bu metni ayrı bir katmanda gösterir.":
+      "خیر. تصویر بازی از اتصال HDMI ‏PS5 می‌آید. گوشی شما از تصویر Remote Play برای خواندن متن استفاده می‌کند و متن زیرنویس ترجمه‌شده و تنظیمات ظاهر را به تلویزیون می‌فرستد. برنامه تلویزیون آن متن را در یک لایه جداگانه نمایش می‌دهد.",
+  "Uygulama arka plandayken veya telefonun ekranı kapalıyken çeviri devam eder mi?":
+      "آیا ترجمه در پس‌زمینه یا با صفحه خاموش گوشی ادامه می‌یابد؟",
+  "Evet. Çeviriyi Başlat’tan sonra Remote Play ve OCR arka planda çalışır; uygulama ana sayfaya döner. Başka bir uygulamaya geçebilir veya ekranı kapatabilirsin. Bildirimlere izin vererek çeviri durumunu takip edebilirsin. Kesinti olursa uygulamaya dönüp PS5 ve TV bağlantısını kontrol et; telefonun pil ayarlarında uygulamanın arka plan çalışmasını kısıtlamadığından emin ol. Zorla durdurma işlemi oturumu sonlandırır.":
+      "بله. پس از «شروع ترجمه»، Remote Play و OCR در پس‌زمینه اجرا می‌شوند و برنامه به صفحه اصلی برمی‌گردد. می‌توانید از برنامه دیگری استفاده کنید یا صفحه را خاموش کنید. برای دنبال کردن وضعیت ترجمه، اعلان‌ها را مجاز کنید. اگر ترجمه به‌روز نمی‌شود، به برنامه برگردید و اتصال‌های PS5 و تلویزیون را بررسی کنید و مطمئن شوید تنظیمات باتری گوشی اجازه فعالیت در پس‌زمینه را می‌دهد. توقف اجباری برنامه جلسه را پایان می‌دهد.",
+  "Çeviriyi Başlat’a bastığımda neden başlamıyor?":
+      "چرا با زدن «شروع ترجمه» ترجمه شروع نمی‌شود؟",
+  "PS5 kaydı hazır, Android TV bağlı ve seçili modelin dil paketleri indirilmiş olmalı. Ayrıca Google hesabınla giriş yapıp kullanılabilir deneme süresine veya Premium erişime sahip olmalısın. Ekrandaki hata mesajına göre eksik adımı tamamla. PS5 yeniden bağlanıyorsa bekle; başarısız olursa bağlantıları kontrol edip tekrar dene.":
+      "ثبت PS5 شما باید آماده باشد، Android TV متصل باشد و بسته‌های زبان مدل انتخاب‌شده دانلود شده باشند. همچنین باید با Google وارد شده باشید و زمان آزمایشی باقی‌مانده یا دسترسی Premium داشته باشید. هر مرحله ناقصی را که در پیام خطا آمده کامل کنید. اگر PS5 در حال اتصال دوباره است، صبر کنید؛ اگر ناموفق بود، اتصال‌ها را بررسی کنید و دوباره امتحان کنید.",
+  "Altyazılar TV’de görünmüyor. Neleri kontrol etmeliyim?":
+      "زیرنویس‌ها روی تلویزیون نمایش داده نمی‌شوند. چه چیزی را بررسی کنم؟",
+  "Telefondaki Android TV kartında Bağlı yazdığını ve çevirinin çalıştığını kontrol et. TV uygulamasında İzin ver ile üstte gösterim iznini ver; izin zaten açıksa Altyazıyı aç / yenile’yi kullan. Altyazılar duraklatılmışsa Altyazıları sürdür’e bas. Oyundaki metin sarı OCR alanında olmalı. TV’yi PS5’in HDMI girişine al; sorun sürerse TV uygulamasını yeniden açıp bağlantı durumuna bak.":
+      "بررسی کنید که کارت Android TV در گوشی «متصل» را نشان دهد و ترجمه در حال اجرا باشد. در برنامه تلویزیون، با «اعطای مجوز» نمایش لایه را مجاز کنید؛ اگر قبلاً مجاز شده، از «باز کردن / تازه‌سازی زیرنویس‌ها» استفاده کنید. اگر متوقف شده، «ادامه زیرنویس‌ها» را انتخاب کنید. متن بازی باید داخل ناحیه زرد OCR باشد. تلویزیون را روی ورودی HDMI ‏PS5 بگذارید. در صورت نیاز، برنامه تلویزیون را دوباره باز کنید و وضعیت اتصال آن را بررسی کنید.",
+  "OCR metni yanlış okuyor veya geç algılıyor. Ne yapabilirim?":
+      "OCR متن را اشتباه می‌خواند یا دیر تشخیص می‌دهد. چه کار می‌توانم بکنم؟",
+  "Altyazı → Altyazı görünümü bölümünde sarı OCR alanını yalnızca okunacak metni tam kapsayacak şekilde ayarla. Konuşma altyazılarında diyalog filtresini deneyebilir, görev ve menü yazılarında kapalı tutabilirsin. Ön işleme ve ölçek ayarları her OCR alanı için ayrıdır; küçük yazıda 1,5× veya 2× ölçeği dene. Oyundaki altyazı arka planını açmak ve yazıyı büyütmek de okumayı iyileştirebilir.":
+      "زیرنویس‌ها → ظاهر زیرنویس را باز کنید و ناحیه زرد OCR را طوری تنظیم کنید که فقط متن کاملی را که می‌خواهید خوانده شود در بر بگیرد. برای زیرنویس‌های گفتاری فیلتر دیالوگ را امتحان کنید؛ برای متن مأموریت‌ها و منوها آن را خاموش بگذارید. تنظیمات پیش‌پردازش و بزرگ‌نمایی برای هر ناحیه OCR جداگانه است. برای متن کوچک 1.5× یا 2× را امتحان کنید. فعال کردن پس‌زمینه زیرنویس بازی و بزرگ کردن اندازه متن آن هم ممکن است تشخیص را بهتر کند.",
+  "İstediğim dil neden kaynak veya hedef listesinde görünmüyor?":
+      "چرا زبان من در فهرست مبدأ یا مقصد نیست؟",
+  "Dil menüleri seçili modelin desteklediği tüm dilleri gösterir; indirilmemiş olanlar “indirilmedi” olarak işaretlenir. Dili seçtikten sonra altındaki İndir’e dokun veya Dilleri görüntüle ve indir’den paketi indir. Model A’da kaynak dil İngilizcedir; hedef dil paketini seçersin. Model B’de kaynak ve hedef paketleri ayrı gerekir. Bir modelin listesinde bulunmayan dil için diğer modelin desteklediği dilleri kontrol et.":
+      "منوهای زبان همه زبان‌هایی را که مدل انتخاب‌شده پشتیبانی می‌کند نشان می‌دهند؛ زبان‌هایی که هنوز دانلود نشده‌اند با «دانلودنشده» مشخص می‌شوند. پس از انتخاب یکی، «دانلود» زیر آن را بزنید یا بسته را از «مشاهده و دانلود زبان‌ها» دانلود کنید. Model A از انگلیسی به‌عنوان مبدأ و یک بسته مقصد انتخاب‌شده استفاده می‌کند. Model B به بسته‌های جداگانه مبدأ و مقصد نیاز دارد. اگر مدلی زبانی را فهرست نمی‌کند، زبان‌های پشتیبانی‌شده مدل دیگر را بررسی کنید.",
+  "Model A ve Model B arasındaki fark nedir?":
+      "تفاوت Model A و Model B چیست؟",
+  "Model A daha yavaş çalışır ancak daha doğru ve kaliteli çeviriler sunar. Model B daha hızlıdır; çevirileri zaman zaman daha az isabetli olabilir. Kalite önceliğinse Model A’yı, hız önceliğinse Model B’yi tercih edebilirsin.":
+      "Model A کندتر است اما ترجمه‌های دقیق‌تر و باکیفیت‌تری ارائه می‌دهد. Model B سریع‌تر است، اما ترجمه‌هایش ممکن است دقت کمتری داشته باشند. وقتی کیفیت مهم‌تر است Model A و وقتی سرعت اولویت شماست Model B را انتخاب کنید.",
+  "Altyazı sekmesindeki Oyun Kütüphanesi ne işe yarar?":
+      "کتابخانه بازی در زبانه زیرنویس‌ها برای چیست؟",
+  "Oyun Kütüphanesi, oyununa özel hazır çevirilerle hikâyeyi daha rahat takip etmene yardımcı olur. En iyi deneyim için oyunun listede varsa Altyazı sekmesindeki Oyun Kütüphanesi bölümünden seç.":
+      "کتابخانه بازی با ترجمه‌های آماده برای بازی شما کمک می‌کند داستان را راحت‌تر دنبال کنید. برای بهترین تجربه، اگر بازی شما در فهرست هست، آن را از کتابخانه بازی در زبانه زیرنویس‌ها انتخاب کنید.",
+  "Uygulamaya döndüğümde PS5’i yeniden kaydetmem gerekir mi?":
+      "آیا وقتی به برنامه برمی‌گردم باید PS5 را دوباره ثبت کنم؟",
+  "Hayır. Oturum sürüyorsa mevcut Remote Play bağlantısı kullanılır. Beklenmedik kopmalarda uygulama yeniden bağlanmayı dener; PS5 kartında yeniden bağlanma veya görüntü yenileme durumunu görebilirsin. Denemeler sonuç vermezse konsolun ve ağın açık olduğunu kontrol edip çeviriyi tekrar başlat. PS5’i listeden kaldırmadığın sürece tekrar kayıt gerekmez.":
+      "خیر. یک جلسه فعال از اتصال موجود Remote Play دوباره استفاده می‌کند. پس از قطع غیرمنتظره، برنامه تلاش می‌کند دوباره وصل شود؛ کارت PS5 می‌تواند وضعیت اتصال دوباره یا بازیابی تصویر را نشان دهد. اگر تلاش‌ها ناموفق بودند، کنسول و شبکه را بررسی کنید و ترجمه را دوباره شروع کنید. مگر اینکه PS5 را از فهرست حذف کرده باشید، نیازی به ثبت دوباره نیست.",
+  "Çeviriyi durdurunca PS5 kaydı veya TV eşleştirmesi silinir mi?":
+      "آیا توقف ترجمه ثبت PS5 یا جفت‌سازی تلویزیون را حذف می‌کند؟",
+  "Hayır. Çeviriyi Durdur, Remote Play ve çeviri akışını durdurup TV’deki mevcut altyazıyı temizler. Kayıtlı PS5, TV eşleştirmesi, dil paketleri ve altyazı ayarları korunur. PS5’i listeden kaldırmak ayrı bir işlemdir; TV eşleştirmesi de TV uygulamasındaki sıfırlama işlemiyle ayrıca yenilenir.":
+      "خیر. «توقف ترجمه» Remote Play و ترجمه را متوقف می‌کند و زیرنویس فعلی تلویزیون را پاک می‌کند. PS5 ثبت‌شده، جفت‌سازی تلویزیون، بسته‌های زبان و تنظیمات زیرنویس شما حفظ می‌شوند. حذف PS5 از فهرست کار جداگانه‌ای است. جفت‌سازی تلویزیون را می‌توان جداگانه در برنامه تلویزیون بازنشانی کرد.",
+  "TV eşleştirme kodu veya bağlantısı çalışmıyor. Ne yapmalıyım?":
+      "کد جفت‌سازی یا اتصال تلویزیون کار نمی‌کند. چه کنم؟",
+  "İlk eşleştirmede TV uygulamasını aç; TV ve telefonu aynı yerel ağa bağla. TV’yi ağda bul ile TV’yi seç veya ekrandaki adresi elle gir, ardından güncel 6 haneli kodu kullan. Kimlik doğrulama ekranı açılırsa değeri TV’deki Güvenli bağlantı kimliği ile karşılaştır. Daha önce eşleşmiş TV bağlanmıyorsa TV uygulamasını yeniden açıp tekrar dene; eşleştirme sıfırlandıysa yeniden eşleştir.":
+      "برای جفت‌سازی اولیه، برنامه تلویزیون را باز کنید و هر دو دستگاه را به یک شبکه محلی وصل کنید. از «یافتن تلویزیون در شبکه» استفاده کنید یا نشانی نمایش‌داده‌شده را دستی وارد کنید، سپس کد ۶ رقمی فعلی را وارد کنید. اگر تأیید هویت نمایش داده شد، آن را با «شناسه اتصال امن» روی تلویزیون مقایسه کنید. اگر تلویزیونی که قبلاً جفت شده وصل نمی‌شود، برنامه تلویزیون را دوباره باز کنید و دوباره امتحان کنید. اگر جفت‌سازی بازنشانی شده، دوباره جفت کنید.",
+  "PSN bağlantısında hangi hesabı ve hangi yönlendirme adresini kullanmalıyım?":
+      "از کدام حساب PSN و نشانی تغییر مسیر استفاده کنم؟",
+  "Remote Play için yeni veya kullanmadığın ayrı bir PSN hesabı kullan ve bu hesabı PS5’e kullanıcı olarak ekle; oyunu ana hesabında oynarsın. PSN ile giriş yap’tan sonra açılan beyaz redirect sayfasında adres çubuğundaki bağlantının tamamını kopyala. Uygulamada Yönlendirme URL’si alanına yapıştırıp PSN hesabını doğrula’ya bas. Kod geçersiz veya kullanılmışsa giriş işlemini yeniden başlatıp yeni adresi kopyala.":
+      "برای Remote Play از یک حساب PSN جداگانه جدید یا استفاده‌نشده استفاده کنید و آن را به‌عنوان کاربر PS5 اضافه کنید؛ بازی را با حساب اصلی خود انجام دهید. وقتی «ورود با PSN» صفحه سفید redirect را باز کرد، کل نشانی را از نوار نشانی مرورگر کپی کنید. آن را در «نشانی تغییر مسیر» در برنامه جای‌گذاری کنید و «تأیید حساب PSN» را انتخاب کنید. اگر کد نامعتبر است یا قبلاً استفاده شده، ورود را از نو شروع کنید و نشانی جدید را کپی کنید.",
+  "Çeviri için internet gerekli mi?":
+      "آیا ترجمه به اتصال اینترنت نیاز دارد؟",
+  "OCR ve indirilmiş modellerle metin çevirisi telefonda yapılır; metin çevirisi için buluta gönderilmez. Ancak ilk kurulum, Google/PSN girişi, dil veya Oyun Kütüphanesi üzerinden çeviri indirme, erişim ve satın alma doğrulamaları için internet gerekir. Kullanım sırasında telefon, PS5 ve TV’nin aynı yerel ağdaki bağlantısı sürmelidir; uygulamanın bütünü için tamamen çevrimdışı çalışma garantisi yoktur.":
+      "OCR و ترجمه با مدل‌های دانلودشده روی گوشی شما اجرا می‌شوند؛ متن برای ترجمه به فضای ابری ارسال نمی‌شود. اینترنت برای راه‌اندازی اولیه، ورود به Google/PSN، دانلود زبان‌ها یا ترجمه‌ها از کتابخانه بازی و تأیید دسترسی و خرید لازم است. در حین استفاده، گوشی، PS5 و تلویزیون شما باید در یک شبکه محلی متصل بمانند. کارکرد کاملاً آفلاین کل برنامه تضمین نمی‌شود.",
+  "Telefonu, PS5’i ve TV’yi aynı ağa bağla":
+      "گوشی، PS5 و تلویزیون را به یک شبکه وصل کنید",
+  "Telefon, PS5 ve Android TV aynı yönlendiricinin yerel ağına bağlı olmalı. PS5 veya TV Ethernet, telefon Wi-Fi kullanabilir; misafir ağı ya da cihazları birbirinden ayıran ağ ayarları bağlantıyı engelleyebilir.":
+      "گوشی، PS5 و Android TV شما باید در شبکه محلی یک روتر باشند. PS5 یا تلویزیون می‌توانند از Ethernet استفاده کنند و گوشی از Wi-Fi. شبکه مهمان یا تنظیماتی که دستگاه‌ها را از هم جدا می‌کنند ممکن است مانع اتصال شوند.",
+  "İlk kurulumda PS5 ve TV açık olsun. Google/PSN girişi, dil paketleri ve gerekiyorsa Oyun Kütüphanesi üzerinden çeviri indirme işlemleri için internet bağlantını hazır tut.":
+      "در طول راه‌اندازی اولیه PS5 و تلویزیون را روشن نگه دارید. برای ورود به Google/PSN، بسته‌های زبان و هر دانلود ترجمه از کتابخانه بازی، اتصال اینترنت آماده داشته باشید.",
+  "PS5’te Remote Play’i etkinleştir":
+      "Remote Play را روی PS5 فعال کنید",
+  "PS5’te Ayarlar → Sistem → Remote Play bölümünü aç ve Remote Play’i Etkinleştir seçeneğini aç.":
+      "روی PS5، به Settings → System → Remote Play بروید و Enable Remote Play را روشن کنید.",
+  "Dinlenme modundaki konsola bağlanmak istiyorsan Ayarlar → Sistem → Güç Tasarrufu → Dinlenme Modunda Kullanılabilen Özellikler bölümünde İnternete Bağlı Kal ve PS5’in Ağdan Açılmasını Etkinleştir seçeneklerini aç. İlk kayıt için konsolu açık tut.":
+      "برای اتصال وقتی کنسول در حالت استراحت است، به Settings → System → Power Saving → Features Available in Rest Mode بروید و Stay Connected to the Internet و Enable Turning On PS5 from Network را فعال کنید. برای ثبت اولیه کنسول را روشن نگه دارید.",
+  "PSN hesabını doğrula ve PS5’i kaydet":
+      "حساب PSN خود را تأیید و PS5 را ثبت کنید",
+  "Önemli: Remote Play için yeni veya kullanmadığın ayrı bir PSN hesabı kullan ve bu hesabı PS5’e kullanıcı olarak ekle. Oyunu kendi ana PSN hesabında oynayacaksın.":
+      "مهم: برای Remote Play از یک حساب PSN جداگانه جدید یا استفاده‌نشده استفاده کنید و آن را به‌عنوان کاربر روی PS5 اضافه کنید. شما با حساب PSN اصلی خود بازی می‌کنید.",
+  "Ana sayfadaki PlayStation 5 kartında PS5’i kur’a dokun, ardından PSN ile giriş yap’ı aç. Girişten sonra beyaz redirect sayfasındayken tarayıcının adres çubuğundaki bağlantının tamamını kopyala. Uygulamadaki Yönlendirme URL’si alanına yapıştır ve PSN hesabını doğrula’ya bas.":
+      "در کارت PlayStation 5 صفحه اصلی، «راه‌اندازی PS5» و سپس «ورود با PSN» را بزنید. پس از ورود، کل نشانی نوار نشانی مرورگر را از صفحه سفید redirect کپی کنید. آن را در «نشانی تغییر مسیر» در برنامه جای‌گذاری کنید و «تأیید حساب PSN» را انتخاب کنید.",
+  "Sonraki adım: PS5 konsolunu bağla’ya geç. Konsolda Ayarlar → Sistem → Remote Play → Cihazı Bağla’yı aç. Konsolu ağda bul veya IP adresini elle gir; PS5’in gösterdiği güncel 8 haneli PIN’i yazıp PS5 bağlantısını başlat’a dokun.":
+      "با «مرحله بعد: PS5 خود را متصل کنید» ادامه دهید. روی کنسول، به Settings → System → Remote Play → Link Device بروید. کنسول را در شبکه پیدا کنید یا نشانی IP آن را دستی وارد کنید، سپس PIN هشت‌رقمی فعلی نمایش‌داده‌شده روی PS5 را وارد کنید و «شروع اتصال PS5» را بزنید.",
+  "IP adresini PS5’te Ayarlar → Ağ → Bağlantı Durumu bölümünde bulabilirsin. Kayıt tamamlandığında ana sayfadaki PS5 kartında Hazır görünür. PS5’in kayıt PIN’i, TV’nin 6 haneli eşleştirme kodundan farklıdır.":
+      "نشانی IP را در Settings → Network → Connection Status روی PS5 پیدا کنید. وقتی ثبت کامل شد، کارت PS5 در صفحه اصلی «آماده» را نشان می‌دهد. PIN ثبت PS5 با کد ۶ رقمی جفت‌سازی تلویزیون متفاوت است.",
+  "Android TV uygulamasını hazırla":
+      "برنامه Android TV را آماده کنید",
+  "TV uygulamasında İzin ver’e bas, İzin ayarlarını aç ile Android’in izin ekranına geç ve diğer uygulamaların üzerinde gösterime izin ver. Uygulamaya dönünce altyazı katmanı hazırlanır. İzin zaten açıksa düğmenin adı Altyazıyı aç / yenile olur.":
+      "در برنامه تلویزیون، «اعطای مجوز» و سپس «باز کردن تنظیمات مجوز» را انتخاب کنید و در تنظیمات Android نمایش روی برنامه‌های دیگر را مجاز کنید. وقتی برگردید، لایه زیرنویس آماده می‌شود. اگر مجوز قبلاً داده شده، نام دکمه «باز کردن / تازه‌سازی زیرنویس‌ها» است.",
+  "Altyazı gösterimi duraklatılmışsa Altyazıları sürdür’e bas. Eşleştirmeden sonra TV uygulaması ekranda açık kalmak zorunda değildir; TV açık ve ağa bağlıyken alıcı arka planda çalışabilir. TV yeniden başladıktan veya uygulama zorla durdurulduktan sonra bağlantı kurulmazsa uygulamayı yeniden aç.":
+      "اگر نمایش زیرنویس متوقف شده، «ادامه زیرنویس‌ها» را انتخاب کنید. پس از جفت‌سازی، لازم نیست برنامه تلویزیون روی صفحه بماند؛ گیرنده می‌تواند تا وقتی تلویزیون روشن و متصل است در پس‌زمینه اجرا شود. اگر پس از راه‌اندازی دوباره تلویزیون یا توقف اجباری دوباره وصل نشد، برنامه تلویزیون را دوباره باز کنید.",
+  "Telefonu TV ile eşleştir":
+      "گوشی را با تلویزیون جفت کنید",
+  "Ana sayfadaki Android TV kartında TV’yi eşleştir’e bas. TV uygulaması açıkken TV’yi ağda bul’u kullan veya TV ekranındaki adresi elle gir. Birden fazla sonuç varsa ekrandaki adresle aynı olanı seç.":
+      "در کارت Android TV صفحه اصلی، «جفت کردن تلویزیون» را بزنید. در حالی که برنامه تلویزیون باز است، از «یافتن تلویزیون در شبکه» استفاده کنید یا نشانی نمایش‌داده‌شده روی تلویزیون را دستی وارد کنید. اگر چند نتیجه وجود دارد، موردی را انتخاب کنید که با نشانی تلویزیون مطابقت دارد.",
+  "TV’deki güncel 6 haneli kodu girip Eşleştir ve bağlan’a dokun. TV kimliğini doğrula ekranı açılırsa telefondaki değerin TV’deki Güvenli bağlantı kimliği ile tamamının eşleştiğini kontrol ederek onayla.":
+      "کد ۶ رقمی فعلی تلویزیون را وارد کنید و «جفت کردن و اتصال» را بزنید. اگر «تأیید هویت تلویزیون» نمایش داده شد، فقط پس از بررسی اینکه کل مقدار با «شناسه اتصال امن» روی تلویزیون شما مطابقت دارد تأیید کنید.",
+  "Telefonun Android TV kartında Bağlı durumunu gör. Eşleştirme kayıtlı • TV bağlı değil yazması çeviri için yeterli değildir. Sonraki kullanımda kayıtlı eşleştirme ile yeniden bağlantı denenir; bağlanmazsa TV uygulamasını açıp tekrar dene.":
+      "بررسی کنید که کارت Android TV در گوشی «متصل» را نشان دهد. «جفت‌سازی ذخیره شد • اتصال تلویزیون قطع است» برای شروع ترجمه کافی نیست. جلسه‌های بعدی تلاش می‌کنند با جفت‌سازی ذخیره‌شده دوباره وصل شوند. اگر ناموفق بود، برنامه تلویزیون را باز کنید و دوباره امتحان کنید.",
+  "Çeviri modelini ve dil paketlerini hazırla":
+      "مدل ترجمه و بسته‌های زبان خود را آماده کنید",
+  "Ana sayfada Model A veya Model B’yi seç. Model A daha yavaş çalışır ancak daha doğru ve kaliteli çeviriler sunar. Model B daha hızlıdır; çevirileri zaman zaman daha az isabetli olabilir.":
+      "در صفحه اصلی، Model A یا Model B را انتخاب کنید. Model A کندتر است اما ترجمه‌های دقیق‌تر و باکیفیت‌تری ارائه می‌دهد. Model B سریع‌تر است، اما ترجمه‌هایش ممکن است دقت کمتری داشته باشند.",
+  "Dilleri görüntüle ve indir’i aç. Model A için İngilizceden çevireceğin hedef dil paketini, Model B için kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
+      "«مشاهده و دانلود زبان‌ها» را باز کنید. برای Model A، بسته ترجمه از انگلیسی به زبان مقصد خود را دانلود کنید. برای Model B، بسته‌های زبان مبدأ و مقصد را دانلود کنید. سپس زبان‌های خود را انتخاب کنید، برای مثال انگلیسی → فارسی. هر مدل از بسته‌های جداگانه استفاده می‌کند.",
+  "Daha hızlı ve kaliteli bir çeviri deneyimi için Altyazı sekmesindeki Oyun Kütüphanesi bölümünden oyununu seç. Hazır oyun çevirileri, hikâyeyi daha doğal ve akıcı biçimde takip etmene yardımcı olur.":
+      "برای ترجمه‌های سریع‌تر و باکیفیت‌تر، بازی خود را از کتابخانه بازی در زبانه زیرنویس‌ها انتخاب کنید. ترجمه‌های آماده بازی کمک می‌کنند داستان را طبیعی‌تر و روان‌تر دنبال کنید.",
+  "OCR ve altyazı alanlarını ayarla":
+      "ناحیه‌های OCR و زیرنویس را تنظیم کنید",
+  "Altyazı sekmesinde Altyazı görünümü’nü aç. Canlı oyun görüntüsünü görmek için PS5 kartından Remote Play’i açabilirsin. Sarı OCR alanını oyundaki metni tam kapsayacak şekilde yerleştir; yalnızca bu alanlardaki metin okunur.":
+      "زیرنویس‌ها → ظاهر زیرنویس را باز کنید. می‌توانید از کارت PS5 ‏Remote Play را باز کنید تا تصویر زنده بازی را ببینید. ناحیه زرد OCR را طوری قرار دهید که متن بازی را کامل در بر بگیرد؛ فقط متن داخل این ناحیه‌ها خوانده می‌شود.",
+  "Çevrilmiş metnin yerini, boyutunu ve görünümünü altyazı ayarlarından düzenle. Sarı OCR alanı ile turkuaz altyazı alanı birbirinden bağımsızdır; birden fazla alan ekleyebilir, alanları sürükleyip boyutlandırabilirsin.":
+      "موقعیت، اندازه و ظاهر متن ترجمه‌شده را در تنظیمات زیرنویس تنظیم کنید. ناحیه‌های زرد OCR و ناحیه‌های فیروزه‌ای زیرنویس مستقل‌اند. می‌توانید چند ناحیه اضافه، جابه‌جا و تغییر اندازه کنید.",
+  "Konuşma altyazıları için diyalog filtresini deneyebilirsin; görev ve menü metinlerinde kapalı tut. Ön işleme ve OCR ölçeği her alan için ayrı ayarlanır. Değişiklikler otomatik kaydedilir; Kaydet ile de saklayabilirsin.":
+      "برای زیرنویس‌های گفتاری فیلتر دیالوگ را امتحان کنید و برای متن مأموریت‌ها و منوها آن را خاموش بگذارید. پیش‌پردازش و بزرگ‌نمایی OCR برای هر ناحیه جداگانه پیکربندی می‌شوند. تغییرات خودکار ذخیره می‌شوند؛ می‌توانید از «ذخیره» هم استفاده کنید.",
+  "Çeviriyi başlat ve PS5’te oyna":
+      "ترجمه را شروع کنید و روی PS5 بازی کنید",
+  "Ana sayfada PS5 kaydı hazır, Android TV Bağlı ve dil paketleri indirilmişken Çeviriyi Başlat’a dokun. Google hesabınla giriş yapıp kullanılabilir deneme süresine veya Premium erişime sahip olmalısın.":
+      "در صفحه اصلی، وقتی ثبت PS5 آماده است، Android TV متصل است و بسته‌های زبان دانلود شده‌اند، «شروع ترجمه» را بزنید. باید با Google وارد شده باشید و زمان آزمایشی باقی‌مانده یا دسترسی Premium داشته باشید.",
+  "Remote Play ve çeviri hazır olunca uygulama ana sayfaya döner. İlk kullanımda Alanları ayarla önerisi çıkarsa oyundaki metne göre OCR ve altyazı alanlarını düzenle. Sonradan Altyazı → Altyazı görünümü’nden aynı ayarlara dönebilirsin.":
+      "وقتی Remote Play و ترجمه آماده شدند، برنامه به صفحه اصلی برمی‌گردد. اگر در اولین استفاده پیام «تنظیم ناحیه‌ها» نمایش داده شد، ناحیه‌های OCR و زیرنویس را برای بازی خود پیکربندی کنید. می‌توانید از زیرنویس‌ها → ظاهر زیرنویس به این تنظیمات برگردید.",
+  "Oyunu ana PSN hesabında oyna ve TV’yi PS5’in HDMI girişine al. TV uygulamasını ekranda açık tutman gerekmez. Telefon arka plandayken veya ekranı kapalıyken çeviri sürebilir; kesinti olursa bağlantıları ve telefonun pil kısıtlamalarını kontrol et.":
+      "با حساب PSN اصلی خود بازی کنید و تلویزیون را روی ورودی HDMI ‏PS5 بگذارید. لازم نیست برنامه تلویزیون روی صفحه بماند. ترجمه می‌تواند با برنامه گوشی در پس‌زمینه یا با صفحه خاموش ادامه یابد؛ اگر قطع شد، اتصال‌ها و محدودیت‌های باتری گوشی را بررسی کنید.",
+  "Bitirirken telefonda Çeviriyi Durdur’a veya çeviri bildirimindeki Durdur’a bas. Remote Play ve çeviri durur; PS5 kaydı, TV eşleştirmesi ve ayarların korunur.":
+      "برای پایان، «توقف ترجمه» را روی گوشی یا «توقف» را در اعلان ترجمه بزنید. Remote Play و ترجمه متوقف می‌شوند؛ ثبت PS5، جفت‌سازی تلویزیون و تنظیمات شما حفظ می‌شوند.",
+  "TV’de Play Store’dan **Oyun Çevirmeni TV**’yi kur. TV İngilizceyse **Console Game Translator TV** ara. En güncel sürüm her zaman sitede.":
+      "**Console Game Translator TV** را از Play Store روی تلویزیون خود نصب کنید. آخرین نسخه همیشه در وب‌سایت ما موجود است.",
+  "TV ve telefon aynı Wi-Fi ağında olsun; TV uygulamasını aç.":
+      "تلویزیون و گوشی را در یک شبکه Wi-Fi نگه دارید و برنامه تلویزیون را باز کنید.",
+  "TV’yi ağda bul’a dokun ya da TV ekranındaki adresi yaz.":
+      "«یافتن تلویزیون در شبکه» را بزنید یا نشانی نمایش‌داده‌شده روی تلویزیون را وارد کنید.",
+  "TV ekranındaki 6 haneli kodu girip eşleştir.":
+      "کد ۶ رقمی نمایش‌داده‌شده روی تلویزیون را وارد کنید و جفت کنید.",
+  "Google Play’de aç":
+      "باز کردن در Google Play",
+  "Siteden indir":
+      "دانلود از وب‌سایت",
+  "Seçili oyunun çeviri paketi {0}, çeviri dili ise {1}. Oyunun kendi çevirileri kullanılmayacak; oyunu {1} paketiyle yeniden seç ya da çeviri dilini değiştir.":
+      "بسته ترجمه بازی انتخاب‌شده {0} است، اما زبان ترجمه {1} است. ترجمه‌های خود بازی استفاده نمی‌شوند؛ بازی را با بسته {1} آن دوباره انتخاب کنید یا زبان ترجمه را تغییر دهید.",
+  "Oyun paketinin dili farklı":
+      "زبان بسته بازی متفاوت است",
+  "Konuşmacı adlarını renklendir":
+      "رنگی کردن نام گوینده‌ها",
+  "Açık: konuşmacı adı, oyunda hangi renkle yazılıyorsa çeviride de o renkte gösterilir.":
+      "روشن: نام گوینده در ترجمه با همان رنگی که بازی برای آن استفاده می‌کند نمایش داده می‌شود.",
+  "Kapalı: konuşmacı adları yazı rengiyle gösterilir.":
+      "خاموش: نام گوینده‌ها با رنگ متن نمایش داده می‌شوند.",
+  "Oyunda renksiz yazılan adlar için sabit renk":
+      "رنگ ثابت برای نام‌هایی که بازی بدون رنگ می‌نویسد",
+  "Özel ad rengi seç":
+      "انتخاب رنگ سفارشی نام",
+  "Renk seçilmedi: oyunda renksiz yazılan adlar yazı rengiyle kalır.":
+      "رنگی انتخاب نشده: نام‌هایی که بازی بدون رنگ می‌نویسد، رنگ متن را حفظ می‌کنند.",
+  "Oyun bir adı renksiz yazıyorsa ad bu renkte gösterilir; oyunun kendi renkleri değişmez.":
+      "اگر بازی نامی را بدون رنگ بنویسد، با این رنگ نمایش داده می‌شود؛ رنگ‌های خود بازی همان‌طور می‌مانند.",
+  "Sabit renk yok":
+      "بدون رنگ ثابت",
+  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
+      "این حساب PSN، گوشی یا PS5 قبلاً از دوره آزمایشی رایگان استفاده کرده است. برای ادامه ترجمه یک طرح انتخاب کنید.",
+  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
+      "این حساب PSN، گوشی یا PS5 قبلاً از دوره آزمایشی رایگان استفاده کرده است. برای ادامه یک طرح انتخاب کنید.",
+  "Deneme daha önce kullanılmış":
+      "دوره آزمایشی قبلاً استفاده شده",
+  "Türkçe seslendirme":
+      "صداگذاری ترکی",
+  "Açık: çeviriler telefonun Türkçe sesiyle okunur. Ses telefondan çıkar.":
+      "روشن: ترجمه‌ها با صدای ترکی گوشی بلند خوانده می‌شوند. صدا از گوشی پخش می‌شود.",
+  "Kapalı: çeviriler yalnız yazı olarak gösterilir.":
+      "خاموش: ترجمه‌ها فقط به‌صورت متن نمایش داده می‌شوند.",
+  "Seslendirme yalnız çeviri dili Türkçeyken çalışır.":
+      "صداگذاری فقط وقتی کار می‌کند که زبان ترجمه ترکی باشد.",
+  "Telefonda Türkçe ses bulunamadı. Metin okuma ayarlarından Türkçe ses paketini indir.":
+      "هیچ صدای ترکی روی گوشی پیدا نشد. بسته صدای ترکی را در تنظیمات تبدیل متن به گفتار دانلود کنید.",
+  "Türkçe ses paketini aç":
+      "باز کردن بسته صدای ترکی",
+  "Adı tanınmayan karakterlerin sesi":
+      "صدا برای شخصیت‌هایی که نامشان شناسایی نشده",
+  "Erkek":
+      "مرد",
+  "Kadın":
+      "زن",
+  "Dinle":
+      "گوش دادن",
+  "Deneme sürümü: karakterler adlarına göre erkek ya da kadın sesiyle okunur; ses TV'ye gitmez.":
+      "نسخه آزمایشی: شخصیت‌ها بر اساس نامشان با صدای مرد یا زن خوانده می‌شوند؛ صدا به تلویزیون ارسال نمی‌شود.",
+  "Beta TV desteği":
+      "پشتیبانی بتای تلویزیون",
+  "LG webOS ve Samsung Tizen desteği beta aşamasındadır. TV modeline göre bağlantı veya altyazı hataları yaşanabilir.":
+      "پشتیبانی از LG webOS و Samsung Tizen در مرحله بتا است. بسته به مدل تلویزیون ممکن است خطای اتصال یا زیرنویس رخ دهد.",
+  "TV uygulamasını indir":
+      "دانلود برنامه تلویزیون",
+  "TV kurulum rehberini aç":
+      "باز کردن راهنمای راه‌اندازی تلویزیون",
+  "TV bağlantısı için destek al":
+      "دریافت پشتیبانی اتصال تلویزیون",
+  "{0} TV bağlantı desteği":
+      "پشتیبانی اتصال تلویزیون {0}",
+  "TV türü: {0}\nTV modeli:\nTV yazılım sürümü:\nUygulama sürümü: {1}\nSorun yaşadığın adım:\nSorunun açıklaması:\n\nSorunun ekran görüntüsünü bu e-postaya ekleyebilirsin.":
+      "نوع تلویزیون: {0}\nمدل تلویزیون:\nنسخه نرم‌افزار تلویزیون:\nنسخه برنامه: {1}\nمرحله‌ای که مشکل رخ می‌دهد:\nتوضیحات:\n\nمی‌توانید نماگرفتی از مشکل را به این ایمیل پیوست کنید.",
+  "Android TV / Google TV • Philips, Sony ve uyumlu cihazlar":
+      "Android TV / Google TV • Philips، Sony و دستگاه‌های سازگار",
+  "TV gerekli":
+      "تلویزیون لازم است",
+  "Önce TV türünü seçip bağlantı testini tamamla.":
+      "ابتدا نوع تلویزیون خود را انتخاب کنید و آزمون اتصال را کامل کنید.",
+  "TV’ye bağlanılıyor":
+      "در حال اتصال به تلویزیون",
+  "TV’ye bağlanılıyor…":
+      "در حال اتصال به تلویزیون…",
+  "Başlamak için TV’yi eşleştir":
+      "برای شروع، تلویزیون خود را جفت کنید",
+  "Oyun Çevirmeni • TV bağlantı testi":
+      "Console Game Translator • آزمون اتصال تلویزیون",
+  "Önce TV bağlantısını kontrol edelim.":
+      "ابتدا اتصال تلویزیون شما را بررسی کنیم.",
+  "Telefon ve TV aynı yerel ağda olsun. TV ayarlarındaki ağ bölümünden yerel IPv4 adresini bul. Bağlanırken TV’de çıkan izin isteğini kumandayla onayla. TV’ye uygulama yüklemek gerekmez.":
+      "گوشی و تلویزیون را در یک شبکه محلی نگه دارید. نشانی IPv4 محلی را در تنظیمات شبکه تلویزیون پیدا کنید. درخواست مجوز روی تلویزیون را با کنترل از راه دور بپذیرید. نیازی به نصب برنامه روی تلویزیون نیست.",
+  "LG TV’nin yerel IPv4 adresi":
+      "نشانی IPv4 محلی تلویزیون LG",
+  "Şifreli bağlantı (3001)":
+      "اتصال رمزگذاری‌شده (3001)",
+  "İlk bağlantıda TV sertifikası kaydedilir; sonraki bağlantılarda aynı sertifika aranır. Kimlik ilk kullanımda TV’deki izin onayına dayanır.":
+      "گواهی تلویزیون در اولین اتصال ذخیره می‌شود و در اتصال‌های بعدی تثبیت می‌شود. اعتماد اولیه به پذیرفتن درخواست مجوز روی تلویزیون بستگی دارد.",
+  "Eski TV modu (3000): altyazı ve eşleştirme bilgileri yerel ağda şifresiz taşınır. Yalnızca güvendiğin ev ağında kullan.":
+      "حالت تلویزیون قدیمی (3000): زیرنویس‌ها و داده‌های جفت‌سازی بدون رمزگذاری در شبکه محلی منتقل می‌شوند. فقط در شبکه خانگی مورد اعتماد خود استفاده کنید.",
+  "LG bildirim modu: altyazılar TV bildirimi olarak görünür. Konum, yazı tipi ve süreyi TV belirler; çoklu alan metinleri birleştirilir. Durdurduğunda bekleyen metinler iptal edilir, görünen bildirim TV’nin süresi dolunca kapanır.":
+      "حالت اعلان LG: زیرنویس‌ها به‌صورت اعلان تلویزیون نمایش داده می‌شوند. تلویزیون محل نمایش، تایپوگرافی و مدت را کنترل می‌کند؛ چند ناحیه با هم ترکیب می‌شوند. توقف، متن‌های در انتظار را لغو می‌کند؛ اعلان نمایان وقتی مهلت آن در تلویزیون تمام شود ناپدید می‌شود.",
+  "TV’deki izin isteğini onayla…":
+      "درخواست مجوز را روی تلویزیون بپذیرید…",
+  "Bağlan ve örnek yazı gönder":
+      "اتصال و ارسال متن نمونه",
+  "PS5’in HDMI görüntüsü açıkken örnek bildirimi gördüysen aşağıdan onayla. Göremediysen bu modu kullanma.":
+      "اگر اعلان نمونه را در حالی که تصویر HDMI ‏PS5 نمایان بود دیدید، در زیر تأیید کنید. در غیر این صورت از این حالت استفاده نکنید.",
+  "Samsung TV’de “Console Game Translator TV” uygulamamızın açık olması gerekiyor. Telefonda oluşturduğun kodu bu TV uygulamasına girerek eşleştireceksin.":
+      "برنامه «Console Game Translator TV» ما را روی تلویزیون Samsung خود باز کنید. برای جفت کردن، کدی را که روی گوشی ساخته شده در برنامه تلویزیون وارد کنید.",
+  "TV uygulaması henüz kurulu değil mi?":
+      "برنامه تلویزیون هنوز نصب نشده؟",
+  "Samsung TV uygulamamız henüz Samsung mağazasında bulunmuyor. İlk kurulum için sitemizdeki Windows kurulum yardımcısını kullan. Samsung hesabınla TV’ye kurulum iznini bir kez hazırlaman gerekir. Adımlar için TV kurulum rehberini aç.":
+      "برنامه تلویزیون Samsung ما هنوز در فروشگاه Samsung موجود نیست. برای نصب اولیه از دستیار راه‌اندازی Windows در وب‌سایت ما استفاده کنید. باید یک بار تلویزیون خود را با حساب Samsung مجاز کنید. برای دیدن مراحل، راهنمای راه‌اندازی تلویزیون را باز کنید.",
+  "Yeni eşleştirme kodu oluştur":
+      "ساخت کد جفت‌سازی جدید",
+  "TV uygulamam kurulu • Eşleştir":
+      "برنامه تلویزیون نصب شده • جفت کردن",
+  "Telefonun adresi":
+      "نشانی گوشی",
+  "Eşleştirme kodu":
+      "کد جفت‌سازی",
+  "TV’de uygulamamızı aç. Buradaki telefon adresini ve eşleştirme kodunu TV ekranına gir. Birden fazla adres varsa TV ile aynı ağdakini seç. Kod 2 dakika geçerlidir.":
+      "برنامه ما را روی تلویزیون باز کنید. نشانی گوشی و کد جفت‌سازی نمایش‌داده‌شده در اینجا را روی صفحه تلویزیون وارد کنید. اگر چند نشانی فهرست شده، نشانی‌ای را انتخاب کنید که در همان شبکه تلویزیون است. کد پس از دو دقیقه منقضی می‌شود.",
+  "Kod kullanıldı":
+      "کد استفاده شد",
+  "HDMI ve örnek altyazı TV’de onaylandı.":
+      "HDMI و زیرنویس نمونه روی تلویزیون تأیید شدند.",
+  "TV bağlandı. TV’de HDMI girişini seçip oyun + örnek altyazı testini onayla.":
+      "تلویزیون جفت شد. روی تلویزیون HDMI را انتخاب کنید و آزمون تصویر بازی + زیرنویس نمونه را تأیید کنید.",
+  "TV uygulamasının bağlanması bekleniyor…":
+      "در انتظار برنامه تلویزیون…",
+  "Altyazılar için TV uygulamamızı açık tut. Kumandadan Home’a basarsan veya başka bir girişe geçersen altyazılar durur. Bu bağlantıda metinler ev ağında şifresiz iletilir.":
+      "برای زیرنویس‌ها برنامه تلویزیون ما را باز نگه دارید. زدن Home یا تغییر ورودی زیرنویس‌ها را متوقف می‌کند. این حالت از اتصال LAN بدون رمزگذاری استفاده می‌کند.",
+  "Sorun mu yaşıyorsun? TV modelini, sorunun kısa açıklamasını ve ekran görüntüsünü bize gönder; birlikte çözelim.":
+      "مشکلی دارید؟ مدل تلویزیون، توضیح کوتاه و نماگرفتی از مشکل را برای ما بفرستید تا کمکتان کنیم.",
+  "TV’de örnek yazıyı gördüm":
+      "متن نمونه را روی تلویزیون دیدم",
+  "Bağlantıyı kullan":
+      "استفاده از اتصال",
+  "LG bağlantısı kurulamadı. IP adresini, TV iznini ve bağlantı türünü kontrol et.":
+      "اتصال به LG برقرار نشد. نشانی IP، مجوز تلویزیون و نوع اتصال را بررسی کنید.",
+  "Geçerli bir yerel IP adresi gir (ör. 192.168.1.20). TV’de Ayarlar > Ağ bölümünde görünür.":
+      "یک نشانی IP محلی معتبر وارد کنید (مثلاً 192.168.1.20). می‌توانید آن را در تلویزیون در Settings > Network پیدا کنید.",
+  "LG bildirimi gösterilemedi. TV bağlantısını yeniden test et.":
+      "اعلان LG نمایش داده نشد. اتصال تلویزیون را دوباره آزمایش کنید.",
+  "TV bağlantı isteğini reddetti. Testi yeniden çalıştır ve TV’de izin ver.":
+      "تلویزیون درخواست اتصال را رد کرد. آزمون را دوباره اجرا کنید و روی تلویزیون اجازه دهید.",
+  "TV’deki izin isteği zamanında onaylanmadı. Testi yeniden çalıştır ve kumandayla izin ver.":
+      "درخواست مجوز روی تلویزیون به‌موقع پذیرفته نشد. آزمون را دوباره اجرا کنید و با کنترل از راه دور اجازه دهید.",
+  "TV eşleştirme isteğini kabul etmedi. TV ayarlarında mobil cihaz bağlantısı (LG Connect Apps / Mobile TV On) iznini açıp TV’yi yeniden başlat.":
+      "تلویزیون درخواست جفت‌سازی را نپذیرفت. اتصال دستگاه همراه (LG Connect Apps / Mobile TV On) را در تنظیمات تلویزیون روشن کنید و تلویزیون را دوباره راه‌اندازی کنید.",
+  "TV şifreli bağlantıya yanıt vermiyor. “Şifreli bağlantı” seçeneğini kapatıp yeniden dene.":
+      "تلویزیون به اتصال‌های رمزگذاری‌شده پاسخ نمی‌دهد. «اتصال رمزگذاری‌شده» را خاموش کنید و دوباره امتحان کنید.",
+  "TV şifresiz bağlantıya yanıt vermiyor. “Şifreli bağlantı” seçeneğini açıp yeniden dene.":
+      "تلویزیون به اتصال‌های بدون رمزگذاری پاسخ نمی‌دهد. «اتصال رمزگذاری‌شده» را روشن کنید و دوباره امتحان کنید.",
+  "TV bu IP adresinde bulunamadı. TV’nin açık olduğunu, IP adresini ve telefonla aynı Wi-Fi ağında olduğunu kontrol et.":
+      "هیچ تلویزیونی در این نشانی IP پیدا نشد. بررسی کنید که تلویزیون روشن باشد، نشانی IP درست باشد و در همان شبکه Wi-Fi گوشی باشد.",
+  "TV ile şifreli bağlantı kurulamadı. “Şifreli bağlantı” seçeneğini kapatıp yeniden dene.":
+      "اتصال رمزگذاری‌شده با تلویزیون برقرار نشد. «اتصال رمزگذاری‌شده» را خاموش کنید و دوباره امتحان کنید.",
+  "TV’nin güvenlik sertifikası değişmiş. TV bağlantısını kaldırıp yeniden eşleştir.":
+      "گواهی امنیتی تلویزیون تغییر کرده است. اتصال تلویزیون را حذف کنید و دوباره جفت کنید.",
+  "TV bağlantıyı kabul etmedi. TV’yi yeniden başlatıp diğer bağlantı türünü dene.":
+      "تلویزیون اتصال را نپذیرفت. تلویزیون را دوباره راه‌اندازی کنید و نوع اتصال دیگر را امتحان کنید.",
+  "Yerel TV oturumu açılamadı. Telefonun Wi-Fi bağlantısını kontrol et.":
+      "جلسه محلی تلویزیون باز نشد. اتصال Wi-Fi گوشی را بررسی کنید.",
+  "TV bağlantısı doğrulanamadı. Testi yeniden çalıştır.":
+      "اتصال تلویزیون تأیید نشد. آزمون را دوباره اجرا کنید.",
+  "LG webOS veya Samsung Tizen TV kullanabilir miyim?":
+      "آیا می‌توانم از تلویزیون LG webOS یا Samsung Tizen استفاده کنم؟",
+  "TV eşleştirme ekranında LG webOS veya Samsung Tizen seç. LG, IP adresi ve TV’de izin onayıyla bildirim modunu kullanır; konum ve yazı biçimini TV belirler. Samsung, bilgisayardan kurulan ayrı Tizen alıcısını ve HDMI + örnek altyazı testini gerektirir. Sorun yaşarsan TV modelini ve ekran görüntüsünü destek ekibimize gönder. Philips ve Sony Android TV / Google TV cihazlarında mevcut Android TV seçeneğini kullan.":
+      "در صفحه جفت‌سازی تلویزیون، LG webOS یا Samsung Tizen را انتخاب کنید. LG پس از جفت‌سازی با IP و یک درخواست مجوز روی تلویزیون از اعلان‌ها استفاده می‌کند؛ تلویزیون محل نمایش و تایپوگرافی را کنترل می‌کند. Samsung به یک گیرنده Tizen جداگانه نیاز دارد که از رایانه نصب می‌شود و یک آزمون HDMI + زیرنویس نمونه. اگر مشکلی دارید، مدل تلویزیون و یک نماگرفت را برای تیم پشتیبانی ما بفرستید. برای دستگاه‌های Philips و Sony با Android TV / Google TV از گزینه موجود Android TV استفاده کنید.",
+  "Bu rehberdeki TV adımları Android TV içindir. LG webOS ve Samsung Tizen için TV eşleştirme ekranındaki ayrı seçeneği kullan ve kendi TV testini tamamla.":
+      "مراحل تلویزیون در این راهنما برای Android TV است. برای LG webOS و Samsung Tizen از گزینه جداگانه در صفحه جفت‌سازی تلویزیون استفاده کنید و آزمون تلویزیون آن را کامل کنید.",
+};

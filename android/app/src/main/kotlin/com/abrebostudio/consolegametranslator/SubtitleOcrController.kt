@@ -2328,6 +2328,9 @@ internal class SubtitleOcrController(
 
     private fun coverTracker(index: Int) = coverTrackers.getOrPut(index) { SubtitleCoverTracker() }
 
+    /** Areas Turkish dubbing reads aloud: subtitle strips, when the translation is Turkish. */
+    fun isDubbingArea(index: Int) = targetIsTurkish() && !hudCoverArea(index)
+
     /** An OCR area that is not a subtitle strip (HUD prompts, a phone, a mission box). */
     private fun hudCoverArea(index: Int) = regions.getOrNull(index)?.let { !isSubtitleShapedRegion(it) } == true
 

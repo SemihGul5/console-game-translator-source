@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مترجم بازی کنسول</string>
+    <string name="launcher_name">مترجم بازی کنسول</string>
+    <string name="battery_optimization_message">برای ادامه ترجمه با صفحه خاموش، می‌توانید برنامه %1$s را از بهینه‌سازی باتری مستثنا کنید. اکنون تنظیمات باتری باز شود؟</string>
+    <string name="local_translation_status">ترجمه‌شده · %1$s محلی</string>
+</resources>

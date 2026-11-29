@@ -137,6 +137,7 @@ class TvSubtitleClient {
     );
     socket.broadcastEnabled = true;
     final found = <String>{};
+    Object? sendError;
     final subscription = socket.listen((event) {
       if (event != RawSocketEvent.read) return;
       Datagram? datagram;
@@ -161,6 +162,10 @@ class TvSubtitleClient {
           // Ignore unrelated packets on the local network.
         }
       }
+    }, onError: (Object error) {
+      // dart:io reports a failed send (e.g. no Wi-Fi, errno 1) on the socket
+      // stream, not from send(); without this it would be unhandled.
+      sendError ??= error;
     });
     final probe = utf8.encode(jsonEncode({'type': 'gametranslate_discover'}));
     final broadcast = InternetAddress('255.255.255.255');
@@ -169,7 +174,10 @@ class TvSubtitleClient {
       while (DateTime.now().difference(started) < timeout) {
         socket.send(probe, broadcast, discoveryPort);
         await Future<void>.delayed(const Duration(milliseconds: 500));
+        if (sendError != null) break;
       }
+      final error = sendError;
+      if (found.isEmpty && error != null) throw error;
       return found.toList()..sort();
     } finally {
       await subscription.cancel();

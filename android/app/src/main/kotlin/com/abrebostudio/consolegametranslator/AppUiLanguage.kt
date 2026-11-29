@@ -7,7 +7,7 @@ import java.util.Locale
 /** Native dialogs and notifications follow the saved interface language. */
 internal object AppUiLanguage {
     const val preferenceKey = "app_language"
-    val preferences = setOf("system", "tr", "en", "ar", "th", "hu")
+    val preferences = setOf("system", "tr", "en", "ar", "th", "hu", "fa")
 
     fun preference(context: Context): String =
         context.getSharedPreferences("personalization_settings", Context.MODE_PRIVATE)
@@ -27,6 +27,7 @@ internal object AppUiLanguage {
             "ar" -> arabic[source] ?: source
             "th" -> thai[source] ?: source
             "hu" -> hungarian[source] ?: source
+            "fa" -> persian[source] ?: source
             else -> english[source] ?: source
         }
 
@@ -35,6 +36,30 @@ internal object AppUiLanguage {
         configuration.setLocale(Locale.forLanguageTag(code(context)))
         return context.createConfigurationContext(configuration)
     }
+
+    private val persian = mapOf(
+        "Güvenli bağlantı" to "اتصال امن",
+        "İptal" to "لغو",
+        "Ekran kapalıyken çeviri" to "ترجمه با صفحه خاموش",
+        "Şimdi değil" to "اکنون نه",
+        "Ayarları aç" to "باز کردن تنظیمات",
+        "Durdur" to "توقف",
+        "Çeviri durumu" to "وضعیت ترجمه",
+        "Remote Play altyazı çevirisi" to "ترجمه زیرنویس Remote Play",
+        "Remote Play karesi bekleniyor" to "در انتظار تصویر Remote Play",
+        "Remote Play oturumu" to "جلسه Remote Play",
+        "Remote Play bağlı" to "Remote Play متصل است",
+        "Çeviri hazırlanıyor" to "در حال آماده‌سازی ترجمه",
+        "Çeviri beklemede" to "ترجمه در انتظار است",
+        "Çeviri çalışıyor" to "ترجمه در حال اجراست",
+        "Menüye dönmek için dokun." to "برای بازگشت به منو ضربه بزنید.",
+        "İlk video karesi henüz alınmadı. Bildirim açık kalıyor." to
+            "در انتظار اولین فریم تصویر. اعلان فعال می‌ماند.",
+        "Yeni video karesi yok. Görüntü gelince çeviri sürdürülecek." to
+            "فریم تصویر جدیدی نیست. وقتی تصویر برگردد، ترجمه ادامه می‌یابد.",
+        "PS5 bağlantısı arka planda sürüyor. Menüye dönmek için dokun." to
+            "PS5 در پس‌زمینه متصل می‌ماند. برای بازگشت به منو ضربه بزنید.",
+    )
 
     private val hungarian = mapOf(
         "Güvenli bağlantı" to "Biztonságos kapcsolat",

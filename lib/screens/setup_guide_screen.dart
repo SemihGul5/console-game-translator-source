@@ -15,9 +15,50 @@ const _muted = Color(0xFF929DB4);
 class SetupGuideScreen extends StatefulWidget {
   static const totalSteps = 8;
 
+  /// Steps proven done by the app's real state. A registered PS5 means the
+  /// network and Remote Play steps worked; a paired TV means the TV app was
+  /// prepared. With PS5, TV and the translation model all ready, the
+  /// remaining steps are done too, so the whole guide counts as complete.
+  static Set<int> autoCompletedSteps({
+    required bool ps5Ready,
+    required bool tvReady,
+    required bool modelReady,
+  }) {
+    if (ps5Ready && tvReady && modelReady) {
+      return {for (var i = 0; i < totalSteps; i++) i};
+    }
+    return {
+      if (ps5Ready) ...const [0, 1, 2],
+      if (tvReady) ...const [0, 3, 4],
+      if (modelReady) 5,
+    };
+  }
+
+  /// Steps 2 and 4 follow only the real PS5/TV state; the others are done
+  /// when ticked by hand or proven by [autoCompletedSteps].
+  static int completedCount(
+    List<bool> saved, {
+    required bool ps5Ready,
+    required bool tvReady,
+    required bool modelReady,
+  }) {
+    final auto = autoCompletedSteps(
+      ps5Ready: ps5Ready,
+      tvReady: tvReady,
+      modelReady: modelReady,
+    );
+    var count = 0;
+    for (var i = 0; i < totalSteps; i++) {
+      final manual = i != 2 && i != 4 && i < saved.length && saved[i];
+      if (manual || auto.contains(i)) count++;
+    }
+    return count;
+  }
+
   const SetupGuideScreen({
     required this.ps5Ready,
     required this.tvReady,
+    this.modelReady = false,
     required this.onSetupPs5,
     required this.onPairTv,
     super.key,
@@ -25,6 +66,7 @@ class SetupGuideScreen extends StatefulWidget {
 
   final bool ps5Ready;
   final bool tvReady;
+  final bool modelReady;
   final Future<bool> Function() onSetupPs5;
   final Future<bool> Function() onPairTv;
 
@@ -191,7 +233,18 @@ class _SetupGuideScreenState extends State<SetupGuideScreen> {
     }
   }
 
-  int get _completedCount => _checked.where((checked) => checked).length;
+  Set<int> get _autoCompleted => SetupGuideScreen.autoCompletedSteps(
+    ps5Ready: _ps5Ready,
+    tvReady: _tvReady,
+    modelReady: widget.modelReady,
+  );
+
+  int get _completedCount => SetupGuideScreen.completedCount(
+    _checked,
+    ps5Ready: _ps5Ready,
+    tvReady: _tvReady,
+    modelReady: widget.modelReady,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -381,9 +434,9 @@ class _SetupGuideScreenState extends State<SetupGuideScreen> {
 
   Widget _buildStep(int index) {
     final step = _steps[index];
-    final actualCompletion =
-        (index == 2 && _ps5Ready) || (index == 4 && _tvReady);
-    final checked = _checked[index] || actualCompletion;
+    final actualCompletion = _autoCompleted.contains(index);
+    final checked = (index != 2 && index != 4 && _checked[index]) ||
+        actualCompletion;
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 12, 14),
       decoration: BoxDecoration(

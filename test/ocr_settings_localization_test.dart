@@ -39,6 +39,7 @@ void main() {
     (language: 'th', width: 320.0, scale: 1.6),
     (language: 'hu', width: 320.0, scale: 1.6),
     (language: 'ar', width: 320.0, scale: 1.6),
+    (language: 'fa', width: 320.0, scale: 1.6),
     (language: 'en', width: 320.0, scale: 1.6),
     (language: 'tr', width: 320.0, scale: 1.6),
   ]) {

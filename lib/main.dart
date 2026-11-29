@@ -1055,16 +1055,37 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  int get _setupGuideCompletedCount {
-    final current = List<bool>.generate(
-      SetupGuideScreen.totalSteps,
-      (index) =>
-          index < _setupGuideChecklist.length && _setupGuideChecklist[index],
-    );
-    current[2] = _savedPs5 != null;
-    current[4] = _tvPairing || _hasSavedTvPairing;
-    return current.where((checked) => checked).length;
+  /// Mirrors the model checks in [_startOrStopTranslation]: true when the
+  /// selected engine would not block starting the translation.
+  bool get _translationModelReady {
+    switch (_translationEngine) {
+      case 'deepl':
+        return _deepLConfigured;
+      case 'gemini':
+        return _geminiConfigured;
+      case 'opus':
+        return _opusModelInstalled;
+      case 'hplt':
+        return _hpltModelInstalled;
+      case 'mlkit':
+        if (sourceLanguageCode.isEmpty || targetLanguageCode.isEmpty) {
+          return false;
+        }
+        return _loadingTranslationModels ||
+            _translationModels.isEmpty ||
+            (_isLanguageDownloaded(sourceLanguageCode) &&
+                _isLanguageDownloaded(targetLanguageCode));
+      default:
+        return false;
+    }
   }
+
+  int get _setupGuideCompletedCount => SetupGuideScreen.completedCount(
+    _setupGuideChecklist,
+    ps5Ready: _savedPs5 != null,
+    tvReady: _tvPairing || _hasSavedTvPairing,
+    modelReady: _translationModelReady,
+  );
 
   Future<bool> _openPs5FromSetup() async {
     await _openPs5();
@@ -1082,6 +1103,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         builder: (_) => SetupGuideScreen(
           ps5Ready: _savedPs5 != null,
           tvReady: _tvPairing || _hasSavedTvPairing,
+          modelReady: _translationModelReady,
           onSetupPs5: _openPs5FromSetup,
           onPairTv: _pairTvFromSetup,
         ),

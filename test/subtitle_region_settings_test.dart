@@ -319,5 +319,22 @@ void main() {
     expect(styled.speakerColors, isTrue);
     expect(styled.speakerFixedColor, 0xFFFFEB3B);
   });
+  test('Turkish voice-over is off by default, debug-only, and is saved', () {
+    const defaults = SubtitleSettings();
+    expect(defaults.turkishVoice, isFalse);
+    expect(defaults.turkishVoiceUnknownFemale, isFalse);
+    expect(SubtitleSettings.fromMap(const {}).turkishVoice, isFalse);
+    final chosen = defaults.copyWith(
+      turkishVoice: true,
+      turkishVoiceUnknownFemale: true,
+    );
+    // Tests run as debug builds, where the setting is available.
+    expect(turkishVoiceAvailable, isTrue);
+    expect(chosen.toMap()['turkishVoice'], isTrue);
+    final restored = SubtitleSettings.fromMap(chosen.toMap());
+    expect(restored.turkishVoice, isTrue);
+    expect(restored.turkishVoiceUnknownFemale, isTrue);
+    expect(restored.copyWith(fontSize: 30).turkishVoice, isTrue);
+  });
 }
 

@@ -6,6 +6,7 @@ import 'messages_ar.dart';
 import 'messages_en.dart';
 import 'messages_th.dart';
 import 'messages_hu.dart';
+import 'messages_fa.dart';
 
 /// Source messages remain Turkish; only interface text is passed through here.
 /// Game text, user-entered names, protocol values and saved settings stay intact.
@@ -18,6 +19,7 @@ class AppLocalizations {
     'ar' => arabicMessages,
     'th' => thaiMessages,
     'hu' => hungarianMessages,
+    'fa' => persianMessages,
     _ => englishMessages,
   };
   static const delegate = _AppLocalizationsDelegate();

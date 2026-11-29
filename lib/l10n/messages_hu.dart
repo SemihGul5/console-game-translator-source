@@ -1557,4 +1557,26 @@ const hungarianMessages = <String, String>{
       "Ezzel a PSN-fiókkal, telefonnal vagy PS5-tel az ingyenes próbát már felhasználták. A folytatáshoz válasszon csomagot.",
   "Deneme daha önce kullanılmış":
       "A próbát már felhasználták",
+  "Türkçe seslendirme":
+      "Török szinkron",
+  "Açık: çeviriler telefonun Türkçe sesiyle okunur. Ses telefondan çıkar.":
+      "Be: a fordításokat a telefon török hangja felolvassa. A hang a telefonból szól.",
+  "Kapalı: çeviriler yalnız yazı olarak gösterilir.":
+      "Ki: a fordítások csak szövegként jelennek meg.",
+  "Seslendirme yalnız çeviri dili Türkçeyken çalışır.":
+      "A szinkron csak akkor működik, ha a fordítás nyelve török.",
+  "Telefonda Türkçe ses bulunamadı. Metin okuma ayarlarından Türkçe ses paketini indir.":
+      "A telefonon nem található török hang. Töltse le a török hangcsomagot a szövegfelolvasási beállításokban.",
+  "Türkçe ses paketini aç":
+      "Török hangcsomag megnyitása",
+  "Adı tanınmayan karakterlerin sesi":
+      "Fel nem ismert nevű szereplők hangja",
+  "Erkek":
+      "Férfi",
+  "Kadın":
+      "Nő",
+  "Dinle":
+      "Meghallgatás",
+  "Deneme sürümü: karakterler adlarına göre erkek ya da kadın sesiyle okunur; ses TV'ye gitmez.":
+      "Próbaverzió: a szereplőket a nevük alapján férfi vagy női hang olvassa fel; a hang nem megy a tévére.",
 };
