@@ -2654,9 +2654,14 @@ internal class SubtitleOcrController(
         val box = line.boundingBox ?: return null
         val elements = line.elements
         val drop = sceneWordsBeforeSpeaker(elements.map { it.text })
-        val kept = elements.drop(drop)
+        val afterScene = elements.drop(drop)
+        // A speedometer or counter read beside the line ("65 70 Drive to the office")
+        // is no part of it: kept in the box it moved the cover left and right (30 Nov log).
+        val words = if (afterScene.any { it.boundingBox == null }) null
+            else strayNumberEdges(afterScene.map { it.text }, afterScene.map { frameBox(it.boundingBox!!, width, height, region) })
+        val kept = if (words == null) afterScene else afterScene.subList(words.first, words.last + 1)
         val keptBoxes = kept.mapNotNull { it.boundingBox }
-        if (drop == 0 || keptBoxes.size != kept.size || kept.isEmpty()) {
+        if ((drop == 0 && kept.size == elements.size) || keptBoxes.size != kept.size || kept.isEmpty()) {
             return CoverLine(line.text, frameBox(box, width, height, region))
         }
         return CoverLine(
@@ -2673,7 +2678,10 @@ internal class SubtitleOcrController(
     private fun coverWordLine(line: com.google.mlkit.vision.text.Text.Line, width: Int, height: Int, region: FloatArray): CoverWordLine? {
         val cover = coverLine(line, width, height, region) ?: return null
         val elements = line.elements
-        val kept = elements.drop(sceneWordsBeforeSpeaker(elements.map { it.text }))
+        val afterScene = elements.drop(sceneWordsBeforeSpeaker(elements.map { it.text }))
+        val range = if (afterScene.any { it.boundingBox == null }) null
+            else strayNumberEdges(afterScene.map { it.text }, afterScene.map { frameBox(it.boundingBox!!, width, height, region) })
+        val kept = if (range == null) afterScene else afterScene.subList(range.first, range.last + 1)
         val words = if (kept.any { it.boundingBox == null }) emptyList()
             else kept.map { CoverWord(it.text, frameBox(it.boundingBox!!, width, height, region)) }
         return CoverWordLine(cover, words)

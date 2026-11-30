@@ -72,10 +72,10 @@ Future<void> _openLibrary(
   await tester.pumpWidget(GameTranslateApp(gameCatalog: catalog));
   await tester.pump(const Duration(milliseconds: 1100));
   await tester.pumpAndSettle();
-  final turkish = find.widgetWithText(NavigationDestination, 'Altyazı');
-  final arabic = find.widgetWithText(NavigationDestination, 'الترجمة');
-  final thai = find.widgetWithText(NavigationDestination, 'คำบรรยาย');
-  final hungarian = find.widgetWithText(NavigationDestination, 'Feliratok');
+  final turkish = find.widgetWithText(NavigationDestination, 'Oyunlar');
+  final arabic = find.widgetWithText(NavigationDestination, 'الألعاب');
+  final thai = find.widgetWithText(NavigationDestination, 'เกม');
+  final hungarian = find.widgetWithText(NavigationDestination, 'Játékok');
   await tester.tap(
     turkish.evaluate().isNotEmpty
         ? turkish
@@ -85,7 +85,7 @@ Future<void> _openLibrary(
         ? thai
         : hungarian.evaluate().isNotEmpty
         ? hungarian
-        : find.widgetWithText(NavigationDestination, 'Subtitles'),
+        : find.widgetWithText(NavigationDestination, 'Games'),
   );
   await tester.pumpAndSettle();
 }

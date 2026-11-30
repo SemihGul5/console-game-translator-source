@@ -353,19 +353,6 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                             result.success(null)
                         }
                     }
-                    "getIncompleteSetupWarningDismissed" -> result.success(
-                        personalizationPrefs.getBoolean("incomplete_setup_warning_dismissed", false),
-                    )
-                    "setIncompleteSetupWarningDismissed" -> {
-                        val dismissed = call.arguments as? Boolean
-                        if (dismissed == null) {
-                            result.error("INVALID_ARGUMENT", "Uyarı tercihi geçersiz.", null)
-                        } else if (!personalizationPrefs.edit()
-                                .putBoolean("incomplete_setup_warning_dismissed", dismissed)
-                                .commit()) {
-                            result.error("SETUP_WARNING_PREFERENCE_SAVE_FAILED", "Uyarı tercihi kaydedilemedi.", null)
-                        } else result.success(true)
-                    }
                     "getSubtitleSetupPromptDismissed" -> result.success(
                         subtitleSettingsPrefs.getBoolean("subtitle_setup_prompt_dismissed", false),
                     )

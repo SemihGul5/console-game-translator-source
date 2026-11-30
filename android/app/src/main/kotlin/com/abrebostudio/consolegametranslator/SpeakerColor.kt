@@ -167,7 +167,7 @@ internal fun speakerColorSpans(text: String, colorOf: (String) -> Int?): List<Ma
         mapOf("start" to name.range.first, "end" to match.range.last + 1, "color" to color)
     }.toList()
 
-private val SPEAKER_AT_LINE = Regex("""(?m)^[ \t]*(\p{Lu}[\p{L}\p{N}’'.-]*(?: \p{Lu}[\p{L}\p{N}’'.-]*){0,3}):""")
+private val SPEAKER_AT_LINE = Regex("""(?m)^[ \t]*(\p{Lu}[\p{L}\p{N}’'.-]*(?: (?:& )?\p{Lu}[\p{L}\p{N}’'.-]*){0,3}):""")
 
 private const val MIN_INK_VALUE = 90
 private const val MIN_INK_PIXELS = 8

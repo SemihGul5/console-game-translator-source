@@ -48,4 +48,4 @@ internal fun composeFromSentences(text: String, lookup: (String) -> Pair<String,
 
 private const val MAX_COMPOSED_SENTENCES = 8
 private val SENTENCE_BREAK = Regex("""(?<=[.!?…])\s+""")
-private val COVER_SPEAKER = Regex("""^[-–—]?\s*(\p{Lu}[\p{L}\p{N} .’'-]{0,24}):\s*(\S.*)$""", RegexOption.DOT_MATCHES_ALL)
+private val COVER_SPEAKER = Regex("""^[-–—]?\s*(\p{Lu}[\p{L}\p{N} .’'&-]{0,24}):\s*(\S.*)$""", RegexOption.DOT_MATCHES_ALL)

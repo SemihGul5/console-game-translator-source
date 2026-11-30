@@ -275,16 +275,9 @@ const englishMessages = <String, String>{
   'DeepL bu platformda kullanılamıyor.':
       'DeepL is not available on this platform.',
   ...tvEnglishMessages,
-  'Her altyazı alanının konumunu ve görünümünü ayrı düzenleyebilirsin. Yeni alanlar varsayılan ayarlarla eklenir.':
-      'Edit each subtitle area’s position and appearance independently. New areas start with default settings.',
-  'Her OCR alanının konumunu ve tarama ayarlarını ayrı düzenleyebilirsin. Yeni alanlar varsayılan ayarlarla eklenir.':
-      'Edit each OCR area’s position and scan settings independently. New areas start with default settings.',
-  'OCR {0} tarama sıklığı: {1}': 'OCR {0} scan rate: {1}',
   'Yazı tipi': 'Font',
   'Oyun fontu': 'Game font',
   'Sistem fontu': 'System font',
-  'Oyun fontu yoksa sistem fontu kullanılır. Diğer görünüm ve konum ayarların korunur.':
-      'Uses the system font when no game font is available. Your other appearance and position settings are preserved.',
   'İndirilen çevirileri sil?': 'Delete the downloaded translations?',
   '{0} oyununun telefondaki çevirileri silinir. Seçiliyse seçim kaldırılır. Oyunu tekrar seçerek çevirileri yeniden indirebilirsin.':
       'The translations for {0} will be removed from this phone. Its selection will also be cleared if selected. Select the game again to download the translations again.',
@@ -348,15 +341,9 @@ const englishMessages = <String, String>{
   "Motor seçilemedi": "Couldn't select engine",
   "Dil çiftine uygun paketi seçip indir.":
       "Select and download the pack for your language pair.",
-  "Kurulum henüz tamamlanmadı": "Setup isn't complete yet",
   "{0} / {1} adım tamamlandı": "{0} / {1} steps completed",
-  "PS5 ve TV bağlantıların hazır. En iyi deneyim için kurulum rehberindeki eksik adımları tamamlamanı öneririz. İstersen çeviriyi şimdi de başlatabilirsin.":
-      "Your PS5 and TV connections are ready. For the best experience, we recommend completing the remaining setup steps. You can also start translating now.",
   "Bir daha gösterme": "Don't show again",
   "Yine de başlat": "Start anyway",
-  "Kurulumu tamamla": "Complete setup",
-  "Tercih kaydedilemedi. Kurulum uyarısı tekrar görünebilir.":
-      "Couldn't save your preference. The setup reminder may appear again.",
   "Android TV’yi eşleştir": "Pair your Android TV",
   "TV açık ve telefonla aynı Wi-Fi ağına bağlı olsun. İlk eşleştirme için TV uygulamasını açıp ekrandaki 6 haneli kodu gir. Eşleştirmeden sonra TV uygulamasını açmadan bağlanabilirsin.":
       "Keep the TV on and connected to the same Wi-Fi network as your phone. For the first pairing, open the TV app and enter the 6-digit code shown on screen. Once paired, you can connect without opening the TV app.",
@@ -484,12 +471,7 @@ const englishMessages = <String, String>{
   "Ana sayfa": "Home",
   "Profil": "Profile",
   "Ayarlar": "Settings",
-  "Oyununu seç, altyazı görünümünü düzenle.":
-      "Choose your game and customize your subtitles.",
-  "Görünüm ve alanlar": "Appearance and areas",
   "Altyazı görünümü": "Subtitle appearance",
-  "Ekran önizlemesi, OCR alanları ve altyazı ayarları":
-      "Screen preview, OCR areas and subtitle settings",
   "Yeni veya kullanılmamış PSN hesabı gerekli":
       "A new or unused PSN account is required",
   "Remote Play bağlı": "Remote Play connected",
@@ -715,12 +697,9 @@ const englishMessages = <String, String>{
       "Scanning the selected area in a single frame…",
   "Seçili alan sıfırlandı ve kaydedildi.": "Selected area reset and saved.",
   "Tam ortaya hizala · %50": "Align to center · 50%",
-  "Bu ölçü için konum sabit.": "Position is fixed for this size.",
   "Arka plan konumu ve boyutu": "Background position and size",
   "Konum ve boyut": "Position and size",
   "Tümünü ortala": "Center all",
-  "Alanı sürükleyebilir veya değerleri hassas biçimde ayarlayabilirsin.":
-      "Drag the area or fine-tune the values.",
   "Yatay merkez": "Horizontal center",
   "Dikey merkez": "Vertical center",
   "Genişlik": "Width",
@@ -733,9 +712,6 @@ const englishMessages = <String, String>{
   "Arka plan alanı": "Background area",
   "OCR alanı": "OCR area",
   "Altyazı önizlemesi": "Subtitle preview",
-  "Önizleme üzerinde hangi alanı ayarlayacaksın?":
-      "Which area would you like to adjust in the preview?",
-  "Altyazı yeri": "Subtitle position",
   "Turkuaz çerçeveler çevirinin gösterileceği yerlerdir. Her alanı seçip görüntüde taşıyabilir ve boyutlandırabilirsin.":
       "Turquoise frames show where translations appear. Select each area to move and resize it in the preview.",
   "Sarı çerçeve oyundaki yazının taranacağı OCR alanıdır.":
@@ -743,15 +719,8 @@ const englishMessages = <String, String>{
   "Altyazı {0}": "Subtitle {0}",
   "Altyazı alanı ekle": "Add subtitle area",
   "Seçili alanı sil": "Delete selected area",
-  "SARI ALANLAR • OCR NEREDEN OKUSUN?": "YELLOW AREAS • WHERE SHOULD OCR READ?",
-  "Oyun görüntüsünde metnin bulunduğu yeri seç. OCR yalnızca seçtiğin alanları tarar. Her alanı ayrı taşıyıp boyutlandırabilirsin.":
-      "Select the areas containing game text. OCR scans only the selected areas. You can move and resize each one separately.",
   "OCR alanı ekle": "Add OCR area",
   "Seçili OCR alanını sil": "Delete selected OCR area",
-  "TURKUAZ KUTULAR • ALTYAZILAR NEREDE GÖRÜNSÜN?":
-      "TURQUOISE BOXES • WHERE SHOULD SUBTITLES APPEAR?",
-  "Her turkuaz alan aynı çevrilmiş altyazıyı seçtiğin konumda gösterir. OCR alanlarından bağımsızdır; birden fazla yere ekleyebilirsin.":
-      "Each turquoise area displays the same translated subtitle in your chosen position. Subtitle areas are independent of OCR areas; you can add more than one.",
   'OCR ipucu: Oyun ayarları izin veriyorsa İngilizce altyazının arka planını açıp opaklığını artır. Koyu zemin ve açık renk yazı, metnin daha net okunmasına ve çevirinin iyileşmesine yardımcı olabilir.':
       'OCR tip: If the game settings allow it, enable the English subtitle background and increase its opacity. Light text on a dark background can make the text easier to read and help improve translation.',
   "Altyazı kutusunu sıfırla": "Reset subtitle box",
@@ -759,28 +728,12 @@ const englishMessages = <String, String>{
   "Son OCR: {0}\n{1}": "Last OCR: {0}\n{1}",
   "Ham/filtreli OCR kıyasla": "Compare raw / filtered OCR",
   "OCR tarama sıklığı: {0}": "OCR scan frequency: {0}",
-  "Düşük değer daha az pil harcar; metni daha geç yakalayabilir.":
-      "Lower values use less battery but may detect text later.",
   "OCR {0} diyalog filtresi": "OCR {0} dialogue filter",
-  "Konuşmacı adı, cümle yapısı ve konuma göre diyalog benzeri satırları seçer.":
-      "Selects dialogue-like lines using speaker names, sentence structure and position.",
-  "Kapalı: seçili OCR alanındaki tüm metinler tanınır.":
-      "Off: recognizes all text in the selected OCR area.",
   "Çeviriyi İngilizce altyazının üstünde göster":
       "Show translation over the English subtitle",
-  "Açık: çeviri, okunan İngilizce metnin tam üstünde çıkar; art arda konuşan kişiler ayrı ayrı, düğme ipuçları (SEÇ, GERİ…) her biri kendi yazısının üstünde gösterilir ve oyundaki düğme simgeleri görünür kalır. Bu alanın sabit altyazı konumu kullanılmaz.":
-      "On: the translation appears right over the English text that was read; back-to-back speakers are shown separately, and button prompts (SELECT, BACK…) each go over their own label while the game's button icons stay visible. This area's fixed subtitle position is not used.",
-  "Kapalı: çeviri, Altyazı {0} için seçtiğin sabit yerde gösterilir.":
-      "Off: the translation is shown at the fixed position you chose for Subtitle {0}.",
   "Altyazı {0} İngilizce metnin üstünde":
       "Subtitle {0} is over the English text",
-  "Çeviri, OCR {0} alanının okuduğu İngilizce metnin tam üstünde görünür ve onunla birlikte yer değiştirir; art arda konuşan kişiler ayrı kutularda, düğme ipuçları tek tek gösterilir. Bu yüzden sabit konum ayarı kapalı. Yazı boyutu, renk ve arka plan ayarları geçerli.":
-      "The translation appears right over the English text read by OCR {0} and moves with it; back-to-back speakers get separate boxes and button prompts are covered one by one. That is why the fixed position setting is off. Text size, color and background settings still apply.",
   "Sabit konuma dön": "Back to fixed position",
-  "Altyazı {0}, OCR {1} alanıyla birlikte taşınsın":
-      "Move Subtitle {0} with OCR {1} area",
-  "Açıkken altyazı OCR alanının tam üstünde durur ve onu taşıdıkça o da taşınır. Altyazı kutusunu elle taşırsan kendi yerinde kalır.":
-      "When on, the subtitle sits right on the OCR area and moves with it. If you move the subtitle box yourself, it keeps its own place.",
   "OCR {0} görüntü ön işlemesi": "OCR {0} image preprocessing",
   "Ham görüntü": "Raw image",
   "Gri tonlama + kontrast": "Grayscale + contrast",
@@ -803,26 +756,14 @@ const englishMessages = <String, String>{
   "OCR alanı boş kalırsa tut: {0} sn":
       "Keep subtitles when OCR area is empty: {0} s",
   "Metin yenilenmezse gizle: {0} sn": "Hide if text isn't updated: {0} s",
-  "OCR alanında yeni metin algılanmazsa altyazı seçtiğin süre sonunda gizlenir.":
-      "If no new text is detected in the OCR area, subtitles hide after the selected time.",
-  "Altyazı {0} genişliği: {1}%": "Subtitle {0} width: {1}%",
-  "Altyazı {0} yüksekliği: {1}%": "Subtitle {0} height: {1}%",
   "Yazı boyutu: {0}": "Font size: {0}",
   "Arka plan saydamlığı: {0}%": "Background transparency: {0}%",
-  "Saydamlık %0 iken arka plan tamamen opaktır. Saydamlık %100 iken arka plan tamamen görünmez olur.":
-      "At 0% transparency, the background is fully opaque. At 100%, it's completely invisible.",
   "Arka plan kutusu": "Background box",
   "Yalnızca yazı kadar": "Fit to text",
   "Seçili alanı doldur": "Fill selected area",
-  "Arka plan yazıyla birlikte büyüyüp küçülür.":
-      "The background grows and shrinks with the text.",
-  "Arka plan turkuaz alanın tamamını doldurur. Kutuyu sürükleyebilir, kenarlarından boyutlandırabilir veya alan ayarlarını kullanabilirsin.":
-      "The background fills the entire turquoise area. Drag the box, resize its edges or use the area controls.",
   "Arka plan alanını ayarla": "Adjust background area",
   "Arka plan rengi": "Background color",
-  "Özel arka plan rengi seç": "Choose custom background color",
   "Yazı rengi": "Text color",
-  "Özel yazı rengi seç · #{0}": "Choose custom text color · #{0}",
   "Hizalama ve kalınlık": "Alignment and weight",
   "Sola hizala": "Align left",
   "Kalın": "Bold",
@@ -1310,10 +1251,10 @@ const englishMessages = <String, String>{
       "What is the difference between Model A and Model B?",
   "Model A daha yavaş çalışır ancak daha doğru ve kaliteli çeviriler sunar. Model B daha hızlıdır; çevirileri zaman zaman daha az isabetli olabilir. Kalite önceliğinse Model A’yı, hız önceliğinse Model B’yi tercih edebilirsin.":
       "Model A is slower but provides more accurate, higher-quality translations. Model B is faster, but its translations can be less accurate. Choose Model A when quality matters most, or Model B when speed is your priority.",
-  "Altyazı sekmesindeki Oyun Kütüphanesi ne işe yarar?":
-      "What is the Game Library in the Subtitles tab for?",
-  "Oyun Kütüphanesi, oyununa özel hazır çevirilerle hikâyeyi daha rahat takip etmene yardımcı olur. En iyi deneyim için oyunun listede varsa Altyazı sekmesindeki Oyun Kütüphanesi bölümünden seç.":
-      "The Game Library helps you follow the story more easily with prepared translations for your game. For the best experience, select your game from the Game Library in the Subtitles tab if it is listed.",
+  "Oyunlar sekmesindeki Oyun Kütüphanesi ne işe yarar?":
+      "What is the Game Library in the Games tab for?",
+  "Oyun Kütüphanesi, oyununa özel hazır çevirilerle hikâyeyi daha rahat takip etmene yardımcı olur. En iyi deneyim için oyunun listede varsa Oyunlar sekmesindeki Oyun Kütüphanesi bölümünden seç.":
+      "The Game Library helps you follow the story more easily with prepared translations for your game. For the best experience, select your game from the Game Library in the Games tab if it is listed.",
   "Uygulamaya döndüğümde PS5’i yeniden kaydetmem gerekir mi?":
       "Do I need to register my PS5 again when I return to the app?",
   "Hayır. Oturum sürüyorsa mevcut Remote Play bağlantısı kullanılır. Beklenmedik kopmalarda uygulama yeniden bağlanmayı dener; PS5 kartında yeniden bağlanma veya görüntü yenileme durumunu görebilirsin. Denemeler sonuç vermezse konsolun ve ağın açık olduğunu kontrol edip çeviriyi tekrar başlat. PS5’i listeden kaldırmadığın sürece tekrar kayıt gerekmez.":
@@ -1373,11 +1314,11 @@ const englishMessages = <String, String>{
       "On the home screen, choose Model A or Model B. Model A is slower but provides more accurate, higher-quality translations. Model B is faster, but its translations can be less accurate.",
   "Dilleri görüntüle ve indir’i aç. Model A için İngilizceden çevireceğin hedef dil paketini, Model B için kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
       "Open View and download languages. For Model A, download the pack for translating from English into your target language. For Model B, download the source and target language packs. Then select your languages, for example English → Turkish. Each model uses separate packs.",
-  "Daha hızlı ve kaliteli bir çeviri deneyimi için Altyazı sekmesindeki Oyun Kütüphanesi bölümünden oyununu seç. Hazır oyun çevirileri, hikâyeyi daha doğal ve akıcı biçimde takip etmene yardımcı olur.":
-      "For faster, higher-quality translations, select your game from the Game Library in the Subtitles tab. Prepared game translations help you follow the story more naturally and fluently.",
+  "Daha hızlı ve kaliteli bir çeviri deneyimi için Oyunlar sekmesindeki Oyun Kütüphanesi bölümünden oyununu seç. Hazır oyun çevirileri, hikâyeyi daha doğal ve akıcı biçimde takip etmene yardımcı olur.":
+      "For faster, higher-quality translations, select your game from the Game Library in the Games tab. Prepared game translations help you follow the story more naturally and fluently.",
   "OCR ve altyazı alanlarını ayarla": "Adjust the OCR and subtitle areas",
-  "Altyazı sekmesinde Altyazı görünümü’nü aç. Canlı oyun görüntüsünü görmek için PS5 kartından Remote Play’i açabilirsin. Sarı OCR alanını oyundaki metni tam kapsayacak şekilde yerleştir; yalnızca bu alanlardaki metin okunur.":
-      "Open Subtitles → Subtitle appearance. You can open Remote Play from the PS5 card to see the live game picture. Position the yellow OCR area to fully contain the game text; only text inside these areas is read.",
+  "Ayarlar sekmesinde Altyazı görünümü’nü aç. Canlı oyun görüntüsünü görmek için PS5 kartından Remote Play’i açabilirsin. Sarı OCR alanını oyundaki metni tam kapsayacak şekilde yerleştir; yalnızca bu alanlardaki metin okunur.":
+      "Open Settings → Subtitle appearance. You can open Remote Play from the PS5 card to see the live game picture. Position the yellow OCR area to fully contain the game text; only text inside these areas is read.",
   "Çevrilmiş metnin yerini, boyutunu ve görünümünü altyazı ayarlarından düzenle. Sarı OCR alanı ile turkuaz altyazı alanı birbirinden bağımsızdır; birden fazla alan ekleyebilir, alanları sürükleyip boyutlandırabilirsin.":
       "Adjust translated text position, size, and appearance in subtitle settings. Yellow OCR areas and turquoise subtitle areas are independent. You can add multiple areas, move them, and resize them.",
   "Konuşma altyazıları için diyalog filtresini deneyebilirsin; görev ve menü metinlerinde kapalı tut. Ön işleme ve OCR ölçeği her alan için ayrı ayarlanır. Değişiklikler otomatik kaydedilir; Kaydet ile de saklayabilirsin.":
@@ -1405,20 +1346,10 @@ const englishMessages = <String, String>{
       'The selected game\'s translation pack is {0}, but the translation language is {1}. The game\'s own translations will not be used; select the game again with its {1} pack or change the translation language.',
   'Oyun paketinin dili farklı':
       'The game pack\'s language is different',
-  "Konuşmacı adlarını renklendir":
-      "Color speaker names",
-  "Açık: konuşmacı adı, oyunda hangi renkle yazılıyorsa çeviride de o renkte gösterilir.":
-      "On: a speaker's name is shown in the translation in the same color the game uses for it.",
-  "Kapalı: konuşmacı adları yazı rengiyle gösterilir.":
-      "Off: speaker names are shown in the text color.",
   "Oyunda renksiz yazılan adlar için sabit renk":
       "Fixed color for names the game writes without a color",
   "Özel ad rengi seç":
       "Choose custom name color",
-  "Renk seçilmedi: oyunda renksiz yazılan adlar yazı rengiyle kalır.":
-      "No color chosen: names the game writes without a color keep the text color.",
-  "Oyun bir adı renksiz yazıyorsa ad bu renkte gösterilir; oyunun kendi renkleri değişmez.":
-      "If the game writes a name without a color, it is shown in this color; the game's own colors stay as they are.",
   "Sabit renk yok":
       "No fixed color",
   "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
@@ -1429,10 +1360,6 @@ const englishMessages = <String, String>{
       "Trial already used",
   "Türkçe seslendirme":
       "Turkish voice-over",
-  "Açık: çeviriler telefonun Türkçe sesiyle okunur. Ses telefondan çıkar.":
-      "On: translations are read aloud with the phone's Turkish voice. Sound plays from the phone.",
-  "Kapalı: çeviriler yalnız yazı olarak gösterilir.":
-      "Off: translations are shown as text only.",
   "Seslendirme yalnız çeviri dili Türkçeyken çalışır.":
       "Voice-over works only when the translation language is Turkish.",
   "Telefonda Türkçe ses bulunamadı. Metin okuma ayarlarından Türkçe ses paketini indir.":
@@ -1447,24 +1374,14 @@ const englishMessages = <String, String>{
       "Female",
   "Dinle":
       "Listen",
-  "Deneme sürümü: karakterler adlarına göre erkek ya da kadın sesiyle okunur; ses TV'ye gitmez.":
-      "Trial version: characters are read with a male or female voice based on their names; sound is not sent to the TV.",
   "GTA 6 telefonunu çevir":
       "Translate the GTA 6 phone",
-  "Açık: oyundaki telefonun mesajları balon balon çevrilir. Yalnız oyun kütüphanesinde GTA 6 seçiliyken çalışır.":
-      "On: the in-game phone's messages are translated bubble by bubble. Works only while GTA 6 is selected in the game library.",
-  "Kapalı: oyundaki telefon okunmaz.":
-      "Off: the in-game phone is not read.",
   "Telefon çevirisi nerede gösterilsin?":
       "Where should the phone translation appear?",
   "Telefonun üzerinde":
       "On the phone",
   "Telefonun yanında":
       "Beside the phone",
-  "Telefonun yanında: sohbet telefonun solunda ayrı balonlarla gösterilir; karşı taraf solda, sen sağdasın. Telefondaki İngilizce yazılar görünür kalır.":
-      "Beside the phone: the chat is shown in separate bubbles to the left of the phone; the other person on the left, you on the right. The English text on the phone stays visible.",
-  "Telefonun üzerinde: her mesajın çevirisi kendi balonunun üstüne, balonun renginde yazılır.":
-      "On the phone: each message's translation is written over its own bubble, in the bubble's colour.",
   "Çalışması için TV uygulaması en az {0} sürümü olmalı.":
       "Requires TV app version {0} or later.",
   "Siteden indir / güncelle":
@@ -1589,10 +1506,29 @@ const englishMessages = <String, String>{
       "Other screen text",
   "En fazla 9 OCR alanıyla çalışır; fazlası olunca ekran yazıları okunmaz.":
       "Works with up to 9 OCR areas; with more, screen text is not read.",
-  "Görev, yardım kutuları, menüler ve ekrandaki diğer yazılar.":
-      "Objectives, help boxes, menus and other text on screen.",
   "Menüler (duraklatma, harita, ayarlar)":
       "Menus (pause, map, settings)",
   "Menülerde Türkçeyi yanına yaz":
       "Write the translation beside menu text",
+  "Oyunlar": "Games",
+  "Yazı tipi, renk, boyut ve yeri": "Font, colour, size and position",
+  "OCR alanları": "OCR areas",
+  "OCR {0} ile birlikte taşı": "Move with OCR {0}",
+  "OCR {0} tarama sıklığı": "OCR {0} scan rate",
+  "Oyundaki yazıların okunduğu yerler": "Where the game's text is read",
+  "Konuşmacı adları": "Speaker names",
+  "Adlar oyundaki renkleriyle": "Names in their game colours",
+  "Ekran": "Screen",
+  "Ekran yazıları": "Screen text",
+  "Menüler, harita, görev ve yardım yazıları": "Menus, map, objectives and help text",
+  "Çeviriler telefonun sesiyle okunur": "Translations are read aloud by the phone",
+  "Altyazı, ekran yazıları ve oyuna özel ayarlar.": "Subtitle, screen text and game-specific settings.",
+  "Oyuna özel": "Game-specific",
+  "GTA 6 telefonu": "GTA 6 phone",
+  "Yalnız GTA 6 seçiliyken çalışır": "Works only while GTA 6 is selected",
+  "Altyazı alanları": "Subtitle areas",
+  "OCR ipucu": "OCR tip",
+  "Okuma": "Reading",
+  "Yazı": "Text",
+  "Arka plan": "Background",
 };

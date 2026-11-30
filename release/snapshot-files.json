@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "date": "2026-11-30",
-  "applicationVersion": "1.2.7+30",
+  "applicationVersion": "1.2.8+31",
   "kind": "manually refreshed source snapshot; binary/source pairing not verified",
   "files": [
     {
@@ -216,8 +216,8 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/ButtonIcons.kt",
-      "sha256": "39604407b8e5e90487bc06e7023399f39da43402e9e523653ed49c5f5e93835b",
-      "bytes": 7998,
+      "sha256": "2f475a42febaa61cbfe9793115f77de7a6c1ce009459b2dfbfbdea59b52c0f75",
+      "bytes": 7999,
       "category": "application"
     },
     {
@@ -240,14 +240,14 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/CoverComposition.kt",
-      "sha256": "32d4b7fb3e539f6d84afeeb973e3dbab78200b8dd9babdcdb1894889227c7bd4",
-      "bytes": 2480,
+      "sha256": "7209902379176977a5ea990c16e658554693c4cbddb6c37f46423e8b97b7e9a0",
+      "bytes": 2481,
       "category": "application"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/CoverPrompts.kt",
-      "sha256": "9c429cead4e263fa267cbaf7755951c8c7eea656a7e70f1791699bfb8530be36",
-      "bytes": 15396,
+      "sha256": "ce3d7488a940beab2d6894ab88aa522be80558b4ff1a1d809fc38cb1c00d7705",
+      "bytes": 15397,
       "category": "application"
     },
     {
@@ -282,8 +282,8 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/DialogueOcrFilter.kt",
-      "sha256": "9706aa9b87c5fe5b70d30a791ec7e27ede8cbf82b331bdbdc1729c16dbd891d8",
-      "bytes": 5146,
+      "sha256": "a58f911c2b0cbdc044d016c4c96fe6dcc730ca5135fe9611a61e235ab01ece7f",
+      "bytes": 5147,
       "category": "application"
     },
     {
@@ -318,8 +318,8 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/GameTranslationMemory.kt",
-      "sha256": "0add4ac9e320587000bef09c5dbfb8c05a5199c8e119d6a37eae05dd857f0c98",
-      "bytes": 150207,
+      "sha256": "6e3a54bc9809ed3a9eca965f368841920f8adc1e5992145ab899e8b9e3ff947b",
+      "bytes": 150615,
       "category": "application"
     },
     {
@@ -516,8 +516,8 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/RemotePlayController.kt",
-      "sha256": "0d08caf4d5b6f4e820e3cf93489708160a1f09256cddd1513893f5169ee7f1c4",
-      "bytes": 126858,
+      "sha256": "6b3f499fa82f6b695a2ee3d31abb6076cc82d3e60d3ebf7cd36909e6bfb1cc24",
+      "bytes": 125988,
       "category": "application"
     },
     {
@@ -534,8 +534,8 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SceneTextFilter.kt",
-      "sha256": "cc6b22675c3c4f05cb260b25d4affb0e2cf40838a536e271f99215014007f0e9",
-      "bytes": 24725,
+      "sha256": "8f781a4113c25d064a611eec6f88f4be09e699c648413c5f1e55940dbefdda81",
+      "bytes": 24726,
       "category": "application"
     },
     {
@@ -558,14 +558,14 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SpeakerColor.kt",
-      "sha256": "bc07e010a99f2a0e123dd90de4448b6749958563f6631674be49cf88f14cf7f7",
-      "bytes": 8259,
+      "sha256": "46cbb8fcb244974044d58de5fd80c56178b71e991567a815807ba2552fd73c9f",
+      "bytes": 8266,
       "category": "application"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SpeakerLabel.kt",
-      "sha256": "c021512a604c0bbfdb9366f728948d94c3a40ba318f0564c893e08e3950cfc60",
-      "bytes": 2553,
+      "sha256": "ed22179ba81c967f99edb2c008f5f970ac5a76e11d0c8b2e62ebea8f159fc8f5",
+      "bytes": 2560,
       "category": "application"
     },
     {
@@ -576,20 +576,20 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SubtitleCoverTracker.kt",
-      "sha256": "358b5cecf75191fa0dad9aa0433f4eed604cd2fb6336a3c36ad8801feb292e97",
-      "bytes": 17866,
+      "sha256": "9b082a4cb839a63a40204b53266a821bd5169069a58c317a3984bd1a69f48deb",
+      "bytes": 19591,
       "category": "application"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SubtitleOcrController.kt",
-      "sha256": "09bff10ccdc745375b322c45954cc89d19860cc0efe9965176f94ad318b2c559",
-      "bytes": 224001,
+      "sha256": "4e1a54a232f646364092ba2273bd8116ed47181fdcae76e195abc8d9178e4295",
+      "bytes": 224837,
       "category": "application"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SubtitleSourceSelector.kt",
-      "sha256": "e3bbb931692b52c4e6a316b1eaf4f432c94da40db156875824c4498bb093657c",
-      "bytes": 8462,
+      "sha256": "37d9bd07bfee91045c30a63d0fb050a2ba80fe853819ce35d408c582663c0d80",
+      "bytes": 8968,
       "category": "application"
     },
     {
@@ -984,8 +984,8 @@
     },
     {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/GameTranslationMemoryTest.kt",
-      "sha256": "01f3171e23cb094c3713befc3a4780cb99515bad28d230eb6496f1dc91741baa",
-      "bytes": 18422,
+      "sha256": "eec1e670e765ff96c035073cb0a66835edb908f27458b084474f6736282308d0",
+      "bytes": 19282,
       "category": "application"
     },
     {
@@ -1164,14 +1164,14 @@
     },
     {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/SubtitleCoverTrackerTest.kt",
-      "sha256": "9884c5895c737332531c0f8e98f2fba679c0411a48b84fc2d1f1564074060b5b",
-      "bytes": 12645,
+      "sha256": "b6d9cfa6289b9944579d4c4dd55eb37c72f6b0c11ed0901d6d4e4be3acc4b80d",
+      "bytes": 14001,
       "category": "application"
     },
     {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/SubtitleSourceSelectorTest.kt",
-      "sha256": "ead806d1987f9c9ebf93ca59be2598cd1d0718ea85f506457b51085eb62583ea",
-      "bytes": 17607,
+      "sha256": "f3d8793c24e4aeaa9b0749e02e84a4acbffbbfc21812c2ca2c092189aa3d0adb",
+      "bytes": 18007,
       "category": "application"
     },
     {
@@ -31542,32 +31542,32 @@
     },
     {
       "path": "lib/l10n/messages_ar.dart",
-      "sha256": "72b8cb908bda7f260a0968d49b7fee2c7ffed8694f3ccae0e1ce5ba7ceb79bcf",
-      "bytes": 173086,
+      "sha256": "727200d2e69f6077519e5f4746398e1817269f40d990e78edd732c93ccbb8fae",
+      "bytes": 164280,
       "category": "application"
     },
     {
       "path": "lib/l10n/messages_en.dart",
-      "sha256": "c0c8cb4ee198b0dca2fd51c7801b4ceebc670ae8a31d4611fbfade598cf6a0ed",
-      "bytes": 127538,
+      "sha256": "64fed1f909c70f1085e1f846516b3e880f8d02c243a0ef812bd6e9de0abc8294",
+      "bytes": 120289,
       "category": "application"
     },
     {
       "path": "lib/l10n/messages_fa.dart",
-      "sha256": "29562a2584eee1b52696bbc22b15d1c9670df25997b9ad52e3ae656805581b6c",
-      "bytes": 185782,
+      "sha256": "3563fc1398393d7e118f20a912035510cec7525cb224fd2a9f28cfded4b3ebb4",
+      "bytes": 175717,
       "category": "application"
     },
     {
       "path": "lib/l10n/messages_hu.dart",
-      "sha256": "9adcc8132150d2f1283468a0859f2a8ae6b21fbdca7306b1966feec76ee97591",
-      "bytes": 153272,
+      "sha256": "52b25e444b7c8779958b5bbaefaf6b47fac8e66f4f37e38702ccd21dd21a0c21",
+      "bytes": 145518,
       "category": "application"
     },
     {
       "path": "lib/l10n/messages_th.dart",
-      "sha256": "a893968719f3fc2b8926289c8a53a1d3b69023fbe43551a52cdb238b643da83a",
-      "bytes": 213018,
+      "sha256": "d25db04320b60c0e94bb66eb55726adce474cd6255eb3ee3e1a9963133d6642b",
+      "bytes": 201979,
       "category": "application"
     },
     {
@@ -31578,8 +31578,8 @@
     },
     {
       "path": "lib/main.dart",
-      "sha256": "69c4cef3f6f6390082849585c13b42826b67c34b975c69b833e3bc111697c398",
-      "bytes": 191391,
+      "sha256": "b3133dd8f4a665f19740c5560419d4b7ba0442eb8832dbd38b337b7a6a961fdf",
+      "bytes": 193619,
       "category": "application"
     },
     {
@@ -31602,8 +31602,8 @@
     },
     {
       "path": "lib/models/subtitle_settings.dart",
-      "sha256": "10fe2652f0a81fd922a86ed1d014380fb3a488636aa02a3f4cde286315596f43",
-      "bytes": 31599,
+      "sha256": "42268d5c3b3affab4bf9af9dd0a89a1e6b732dad3f743e2e64f2a6bb64da62a1",
+      "bytes": 31966,
       "category": "application"
     },
     {
@@ -31614,14 +31614,14 @@
     },
     {
       "path": "lib/screens/help_screen.dart",
-      "sha256": "641bbfeca9b8fccfa3db26442779fb2cee1eb326c8d37bc8449774f2820dd1f1",
-      "bytes": 11267,
+      "sha256": "771ba0cd444f0bf145f603de3e47c919dbd5402601be2890664d5186f0277d3d",
+      "bytes": 11265,
       "category": "application"
     },
     {
       "path": "lib/screens/profile_tab.dart",
-      "sha256": "6b75691e6bcac621352f7dc97efd8d70d6c259065282a784b3424991d8da2a61",
-      "bytes": 15885,
+      "sha256": "cf6bb40f0e97a32ae2b019b9af55bcfa0977f027d346568ad3840ad66145ceca",
+      "bytes": 16066,
       "category": "application"
     },
     {
@@ -31632,8 +31632,8 @@
     },
     {
       "path": "lib/screens/ps5_stream_screen.dart",
-      "sha256": "c5a4527c84b1f267e9e47f27af62d5f961d289b40706f170bfbeb7795158ed5c",
-      "bytes": 148046,
+      "sha256": "718576f6c2ba95c02f763a5449d92d4e8981e24496e72734e713218798400a23",
+      "bytes": 110742,
       "category": "application"
     },
     {
@@ -31644,8 +31644,8 @@
     },
     {
       "path": "lib/screens/setup_guide_screen.dart",
-      "sha256": "c52d08c86c0f503db1183153fbc575ffc75deb127691d93818dfef5016c17db9",
-      "bytes": 23321,
+      "sha256": "675e52ad96294aa96bd6f0afe85e9904c8e4417413c3ae5927df776dedcdb11e",
+      "bytes": 23319,
       "category": "application"
     },
     {
@@ -31769,6 +31769,12 @@
       "category": "application"
     },
     {
+      "path": "lib/services/subtitle_settings_hub.dart",
+      "sha256": "4ce8e3d20ac519312d53e02a546dadaffbe73bcec989ba6e2d52ea8ca8ade0d4",
+      "bytes": 2325,
+      "category": "application"
+    },
+    {
       "path": "lib/services/subtitle_settings_store.dart",
       "sha256": "4ffeb76f1bb0a8deb76479d4653776732f48948ee28f467694f4bf960ded1afc",
       "bytes": 7978,
@@ -31841,6 +31847,12 @@
       "category": "application"
     },
     {
+      "path": "lib/widgets/live_subtitle_settings.dart",
+      "sha256": "02793a6c087228454233f7df1aa93acc55538f39d5a9011289e5f88adcb2903d",
+      "bytes": 2819,
+      "category": "application"
+    },
+    {
       "path": "lib/widgets/normalized_rect_editor.dart",
       "sha256": "dd6e73471b5818f536728c4f985305d398627b479332c849edc7d132752df695",
       "bytes": 7377,
@@ -31860,8 +31872,8 @@
     },
     {
       "path": "lib/widgets/settings_section.dart",
-      "sha256": "5bd6792dc9ac60609bf36d2134d51c7859b54097f6ab1b9e3e0aa6c9abfb441a",
-      "bytes": 3636,
+      "sha256": "3ef94c07eed77fd4a84aa000acfd0a67fe56084e5ded9d91268731d8feead7b6",
+      "bytes": 6015,
       "category": "application"
     },
     {
@@ -31883,6 +31895,12 @@
       "category": "application"
     },
     {
+      "path": "lib/widgets/subtitle_option_cards.dart",
+      "sha256": "fc37d10dfcf24950ca5b0a571f8419d1fa4214abe346fe3cd7538fdb5d8b224f",
+      "bytes": 19047,
+      "category": "application"
+    },
+    {
       "path": "lib/widgets/tv_platform_selector.dart",
       "sha256": "aba73ee2968a0a1f48137c5666f224e01a2b1dda39a08a59cfbb7ec31bea9e0f",
       "bytes": 1686,
@@ -31890,19 +31908,19 @@
     },
     {
       "path": "MODIFICATIONS.md",
-      "sha256": "ff22137c12028466e0ec406807e27b0600dee9867d0fc9bf851722872b64cab0",
+      "sha256": "fa8a3b8e545a490fe30275488149acf441daa7c862ab0899ff479946ed5b602c",
       "bytes": 3305,
       "category": "retained-public-source"
     },
     {
       "path": "publication/legal.html",
-      "sha256": "b6c501618d72b41e9051cc95a5016f7874cdf8fe177fdc60283fd4208e88aef5",
+      "sha256": "04378247acdaeb6359fd234cef537df2efb2a8884948a8f5d568bb11ec0f8b38",
       "bytes": 2048,
       "category": "retained-public-source"
     },
     {
       "path": "publication/NOTICE.tr-en.txt",
-      "sha256": "af751727c1c791fe8e702b64c27fae835c081ae852d2820ccb8022af966c6b71",
+      "sha256": "91bd086ed3598e2b3d81a23426aaef0b02a213678847b21543a996f2c7903ac6",
       "bytes": 1902,
       "category": "retained-public-source"
     },
@@ -31914,19 +31932,19 @@
     },
     {
       "path": "pubspec.yaml",
-      "sha256": "f6dce952236b5cfa12c9a2b340f6d08098b96d918416f8f5eee4cf54c54a2f89",
+      "sha256": "9d622984913de12486ba29d9ced10496e070be0bcc5c8b75af15429f618e06cf",
       "bytes": 4366,
       "category": "application"
     },
     {
       "path": "README.md",
-      "sha256": "bd587e07f7a950bfc30e4c4cf3d89786ea2b869b822f0058d37ca1c2945e7f0f",
+      "sha256": "24884065a7aea9cff2d28995033a464b252c85cd6eb40ba6f3000a50f05f3df5",
       "bytes": 4990,
       "category": "retained-public-source"
     },
     {
       "path": "RELEASE-CHECKLIST.tr.md",
-      "sha256": "4da91dfe4d939c1008c4ab2e419289a0b294c673faaf301ed1d2de41fcb94907",
+      "sha256": "22d0cc4796eff28fe9647963464b70c55e23882fb05c62f247d9ebc1eadd8718",
       "bytes": 5999,
       "category": "retained-public-source"
     },
@@ -32124,8 +32142,8 @@
     },
     {
       "path": "test/app_language_test.dart",
-      "sha256": "2e3a9a140ca9b2b691f72d40fbbaefc8557a86622a0f78cf4643fe5a4185bbe7",
-      "bytes": 37403,
+      "sha256": "626e4c60db03c8b924ebb71d7f96ef706d11121aac5ba47d20b87fe9063479c6",
+      "bytes": 37855,
       "category": "application"
     },
     {
@@ -32184,8 +32202,8 @@
     },
     {
       "path": "test/game_json_subtitle_display_test.dart",
-      "sha256": "3396901e3c451bb621041a6c283e3e19a2130a2a73495a03e68b9e988a91f7d7",
-      "bytes": 7220,
+      "sha256": "047546ceab360027e1a38fa4072ef4c93c817e85aa36c51a7431a23a53f6bfbc",
+      "bytes": 7608,
       "category": "application"
     },
     {
@@ -32214,20 +32232,20 @@
     },
     {
       "path": "test/multilingual_library_test.dart",
-      "sha256": "b524fac65a440508aea295b5c26a7910ba63c2455bc0e8fc8875e7c2c178daea",
-      "bytes": 15029,
+      "sha256": "69b56a8fb734c43cc6bc77aa5281386d9ca23f298521b1c8688a400dcfb9ff3f",
+      "bytes": 15009,
       "category": "application"
     },
     {
       "path": "test/navigation_test.dart",
-      "sha256": "0c5b569c2a19b7981dfdab3e997dfdf61f1413fe2b4ec6a92c70b9f76b170fb1",
-      "bytes": 71636,
+      "sha256": "469e1918a7c82e3783f918883eece20fcdb68ec1903cd4960ce94bddcf3b9df7",
+      "bytes": 70544,
       "category": "application"
     },
     {
       "path": "test/ocr_settings_localization_test.dart",
-      "sha256": "4ce9ed808514eb62193365ded688446fce133c8c147207ee630ce2e0fc8e442a",
-      "bytes": 4147,
+      "sha256": "e5352e5332d775c7424e39d309d0064ed4b03580f5f74511beed89e4576f4802",
+      "bytes": 4532,
       "category": "application"
     },
     {
@@ -32280,14 +32298,14 @@
     },
     {
       "path": "test/subtitle_region_settings_test.dart",
-      "sha256": "9814d10b84f51e64aefec85995f842929bd974af2ab85bbc47c8a0e00dfd4415",
-      "bytes": 12516,
+      "sha256": "dde3fabc9a5784d3354373716ca82b9b53285e9975b68d6090ec980c91ffdd36",
+      "bytes": 12821,
       "category": "application"
     },
     {
       "path": "test/subtitle_settings_persistence_test.dart",
-      "sha256": "025f8eb90d22fc1ed0b5aeb02be0743aed9186b93a5125b3225a6d64170415ef",
-      "bytes": 22169,
+      "sha256": "bc51f90b073319d1607aabdff4e9643c58a9ce854731748c84caf56c99f89b42",
+      "bytes": 22629,
       "category": "application"
     },
     {
@@ -32316,8 +32334,8 @@
     },
     {
       "path": "test/translation_cache_screen_test.dart",
-      "sha256": "9abbfb55fcd4bdfcf2d7f261040159c6d7487d7c0a174a0ca3776fb8e3dca4d9",
-      "bytes": 15659,
+      "sha256": "2f636f0d1cb2d998564d6ab296a3b0cbbf386daa057a3c601a6f4ed5ab422712",
+      "bytes": 16293,
       "category": "application"
     },
     {

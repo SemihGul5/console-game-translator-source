@@ -285,6 +285,6 @@ private val BUTTON_CODE = Regex("[LRG][1-3]")
 // A short HUD row ending with "?" or "!" is still a label (a dialogue choice).
 private val PROMPT_SENTENCE_PUNCTUATION = Regex("""[.…;]""")
 private const val GLUED_BUTTON_START = "\"“”([{<"
-private val PROMPT_SPEAKER_LABEL = Regex("""^\s*[-–—]?\s*\p{Lu}[\p{L}\p{N} .’'-]{0,24}:\s*\S""")
+private val PROMPT_SPEAKER_LABEL = Regex("""^\s*[-–—]?\s*\p{Lu}[\p{L}\p{N} .’'&-]{0,24}:\s*\S""")
 private val PROMPT_JOINERS = setOf("to", "and", "or", "for", "the", "a", "of", "with", "then", "while", "into", "onto")
 private val PROMPT_VERBS = setOf("press", "hold", "tap", "use", "push", "pull", "release", "click", "mash", "rotate", "swipe")

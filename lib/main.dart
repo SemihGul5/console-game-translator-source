@@ -28,6 +28,9 @@ import 'services/access_service.dart';
 import 'screens/access_screen.dart';
 import 'screens/profile_tab.dart';
 import 'widgets/settings_section.dart';
+import 'widgets/live_subtitle_settings.dart';
+import 'widgets/subtitle_option_cards.dart';
+import 'services/subtitle_settings_hub.dart';
 import 'widgets/setup_notice.dart';
 import 'widgets/premium_status_button.dart';
 import 'services/deepl_languages.dart';
@@ -317,7 +320,7 @@ class _LocalLanguageOption {
   final bool downloaded;
 }
 
-enum _AppTab { subtitles, home, profile }
+enum _AppTab { home, games, settings, profile }
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   static const _ps5Channel = MethodChannel(
@@ -326,6 +329,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   _AppTab _selectedTab = _AppTab.home;
   final Set<_AppTab> _visitedTabs = {_AppTab.home};
+
+  /// Bumped when the Ayarlar tab should read the subtitle settings again.
+  int _settingsRevision = 0;
 
   Map<String, dynamic>? _savedPs5;
   late final GameTranslationCatalog _gameCatalog =
@@ -363,7 +369,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     SetupGuideScreen.totalSteps,
     false,
   );
-  bool _setupWarningOpen = false;
   bool _refreshingAccess = false;
 
   String sourceLanguageCode = 'en';
@@ -1226,112 +1231,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     ).push<void>(MaterialPageRoute<void>(builder: (_) => const HelpScreen()));
   }
 
-  Future<bool> _confirmIncompleteSetup() async {
-    if (_setupWarningOpen) return false;
-    _setupWarningOpen = true;
-    try {
-      await _loadSetupGuideChecklist();
-      if (!mounted) return false;
-      final completed = _setupGuideCompletedCount;
-      if (completed >= SetupGuideScreen.totalSteps) return true;
-
-      var dismissed = false;
-      try {
-        dismissed =
-            await _ps5Channel.invokeMethod<bool>(
-              'getIncompleteSetupWarningDismissed',
-            ) ??
-            false;
-      } on PlatformException {
-        // Keep the advisory available when the preference cannot be read.
-      } on MissingPluginException {
-        // Older native builds keep showing the advisory.
-      }
-      if (!mounted) return false;
-      if (dismissed) return true;
-
-      var neverShowAgain = false;
-      final startAnyway = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => StatefulBuilder(
-          builder: (context, setDialogState) => AlertDialog(
-            backgroundColor: panel,
-            title: Text(context.tr("Kurulum henüz tamamlanmadı")),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SetupNotice(
-                    title: context.tr("{0} / {1} adım tamamlandı", [
-                      completed,
-                      SetupGuideScreen.totalSteps,
-                    ]),
-                    message: context.tr(
-                      "PS5 ve TV bağlantıların hazır. En iyi deneyim için kurulum rehberindeki eksik adımları tamamlamanı öneririz. İstersen çeviriyi şimdi de başlatabilirsin.",
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  CheckboxListTile(
-                    value: neverShowAgain,
-                    onChanged: (value) =>
-                        setDialogState(() => neverShowAgain = value ?? false),
-                    title: Text(context.tr("Bir daha gösterme")),
-                    controlAffinity: ListTileControlAffinity.leading,
-                    contentPadding: EdgeInsets.zero,
-                    activeColor: setupNoticeColor,
-                    checkColor: bg,
-                  ),
-                ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext, true),
-                child: Text(context.tr("Yine de başlat")),
-              ),
-              FilledButton.icon(
-                onPressed: () => Navigator.pop(dialogContext, false),
-                style: FilledButton.styleFrom(
-                  backgroundColor: setupNoticeColor,
-                  foregroundColor: bg,
-                ),
-                icon: const Icon(Icons.checklist_rounded, size: 18),
-                label: Text(context.tr("Kurulumu tamamla")),
-              ),
-            ],
-          ),
-        ),
-      );
-      if (!mounted) return false;
-      if (neverShowAgain) {
-        try {
-          await _ps5Channel.invokeMethod<void>(
-            'setIncompleteSetupWarningDismissed',
-            true,
-          );
-        } catch (_) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  context.tr(
-                    "Tercih kaydedilemedi. Kurulum uyarısı tekrar görünebilir.",
-                  ),
-                ),
-              ),
-            );
-          }
-        }
-      }
-      if (!mounted) return false;
-      if (startAnyway == false) await _openSetupGuide();
-      return startAnyway == true;
-    } finally {
-      _setupWarningOpen = false;
-    }
-  }
-
   Future<void> _pairTv() async {
     final addressController = TextEditingController(
       text: _savedTvAddress ?? '',
@@ -2066,7 +1965,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   void _showGameLibrary() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _selectedTab != _AppTab.subtitles) {
+      if (!mounted || _selectedTab != _AppTab.games) {
         return;
       }
       final header = _gameLibraryHeaderKey.currentContext;
@@ -2534,7 +2433,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
     if (!mounted) return false;
     if (continueWithoutGame == false) {
-      _selectTab(_AppTab.subtitles);
+      _selectTab(_AppTab.games);
       _showGameLibrary();
     }
     return continueWithoutGame == true;
@@ -3089,7 +2988,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     setState(() => _openingPs5 = true);
     var accessAllowed = false;
     try {
-      if (!await _confirmIncompleteSetup() || !mounted) return;
       setState(() => _waitingForGameMemory = true);
       final ready = await _ensureLatestSelectedGame();
       if (!mounted) return;
@@ -3583,11 +3481,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               index: _selectedTab.index,
               sizing: StackFit.expand,
               children: [
-                if (_visitedTabs.contains(_AppTab.subtitles))
-                  _buildSubtitlePage()
+                _buildHomePage(),
+                if (_visitedTabs.contains(_AppTab.games))
+                  _buildGamesPage()
                 else
                   const SizedBox.shrink(),
-                _buildHomePage(),
+                if (_visitedTabs.contains(_AppTab.settings))
+                  _buildSettingsPage()
+                else
+                  const SizedBox.shrink(),
                 if (_visitedTabs.contains(_AppTab.profile))
                   TickerMode(
                     enabled: _selectedTab == _AppTab.profile,
@@ -3620,8 +3522,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     setState(() {
       _selectedTab = tab;
       _visitedTabs.add(tab);
+      // The settings may have changed on the stream screen meanwhile.
+      if (tab == _AppTab.settings) _settingsRevision++;
     });
-    if (tab == _AppTab.subtitles && !_loadingGames) unawaited(_refreshGames());
+    if (tab == _AppTab.games && !_loadingGames) unawaited(_refreshGames());
   }
 
   Widget _buildBottomNavigation() => DecoratedBox(
@@ -3659,14 +3563,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         destinations: [
           NavigationDestination(
-            icon: Icon(Icons.subtitles_outlined),
-            selectedIcon: Icon(Icons.subtitles_rounded),
-            label: context.tr("Altyazı"),
-          ),
-          NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home_rounded),
             label: context.tr("Ana sayfa"),
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.sports_esports_outlined),
+            selectedIcon: Icon(Icons.sports_esports_rounded),
+            label: context.tr("Oyunlar"),
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings_rounded),
+            label: context.tr("Ayarlar"),
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline_rounded),
@@ -3678,41 +3587,155 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     ),
   );
 
-  Widget _buildSubtitlePage() => CustomScrollView(
-    key: const PageStorageKey('subtitles-scroll'),
+  /// The game library, nothing else.
+  Widget _buildGamesPage() => CustomScrollView(
+    key: const PageStorageKey('games-scroll'),
     slivers: [
       SliverPadding(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-        sliver: SliverList.list(
-          children: [
-            SettingsPageHeader(
-              title: context.tr("Altyazı"),
-              description: context.tr(
-                "Oyununu seç, altyazı görünümünü düzenle.",
-              ),
-            ),
-            SettingsSection(
-              title: context.tr("Görünüm ve alanlar"),
-              children: [
-                SettingsEntry(
-                  icon: Icons.subtitles_rounded,
-                  title: context.tr("Altyazı görünümü"),
-                  subtitle: context.tr(
-                    "Ekran önizlemesi, OCR alanları ve altyazı ayarları",
-                  ),
-                  onTap: showSubtitleSettings,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-      SliverPadding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
         sliver: _buildGamesCard(),
       ),
     ],
   );
+
+  /// Every option in one list. The subtitle look and the OCR areas open the
+  /// stream screen's panel, beside the live picture; the other options are
+  /// switched right here, their own choices opening below the switch. The
+  /// translation languages and engine stay on the home page.
+  Widget _buildSettingsPage() => LiveSubtitleSettings(
+    revision: _settingsRevision,
+    builder: (context, loaded, onChanged) {
+      final settings = loaded ?? const SubtitleSettings();
+      ValueChanged<bool>? toggle(SubtitleSettings Function(bool) change) =>
+          loaded == null ? null : (value) => onChanged(change(value));
+      return CustomScrollView(
+        key: const PageStorageKey('settings-scroll'),
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
+            sliver: SliverList.list(
+              children: [
+                SettingsPageHeader(
+                  title: context.tr("Ayarlar"),
+                  description: context.tr(
+                    "Altyazı, ekran yazıları ve oyuna özel ayarlar.",
+                  ),
+                ),
+                SettingsSection(
+                  title: context.tr("Altyazı"),
+                  children: [
+                    SettingsEntry(
+                      icon: Icons.subtitles_rounded,
+                      title: context.tr("Altyazı görünümü"),
+                      subtitle: context.tr("Yazı tipi, renk, boyut ve yeri"),
+                      onTap: () =>
+                          _openSubtitleEditor(SubtitleEditor.appearance),
+                    ),
+                    SettingsEntry(
+                      icon: Icons.document_scanner_outlined,
+                      color: const Color(0xFFFFC857),
+                      title: context.tr("OCR alanları"),
+                      subtitle: context.tr(
+                        "Oyundaki yazıların okunduğu yerler",
+                      ),
+                      onTap: () => _openSubtitleEditor(SubtitleEditor.ocrAreas),
+                    ),
+                    if (speakerColorsAvailable)
+                      SettingsToggleEntry(
+                        switchKey: const ValueKey('speaker-colors'),
+                        icon: Icons.palette_outlined,
+                        color: const Color(0xFFCE93D8),
+                        title: context.tr("Konuşmacı adları"),
+                        subtitle: context.tr("Adlar oyundaki renkleriyle"),
+                        value: settings.speakerColors,
+                        onChanged: toggle(
+                          (value) => settings.copyWith(speakerColors: value),
+                        ),
+                        footer: const TvVersionNote(speakerColorsMinTvVersion),
+                        options: SpeakerColorOptions(
+                          settings: settings,
+                          onChanged: onChanged,
+                        ),
+                      ),
+                  ],
+                ),
+                SettingsSection(
+                  title: context.tr("Ekran"),
+                  children: [
+                    SettingsToggleEntry(
+                      switchKey: const ValueKey('screen-text'),
+                      icon: Icons.translate_rounded,
+                      color: const Color(0xFF71BFFF),
+                      title: context.tr("Ekran yazıları"),
+                      subtitle: context.tr(
+                        "Menüler, harita, görev ve yardım yazıları",
+                      ),
+                      value: settings.screenText,
+                      onChanged: toggle(
+                        (value) => settings.copyWith(screenText: value),
+                      ),
+                      footer: const TvVersionNote(screenTextMinTvVersion),
+                      options: ScreenTextOptions(
+                        settings: settings,
+                        onChanged: onChanged,
+                      ),
+                    ),
+                    if (turkishVoiceAvailable)
+                      SettingsToggleEntry(
+                        switchKey: const ValueKey('turkish-voice'),
+                        icon: Icons.record_voice_over_outlined,
+                        color: const Color(0xFFFFAB91),
+                        title: context.tr("Türkçe seslendirme"),
+                        subtitle: context.tr(
+                          "Çeviriler telefonun sesiyle okunur",
+                        ),
+                        value: settings.turkishVoice,
+                        onChanged: toggle(
+                          (value) => settings.copyWith(turkishVoice: value),
+                        ),
+                        options: TurkishVoiceOptions(
+                          settings: settings,
+                          onChanged: onChanged,
+                        ),
+                      ),
+                  ],
+                ),
+                SettingsSection(
+                  title: context.tr("Oyuna özel"),
+                  children: [
+                    SettingsToggleEntry(
+                      switchKey: const ValueKey('gta-phone'),
+                      icon: Icons.smartphone_rounded,
+                      color: const Color(0xFFA5D6A7),
+                      title: context.tr("GTA 6 telefonu"),
+                      subtitle: context.tr("Yalnız GTA 6 seçiliyken çalışır"),
+                      value: settings.gtaPhone,
+                      onChanged: toggle(
+                        (value) => settings.copyWith(gtaPhone: value),
+                      ),
+                      footer: const TvVersionNote(gtaPhoneMinTvVersion),
+                      options: GtaPhoneOptions(
+                        settings: settings,
+                        onChanged: onChanged,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
+  /// The stream screen's settings panel, opened on the subtitle look or on
+  /// the OCR areas. The Ayarlar tab reads the settings again afterwards.
+  Future<void> _openSubtitleEditor(SubtitleEditor editor) async {
+    SubtitleSettingsHub.instance.requestedEditor = editor;
+    await showSubtitleSettings();
+    if (mounted) setState(() => _settingsRevision++);
+  }
 
   Widget _buildHomePage() {
     return CustomScrollView(

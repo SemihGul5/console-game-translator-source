@@ -362,16 +362,9 @@ const arabicMessages = <String, String>{
       "اختر LG webOS أو Samsung Tizen في شاشة اقتران التلفزيون. يستخدم LG وضع الإشعارات بعد الاقتران عبر عنوان IP والموافقة على الإذن على التلفزيون؛ ويحدّد التلفزيون الموضع وتنسيق النص. يتطلب Samsung تطبيق استقبال Tizen منفصلًا يُثبَّت من الكمبيوتر، واختبار HDMI مع ترجمة تجريبية. إذا واجهت مشكلة، فأرسل طراز التلفزيون ولقطة شاشة إلى فريق الدعم. استخدم خيار Android TV الحالي لأجهزة Philips وSony التي تعمل بنظام Android TV / Google TV.",
   "Bu rehberdeki TV adımları Android TV içindir. LG webOS ve Samsung Tizen için TV eşleştirme ekranındaki ayrı seçeneği kullan ve kendi TV testini tamamla.":
       "خطوات التلفزيون في هذا الدليل تخص Android TV. بالنسبة إلى LG webOS وSamsung Tizen، استخدم الخيار المخصّص في شاشة الاقتران وأكمل اختبار التلفزيون.",
-  "Her altyazı alanının konumunu ve görünümünü ayrı düzenleyebilirsin. Yeni alanlar varsayılan ayarlarla eklenir.":
-      "يمكنك تعديل موضع كل منطقة ترجمة ومظهرها بشكل مستقل. تُضاف المناطق الجديدة بالإعدادات الافتراضية.",
-  "Her OCR alanının konumunu ve tarama ayarlarını ayrı düzenleyebilirsin. Yeni alanlar varsayılan ayarlarla eklenir.":
-      "يمكنك تعديل موضع كل منطقة OCR وإعدادات مسحها بشكل مستقل. تُضاف المناطق الجديدة بالإعدادات الافتراضية.",
-  "OCR {0} tarama sıklığı: {1}": "وتيرة مسح OCR ‏{0}: ‏{1}",
   "Yazı tipi": "الخط",
   "Oyun fontu": "خط اللعبة",
   "Sistem fontu": "خط النظام",
-  "Oyun fontu yoksa sistem fontu kullanılır. Diğer görünüm ve konum ayarların korunur.":
-      "يُستخدم خط النظام إذا لم يتوفر خط للعبة. تُحفظ إعدادات المظهر والموضع الأخرى.",
   "İndirilen çevirileri sil?": "هل تريد حذف الترجمات المنزّلة؟",
   "{0} oyununun telefondaki çevirileri silinir. Seçiliyse seçim kaldırılır. Oyunu tekrar seçerek çevirileri yeniden indirebilirsin.":
       "ستُحذف ترجمات لعبة {0} المحفوظة على الهاتف. وسيُلغى تحديدها إن كانت محدّدة. يمكنك تنزيل الترجمات مجددًا باختيار اللعبة مرة أخرى.",
@@ -432,15 +425,9 @@ const arabicMessages = <String, String>{
   "Motor seçilemedi": "تعذّر اختيار محرّك الترجمة",
   "Dil çiftine uygun paketi seçip indir.":
       "اختر الحزمة المناسبة لزوج اللغات ونزّلها.",
-  "Kurulum henüz tamamlanmadı": "لم يكتمل الإعداد بعد",
   "{0} / {1} adım tamamlandı": "اكتملت {0} من {1} خطوة",
-  "PS5 ve TV bağlantıların hazır. En iyi deneyim için kurulum rehberindeki eksik adımları tamamlamanı öneririz. İstersen çeviriyi şimdi de başlatabilirsin.":
-      "اتصالات PS5 والتلفزيون جاهزة. ننصحك بإكمال الخطوات المتبقية في دليل الإعداد للحصول على أفضل تجربة. يمكنك أيضًا بدء الترجمة الآن إن رغبت.",
   "Bir daha gösterme": "عدم الإظهار مجددًا",
   "Yine de başlat": "البدء على أي حال",
-  "Kurulumu tamamla": "إكمال الإعداد",
-  "Tercih kaydedilemedi. Kurulum uyarısı tekrar görünebilir.":
-      "تعذّر حفظ التفضيل. قد يظهر تنبيه الإعداد مجددًا.",
   "Android TV’yi eşleştir": "إقران Android TV",
   "TV açık ve telefonla aynı Wi-Fi ağına bağlı olsun. İlk eşleştirme için TV uygulamasını açıp ekrandaki 6 haneli kodu gir. Eşleştirmeden sonra TV uygulamasını açmadan bağlanabilirsin.":
       "تأكّد من تشغيل التلفزيون واتصاله بشبكة Wi-Fi نفسها التي يتصل بها الهاتف. للاقتران الأول، افتح تطبيق التلفزيون وأدخل الرمز المكوّن من 6 أرقام الظاهر على الشاشة. بعد الاقتران، يمكنك الاتصال دون فتح تطبيق التلفزيون.",
@@ -564,11 +551,7 @@ const arabicMessages = <String, String>{
   "Ana sayfa": "الرئيسية",
   "Profil": "الملف الشخصي",
   "Ayarlar": "الإعدادات",
-  "Oyununu seç, altyazı görünümünü düzenle.": "اختر لعبتك واضبط مظهر الترجمة.",
-  "Görünüm ve alanlar": "المظهر والمناطق",
   "Altyazı görünümü": "مظهر الترجمة",
-  "Ekran önizlemesi, OCR alanları ve altyazı ayarları":
-      "معاينة الشاشة ومناطق OCR وإعدادات الترجمة",
   "Yeni veya kullanılmamış PSN hesabı gerekli":
       "يلزم حساب PSN جديد أو غير مستخدم",
   "Remote Play bağlı": "Remote Play متصل",
@@ -793,12 +776,9 @@ const arabicMessages = <String, String>{
   "Seçili alan sıfırlandı ve kaydedildi.":
       "تمت إعادة ضبط المنطقة المحدّدة وحفظها.",
   "Tam ortaya hizala · %50": "محاذاة إلى المنتصف تمامًا · 50%",
-  "Bu ölçü için konum sabit.": "الموضع ثابت لهذا الحجم.",
   "Arka plan konumu ve boyutu": "موضع الخلفية وحجمها",
   "Konum ve boyut": "الموضع والحجم",
   "Tümünü ortala": "توسيط الكل",
-  "Alanı sürükleyebilir veya değerleri hassas biçimde ayarlayabilirsin.":
-      "يمكنك سحب المنطقة أو ضبط القيم بدقة.",
   "Yatay merkez": "المركز الأفقي",
   "Dikey merkez": "المركز العمودي",
   "Genişlik": "العرض",
@@ -811,9 +791,6 @@ const arabicMessages = <String, String>{
   "Arka plan alanı": "منطقة الخلفية",
   "OCR alanı": "منطقة OCR",
   "Altyazı önizlemesi": "معاينة الترجمة",
-  "Önizleme üzerinde hangi alanı ayarlayacaksın?":
-      "أي منطقة تريد ضبطها في المعاينة؟",
-  "Altyazı yeri": "موضع الترجمة",
   "Turkuaz çerçeveler çevirinin gösterileceği yerlerdir. Her alanı seçip görüntüde taşıyabilir ve boyutlandırabilirsin.":
       "تحدّد الإطارات الفيروزية مواضع عرض الترجمة. يمكنك اختيار كل منطقة وتحريكها وتغيير حجمها على الصورة.",
   "Sarı çerçeve oyundaki yazının taranacağı OCR alanıdır.":
@@ -821,15 +798,8 @@ const arabicMessages = <String, String>{
   "Altyazı {0}": "الترجمة {0}",
   "Altyazı alanı ekle": "إضافة منطقة ترجمة",
   "Seçili alanı sil": "حذف المنطقة المحدّدة",
-  "SARI ALANLAR • OCR NEREDEN OKUSUN?": "المناطق الصفراء • من أين يقرأ OCR؟",
-  "Oyun görüntüsünde metnin bulunduğu yeri seç. OCR yalnızca seçtiğin alanları tarar. Her alanı ayrı taşıyıp boyutlandırabilirsin.":
-      "حدّد موضع النص في صورة اللعبة. يمسح OCR المناطق التي تختارها فقط. يمكنك تحريك كل منطقة وتغيير حجمها بشكل مستقل.",
   "OCR alanı ekle": "إضافة منطقة OCR",
   "Seçili OCR alanını sil": "حذف منطقة OCR المحدّدة",
-  "TURKUAZ KUTULAR • ALTYAZILAR NEREDE GÖRÜNSÜN?":
-      "المربعات الفيروزية • أين تظهر الترجمة؟",
-  "Her turkuaz alan aynı çevrilmiş altyazıyı seçtiğin konumda gösterir. OCR alanlarından bağımsızdır; birden fazla yere ekleyebilirsin.":
-      "تعرض كل منطقة فيروزية النص المترجم نفسه في الموضع الذي تختاره. وهي مستقلة عن مناطق OCR؛ ويمكنك إضافتها في عدة مواضع.",
   "OCR ipucu: Oyun ayarları izin veriyorsa İngilizce altyazının arka planını açıp opaklığını artır. Koyu zemin ve açık renk yazı, metnin daha net okunmasına ve çevirinin iyileşmesine yardımcı olabilir.":
       "نصيحة لـOCR: إذا سمحت إعدادات اللعبة، فعّل خلفية الترجمة الإنجليزية واجعلها أكثر عتامة. قد تساعد الخلفية الداكنة مع النص الفاتح على قراءة أوضح وترجمة أفضل.",
   "Altyazı kutusunu sıfırla": "إعادة ضبط مربع الترجمة",
@@ -837,27 +807,11 @@ const arabicMessages = <String, String>{
   "Son OCR: {0}\n{1}": "آخر قراءة OCR: ‏{0}\n{1}",
   "Ham/filtreli OCR kıyasla": "مقارنة OCR للصورة الأصلية والمعالَجة",
   "OCR tarama sıklığı: {0}": "وتيرة مسح OCR: ‏{0}",
-  "Düşük değer daha az pil harcar; metni daha geç yakalayabilir.":
-      "تستهلك القيمة المنخفضة بطارية أقل، لكنها قد تؤخّر التقاط النص.",
   "OCR {0} diyalog filtresi": "مرشّح الحوار لـOCR ‏{0}",
-  "Konuşmacı adı, cümle yapısı ve konuma göre diyalog benzeri satırları seçer.":
-      "يختار السطور التي تبدو كحوار استنادًا إلى اسم المتحدث وبنية الجملة والموضع.",
-  "Kapalı: seçili OCR alanındaki tüm metinler tanınır.":
-      "معطّل: يُتعرَّف على جميع النصوص داخل منطقة OCR المحدّدة.",
   "Çeviriyi İngilizce altyazının üstünde göster":
       "عرض الترجمة فوق النص الإنجليزي",
-  "Açık: çeviri, okunan İngilizce metnin tam üstünde çıkar; art arda konuşan kişiler ayrı ayrı, düğme ipuçları (SEÇ, GERİ…) her biri kendi yazısının üstünde gösterilir ve oyundaki düğme simgeleri görünür kalır. Bu alanın sabit altyazı konumu kullanılmaz.":
-      "مفعّل: تظهر الترجمة مباشرة فوق النص الإنجليزي المقروء؛ ويظهر كلام المتحدثين المتعاقبين بشكل منفصل، وتظهر تسميات الأزرار (اختيار، رجوع…) فوق نصوصها مع إبقاء رموز الأزرار في اللعبة ظاهرة. لا يُستخدم موضع الترجمة الثابت لهذه المنطقة.",
-  "Kapalı: çeviri, Altyazı {0} için seçtiğin sabit yerde gösterilir.":
-      "معطّل: تظهر الترجمة في الموضع الثابت الذي اخترته للترجمة {0}.",
   "Altyazı {0} İngilizce metnin üstünde": "الترجمة {0} فوق النص الإنجليزي",
-  "Çeviri, OCR {0} alanının okuduğu İngilizce metnin tam üstünde görünür ve onunla birlikte yer değiştirir; art arda konuşan kişiler ayrı kutularda, düğme ipuçları tek tek gösterilir. Bu yüzden sabit konum ayarı kapalı. Yazı boyutu, renk ve arka plan ayarları geçerli.":
-      "تظهر الترجمة مباشرة فوق النص الإنجليزي الذي تقرؤه منطقة OCR ‏{0} وتتحرك معه. يظهر كلام المتحدثين المتعاقبين في مربعات منفصلة، وتسميات الأزرار كلٌّ على حدة. لذلك يُعطَّل ضبط الموضع الثابت. تبقى إعدادات حجم الخط واللون والخلفية مطبّقة.",
   "Sabit konuma dön": "العودة إلى موضع ثابت",
-  "Altyazı {0}, OCR {1} alanıyla birlikte taşınsın":
-      "تحريك الترجمة {0} مع منطقة OCR ‏{1}",
-  "Açıkken altyazı OCR alanının tam üstünde durur ve onu taşıdıkça o da taşınır. Altyazı kutusunu elle taşırsan kendi yerinde kalır.":
-      "عند التفعيل، تظهر الترجمة فوق منطقة OCR مباشرة وتتحرك معها. إذا حرّكت مربع الترجمة يدويًا، يبقى في موضعه الخاص.",
   "OCR {0} görüntü ön işlemesi": "المعالجة المسبقة لصورة OCR ‏{0}",
   "Ham görüntü": "الصورة الأصلية",
   "Gri tonlama + kontrast": "تدرّج رمادي + تباين",
@@ -879,25 +833,14 @@ const arabicMessages = <String, String>{
       "يُختار مقياس التكبير من التطبيق ويُطبَّق على الجزء المحدّد لـOCR فقط؛ ولا تتغير صورة اللعبة. ‏1× هو الأسرع، و1.5× خيار متوازن عادة، و2× للحروف الصغيرة. يبقى الحد الأقصى للعرض 1600 بكسل.",
   "OCR alanı boş kalırsa tut: {0} sn": "الاحتفاظ عند خلو منطقة OCR: ‏{0} ثانية",
   "Metin yenilenmezse gizle: {0} sn": "الإخفاء إذا لم يتجدّد النص: {0} ثانية",
-  "OCR alanında yeni metin algılanmazsa altyazı seçtiğin süre sonunda gizlenir.":
-      "إذا لم يُكتشف نص جديد في منطقة OCR، تختفي الترجمة بعد المدة التي تختارها.",
-  "Altyazı {0} genişliği: {1}%": "عرض الترجمة {0}: ‏{1}%",
-  "Altyazı {0} yüksekliği: {1}%": "ارتفاع الترجمة {0}: ‏{1}%",
   "Yazı boyutu: {0}": "حجم الخط: {0}",
   "Arka plan saydamlığı: {0}%": "شفافية الخلفية: {0}%",
-  "Saydamlık %0 iken arka plan tamamen opaktır. Saydamlık %100 iken arka plan tamamen görünmez olur.":
-      "عند شفافية 0% تكون الخلفية معتمة تمامًا. وعند 100% تختفي الخلفية تمامًا.",
   "Arka plan kutusu": "مربع الخلفية",
   "Yalnızca yazı kadar": "بحجم النص فقط",
   "Seçili alanı doldur": "ملء المنطقة المحدّدة",
-  "Arka plan yazıyla birlikte büyüyüp küçülür.": "تكبر الخلفية وتصغر مع النص.",
-  "Arka plan turkuaz alanın tamamını doldurur. Kutuyu sürükleyebilir, kenarlarından boyutlandırabilir veya alan ayarlarını kullanabilirsin.":
-      "تملأ الخلفية المنطقة الفيروزية بالكامل. يمكنك سحب المربع وتغيير حجمه من الحواف أو استخدام إعدادات المنطقة.",
   "Arka plan alanını ayarla": "ضبط منطقة الخلفية",
   "Arka plan rengi": "لون الخلفية",
-  "Özel arka plan rengi seç": "اختيار لون خلفية مخصّص",
   "Yazı rengi": "لون النص",
-  "Özel yazı rengi seç · #{0}": "اختيار لون نص مخصّص · #{0}",
   "Hizalama ve kalınlık": "المحاذاة وسُمك الخط",
   "Sola hizala": "محاذاة إلى اليسار",
   "Kalın": "عريض",
@@ -1368,10 +1311,10 @@ const arabicMessages = <String, String>{
   "Model A ve Model B arasındaki fark nedir?": "ما الفرق بين Model A وModel B؟",
   "Model A daha yavaş çalışır ancak daha doğru ve kaliteli çeviriler sunar. Model B daha hızlıdır; çevirileri zaman zaman daha az isabetli olabilir. Kalite önceliğinse Model A’yı, hız önceliğinse Model B’yi tercih edebilirsin.":
       "يعمل Model A ببطء أكبر، لكنه يقدّم ترجمات أدق وأفضل جودة. أما Model B فأسرع، وقد تكون ترجماته أقل دقة أحيانًا. اختر Model A إذا كانت الجودة أولويتك، أو Model B إذا كانت السرعة أولويتك.",
-  "Altyazı sekmesindeki Oyun Kütüphanesi ne işe yarar?":
-      "ما فائدة مكتبة الألعاب في تبويب الترجمة؟",
-  "Oyun Kütüphanesi, oyununa özel hazır çevirilerle hikâyeyi daha rahat takip etmene yardımcı olur. En iyi deneyim için oyunun listede varsa Altyazı sekmesindeki Oyun Kütüphanesi bölümünden seç.":
-      "تساعدك مكتبة الألعاب على متابعة القصة بسهولة أكبر بترجمات جاهزة خاصة بلعبتك. للحصول على أفضل تجربة، اختر لعبتك من «مكتبة الألعاب» في تبويب «الترجمة» إن كانت في القائمة.",
+  "Oyunlar sekmesindeki Oyun Kütüphanesi ne işe yarar?":
+      "ما فائدة مكتبة الألعاب في تبويب الألعاب؟",
+  "Oyun Kütüphanesi, oyununa özel hazır çevirilerle hikâyeyi daha rahat takip etmene yardımcı olur. En iyi deneyim için oyunun listede varsa Oyunlar sekmesindeki Oyun Kütüphanesi bölümünden seç.":
+      "تساعدك مكتبة الألعاب على متابعة القصة بسهولة أكبر بترجمات جاهزة خاصة بلعبتك. للحصول على أفضل تجربة، اختر لعبتك من «مكتبة الألعاب» في تبويب «الألعاب» إن كانت في القائمة.",
   "Uygulamaya döndüğümde PS5’i yeniden kaydetmem gerekir mi?":
       "هل أحتاج إلى إعادة تسجيل PS5 عند العودة إلى التطبيق؟",
   "Hayır. Oturum sürüyorsa mevcut Remote Play bağlantısı kullanılır. Beklenmedik kopmalarda uygulama yeniden bağlanmayı dener; PS5 kartında yeniden bağlanma veya görüntü yenileme durumunu görebilirsin. Denemeler sonuç vermezse konsolun ve ağın açık olduğunu kontrol edip çeviriyi tekrar başlat. PS5’i listeden kaldırmadığın sürece tekrar kayıt gerekmez.":
@@ -1429,11 +1372,11 @@ const arabicMessages = <String, String>{
       "اختر Model A أو Model B من الرئيسية. يعمل Model A ببطء أكبر، لكنه يقدّم ترجمات أدق وأفضل جودة. أما Model B فأسرع، وقد تكون ترجماته أقل دقة أحيانًا.",
   "Dilleri görüntüle ve indir’i aç. Model A için İngilizceden çevireceğin hedef dil paketini, Model B için kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
       "افتح «عرض اللغات وتنزيلها». نزّل حزمة اللغة المستهدفة للترجمة من الإنجليزية في Model A، وحزمتَي المصدر والهدف في Model B. ثم حدّد اللغات، مثل الترجمة من الإنجليزية إلى العربية. لكل نموذج حزمه المنفصلة.",
-  "Daha hızlı ve kaliteli bir çeviri deneyimi için Altyazı sekmesindeki Oyun Kütüphanesi bölümünden oyununu seç. Hazır oyun çevirileri, hikâyeyi daha doğal ve akıcı biçimde takip etmene yardımcı olur.":
-      "للحصول على ترجمة أسرع وأفضل، اختر لعبتك من «مكتبة الألعاب» في تبويب «الترجمة». تساعدك الترجمات الجاهزة للألعاب على متابعة القصة بأسلوب أكثر سلاسة وطبيعية.",
+  "Daha hızlı ve kaliteli bir çeviri deneyimi için Oyunlar sekmesindeki Oyun Kütüphanesi bölümünden oyununu seç. Hazır oyun çevirileri, hikâyeyi daha doğal ve akıcı biçimde takip etmene yardımcı olur.":
+      "للحصول على ترجمة أسرع وأفضل، اختر لعبتك من «مكتبة الألعاب» في تبويب «الألعاب». تساعدك الترجمات الجاهزة للألعاب على متابعة القصة بأسلوب أكثر سلاسة وطبيعية.",
   "OCR ve altyazı alanlarını ayarla": "ضبط مناطق OCR والترجمة",
-  "Altyazı sekmesinde Altyazı görünümü’nü aç. Canlı oyun görüntüsünü görmek için PS5 kartından Remote Play’i açabilirsin. Sarı OCR alanını oyundaki metni tam kapsayacak şekilde yerleştir; yalnızca bu alanlardaki metin okunur.":
-      "افتح «مظهر الترجمة» في تبويب «الترجمة». يمكنك فتح Remote Play من بطاقة PS5 لعرض صورة اللعبة المباشرة. ضع منطقة OCR الصفراء بحيث تحتوي نص اللعبة بالكامل؛ إذ تُقرأ النصوص داخل هذه المناطق فقط.",
+  "Ayarlar sekmesinde Altyazı görünümü’nü aç. Canlı oyun görüntüsünü görmek için PS5 kartından Remote Play’i açabilirsin. Sarı OCR alanını oyundaki metni tam kapsayacak şekilde yerleştir; yalnızca bu alanlardaki metin okunur.":
+      "افتح «مظهر الترجمة» في تبويب «الإعدادات». يمكنك فتح Remote Play من بطاقة PS5 لعرض صورة اللعبة المباشرة. ضع منطقة OCR الصفراء بحيث تحتوي نص اللعبة بالكامل؛ إذ تُقرأ النصوص داخل هذه المناطق فقط.",
   "Çevrilmiş metnin yerini, boyutunu ve görünümünü altyazı ayarlarından düzenle. Sarı OCR alanı ile turkuaz altyazı alanı birbirinden bağımsızdır; birden fazla alan ekleyebilir, alanları sürükleyip boyutlandırabilirsin.":
       "عدّل موضع النص المترجم وحجمه ومظهره من إعدادات الترجمة. منطقة OCR الصفراء ومنطقة الترجمة الفيروزية مستقلتان؛ ويمكنك إضافة عدة مناطق وسحبها وتغيير أحجامها.",
   "Konuşma altyazıları için diyalog filtresini deneyebilirsin; görev ve menü metinlerinde kapalı tut. Ön işleme ve OCR ölçeği her alan için ayrı ayarlanır. Değişiklikler otomatik kaydedilir; Kaydet ile de saklayabilirsin.":
@@ -1461,20 +1404,10 @@ const arabicMessages = <String, String>{
       "حزمة ترجمة اللعبة المحددة هي {0}، بينما لغة الترجمة هي {1}. لن تُستخدم ترجمات اللعبة نفسها؛ اختر اللعبة مجددًا بحزمة {1} أو غيّر لغة الترجمة.",
   "Oyun paketinin dili farklı":
       "لغة حزمة اللعبة مختلفة",
-  "Konuşmacı adlarını renklendir":
-      "تلوين أسماء المتحدثين",
-  "Açık: konuşmacı adı, oyunda hangi renkle yazılıyorsa çeviride de o renkte gösterilir.":
-      "مفعّل: يظهر اسم المتحدث في الترجمة باللون نفسه الذي تكتبه به اللعبة.",
-  "Kapalı: konuşmacı adları yazı rengiyle gösterilir.":
-      "متوقف: تظهر أسماء المتحدثين بلون النص.",
   "Oyunda renksiz yazılan adlar için sabit renk":
       "لون ثابت للأسماء التي تكتبها اللعبة بلا لون",
   "Özel ad rengi seç":
       "اختيار لون اسم مخصّص",
-  "Renk seçilmedi: oyunda renksiz yazılan adlar yazı rengiyle kalır.":
-      "لم يُختر لون: تبقى الأسماء التي تكتبها اللعبة بلا لون بلون النص.",
-  "Oyun bir adı renksiz yazıyorsa ad bu renkte gösterilir; oyunun kendi renkleri değişmez.":
-      "إذا كتبت اللعبة اسمًا بلا لون فسيظهر بهذا اللون؛ وتبقى ألوان اللعبة نفسها كما هي.",
   "Sabit renk yok":
       "بلا لون ثابت",
   "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
@@ -1485,10 +1418,6 @@ const arabicMessages = <String, String>{
       "سبق استخدام التجربة",
   "Türkçe seslendirme":
       "التعليق الصوتي بالتركية",
-  "Açık: çeviriler telefonun Türkçe sesiyle okunur. Ses telefondan çıkar.":
-      "تشغيل: تُقرأ الترجمات بصوت الهاتف التركي. يصدر الصوت من الهاتف.",
-  "Kapalı: çeviriler yalnız yazı olarak gösterilir.":
-      "إيقاف: تُعرض الترجمات كنص فقط.",
   "Seslendirme yalnız çeviri dili Türkçeyken çalışır.":
       "يعمل التعليق الصوتي فقط عندما تكون لغة الترجمة التركية.",
   "Telefonda Türkçe ses bulunamadı. Metin okuma ayarlarından Türkçe ses paketini indir.":
@@ -1503,24 +1432,14 @@ const arabicMessages = <String, String>{
       "أنثى",
   "Dinle":
       "استماع",
-  "Deneme sürümü: karakterler adlarına göre erkek ya da kadın sesiyle okunur; ses TV'ye gitmez.":
-      "نسخة تجريبية: تُقرأ الشخصيات بصوت ذكر أو أنثى حسب أسمائها؛ لا يُرسل الصوت إلى التلفاز.",
   "GTA 6 telefonunu çevir":
       "ترجمة هاتف GTA 6",
-  "Açık: oyundaki telefonun mesajları balon balon çevrilir. Yalnız oyun kütüphanesinde GTA 6 seçiliyken çalışır.":
-      "تشغيل: تُترجم رسائل الهاتف داخل اللعبة فقاعةً فقاعة. يعمل فقط عند اختيار GTA 6 في مكتبة الألعاب.",
-  "Kapalı: oyundaki telefon okunmaz.":
-      "إيقاف: لا تتم قراءة الهاتف داخل اللعبة.",
   "Telefon çevirisi nerede gösterilsin?":
       "أين تظهر ترجمة الهاتف؟",
   "Telefonun üzerinde":
       "فوق الهاتف",
   "Telefonun yanında":
       "بجانب الهاتف",
-  "Telefonun yanında: sohbet telefonun solunda ayrı balonlarla gösterilir; karşı taraf solda, sen sağdasın. Telefondaki İngilizce yazılar görünür kalır.":
-      "بجانب الهاتف: تظهر المحادثة في فقاعات منفصلة على يسار الهاتف؛ الطرف الآخر على اليسار وأنت على اليمين. يبقى النص الإنجليزي على الهاتف ظاهرًا.",
-  "Telefonun üzerinde: her mesajın çevirisi kendi balonunun üstüne, balonun renginde yazılır.":
-      "فوق الهاتف: تُكتب ترجمة كل رسالة فوق فقاعتها وبلونها.",
   "Çalışması için TV uygulaması en az {0} sürümü olmalı.":
       "يتطلب إصدار تطبيق التلفاز {0} أو أحدث.",
   "Siteden indir / güncelle":
@@ -1645,10 +1564,29 @@ const arabicMessages = <String, String>{
       "نصوص الشاشة الأخرى",
   "En fazla 9 OCR alanıyla çalışır; fazlası olunca ekran yazıları okunmaz.":
       "يعمل مع 9 مناطق OCR كحد أقصى؛ إذا زادت لا تُقرأ نصوص الشاشة.",
-  "Görev, yardım kutuları, menüler ve ekrandaki diğer yazılar.":
-      "المهام ومربعات المساعدة والقوائم والنصوص الأخرى على الشاشة.",
   "Menüler (duraklatma, harita, ayarlar)":
       "القوائم (الإيقاف المؤقت، الخريطة، الإعدادات)",
   "Menülerde Türkçeyi yanına yaz":
       "اكتب الترجمة بجانب نص القوائم",
+  "Oyunlar": "الألعاب",
+  "Yazı tipi, renk, boyut ve yeri": "الخط واللون والحجم والموضع",
+  "OCR alanları": "مناطق OCR",
+  "OCR {0} ile birlikte taşı": "التحرك مع OCR {0}",
+  "OCR {0} tarama sıklığı": "معدل مسح OCR {0}",
+  "Oyundaki yazıların okunduğu yerler": "أماكن قراءة نصوص اللعبة",
+  "Konuşmacı adları": "أسماء المتحدثين",
+  "Adlar oyundaki renkleriyle": "الأسماء بألوانها في اللعبة",
+  "Ekran": "الشاشة",
+  "Ekran yazıları": "نصوص الشاشة",
+  "Menüler, harita, görev ve yardım yazıları": "القوائم والخريطة والمهام ونصوص المساعدة",
+  "Çeviriler telefonun sesiyle okunur": "يقرأ الهاتف الترجمات بصوته",
+  "Altyazı, ekran yazıları ve oyuna özel ayarlar.": "إعدادات الترجمة النصية ونصوص الشاشة والإعدادات الخاصة باللعبة.",
+  "Oyuna özel": "خاص باللعبة",
+  "GTA 6 telefonu": "هاتف GTA 6",
+  "Yalnız GTA 6 seçiliyken çalışır": "يعمل فقط عند اختيار GTA 6",
+  "Altyazı alanları": "مناطق الترجمة",
+  "OCR ipucu": "نصيحة OCR",
+  "Okuma": "القراءة",
+  "Yazı": "النص",
+  "Arka plan": "الخلفية",
 };

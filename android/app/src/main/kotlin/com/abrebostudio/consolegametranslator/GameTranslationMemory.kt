@@ -547,9 +547,11 @@ internal class GameTranslationMemory private constructor(
         val words = label.split(' ').filter(String::isNotBlank).toMutableList()
         while (words.size > 1) {
             val first = words.first()
+            val nameFollows = words.drop(1).any { word -> word.any(Char::isLowerCase) }
+            // A speedometer or timer read before the name ("70 65 Kolt & Associates") is no part of it.
             val scrap = first.count(Char::isLetterOrDigit) <= 1 ||
-                (first.filter(Char::isLetter).let { it.isNotEmpty() && it.all(Char::isUpperCase) } &&
-                    words.drop(1).any { word -> word.any(Char::isLowerCase) })
+                (first.none(Char::isLetter) && nameFollows) ||
+                (first.filter(Char::isLetter).let { it.isNotEmpty() && it.all(Char::isUpperCase) } && nameFollows)
             if (!scrap) break
             words.removeAt(0)
         }
@@ -558,9 +560,11 @@ internal class GameTranslationMemory private constructor(
 
     /** One to three words, each starting with a capital letter ("Final Chapter", "Cal"). */
     private fun isNameLabel(label: String): Boolean {
+        // "Kolt & Associates": an "&" may join the words of a name (GTA 6, 30 Nov log).
         val words = label.split(' ').filter(String::isNotBlank)
-        return words.size in 1..3 && label.count(Char::isLetter) >= 2 &&
-            words.all { word -> word.first().isUpperCase() }
+        val nameWords = words.filter { it != "&" }
+        return words.size in 1..4 && nameWords.size in 1..3 && words.first() != "&" && words.last() != "&" &&
+            label.count(Char::isLetter) >= 2 && nameWords.all { word -> word.first().isUpperCase() }
     }
 
     private fun withDisplaySpeaker(match: GameTranslationMatch?, speaker: String?): GameTranslationMatch? =
@@ -2841,7 +2845,7 @@ internal class GameTranslationMemory private constructor(
         private const val RECENT_RECORDS = 8
         private const val MAX_SCRAP_LETTERS = 3
         // A mark or two read before the name ("|Lucia:", 25 Nov log) is the edge of the subtitle box.
-        private val SPEAKER_PREFIX = Regex("""^\s*(?:[^\p{L}\p{N}\s]{1,2}\s*)?([\p{L}\p{N}][\p{L}\p{N} .’'-]{0,23}):\s*""")
+        private val SPEAKER_PREFIX = Regex("""^\s*(?:[^\p{L}\p{N}\s]{1,2}\s*)?([\p{L}\p{N}][\p{L}\p{N} .’'&-]{0,23}):\s*""")
         private const val MAX_ALIGN_JOIN = 3
         /** Target start of an unsplit part: the whole row's translation. */
         private const val WHOLE_TARGET = -1

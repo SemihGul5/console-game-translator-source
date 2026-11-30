@@ -369,16 +369,9 @@ const hungarianMessages = <String, String>{
       "A párosítási képernyőn válaszd az LG webOS vagy Samsung Tizen lehetőséget. Az LG IP-címes párosítás és tévés engedélyezés után értesítéseket használ; a helyet és a szöveg megjelenését a tévé szabja meg. A Samsunghoz számítógépről telepített külön Tizen-vevő és HDMI + mintafelirat teszt szükséges. Hiba esetén küldd el a tévé modelljét és egy képernyőképet a támogatásnak. Philips és Sony Android TV / Google TV készülékekhez az Android TV lehetőséget használd.",
   "Bu rehberdeki TV adımları Android TV içindir. LG webOS ve Samsung Tizen için TV eşleştirme ekranındaki ayrı seçeneği kullan ve kendi TV testini tamamla.":
       "Az útmutató tévés lépései Android TV-re vonatkoznak. LG webOS és Samsung Tizen esetén használd a párosítási képernyő külön lehetőségét, és végezd el a saját tévés tesztet.",
-  "Her altyazı alanının konumunu ve görünümünü ayrı düzenleyebilirsin. Yeni alanlar varsayılan ayarlarla eklenir.":
-      "Minden feliratterület helyét és megjelenését külön módosíthatod. Az új területek alapbeállításokkal jönnek létre.",
-  "Her OCR alanının konumunu ve tarama ayarlarını ayrı düzenleyebilirsin. Yeni alanlar varsayılan ayarlarla eklenir.":
-      "Minden OCR-terület helyét és olvasási beállításait külön módosíthatod. Az új területek alapbeállításokkal jönnek létre.",
-  "OCR {0} tarama sıklığı: {1}": "OCR {0} olvasási gyakorisága: {1}",
   "Yazı tipi": "Betűtípus",
   "Oyun fontu": "Játék betűtípusa",
   "Sistem fontu": "Rendszer betűtípusa",
-  "Oyun fontu yoksa sistem fontu kullanılır. Diğer görünüm ve konum ayarların korunur.":
-      "Ha nincs játékhoz tartozó betűtípus, a rendszer betűtípusát használjuk. A többi megjelenési és pozícióbeállítás megmarad.",
   "İndirilen çevirileri sil?": "Törlöd a letöltött fordításokat?",
   "{0} oyununun telefondaki çevirileri silinir. Seçiliyse seçim kaldırılır. Oyunu tekrar seçerek çevirileri yeniden indirebilirsin.":
       "A(z) {0} játék fordításai törlődnek a telefonról. Ha ki van választva, a kijelölése is megszűnik. A játék újbóli kiválasztásával ismét letöltheted a fordításokat.",
@@ -444,15 +437,9 @@ const hungarianMessages = <String, String>{
   "Motor seçilemedi": "Nem sikerült kiválasztani a fordítómotort",
   "Dil çiftine uygun paketi seçip indir.":
       "Válaszd ki és töltsd le a nyelvpárhoz tartozó csomagot.",
-  "Kurulum henüz tamamlanmadı": "A beállítás még nem fejeződött be",
   "{0} / {1} adım tamamlandı": "{0} / {1} lépés kész",
-  "PS5 ve TV bağlantıların hazır. En iyi deneyim için kurulum rehberindeki eksik adımları tamamlamanı öneririz. İstersen çeviriyi şimdi de başlatabilirsin.":
-      "A PS5 és a tévé kapcsolata készen áll. A legjobb élményhez javasoljuk a hátralévő beállítási lépések elvégzését, de akár most is elindíthatod a fordítást.",
   "Bir daha gösterme": "Ne jelenjen meg többet",
   "Yine de başlat": "Indítás mindenképp",
-  "Kurulumu tamamla": "Beállítás befejezése",
-  "Tercih kaydedilemedi. Kurulum uyarısı tekrar görünebilir.":
-      "Nem sikerült menteni a választásodat. A beállítási emlékeztető újra megjelenhet.",
   "Android TV’yi eşleştir": "Android TV párosítása",
   "TV açık ve telefonla aynı Wi-Fi ağına bağlı olsun. İlk eşleştirme için TV uygulamasını açıp ekrandaki 6 haneli kodu gir. Eşleştirmeden sonra TV uygulamasını açmadan bağlanabilirsin.":
       "A tévé legyen bekapcsolva, és csatlakozzon a telefonnal azonos Wi-Fi-hálózathoz. Első párosításkor nyisd meg a tévés alkalmazást, és add meg a képernyőn látható 6 jegyű kódot. Párosítás után az alkalmazás megnyitása nélkül is kapcsolódhatsz.",
@@ -584,12 +571,7 @@ const hungarianMessages = <String, String>{
   "Ana sayfa": "Kezdőlap",
   "Profil": "Profil",
   "Ayarlar": "Beállítások",
-  "Oyununu seç, altyazı görünümünü düzenle.":
-      "Válaszd ki a játékodat, és szabd testre a feliratokat.",
-  "Görünüm ve alanlar": "Megjelenés és területek",
   "Altyazı görünümü": "Felirat megjelenése",
-  "Ekran önizlemesi, OCR alanları ve altyazı ayarları":
-      "Képernyő-előnézet, OCR-területek és feliratbeállítások",
   "Yeni veya kullanılmamış PSN hesabı gerekli":
       "Új vagy nem használt PSN-fiók szükséges",
   "Remote Play bağlı": "A Remote Play csatlakoztatva",
@@ -823,12 +805,9 @@ const hungarianMessages = <String, String>{
   "Seçili alan sıfırlandı ve kaydedildi.":
       "A kiválasztott terület alaphelyzetbe állítva és mentve.",
   "Tam ortaya hizala · %50": "Igazítás középre · 50%",
-  "Bu ölçü için konum sabit.": "Ennél a méretnél a pozíció rögzített.",
   "Arka plan konumu ve boyutu": "Háttér helye és mérete",
   "Konum ve boyut": "Hely és méret",
   "Tümünü ortala": "Minden középre",
-  "Alanı sürükleyebilir veya değerleri hassas biçimde ayarlayabilirsin.":
-      "Húzd a területet, vagy finomhangold az értékeket.",
   "Yatay merkez": "Vízszintes középpont",
   "Dikey merkez": "Függőleges középpont",
   "Genişlik": "Szélesség",
@@ -841,9 +820,6 @@ const hungarianMessages = <String, String>{
   "Arka plan alanı": "Háttérterület",
   "OCR alanı": "OCR-terület",
   "Altyazı önizlemesi": "Felirat előnézete",
-  "Önizleme üzerinde hangi alanı ayarlayacaksın?":
-      "Melyik területet szeretnéd beállítani az előnézetben?",
-  "Altyazı yeri": "Felirat helye",
   "Turkuaz çerçeveler çevirinin gösterileceği yerlerdir. Her alanı seçip görüntüde taşıyabilir ve boyutlandırabilirsin.":
       "A türkiz keretek jelölik a fordítások helyét. Válaszd ki a területeket, majd mozgasd és méretezd át őket az előnézetben.",
   "Sarı çerçeve oyundaki yazının taranacağı OCR alanıdır.":
@@ -851,16 +827,8 @@ const hungarianMessages = <String, String>{
   "Altyazı {0}": "{0}. felirat",
   "Altyazı alanı ekle": "Feliratterület hozzáadása",
   "Seçili alanı sil": "Kijelölt terület törlése",
-  "SARI ALANLAR • OCR NEREDEN OKUSUN?":
-      "SÁRGA TERÜLETEK • HONNAN OLVASSON AZ OCR?",
-  "Oyun görüntüsünde metnin bulunduğu yeri seç. OCR yalnızca seçtiğin alanları tarar. Her alanı ayrı taşıyıp boyutlandırabilirsin.":
-      "Jelöld ki a játék szövegét tartalmazó területeket. Az OCR csak ezeket olvassa. Mindegyiket külön mozgathatod és méretezheted.",
   "OCR alanı ekle": "OCR-terület hozzáadása",
   "Seçili OCR alanını sil": "Kijelölt OCR-terület törlése",
-  "TURKUAZ KUTULAR • ALTYAZILAR NEREDE GÖRÜNSÜN?":
-      "TÜRKIZ KERETEK • HOL JELENJENEK MEG A FELIRATOK?",
-  "Her turkuaz alan aynı çevrilmiş altyazıyı seçtiğin konumda gösterir. OCR alanlarından bağımsızdır; birden fazla yere ekleyebilirsin.":
-      "Minden türkiz terület ugyanazt a lefordított feliratot mutatja a választott helyen. A feliratterületek függetlenek az OCR-területektől; többet is hozzáadhatsz.",
   "OCR ipucu: Oyun ayarları izin veriyorsa İngilizce altyazının arka planını açıp opaklığını artır. Koyu zemin ve açık renk yazı, metnin daha net okunmasına ve çevirinin iyileşmesine yardımcı olabilir.":
       "OCR-tipp: Ha a játék beállításai engedik, kapcsold be az angol felirat hátterét, és növeld a fedettségét. A sötét háttéren megjelenő világos szöveg könnyebben olvasható, ami javíthatja a fordítást.",
   "Altyazı kutusunu sıfırla": "Feliratdoboz visszaállítása",
@@ -868,28 +836,12 @@ const hungarianMessages = <String, String>{
   "Son OCR: {0}\n{1}": "Utolsó OCR: {0}\n{1}",
   "Ham/filtreli OCR kıyasla": "Nyers / szűrt OCR összehasonlítása",
   "OCR tarama sıklığı: {0}": "OCR olvasási gyakorisága: {0}",
-  "Düşük değer daha az pil harcar; metni daha geç yakalayabilir.":
-      "Az alacsonyabb érték kevésbé meríti az akkumulátort, de később észlelheti a szöveget.",
   "OCR {0} diyalog filtresi": "OCR {0} párbeszédszűrő",
-  "Konuşmacı adı, cümle yapısı ve konuma göre diyalog benzeri satırları seçer.":
-      "A beszélő neve, a mondatszerkezet és a pozíció alapján választja ki a párbeszédszerű sorokat.",
-  "Kapalı: seçili OCR alanındaki tüm metinler tanınır.":
-      "Kikapcsolva: a kijelölt OCR-terület minden szövegét felismeri.",
   "Çeviriyi İngilizce altyazının üstünde göster":
       "Fordítás megjelenítése az angol feliraton",
-  "Açık: çeviri, okunan İngilizce metnin tam üstünde çıkar; art arda konuşan kişiler ayrı ayrı, düğme ipuçları (SEÇ, GERİ…) her biri kendi yazısının üstünde gösterilir ve oyundaki düğme simgeleri görünür kalır. Bu alanın sabit altyazı konumu kullanılmaz.":
-      "Bekapcsolva: a fordítás közvetlenül a beolvasott angol szövegre kerül; az egymást követő beszélők külön jelennek meg, a gombfeliratok (KIVÁLASZTÁS, VISSZA…) pedig saját szövegükre kerülnek, miközben a játék gombikonjai láthatók maradnak. A terület rögzített feliratpozíciója nem használatos.",
-  "Kapalı: çeviri, Altyazı {0} için seçtiğin sabit yerde gösterilir.":
-      "Kikapcsolva: a fordítás a(z) {0}. felirathoz választott rögzített helyen jelenik meg.",
   "Altyazı {0} İngilizce metnin üstünde":
       "A(z) {0}. felirat az angol szövegen jelenik meg",
-  "Çeviri, OCR {0} alanının okuduğu İngilizce metnin tam üstünde görünür ve onunla birlikte yer değiştirir; art arda konuşan kişiler ayrı kutularda, düğme ipuçları tek tek gösterilir. Bu yüzden sabit konum ayarı kapalı. Yazı boyutu, renk ve arka plan ayarları geçerli.":
-      "A fordítás az OCR {0} által olvasott angol szövegen jelenik meg és vele mozog; az egymást követő beszélők külön dobozt kapnak, a gombfeliratokat pedig egyenként fedi le. Ezért a rögzített pozíció kikapcsolt. A betűméret, a szín és a háttér beállításai érvényesek maradnak.",
   "Sabit konuma dön": "Vissza a rögzített pozícióhoz",
-  "Altyazı {0}, OCR {1} alanıyla birlikte taşınsın":
-      "A(z) {0}. felirat mozgatása az OCR {1} területtel",
-  "Açıkken altyazı OCR alanının tam üstünde durur ve onu taşıdıkça o da taşınır. Altyazı kutusunu elle taşırsan kendi yerinde kalır.":
-      "Bekapcsolva a felirat az OCR-területen helyezkedik el, és vele mozog. Ha kézzel mozgatod a feliratdobozt, megtartja a saját helyét.",
   "OCR {0} görüntü ön işlemesi": "OCR {0} képelőfeldolgozása",
   "Ham görüntü": "Nyers kép",
   "Gri tonlama + kontrast": "Szürkeárnyalat + kontraszt",
@@ -912,26 +864,14 @@ const hungarianMessages = <String, String>{
   "OCR alanı boş kalırsa tut: {0} sn": "Megőrzés üres OCR-területnél: {0} mp",
   "Metin yenilenmezse gizle: {0} sn":
       "Elrejtés, ha a szöveg nem frissül: {0} mp",
-  "OCR alanında yeni metin algılanmazsa altyazı seçtiğin süre sonunda gizlenir.":
-      "Ha az OCR-területen nem jelenik meg új szöveg, a felirat a választott idő elteltével eltűnik.",
-  "Altyazı {0} genişliği: {1}%": "{0}. felirat szélessége: {1}%",
-  "Altyazı {0} yüksekliği: {1}%": "{0}. felirat magassága: {1}%",
   "Yazı boyutu: {0}": "Betűméret: {0}",
   "Arka plan saydamlığı: {0}%": "Háttér átlátszósága: {0}%",
-  "Saydamlık %0 iken arka plan tamamen opaktır. Saydamlık %100 iken arka plan tamamen görünmez olur.":
-      "0%-os átlátszóságnál a háttér teljesen fedett. 100%-nál teljesen láthatatlan.",
   "Arka plan kutusu": "Háttérdoboz",
   "Yalnızca yazı kadar": "Szöveghez igazítás",
   "Seçili alanı doldur": "Kijelölt terület kitöltése",
-  "Arka plan yazıyla birlikte büyüyüp küçülür.":
-      "A háttér a szöveggel együtt nő és zsugorodik.",
-  "Arka plan turkuaz alanın tamamını doldurur. Kutuyu sürükleyebilir, kenarlarından boyutlandırabilir veya alan ayarlarını kullanabilirsin.":
-      "A háttér kitölti a teljes türkiz területet. Húzd a dobozt, méretezd a széleinél, vagy használd a terület vezérlőit.",
   "Arka plan alanını ayarla": "Háttérterület beállítása",
   "Arka plan rengi": "Háttérszín",
-  "Özel arka plan rengi seç": "Egyéni háttérszín kiválasztása",
   "Yazı rengi": "Szövegszín",
-  "Özel yazı rengi seç · #{0}": "Egyéni szövegszín kiválasztása · #{0}",
   "Hizalama ve kalınlık": "Igazítás és betűvastagság",
   "Sola hizala": "Balra igazítás",
   "Kalın": "Félkövér",
@@ -1441,10 +1381,10 @@ const hungarianMessages = <String, String>{
       "Mi a különbség a Model A és a Model B között?",
   "Model A daha yavaş çalışır ancak daha doğru ve kaliteli çeviriler sunar. Model B daha hızlıdır; çevirileri zaman zaman daha az isabetli olabilir. Kalite önceliğinse Model A’yı, hız önceliğinse Model B’yi tercih edebilirsin.":
       "A Model A lassabb, de pontosabb és jobb minőségű fordítást ad. A Model B gyorsabb, de néha kevésbé pontos. Válaszd a Model A-t, ha a minőség a legfontosabb, vagy a Model B-t, ha a sebesség az elsődleges.",
-  "Altyazı sekmesindeki Oyun Kütüphanesi ne işe yarar?":
-      "Mire való a Játékkönyvtár a Feliratok lapon?",
-  "Oyun Kütüphanesi, oyununa özel hazır çevirilerle hikâyeyi daha rahat takip etmene yardımcı olur. En iyi deneyim için oyunun listede varsa Altyazı sekmesindeki Oyun Kütüphanesi bölümünden seç.":
-      "A Játékkönyvtár az adott játékhoz előkészített fordításokkal segít könnyebben követni a történetet. A legjobb élményhez válaszd ki a játékodat a Feliratok lap Játékkönyvtár részében, ha szerepel a listán.",
+  "Oyunlar sekmesindeki Oyun Kütüphanesi ne işe yarar?":
+      "Mire való a Játékkönyvtár a Játékok lapon?",
+  "Oyun Kütüphanesi, oyununa özel hazır çevirilerle hikâyeyi daha rahat takip etmene yardımcı olur. En iyi deneyim için oyunun listede varsa Oyunlar sekmesindeki Oyun Kütüphanesi bölümünden seç.":
+      "A Játékkönyvtár az adott játékhoz előkészített fordításokkal segít könnyebben követni a történetet. A legjobb élményhez válaszd ki a játékodat a Játékok lap Játékkönyvtár részében, ha szerepel a listán.",
   "Uygulamaya döndüğümde PS5’i yeniden kaydetmem gerekir mi?":
       "Újra kell regisztrálnom a PS5-öt, amikor visszatérek az alkalmazásba?",
   "Hayır. Oturum sürüyorsa mevcut Remote Play bağlantısı kullanılır. Beklenmedik kopmalarda uygulama yeniden bağlanmayı dener; PS5 kartında yeniden bağlanma veya görüntü yenileme durumunu görebilirsin. Denemeler sonuç vermezse konsolun ve ağın açık olduğunu kontrol edip çeviriyi tekrar başlat. PS5’i listeden kaldırmadığın sürece tekrar kayıt gerekmez.":
@@ -1504,11 +1444,11 @@ const hungarianMessages = <String, String>{
       "A kezdőlapon válaszd a Model A vagy Model B lehetőséget. A Model A lassabb, de pontosabb és jobb minőségű fordítást ad. A Model B gyorsabb, de néha kevésbé pontos.",
   "Dilleri görüntüle ve indir’i aç. Model A için İngilizceden çevireceğin hedef dil paketini, Model B için kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
       "Nyisd meg a Nyelvek megtekintése és letöltése részt. A Model A-hoz az angolról a célnyelvre fordító csomagot, a Model B-hez a forrás- és célnyelvi csomagot töltsd le. Ezután válaszd ki a nyelveket, például angol → magyar. Minden modell külön csomagokat használ.",
-  "Daha hızlı ve kaliteli bir çeviri deneyimi için Altyazı sekmesindeki Oyun Kütüphanesi bölümünden oyununu seç. Hazır oyun çevirileri, hikâyeyi daha doğal ve akıcı biçimde takip etmene yardımcı olur.":
-      "A gyorsabb és jobb minőségű fordításhoz válaszd ki a játékodat a Feliratok lap Játékkönyvtár részében. Az előkészített játékfordítások természetesebben és gördülékenyebben segítenek követni a történetet.",
+  "Daha hızlı ve kaliteli bir çeviri deneyimi için Oyunlar sekmesindeki Oyun Kütüphanesi bölümünden oyununu seç. Hazır oyun çevirileri, hikâyeyi daha doğal ve akıcı biçimde takip etmene yardımcı olur.":
+      "A gyorsabb és jobb minőségű fordításhoz válaszd ki a játékodat a Játékok lap Játékkönyvtár részében. Az előkészített játékfordítások természetesebben és gördülékenyebben segítenek követni a történetet.",
   "OCR ve altyazı alanlarını ayarla": "OCR- és feliratterületek beállítása",
-  "Altyazı sekmesinde Altyazı görünümü’nü aç. Canlı oyun görüntüsünü görmek için PS5 kartından Remote Play’i açabilirsin. Sarı OCR alanını oyundaki metni tam kapsayacak şekilde yerleştir; yalnızca bu alanlardaki metin okunur.":
-      "A Feliratok lapon nyisd meg a Felirat megjelenése részt. A PS5-kártyáról megnyithatod a Remote Playt az élő játékképhez. A sárga OCR-terület teljesen fogja közre a játék szövegét; csak ezeken a területeken olvasunk.",
+  "Ayarlar sekmesinde Altyazı görünümü’nü aç. Canlı oyun görüntüsünü görmek için PS5 kartından Remote Play’i açabilirsin. Sarı OCR alanını oyundaki metni tam kapsayacak şekilde yerleştir; yalnızca bu alanlardaki metin okunur.":
+      "A Beállítások lapon nyisd meg a Felirat megjelenése részt. A PS5-kártyáról megnyithatod a Remote Playt az élő játékképhez. A sárga OCR-terület teljesen fogja közre a játék szövegét; csak ezeken a területeken olvasunk.",
   "Çevrilmiş metnin yerini, boyutunu ve görünümünü altyazı ayarlarından düzenle. Sarı OCR alanı ile turkuaz altyazı alanı birbirinden bağımsızdır; birden fazla alan ekleyebilir, alanları sürükleyip boyutlandırabilirsin.":
       "A feliratbeállításokban módosíthatod a fordított szöveg helyét, méretét és megjelenését. A sárga OCR- és a türkiz feliratterületek függetlenek. Többet is hozzáadhatsz, mozgathatod és átméretezheted őket.",
   "Konuşma altyazıları için diyalog filtresini deneyebilirsin; görev ve menü metinlerinde kapalı tut. Ön işleme ve OCR ölçeği her alan için ayrı ayarlanır. Değişiklikler otomatik kaydedilir; Kaydet ile de saklayabilirsin.":
@@ -1535,20 +1475,10 @@ const hungarianMessages = <String, String>{
   "Seçili oyunun çeviri paketi {0}, çeviri dili ise {1}. Oyunun kendi çevirileri kullanılmayacak; oyunu {1} paketiyle yeniden seç ya da çeviri dilini değiştir.":
       "A kiválasztott játék fordítási csomagjának nyelve {0}, a fordítás nyelve viszont {1}. A játék saját fordításai nem lesznek használva; válaszd ki újra a játékot a(z) {1} nyelvű csomaggal, vagy módosítsd a fordítás nyelvét.",
   "Oyun paketinin dili farklı": "A játékcsomag nyelve eltér",
-  "Konuşmacı adlarını renklendir":
-      "Beszélőnevek színezése",
-  "Açık: konuşmacı adı, oyunda hangi renkle yazılıyorsa çeviride de o renkte gösterilir.":
-      "Be: a beszélő neve a fordításban ugyanabban a színben jelenik meg, amelyet a játék használ.",
-  "Kapalı: konuşmacı adları yazı rengiyle gösterilir.":
-      "Ki: a beszélőnevek a szöveg színével jelennek meg.",
   "Oyunda renksiz yazılan adlar için sabit renk":
       "Állandó szín a játék által szín nélkül írt nevekhez",
   "Özel ad rengi seç":
       "Egyéni névszín kiválasztása",
-  "Renk seçilmedi: oyunda renksiz yazılan adlar yazı rengiyle kalır.":
-      "Nincs kiválasztott szín: a játék által szín nélkül írt nevek a szöveg színével maradnak.",
-  "Oyun bir adı renksiz yazıyorsa ad bu renkte gösterilir; oyunun kendi renkleri değişmez.":
-      "Ha a játék egy nevet szín nélkül ír, az ebben a színben jelenik meg; a játék saját színei nem változnak.",
   "Sabit renk yok":
       "Nincs állandó szín",
   "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
@@ -1559,10 +1489,6 @@ const hungarianMessages = <String, String>{
       "A próbát már felhasználták",
   "Türkçe seslendirme":
       "Török szinkron",
-  "Açık: çeviriler telefonun Türkçe sesiyle okunur. Ses telefondan çıkar.":
-      "Be: a fordításokat a telefon török hangja felolvassa. A hang a telefonból szól.",
-  "Kapalı: çeviriler yalnız yazı olarak gösterilir.":
-      "Ki: a fordítások csak szövegként jelennek meg.",
   "Seslendirme yalnız çeviri dili Türkçeyken çalışır.":
       "A szinkron csak akkor működik, ha a fordítás nyelve török.",
   "Telefonda Türkçe ses bulunamadı. Metin okuma ayarlarından Türkçe ses paketini indir.":
@@ -1577,24 +1503,14 @@ const hungarianMessages = <String, String>{
       "Nő",
   "Dinle":
       "Meghallgatás",
-  "Deneme sürümü: karakterler adlarına göre erkek ya da kadın sesiyle okunur; ses TV'ye gitmez.":
-      "Próbaverzió: a szereplőket a nevük alapján férfi vagy női hang olvassa fel; a hang nem megy a tévére.",
   "GTA 6 telefonunu çevir":
       "GTA 6 telefon fordítása",
-  "Açık: oyundaki telefonun mesajları balon balon çevrilir. Yalnız oyun kütüphanesinde GTA 6 seçiliyken çalışır.":
-      "Be: a játékbeli telefon üzenetei buborékonként fordítódnak. Csak akkor működik, ha a játékkönyvtárban a GTA 6 van kiválasztva.",
-  "Kapalı: oyundaki telefon okunmaz.":
-      "Ki: a játékbeli telefon nincs beolvasva.",
   "Telefon çevirisi nerede gösterilsin?":
       "Hol jelenjen meg a telefon fordítása?",
   "Telefonun üzerinde":
       "A telefonon",
   "Telefonun yanında":
       "A telefon mellett",
-  "Telefonun yanında: sohbet telefonun solunda ayrı balonlarla gösterilir; karşı taraf solda, sen sağdasın. Telefondaki İngilizce yazılar görünür kalır.":
-      "A telefon mellett: a beszélgetés külön buborékokban jelenik meg a telefontól balra; a másik fél balra, te jobbra. A telefonon az angol szöveg látható marad.",
-  "Telefonun üzerinde: her mesajın çevirisi kendi balonunun üstüne, balonun renginde yazılır.":
-      "A telefonon: minden üzenet fordítása a saját buborékára kerül, a buborék színében.",
   "Çalışması için TV uygulaması en az {0} sürümü olmalı.":
       "A működéshez legalább {0} verziójú TV-alkalmazás kell.",
   "Siteden indir / güncelle":
@@ -1719,10 +1635,29 @@ const hungarianMessages = <String, String>{
       "Egyéb képernyőszövegek",
   "En fazla 9 OCR alanıyla çalışır; fazlası olunca ekran yazıları okunmaz.":
       "Legfeljebb 9 OCR-területtel működik; többnél a képernyőszövegek nem kerülnek beolvasásra.",
-  "Görev, yardım kutuları, menüler ve ekrandaki diğer yazılar.":
-      "Küldetések, súgódobozok, menük és egyéb szövegek a képernyőn.",
   "Menüler (duraklatma, harita, ayarlar)":
       "Menük (szünet, térkép, beállítások)",
   "Menülerde Türkçeyi yanına yaz":
       "A fordítás a menüszöveg mellé kerüljön",
+  "Oyunlar": "Játékok",
+  "Yazı tipi, renk, boyut ve yeri": "Betűtípus, szín, méret és hely",
+  "OCR alanları": "OCR-területek",
+  "OCR {0} ile birlikte taşı": "Mozgatás az OCR {0} területtel",
+  "OCR {0} tarama sıklığı": "OCR {0} olvasási gyakoriság",
+  "Oyundaki yazıların okunduğu yerler": "Ahol a játék szövegét olvassa",
+  "Konuşmacı adları": "Beszélőnevek",
+  "Adlar oyundaki renkleriyle": "Nevek a játékbeli színükkel",
+  "Ekran": "Képernyő",
+  "Ekran yazıları": "Képernyőszövegek",
+  "Menüler, harita, görev ve yardım yazıları": "Menük, térkép, célok és súgószövegek",
+  "Çeviriler telefonun sesiyle okunur": "A telefon felolvassa a fordításokat",
+  "Altyazı, ekran yazıları ve oyuna özel ayarlar.": "Felirat-, képernyőszöveg- és játékspecifikus beállítások.",
+  "Oyuna özel": "Játékspecifikus",
+  "GTA 6 telefonu": "GTA 6 telefon",
+  "Yalnız GTA 6 seçiliyken çalışır": "Csak akkor működik, ha a GTA 6 van kiválasztva",
+  "Altyazı alanları": "Feliratterületek",
+  "OCR ipucu": "OCR-tipp",
+  "Okuma": "Olvasás",
+  "Yazı": "Szöveg",
+  "Arka plan": "Háttér",
 };

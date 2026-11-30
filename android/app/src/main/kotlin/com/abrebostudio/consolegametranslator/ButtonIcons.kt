@@ -152,7 +152,7 @@ private val CONTROL_HINT = Regex(
     RegexOption.IGNORE_CASE,
 )
 private val ICON_GAP_SPEAKER = Regex("""\p{Lu}[\p{L}’'.-]{1,20}:""")
-private val ICON_SPEAKER_LABEL = Regex("""^\s*\p{Lu}[\p{L}\p{N} .’'-]{0,24}:\s*""")
+private val ICON_SPEAKER_LABEL = Regex("""^\s*\p{Lu}[\p{L}\p{N} .’'&-]{0,24}:\s*""")
 private val BUTTON_REFERENCE = Regex("""(?<![\p{L}])[Bb]u (tuş|düğme)(a|u|la|un|ye|yi|yle|nin)?(?![\p{L}])""")
 private val BUTTON_VERB = Regex(
     """(?<![\p{L}])(?:basılı tut|bas|tut|dokun|tıkla|kaydır|çevir|kullan|sürükle|it|çek)\p{L}*""",

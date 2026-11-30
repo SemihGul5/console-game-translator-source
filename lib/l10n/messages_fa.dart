@@ -363,20 +363,12 @@ const persianMessages = <String, String>{
       "عملیات DeepL کامل نشد. دوباره امتحان کنید.",
   "DeepL bu platformda kullanılamıyor.":
       "DeepL در این پلتفرم در دسترس نیست.",
-  "Her altyazı alanının konumunu ve görünümünü ayrı düzenleyebilirsin. Yeni alanlar varsayılan ayarlarla eklenir.":
-      "موقعیت و ظاهر هر ناحیه زیرنویس را جداگانه ویرایش کنید. ناحیه‌های جدید با تنظیمات پیش‌فرض شروع می‌شوند.",
-  "Her OCR alanının konumunu ve tarama ayarlarını ayrı düzenleyebilirsin. Yeni alanlar varsayılan ayarlarla eklenir.":
-      "موقعیت و تنظیمات اسکن هر ناحیه OCR را جداگانه ویرایش کنید. ناحیه‌های جدید با تنظیمات پیش‌فرض شروع می‌شوند.",
-  "OCR {0} tarama sıklığı: {1}":
-      "نرخ اسکن OCR {0}: {1}",
   "Yazı tipi":
       "قلم",
   "Oyun fontu":
       "قلم بازی",
   "Sistem fontu":
       "قلم سیستم",
-  "Oyun fontu yoksa sistem fontu kullanılır. Diğer görünüm ve konum ayarların korunur.":
-      "وقتی قلم بازی در دسترس نباشد، از قلم سیستم استفاده می‌شود. سایر تنظیمات ظاهر و موقعیت شما حفظ می‌شوند.",
   "İndirilen çevirileri sil?":
       "ترجمه‌های دانلودشده حذف شوند؟",
   "{0} oyununun telefondaki çevirileri silinir. Seçiliyse seçim kaldırılır. Oyunu tekrar seçerek çevirileri yeniden indirebilirsin.":
@@ -477,20 +469,12 @@ const persianMessages = <String, String>{
       "موتور انتخاب نشد",
   "Dil çiftine uygun paketi seçip indir.":
       "بسته مربوط به جفت زبان خود را انتخاب و دانلود کنید.",
-  "Kurulum henüz tamamlanmadı":
-      "راه‌اندازی هنوز کامل نشده است",
   "{0} / {1} adım tamamlandı":
       "{0} / {1} مرحله انجام شد",
-  "PS5 ve TV bağlantıların hazır. En iyi deneyim için kurulum rehberindeki eksik adımları tamamlamanı öneririz. İstersen çeviriyi şimdi de başlatabilirsin.":
-      "اتصال‌های PS5 و تلویزیون شما آماده‌اند. برای بهترین تجربه، توصیه می‌کنیم مراحل باقی‌مانده راه‌اندازی را کامل کنید. همچنین می‌توانید همین حالا ترجمه را شروع کنید.",
   "Bir daha gösterme":
       "دیگر نشان نده",
   "Yine de başlat":
       "با این حال شروع کن",
-  "Kurulumu tamamla":
-      "تکمیل راه‌اندازی",
-  "Tercih kaydedilemedi. Kurulum uyarısı tekrar görünebilir.":
-      "ترجیح شما ذخیره نشد. یادآوری راه‌اندازی ممکن است دوباره نمایش داده شود.",
   "Android TV’yi eşleştir":
       "جفت کردن Android TV",
   "TV açık ve telefonla aynı Wi-Fi ağına bağlı olsun. İlk eşleştirme için TV uygulamasını açıp ekrandaki 6 haneli kodu gir. Eşleştirmeden sonra TV uygulamasını açmadan bağlanabilirsin.":
@@ -681,14 +665,8 @@ const persianMessages = <String, String>{
       "نمایه",
   "Ayarlar":
       "تنظیمات",
-  "Oyununu seç, altyazı görünümünü düzenle.":
-      "بازی خود را انتخاب کنید و زیرنویس‌هایتان را شخصی‌سازی کنید.",
-  "Görünüm ve alanlar":
-      "ظاهر و ناحیه‌ها",
   "Altyazı görünümü":
       "ظاهر زیرنویس",
-  "Ekran önizlemesi, OCR alanları ve altyazı ayarları":
-      "پیش‌نمایش صفحه، ناحیه‌های OCR و تنظیمات زیرنویس",
   "Yeni veya kullanılmamış PSN hesabı gerekli":
       "یک حساب PSN جدید یا استفاده‌نشده لازم است",
   "Remote Play bağlı":
@@ -1041,16 +1019,12 @@ const persianMessages = <String, String>{
       "ناحیه انتخاب‌شده بازنشانی و ذخیره شد.",
   "Tam ortaya hizala · %50":
       "تراز در مرکز · 50%",
-  "Bu ölçü için konum sabit.":
-      "موقعیت برای این اندازه ثابت است.",
   "Arka plan konumu ve boyutu":
       "موقعیت و اندازه پس‌زمینه",
   "Konum ve boyut":
       "موقعیت و اندازه",
   "Tümünü ortala":
       "همه در مرکز",
-  "Alanı sürükleyebilir veya değerleri hassas biçimde ayarlayabilirsin.":
-      "ناحیه را بکشید یا مقادیر را دقیق تنظیم کنید.",
   "Yatay merkez":
       "مرکز افقی",
   "Dikey merkez":
@@ -1071,10 +1045,6 @@ const persianMessages = <String, String>{
       "ناحیه OCR",
   "Altyazı önizlemesi":
       "پیش‌نمایش زیرنویس",
-  "Önizleme üzerinde hangi alanı ayarlayacaksın?":
-      "کدام ناحیه را می‌خواهید در پیش‌نمایش تنظیم کنید؟",
-  "Altyazı yeri":
-      "موقعیت زیرنویس",
   "Turkuaz çerçeveler çevirinin gösterileceği yerlerdir. Her alanı seçip görüntüde taşıyabilir ve boyutlandırabilirsin.":
       "قاب‌های فیروزه‌ای محل نمایش ترجمه‌ها را نشان می‌دهند. هر ناحیه را انتخاب کنید تا در پیش‌نمایش جابه‌جا و تغییر اندازه دهید.",
   "Sarı çerçeve oyundaki yazının taranacağı OCR alanıdır.":
@@ -1085,18 +1055,10 @@ const persianMessages = <String, String>{
       "افزودن ناحیه زیرنویس",
   "Seçili alanı sil":
       "حذف ناحیه انتخاب‌شده",
-  "SARI ALANLAR • OCR NEREDEN OKUSUN?":
-      "ناحیه‌های زرد • OCR کجا را بخواند؟",
-  "Oyun görüntüsünde metnin bulunduğu yeri seç. OCR yalnızca seçtiğin alanları tarar. Her alanı ayrı taşıyıp boyutlandırabilirsin.":
-      "ناحیه‌هایی را که متن بازی در آن‌هاست انتخاب کنید. OCR فقط ناحیه‌های انتخاب‌شده را اسکن می‌کند. می‌توانید هر کدام را جداگانه جابه‌جا و تغییر اندازه دهید.",
   "OCR alanı ekle":
       "افزودن ناحیه OCR",
   "Seçili OCR alanını sil":
       "حذف ناحیه OCR انتخاب‌شده",
-  "TURKUAZ KUTULAR • ALTYAZILAR NEREDE GÖRÜNSÜN?":
-      "کادرهای فیروزه‌ای • زیرنویس‌ها کجا نمایش داده شوند؟",
-  "Her turkuaz alan aynı çevrilmiş altyazıyı seçtiğin konumda gösterir. OCR alanlarından bağımsızdır; birden fazla yere ekleyebilirsin.":
-      "هر ناحیه فیروزه‌ای همان زیرنویس ترجمه‌شده را در موقعیت انتخابی شما نمایش می‌دهد. ناحیه‌های زیرنویس از ناحیه‌های OCR مستقل‌اند؛ می‌توانید بیش از یکی اضافه کنید.",
   "OCR ipucu: Oyun ayarları izin veriyorsa İngilizce altyazının arka planını açıp opaklığını artır. Koyu zemin ve açık renk yazı, metnin daha net okunmasına ve çevirinin iyileşmesine yardımcı olabilir.":
       "نکته OCR: اگر تنظیمات بازی اجازه می‌دهد، پس‌زمینه زیرنویس انگلیسی را فعال کنید و کدری آن را افزایش دهید. متن روشن روی پس‌زمینه تیره خواندن متن را آسان‌تر می‌کند و به بهبود ترجمه کمک می‌کند.",
   "Altyazı kutusunu sıfırla":
@@ -1109,30 +1071,14 @@ const persianMessages = <String, String>{
       "مقایسه OCR خام / فیلترشده",
   "OCR tarama sıklığı: {0}":
       "تناوب اسکن OCR: {0}",
-  "Düşük değer daha az pil harcar; metni daha geç yakalayabilir.":
-      "مقادیر کمتر باتری کمتری مصرف می‌کنند اما ممکن است متن را دیرتر تشخیص دهند.",
   "OCR {0} diyalog filtresi":
       "فیلتر دیالوگ OCR {0}",
-  "Konuşmacı adı, cümle yapısı ve konuma göre diyalog benzeri satırları seçer.":
-      "سطرهای شبیه دیالوگ را با استفاده از نام گوینده‌ها، ساختار جمله و موقعیت انتخاب می‌کند.",
-  "Kapalı: seçili OCR alanındaki tüm metinler tanınır.":
-      "خاموش: همه متن‌های ناحیه OCR انتخاب‌شده را تشخیص می‌دهد.",
   "Çeviriyi İngilizce altyazının üstünde göster":
       "نمایش ترجمه روی زیرنویس انگلیسی",
-  "Açık: çeviri, okunan İngilizce metnin tam üstünde çıkar; art arda konuşan kişiler ayrı ayrı, düğme ipuçları (SEÇ, GERİ…) her biri kendi yazısının üstünde gösterilir ve oyundaki düğme simgeleri görünür kalır. Bu alanın sabit altyazı konumu kullanılmaz.":
-      "روشن: ترجمه درست روی متن انگلیسی خوانده‌شده ظاهر می‌شود؛ گوینده‌های پشت سر هم جداگانه نمایش داده می‌شوند و راهنمای دکمه‌ها (SELECT، BACK…) هر کدام روی برچسب خودشان قرار می‌گیرند، در حالی که نماد دکمه‌های بازی دیده می‌شوند. موقعیت ثابت زیرنویس این ناحیه استفاده نمی‌شود.",
-  "Kapalı: çeviri, Altyazı {0} için seçtiğin sabit yerde gösterilir.":
-      "خاموش: ترجمه در موقعیت ثابتی که برای زیرنویس {0} انتخاب کرده‌اید نمایش داده می‌شود.",
   "Altyazı {0} İngilizce metnin üstünde":
       "زیرنویس {0} روی متن انگلیسی است",
-  "Çeviri, OCR {0} alanının okuduğu İngilizce metnin tam üstünde görünür ve onunla birlikte yer değiştirir; art arda konuşan kişiler ayrı kutularda, düğme ipuçları tek tek gösterilir. Bu yüzden sabit konum ayarı kapalı. Yazı boyutu, renk ve arka plan ayarları geçerli.":
-      "ترجمه درست روی متن انگلیسی خوانده‌شده توسط OCR {0} ظاهر می‌شود و همراه آن حرکت می‌کند؛ گوینده‌های پشت سر هم کادرهای جداگانه می‌گیرند و راهنمای دکمه‌ها یکی‌یکی پوشانده می‌شوند. به همین دلیل تنظیم موقعیت ثابت خاموش است. تنظیمات اندازه متن، رنگ و پس‌زمینه همچنان اعمال می‌شوند.",
   "Sabit konuma dön":
       "بازگشت به موقعیت ثابت",
-  "Altyazı {0}, OCR {1} alanıyla birlikte taşınsın":
-      "جابه‌جایی زیرنویس {0} همراه ناحیه OCR {1}",
-  "Açıkken altyazı OCR alanının tam üstünde durur ve onu taşıdıkça o da taşınır. Altyazı kutusunu elle taşırsan kendi yerinde kalır.":
-      "وقتی روشن باشد، زیرنویس درست روی ناحیه OCR قرار می‌گیرد و همراه آن حرکت می‌کند. اگر کادر زیرنویس را خودتان جابه‌جا کنید، جای خودش را حفظ می‌کند.",
   "OCR {0} görüntü ön işlemesi":
       "پیش‌پردازش تصویر OCR {0}",
   "Ham görüntü":
@@ -1171,38 +1117,22 @@ const persianMessages = <String, String>{
       "نگه داشتن زیرنویس‌ها وقتی ناحیه OCR خالی است: {0} ثانیه",
   "Metin yenilenmezse gizle: {0} sn":
       "پنهان کردن اگر متن به‌روز نشود: {0} ثانیه",
-  "OCR alanında yeni metin algılanmazsa altyazı seçtiğin süre sonunda gizlenir.":
-      "اگر متن جدیدی در ناحیه OCR تشخیص داده نشود، زیرنویس‌ها پس از زمان انتخاب‌شده پنهان می‌شوند.",
-  "Altyazı {0} genişliği: {1}%":
-      "عرض زیرنویس {0}: {1}%",
-  "Altyazı {0} yüksekliği: {1}%":
-      "ارتفاع زیرنویس {0}: {1}%",
   "Yazı boyutu: {0}":
       "اندازه قلم: {0}",
   "Arka plan saydamlığı: {0}%":
       "شفافیت پس‌زمینه: {0}%",
-  "Saydamlık %0 iken arka plan tamamen opaktır. Saydamlık %100 iken arka plan tamamen görünmez olur.":
-      "در شفافیت 0%، پس‌زمینه کاملاً کدر است. در 100%، کاملاً نامرئی است.",
   "Arka plan kutusu":
       "کادر پس‌زمینه",
   "Yalnızca yazı kadar":
       "متناسب با متن",
   "Seçili alanı doldur":
       "پر کردن ناحیه انتخاب‌شده",
-  "Arka plan yazıyla birlikte büyüyüp küçülür.":
-      "پس‌زمینه همراه متن بزرگ و کوچک می‌شود.",
-  "Arka plan turkuaz alanın tamamını doldurur. Kutuyu sürükleyebilir, kenarlarından boyutlandırabilir veya alan ayarlarını kullanabilirsin.":
-      "پس‌زمینه کل ناحیه فیروزه‌ای را پر می‌کند. کادر را بکشید، لبه‌هایش را تغییر اندازه دهید یا از کنترل‌های ناحیه استفاده کنید.",
   "Arka plan alanını ayarla":
       "تنظیم ناحیه پس‌زمینه",
   "Arka plan rengi":
       "رنگ پس‌زمینه",
-  "Özel arka plan rengi seç":
-      "انتخاب رنگ سفارشی پس‌زمینه",
   "Yazı rengi":
       "رنگ متن",
-  "Özel yazı rengi seç · #{0}":
-      "انتخاب رنگ سفارشی متن · #{0}",
   "Hizalama ve kalınlık":
       "تراز و ضخامت",
   "Sola hizala":
@@ -1887,10 +1817,10 @@ const persianMessages = <String, String>{
       "تفاوت Model A و Model B چیست؟",
   "Model A daha yavaş çalışır ancak daha doğru ve kaliteli çeviriler sunar. Model B daha hızlıdır; çevirileri zaman zaman daha az isabetli olabilir. Kalite önceliğinse Model A’yı, hız önceliğinse Model B’yi tercih edebilirsin.":
       "Model A کندتر است اما ترجمه‌های دقیق‌تر و باکیفیت‌تری ارائه می‌دهد. Model B سریع‌تر است، اما ترجمه‌هایش ممکن است دقت کمتری داشته باشند. وقتی کیفیت مهم‌تر است Model A و وقتی سرعت اولویت شماست Model B را انتخاب کنید.",
-  "Altyazı sekmesindeki Oyun Kütüphanesi ne işe yarar?":
-      "کتابخانه بازی در زبانه زیرنویس‌ها برای چیست؟",
-  "Oyun Kütüphanesi, oyununa özel hazır çevirilerle hikâyeyi daha rahat takip etmene yardımcı olur. En iyi deneyim için oyunun listede varsa Altyazı sekmesindeki Oyun Kütüphanesi bölümünden seç.":
-      "کتابخانه بازی با ترجمه‌های آماده برای بازی شما کمک می‌کند داستان را راحت‌تر دنبال کنید. برای بهترین تجربه، اگر بازی شما در فهرست هست، آن را از کتابخانه بازی در زبانه زیرنویس‌ها انتخاب کنید.",
+  "Oyunlar sekmesindeki Oyun Kütüphanesi ne işe yarar?":
+      "کتابخانه بازی در زبانه بازی‌ها برای چیست؟",
+  "Oyun Kütüphanesi, oyununa özel hazır çevirilerle hikâyeyi daha rahat takip etmene yardımcı olur. En iyi deneyim için oyunun listede varsa Oyunlar sekmesindeki Oyun Kütüphanesi bölümünden seç.":
+      "کتابخانه بازی با ترجمه‌های آماده برای بازی شما کمک می‌کند داستان را راحت‌تر دنبال کنید. برای بهترین تجربه، اگر بازی شما در فهرست هست، آن را از کتابخانه بازی در زبانه بازی‌ها انتخاب کنید.",
   "Uygulamaya döndüğümde PS5’i yeniden kaydetmem gerekir mi?":
       "آیا وقتی به برنامه برمی‌گردم باید PS5 را دوباره ثبت کنم؟",
   "Hayır. Oturum sürüyorsa mevcut Remote Play bağlantısı kullanılır. Beklenmedik kopmalarda uygulama yeniden bağlanmayı dener; PS5 kartında yeniden bağlanma veya görüntü yenileme durumunu görebilirsin. Denemeler sonuç vermezse konsolun ve ağın açık olduğunu kontrol edip çeviriyi tekrar başlat. PS5’i listeden kaldırmadığın sürece tekrar kayıt gerekmez.":
@@ -1953,12 +1883,12 @@ const persianMessages = <String, String>{
       "در صفحه اصلی، Model A یا Model B را انتخاب کنید. Model A کندتر است اما ترجمه‌های دقیق‌تر و باکیفیت‌تری ارائه می‌دهد. Model B سریع‌تر است، اما ترجمه‌هایش ممکن است دقت کمتری داشته باشند.",
   "Dilleri görüntüle ve indir’i aç. Model A için İngilizceden çevireceğin hedef dil paketini, Model B için kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
       "«مشاهده و دانلود زبان‌ها» را باز کنید. برای Model A، بسته ترجمه از انگلیسی به زبان مقصد خود را دانلود کنید. برای Model B، بسته‌های زبان مبدأ و مقصد را دانلود کنید. سپس زبان‌های خود را انتخاب کنید، برای مثال انگلیسی → فارسی. هر مدل از بسته‌های جداگانه استفاده می‌کند.",
-  "Daha hızlı ve kaliteli bir çeviri deneyimi için Altyazı sekmesindeki Oyun Kütüphanesi bölümünden oyununu seç. Hazır oyun çevirileri, hikâyeyi daha doğal ve akıcı biçimde takip etmene yardımcı olur.":
-      "برای ترجمه‌های سریع‌تر و باکیفیت‌تر، بازی خود را از کتابخانه بازی در زبانه زیرنویس‌ها انتخاب کنید. ترجمه‌های آماده بازی کمک می‌کنند داستان را طبیعی‌تر و روان‌تر دنبال کنید.",
+  "Daha hızlı ve kaliteli bir çeviri deneyimi için Oyunlar sekmesindeki Oyun Kütüphanesi bölümünden oyununu seç. Hazır oyun çevirileri, hikâyeyi daha doğal ve akıcı biçimde takip etmene yardımcı olur.":
+      "برای ترجمه‌های سریع‌تر و باکیفیت‌تر، بازی خود را از کتابخانه بازی در زبانه بازی‌ها انتخاب کنید. ترجمه‌های آماده بازی کمک می‌کنند داستان را طبیعی‌تر و روان‌تر دنبال کنید.",
   "OCR ve altyazı alanlarını ayarla":
       "ناحیه‌های OCR و زیرنویس را تنظیم کنید",
-  "Altyazı sekmesinde Altyazı görünümü’nü aç. Canlı oyun görüntüsünü görmek için PS5 kartından Remote Play’i açabilirsin. Sarı OCR alanını oyundaki metni tam kapsayacak şekilde yerleştir; yalnızca bu alanlardaki metin okunur.":
-      "زیرنویس‌ها → ظاهر زیرنویس را باز کنید. می‌توانید از کارت PS5 ‏Remote Play را باز کنید تا تصویر زنده بازی را ببینید. ناحیه زرد OCR را طوری قرار دهید که متن بازی را کامل در بر بگیرد؛ فقط متن داخل این ناحیه‌ها خوانده می‌شود.",
+  "Ayarlar sekmesinde Altyazı görünümü’nü aç. Canlı oyun görüntüsünü görmek için PS5 kartından Remote Play’i açabilirsin. Sarı OCR alanını oyundaki metni tam kapsayacak şekilde yerleştir; yalnızca bu alanlardaki metin okunur.":
+      "تنظیمات → ظاهر زیرنویس را باز کنید. می‌توانید از کارت PS5 ‏Remote Play را باز کنید تا تصویر زنده بازی را ببینید. ناحیه زرد OCR را طوری قرار دهید که متن بازی را کامل در بر بگیرد؛ فقط متن داخل این ناحیه‌ها خوانده می‌شود.",
   "Çevrilmiş metnin yerini, boyutunu ve görünümünü altyazı ayarlarından düzenle. Sarı OCR alanı ile turkuaz altyazı alanı birbirinden bağımsızdır; birden fazla alan ekleyebilir, alanları sürükleyip boyutlandırabilirsin.":
       "موقعیت، اندازه و ظاهر متن ترجمه‌شده را در تنظیمات زیرنویس تنظیم کنید. ناحیه‌های زرد OCR و ناحیه‌های فیروزه‌ای زیرنویس مستقل‌اند. می‌توانید چند ناحیه اضافه، جابه‌جا و تغییر اندازه کنید.",
   "Konuşma altyazıları için diyalog filtresini deneyebilirsin; görev ve menü metinlerinde kapalı tut. Ön işleme ve OCR ölçeği her alan için ayrı ayarlanır. Değişiklikler otomatik kaydedilir; Kaydet ile de saklayabilirsin.":
@@ -1989,20 +1919,10 @@ const persianMessages = <String, String>{
       "بسته ترجمه بازی انتخاب‌شده {0} است، اما زبان ترجمه {1} است. ترجمه‌های خود بازی استفاده نمی‌شوند؛ بازی را با بسته {1} آن دوباره انتخاب کنید یا زبان ترجمه را تغییر دهید.",
   "Oyun paketinin dili farklı":
       "زبان بسته بازی متفاوت است",
-  "Konuşmacı adlarını renklendir":
-      "رنگی کردن نام گوینده‌ها",
-  "Açık: konuşmacı adı, oyunda hangi renkle yazılıyorsa çeviride de o renkte gösterilir.":
-      "روشن: نام گوینده در ترجمه با همان رنگی که بازی برای آن استفاده می‌کند نمایش داده می‌شود.",
-  "Kapalı: konuşmacı adları yazı rengiyle gösterilir.":
-      "خاموش: نام گوینده‌ها با رنگ متن نمایش داده می‌شوند.",
   "Oyunda renksiz yazılan adlar için sabit renk":
       "رنگ ثابت برای نام‌هایی که بازی بدون رنگ می‌نویسد",
   "Özel ad rengi seç":
       "انتخاب رنگ سفارشی نام",
-  "Renk seçilmedi: oyunda renksiz yazılan adlar yazı rengiyle kalır.":
-      "رنگی انتخاب نشده: نام‌هایی که بازی بدون رنگ می‌نویسد، رنگ متن را حفظ می‌کنند.",
-  "Oyun bir adı renksiz yazıyorsa ad bu renkte gösterilir; oyunun kendi renkleri değişmez.":
-      "اگر بازی نامی را بدون رنگ بنویسد، با این رنگ نمایش داده می‌شود؛ رنگ‌های خود بازی همان‌طور می‌مانند.",
   "Sabit renk yok":
       "بدون رنگ ثابت",
   "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
@@ -2013,10 +1933,6 @@ const persianMessages = <String, String>{
       "دوره آزمایشی قبلاً استفاده شده",
   "Türkçe seslendirme":
       "صداگذاری ترکی",
-  "Açık: çeviriler telefonun Türkçe sesiyle okunur. Ses telefondan çıkar.":
-      "روشن: ترجمه‌ها با صدای ترکی گوشی بلند خوانده می‌شوند. صدا از گوشی پخش می‌شود.",
-  "Kapalı: çeviriler yalnız yazı olarak gösterilir.":
-      "خاموش: ترجمه‌ها فقط به‌صورت متن نمایش داده می‌شوند.",
   "Seslendirme yalnız çeviri dili Türkçeyken çalışır.":
       "صداگذاری فقط وقتی کار می‌کند که زبان ترجمه ترکی باشد.",
   "Telefonda Türkçe ses bulunamadı. Metin okuma ayarlarından Türkçe ses paketini indir.":
@@ -2031,8 +1947,6 @@ const persianMessages = <String, String>{
       "زن",
   "Dinle":
       "گوش دادن",
-  "Deneme sürümü: karakterler adlarına göre erkek ya da kadın sesiyle okunur; ses TV'ye gitmez.":
-      "نسخه آزمایشی: شخصیت‌ها بر اساس نامشان با صدای مرد یا زن خوانده می‌شوند؛ صدا به تلویزیون ارسال نمی‌شود.",
   "Beta TV desteği":
       "پشتیبانی بتای تلویزیون",
   "LG webOS ve Samsung Tizen desteği beta aşamasındadır. TV modeline göre bağlantı veya altyazı hataları yaşanabilir.":
@@ -2149,20 +2063,12 @@ const persianMessages = <String, String>{
       "مراحل تلویزیون در این راهنما برای Android TV است. برای LG webOS و Samsung Tizen از گزینه جداگانه در صفحه جفت‌سازی تلویزیون استفاده کنید و آزمون تلویزیون آن را کامل کنید.",
   "GTA 6 telefonunu çevir":
       "ترجمه گوشی GTA 6",
-  "Açık: oyundaki telefonun mesajları balon balon çevrilir. Yalnız oyun kütüphanesinde GTA 6 seçiliyken çalışır.":
-      "روشن: پیام‌های گوشی داخل بازی حباب به حباب ترجمه می‌شوند. فقط وقتی GTA 6 در کتابخانه بازی‌ها انتخاب شده باشد کار می‌کند.",
-  "Kapalı: oyundaki telefon okunmaz.":
-      "خاموش: گوشی داخل بازی خوانده نمی‌شود.",
   "Telefon çevirisi nerede gösterilsin?":
       "ترجمه گوشی کجا نمایش داده شود؟",
   "Telefonun üzerinde":
       "روی گوشی",
   "Telefonun yanında":
       "کنار گوشی",
-  "Telefonun yanında: sohbet telefonun solunda ayrı balonlarla gösterilir; karşı taraf solda, sen sağdasın. Telefondaki İngilizce yazılar görünür kalır.":
-      "کنار گوشی: گفتگو در حباب‌های جداگانه در سمت چپ گوشی نمایش داده می‌شود؛ طرف مقابل در چپ و شما در راست. متن انگلیسی روی گوشی دیده می‌شود.",
-  "Telefonun üzerinde: her mesajın çevirisi kendi balonunun üstüne, balonun renginde yazılır.":
-      "روی گوشی: ترجمه هر پیام روی حباب خودش و به رنگ همان حباب نوشته می‌شود.",
   "Çalışması için TV uygulaması en az {0} sürümü olmalı.":
       "برای کار کردن، نسخه برنامه تلویزیون باید دست‌کم {0} باشد.",
   "Siteden indir / güncelle":
@@ -2287,10 +2193,29 @@ const persianMessages = <String, String>{
       "دیگر متن‌های صفحه",
   "En fazla 9 OCR alanıyla çalışır; fazlası olunca ekran yazıları okunmaz.":
       "حداکثر با ۹ ناحیه OCR کار می‌کند؛ با بیشتر از آن، متن‌های صفحه خوانده نمی‌شوند.",
-  "Görev, yardım kutuları, menüler ve ekrandaki diğer yazılar.":
-      "مأموریت‌ها، کادرهای راهنما، منوها و دیگر متن‌های روی صفحه.",
   "Menüler (duraklatma, harita, ayarlar)":
       "منوها (توقف، نقشه، تنظیمات)",
   "Menülerde Türkçeyi yanına yaz":
       "ترجمه را کنار متن منوها بنویس",
+  "Oyunlar": "بازی‌ها",
+  "Yazı tipi, renk, boyut ve yeri": "قلم، رنگ، اندازه و جایگاه",
+  "OCR alanları": "ناحیه‌های OCR",
+  "OCR {0} ile birlikte taşı": "جابه‌جایی همراه با OCR {0}",
+  "OCR {0} tarama sıklığı": "سرعت اسکن OCR {0}",
+  "Oyundaki yazıların okunduğu yerler": "جاهایی که متن بازی خوانده می‌شود",
+  "Konuşmacı adları": "نام گویندگان",
+  "Adlar oyundaki renkleriyle": "نام‌ها با رنگ‌های بازی",
+  "Ekran": "صفحه",
+  "Ekran yazıları": "متن‌های صفحه",
+  "Menüler, harita, görev ve yardım yazıları": "منوها، نقشه، مأموریت‌ها و متن‌های راهنما",
+  "Çeviriler telefonun sesiyle okunur": "ترجمه‌ها با صدای تلفن خوانده می‌شوند",
+  "Altyazı, ekran yazıları ve oyuna özel ayarlar.": "تنظیمات زیرنویس، متن‌های صفحه و تنظیمات ویژه بازی.",
+  "Oyuna özel": "ویژه بازی",
+  "GTA 6 telefonu": "تلفن GTA 6",
+  "Yalnız GTA 6 seçiliyken çalışır": "فقط وقتی GTA 6 انتخاب شده کار می‌کند",
+  "Altyazı alanları": "ناحیه‌های زیرنویس",
+  "OCR ipucu": "نکته OCR",
+  "Okuma": "خواندن",
+  "Yazı": "متن",
+  "Arka plan": "پس‌زمینه",
 };

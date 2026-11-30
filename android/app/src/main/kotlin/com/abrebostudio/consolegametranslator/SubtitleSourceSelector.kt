@@ -78,7 +78,9 @@ private val SELECTOR_WORD = Regex("""[\p{L}\p{N}]+(?:['’][\p{L}]+)*""")
  * A read without such a label is one turn.
  */
 internal fun speakerTurns(text: String): List<String> {
-    val starts = SPEAKER_TURN.findAll(text).map { it.range.first }.filter { it > 0 }.toList()
+    // "Dr. Bill: …" is one speaker: a title's full stop is no sentence end (GTA 6, 30 Nov log).
+    val starts = SPEAKER_TURN.findAll(text).map { it.range.first }
+        .filter { it > 0 && !NAME_TITLE_BEFORE.containsMatchIn(text.substring(0, it)) }.toList()
     if (starts.isEmpty()) return listOf(text.trim())
     return (listOf(0) + starts + text.length).zipWithNext { start, end -> text.substring(start, end).trim() }
         .filter(String::isNotEmpty)
@@ -104,8 +106,12 @@ internal fun combineSpeakerTurns(turns: List<String>, matches: List<GameTranslat
     )
 }
 
-private val SPEAKER_TURN = Regex("""(?<=[.!?…]["'’”)]?)\s+(?=\p{Lu}[\p{L}\p{N}'’.-]{0,20}(?: \p{Lu}[\p{L}\p{N}'’.-]{0,20})?:\s)""")
-private val TURN_LABEL = Regex("""^\s*(\p{Lu}[\p{L}\p{N}'’. -]{0,24}):\s""")
+private val SPEAKER_TURN = Regex("""(?<=[.!?…]["'’”)]?)\s+(?=\p{Lu}[\p{L}\p{N}'’.-]{0,20}(?: (?:& )?\p{Lu}[\p{L}\p{N}'’.-]{0,20}){0,2}:\s)""")
+/** A title written before a name ("Dr. Bill", "Mr. Fontaine"), at the end of the text before a label. */
+private val NAME_TITLE_BEFORE = Regex(
+    """(?:^|[\s(\["'“])(?:Dr|Mr|Mrs|Ms|Mx|Mt|St|Jr|Sr|Prof|Capt|Cpt|Sgt|Lt|Det|Gen|Col|Maj|Cmdr|Adm|Rev|Fr|Sen|Rep|Gov|Pres|Ofc|Insp|Supt)\.\s*$""",
+    RegexOption.IGNORE_CASE)
+private val TURN_LABEL = Regex("""^\s*(\p{Lu}[\p{L}\p{N}'’. &-]{0,24}):\s""")
 
 /**
  * [reread] is [previous] spoiled by OCR, not a new line: its words (two letters

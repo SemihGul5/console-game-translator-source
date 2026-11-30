@@ -143,3 +143,79 @@ class SettingsEntry extends StatelessWidget {
               )),
   );
 }
+
+/// A setting turned on and off right in the list: the switch sits beside the
+/// title, a tap on the row flips it too, and while it is on its [options]
+/// open below the row. [footer] stays under the row either way.
+class SettingsToggleEntry extends StatelessWidget {
+  const SettingsToggleEntry({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    required this.value,
+    required this.onChanged,
+    this.switchKey,
+    this.color = settingsAccent,
+    this.options,
+    this.footer,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final bool value;
+
+  /// Null while the settings are loading: the switch is shown but disabled.
+  final ValueChanged<bool>? onChanged;
+  final Key? switchKey;
+  final Color color;
+  final Widget? options;
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final onChanged = this.onChanged;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SettingsEntry(
+          icon: icon,
+          title: title,
+          subtitle: subtitle,
+          color: color,
+          onTap: onChanged == null ? null : () => onChanged(!value),
+          trailing: Switch.adaptive(
+            key: switchKey,
+            value: value,
+            activeThumbColor: settingsAccent,
+            activeTrackColor: settingsAccent.withValues(alpha: 0.45),
+            onChanged: onChanged,
+          ),
+        ),
+        if (footer != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: footer,
+          ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: value && options != null
+              ? Container(
+                  margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                  padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0E1524),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFF222B40)),
+                  ),
+                  child: options,
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+      ],
+    );
+  }
+}

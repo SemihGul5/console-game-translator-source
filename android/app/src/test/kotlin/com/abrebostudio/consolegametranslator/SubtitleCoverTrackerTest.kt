@@ -212,6 +212,24 @@ class SubtitleCoverTrackerTest {
         assertEquals(listOf("İki", "Üç"), scrolled.map { it.text })
     }
 
+    @Test fun hudNumbersBesideAnObjectiveDoNotMoveItsCover() {
+        // GTA 6, 30 Nov: a speedometer ("65 70") and a counter ("2") read with "Drive to the office".
+        val units = groupCoverUnits(listOf(line("2", .90f, left = .48f, right = .50f), line("Drive to the office", .942f)))
+        assertEquals(1, units.size)
+        assertEquals(.942f, units[0].box.top, 1e-4f)
+        assertEquals(listOf(groupCoverUnits(listOf(line("65", .90f))).single().text), listOf("65"))
+        fun word(left: Float, right: Float, top: Float = .942f) = CoverBox(left, top, right, top + .04f)
+        val words = listOf("65", "70", "Drive", "to", "the", "office", "2")
+        val boxes = listOf(word(.05f, .08f), word(.09f, .12f), word(.40f, .47f), word(.48f, .50f), word(.51f, .55f),
+            word(.56f, .63f), word(.90f, .92f))
+        assertEquals(2..5, strayNumberEdges(words, boxes))
+        // A number beside its words stays ("Call 911").
+        assertNull(strayNumberEdges(listOf("Call", "911"), listOf(word(.40f, .46f), word(.47f, .52f))))
+        // Another row, though close: ML Kit joined a counter above the line.
+        assertEquals(1..1, strayNumberEdges(listOf("3", "Drive"), listOf(word(.38f, .39f, top = .89f), word(.40f, .47f))))
+        assertNull(strayNumberEdges(listOf("00:14", "00:29"), listOf(word(.1f, .2f), word(.5f, .6f))))
+    }
+
     private fun line(text: String, top: Float, height: Float = .04f, left: Float = .20f, right: Float = .80f) =
         CoverLine(text, CoverBox(left, top, right, top + height))
 

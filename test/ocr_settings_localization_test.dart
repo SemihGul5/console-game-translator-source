@@ -66,12 +66,21 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.ensureVisible(find.text(text.text('OCR alanı')).first);
-        await tester.tap(find.text(text.text('OCR alanı')).first);
+        final ocrMode = find.descendant(
+          of: find.byKey(const ValueKey('settings-panel-mode')),
+          matching: find.text(text.text('OCR alanları')),
+        );
+        await tester.ensureVisible(ocrMode);
+        await tester.tap(ocrMode);
         await tester.pumpAndSettle();
         expect(find.text('OCR 1'), findsOneWidget);
         expect(tester.takeException(), isNull);
         if (config.language == 'th') {
+          // The fine-tuning options sit under the folded "Gelişmiş" group.
+          final advanced = find.byKey(const ValueKey('ocr-advanced'));
+          await tester.ensureVisible(advanced);
+          await tester.tap(advanced);
+          await tester.pumpAndSettle();
           Future<void> selectOption(String key, String label) async {
             final dropdown = find.byKey(ValueKey(key));
             await Scrollable.ensureVisible(

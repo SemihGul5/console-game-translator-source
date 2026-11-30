@@ -93,7 +93,11 @@ void main() {
         settings.effectiveSubtitleStyles.map((s) => s.toMap()),
       );
       final presentation = subtitlePresentation(restored);
-      final styles = (presentation['subtitleStyles'] as List).cast<Map>();
+      // The user's two areas; the GTA 6 phone's bubble styles follow them.
+      final styles = (presentation['subtitleStyles'] as List)
+          .cast<Map>()
+          .take(2)
+          .toList();
       expect(styles.map((s) => s['fontSize']), [36, 18]);
       expect(styles.first.containsKey('fontSha256'), isFalse);
       expect(styles.last['fontSha256'], font.sha256);
@@ -114,7 +118,10 @@ void main() {
     expect(const SubtitleSettings().coversEnglishSubtitle, isTrue);
     expect(base.coversEnglishSubtitle, isTrue);
     expect(base.coversEnglishFor(1), isTrue);
-    final onStyles = subtitlePresentation(base)['subtitleStyles'] as List;
+    // The user's two areas (the GTA 6 phone's styles follow them).
+    final onStyles = (subtitlePresentation(base)['subtitleStyles'] as List)
+        .take(2)
+        .toList();
     expect((onStyles.first as Map)['coverEnglish'], isTrue);
     expect((onStyles.last as Map)['coverEnglish'], isTrue);
 
@@ -127,7 +134,9 @@ void main() {
     expect(restored.coversEnglishSubtitle, isFalse);
     expect(restored.coversEnglishFor(1), isTrue);
     expect(restored.coversAnyEnglish, isTrue);
-    final mixed = subtitlePresentation(restored)['subtitleStyles'] as List;
+    final mixed = (subtitlePresentation(restored)['subtitleStyles'] as List)
+        .take(2)
+        .toList();
     expect((mixed.first as Map).containsKey('coverEnglish'), isFalse);
     expect((mixed.last as Map)['coverEnglish'], isTrue);
 
@@ -137,7 +146,9 @@ void main() {
     );
     expect(allOff.coversAnyEnglish, isFalse);
     expect(allOff.coversEnglishFor(5), isFalse);
-    final offStyles = subtitlePresentation(allOff)['subtitleStyles'] as List;
+    final offStyles = (subtitlePresentation(allOff)['subtitleStyles'] as List)
+        .take(2)
+        .toList();
     expect(
       offStyles.every((style) => !(style as Map).containsKey('coverEnglish')),
       isTrue,

@@ -192,10 +192,10 @@ void main() {
         final arabic = code == 'ar';
         for (final title
             in turkish
-                ? ['Altyazı', 'Ana sayfa', 'Profil']
+                ? ['Ana sayfa', 'Oyunlar', 'Ayarlar', 'Profil']
                 : arabic
-                ? ['الترجمة', 'الرئيسية', 'الملف الشخصي']
-                : ['Subtitles', 'Home', 'Profile']) {
+                ? ['الرئيسية', 'الألعاب', 'الإعدادات', 'الملف الشخصي']
+                : ['Home', 'Games', 'Settings', 'Profile']) {
           expect(
             find.widgetWithText(NavigationDestination, title),
             findsOneWidget,
@@ -221,13 +221,15 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        // An English interface has no default target language (English to
+        // English is no translation): it asks for one before anything else.
         expect(
           find.text(
             turkish
                 ? 'PS5 gerekli'
                 : arabic
                 ? 'يلزم PS5'
-                : 'PS5 required',
+                : 'No target language selected',
           ),
           findsOneWidget,
         );
@@ -237,7 +239,7 @@ void main() {
                 ? 'Önce PlayStation 5’i kurup kaydet.'
                 : arabic
                 ? 'أعدّ جهاز PlayStation 5 وسجّله أولًا.'
-                : 'Set up and register your PlayStation 5 first.',
+                : 'Choose the language to translate subtitles into before starting.',
           ),
           findsOneWidget,
         );
@@ -276,9 +278,11 @@ void main() {
           findsOneWidget,
         );
         expect(tester.state(find.byType(HomeScreen)), same(home));
+        // An English interface leaves the target to the user.
+        final resolved = AppLanguage.resolve(Locale(code)).languageCode;
         expect(
           savedSettings.targetLanguageCode,
-          AppLanguage.resolve(Locale(code)).languageCode,
+          resolved == 'en' ? '' : resolved,
         );
       }
       expect(calls.where((c) => c.method == 'setAppLanguage'), isEmpty);
@@ -372,15 +376,16 @@ void main() {
         Directionality.of(tester.element(find.byType(HomeScreen))),
         TextDirection.rtl,
       );
+      // English: no default target, English stays the source.
       await _pickLanguage(tester, 'en');
-      expect(savedSettings.targetLanguageCode, 'en');
-      expect(savedSettings.sourceLanguageCode, isNot('en'));
+      expect(savedSettings.targetLanguageCode, '');
+      expect(savedSettings.sourceLanguageCode, 'en');
       await _pickLanguage(tester, 'tr');
       expect(savedSettings.targetLanguageCode, 'tr');
       expect(savedSettings.sourceLanguageCode, isNot('tr'));
       await _pickLanguage(tester, 'system');
       expect(savedLanguage, 'system');
-      expect(savedSettings.targetLanguageCode, 'en');
+      expect(savedSettings.targetLanguageCode, '');
       expect(savedEngine, 'mlkit');
       expect(
         calls.where((call) => call.method == 'setTranslationEngine'),
@@ -504,7 +509,7 @@ void main() {
       tester.view.physicalSize = const Size(320, 640);
       tester.platformDispatcher.textScaleFactorTestValue = 1.6;
       await tester.pumpAndSettle();
-      await _tab(tester, 'Subtitles');
+      await _tab(tester, 'Settings');
       expect(find.text('Subtitle appearance'), findsOneWidget);
       await _tab(tester, 'Profile');
       await tester.scrollUntilVisible(
@@ -628,7 +633,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
       await _open(tester, const Locale('th', 'TH'));
       expect(find.text('ตัวแปลเกมคอนโซล'), findsOneWidget);
-      for (final label in ['คำบรรยาย', 'หน้าหลัก', 'โปรไฟล์']) {
+      for (final label in ['หน้าหลัก', 'เกม', 'การตั้งค่า', 'โปรไฟล์']) {
         expect(
           find.widgetWithText(NavigationDestination, label),
           findsOneWidget,
@@ -721,7 +726,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
       await _open(tester, const Locale('hu', 'HU'));
       expect(find.text('Konzoljáték-fordító'), findsOneWidget);
-      for (final label in ['Feliratok', 'Kezdőlap', 'Profil']) {
+      for (final label in ['Kezdőlap', 'Játékok', 'Beállítások', 'Profil']) {
         expect(
           find.widgetWithText(NavigationDestination, label),
           findsOneWidget,
@@ -807,7 +812,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
       await _open(tester, const Locale('fa', 'IR'));
       expect(find.text('مترجم بازی کنسول'), findsOneWidget);
-      for (final label in ['زیرنویس‌ها', 'خانه', 'نمایه']) {
+      for (final label in ['خانه', 'بازی‌ها', 'تنظیمات', 'نمایه']) {
         expect(
           find.widgetWithText(NavigationDestination, label),
           findsOneWidget,
@@ -962,7 +967,7 @@ void main() {
     );
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    await _tab(tester, 'الترجمة');
+    await _tab(tester, 'الإعدادات');
     expect(find.text('مظهر الترجمة'), findsOneWidget);
     await _tab(tester, 'الرئيسية');
     await tester.ensureVisible(find.text('دليل الإعداد'));

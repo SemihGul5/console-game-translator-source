@@ -20,12 +20,25 @@ Finder get _fontSlider => find.byWidgetPredicate(
   (widget) => widget is Slider && widget.min == 4 && widget.max == 64,
 );
 
-/// OCR settings are only shown in the OCR area mode.
+/// OCR settings are only shown in the OCR area mode; the fine-tuning ones
+/// under its folded "Gelişmiş" group.
 Future<void> _showOcrSettings(WidgetTester tester) async {
-  final target = find.text('OCR alanı').first;
+  final target = find.descendant(
+    of: find.byKey(const ValueKey('settings-panel-mode')),
+    matching: find.text('OCR alanları'),
+  );
   await tester.ensureVisible(target);
   await tester.tap(target);
   await tester.pumpAndSettle();
+  final advanced = find.byKey(const ValueKey('ocr-advanced'));
+  if (find
+      .byWidgetPredicate((w) => w is DropdownButtonFormField<double>)
+      .evaluate()
+      .isEmpty) {
+    await tester.ensureVisible(advanced);
+    await tester.tap(advanced);
+    await tester.pumpAndSettle();
+  }
 }
 
 Future<void> _openSettings(WidgetTester tester) async {
@@ -145,7 +158,7 @@ void main() {
 
       tester.widget<Slider>(_fontSlider).onChanged!(29);
       await tester.pump();
-      await tap('Normal');
+      await tap('Kalın');
       await tap('Seçili alanı doldur');
       await tap('Altyazı 1');
       expect(tester.widget<Slider>(_fontSlider).value, 38);
@@ -212,7 +225,7 @@ void main() {
         matching: find.byType(SwitchListTile),
       );
 
-      await tap('OCR alanı');
+      await _showOcrSettings(tester);
       await tap('OCR alanı ekle');
       expect(tester.widget<DropdownButton<double>>(rate).value, 10);
       expect(
@@ -262,7 +275,7 @@ void main() {
       await tap('Kaydet');
       await tester.pumpWidget(const SizedBox.shrink());
       await _openSettings(tester);
-      await tap('OCR alanı');
+      await _showOcrSettings(tester);
       await tap('OCR 2');
       expect(tester.widget<DropdownButton<double>>(rate).value, 5);
       expect(

@@ -37,7 +37,11 @@ internal data class CoverUnit(val text: String, val box: CoverBox, val lineHeigh
  * continue it (a two-line subtitle).
  */
 internal fun groupCoverUnits(lines: List<CoverLine>): List<CoverUnit> {
-    val rows = lines.filter { it.text.isNotBlank() && it.box.height > 0f }
+    val readable = lines.filter { it.text.isNotBlank() && it.box.height > 0f }
+    // A line of only digits (a speedometer, a counter: "2", "65") beside words is
+    // HUD, not subtitle: joined to the line below it, it moved the cover up (30 Nov log).
+    val rows = if (readable.any { line -> line.text.any(Char::isLetter) })
+        readable.filter { line -> line.text.any(Char::isLetter) } else readable
         .sortedWith(compareBy<CoverLine> { it.box.top }.thenBy { it.box.left })
     if (rows.isEmpty()) return emptyList()
     val typicalHeight = rows.map { it.box.height }.sorted()[rows.size / 2]
@@ -354,6 +358,28 @@ internal class SubtitleCoverTracker(
 }
 
 /**
+ * The words of one OCR line without the letterless tokens at its ends that stand
+ * apart from the rest ("65 70 Drive to the office", "Drive to the office 2 7"): a
+ * speedometer or counter beside the text. A number close to its words ("Call
+ * 911") stays. Null when nothing is dropped or the line has no letters.
+ */
+internal fun strayNumberEdges(words: List<String>, boxes: List<CoverBox>): IntRange? {
+    if (words.size != boxes.size) return null
+    val lettered = words.indices.filter { index -> words[index].any(Char::isLetter) }
+    if (lettered.isEmpty()) return null
+    val height = lettered.map { boxes[it].height }.sorted()[lettered.size / 2]
+    // Apart from the word beside it: a wide gap, or another row (ML Kit may join them).
+    fun apart(number: CoverBox, word: CoverBox) =
+        max(number.left - word.right, word.left - number.right) >= height * STRAY_NUMBER_GAP_LINES ||
+            abs(number.centerY - word.centerY) > height * 0.5f
+    var first = lettered.first()
+    var last = lettered.last()
+    while (first > 0 && !apart(boxes[first - 1], boxes[first])) first--
+    while (last < words.lastIndex && !apart(boxes[last + 1], boxes[last])) last++
+    return if (first == 0 && last == words.lastIndex) null else first..last
+}
+
+/**
  * OCR may split one subtitle row into two lines at a button icon ("Hold" and
  * "to view…"); a line beside the previous one on the same row continues it.
  */
@@ -374,6 +400,8 @@ private fun readingOrder(lines: List<CoverLine>): List<CoverLine> {
 }
 
 private const val SAME_ROW_GAP_LINES = 3.5f
+/** A letterless token this many line heights from the words beside it is HUD. */
+private const val STRAY_NUMBER_GAP_LINES = 1f
 private const val NEW_SUBTITLE_GAP_LINES = 0.8f
 private val COVER_WORD = Regex("""[\p{L}\p{N}]+""")
-private val COVER_SPEAKER_LABEL = Regex("""^\s*[-–—]?\s*\p{Lu}[\p{L}\p{N} .’'-]{0,24}:\s*\S""")
+private val COVER_SPEAKER_LABEL = Regex("""^\s*[-–—]?\s*\p{Lu}[\p{L}\p{N} .’'&-]{0,24}:\s*\S""")

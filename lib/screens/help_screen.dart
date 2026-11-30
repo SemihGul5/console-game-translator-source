@@ -59,8 +59,8 @@ class HelpScreen extends StatelessWidget {
       "Model A daha yavaş çalışır ancak daha doğru ve kaliteli çeviriler sunar. Model B daha hızlıdır; çevirileri zaman zaman daha az isabetli olabilir. Kalite önceliğinse Model A’yı, hız önceliğinse Model B’yi tercih edebilirsin.",
     ),
     _HelpQuestion(
-      "Altyazı sekmesindeki Oyun Kütüphanesi ne işe yarar?",
-      "Oyun Kütüphanesi, oyununa özel hazır çevirilerle hikâyeyi daha rahat takip etmene yardımcı olur. En iyi deneyim için oyunun listede varsa Altyazı sekmesindeki Oyun Kütüphanesi bölümünden seç.",
+      "Oyunlar sekmesindeki Oyun Kütüphanesi ne işe yarar?",
+      "Oyun Kütüphanesi, oyununa özel hazır çevirilerle hikâyeyi daha rahat takip etmene yardımcı olur. En iyi deneyim için oyunun listede varsa Oyunlar sekmesindeki Oyun Kütüphanesi bölümünden seç.",
     ),
     _HelpQuestion(
       "Uygulamaya döndüğümde PS5’i yeniden kaydetmem gerekir mi?",

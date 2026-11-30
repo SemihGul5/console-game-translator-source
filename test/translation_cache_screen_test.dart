@@ -329,6 +329,17 @@ void main() {
   testWidgets(
     'cache management is reachable from the profile tab',
     (tester) async {
+      // The profile tab reads the access status on opening; answer it like
+      // the navigation tests do, so its progress bar stops.
+      const access = MethodChannel('com.abrebostudio.consolegametranslator/access');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(access, (call) async {
+        if (call.method == 'configuration') return {'configured': false};
+        if (call.method == 'status') return {'state': 'inactive'};
+        return null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(access, null));
       await tester.pumpWidget(
         TurkishTestApp(
           home: Scaffold(

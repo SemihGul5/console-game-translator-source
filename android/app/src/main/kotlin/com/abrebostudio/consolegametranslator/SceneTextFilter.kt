@@ -286,7 +286,7 @@ private const val BAND_MARGIN_LINES = 1.0f
 private const val MIN_SUBTITLE_REGION_WIDTH = 0.40f
 private const val MAX_SUBTITLE_REGION_OFFSET = 0.15f
 
-private val SCENE_SPEAKER_LABEL = Regex("""^\s*\p{Lu}[\p{L}\p{N} .’'-]{0,24}:\s*\S""")
+private val SCENE_SPEAKER_LABEL = Regex("""^\s*\p{Lu}[\p{L}\p{N} .’'&-]{0,24}:\s*\S""")
 
 /**
  * Scene text (a brand on a bottle, a sign) that OCR glued onto the start of a

@@ -68,7 +68,17 @@ void main() {
           return {'active': true, 'connected': true, 'videoReady': true};
         }
         if (call.method == 'getSubtitleSettings') {
-          return const SubtitleSettings().toMap();
+          // This test checks the subtitle in its fixed area; new areas draw
+          // over the English text by default, so turn that off here.
+          const settings = SubtitleSettings();
+          return settings
+              .withOcrSettings(
+                0,
+                settings.effectiveOcrSettings.first.copyWith(
+                  coverEnglishSubtitle: false,
+                ),
+              )
+              .toMap();
         }
         return null;
       });

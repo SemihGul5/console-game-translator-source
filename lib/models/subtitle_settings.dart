@@ -14,6 +14,17 @@ const speakerColorsMinTvVersion = (name: '1.0.6', code: 8);
 /// GTA 6 phone's translation is made of.
 const gtaPhoneMinTvVersion = (name: '1.0.5', code: 7);
 
+/// Whether a game library id is GTA 6 ("gta6", "gta6-en-tr"): only then is
+/// "GTA 6 telefonunu çevir" offered and used.
+bool isGta6GameId(String? id) {
+  final value = id?.trim().toLowerCase();
+  if (value == null) return false;
+  return value == 'gta6' ||
+      value.startsWith('gta6-') ||
+      value.startsWith('gta6.') ||
+      value.startsWith('gta6_');
+}
+
 /// "Ekran yazılarını otomatik çevir" draws with the same cover code as the
 /// GTA 6 phone (TV app 1.0.5).
 const screenTextMinTvVersion = (name: '1.0.5', code: 7);

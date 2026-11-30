@@ -253,6 +253,10 @@ class SubtitleSourceSelectorTest {
             speakerTurns("Cal: Look. Okay? Jason: I keep telling him."))
         assertEquals(listOf("Okay? I just say it."), speakerTurns("Okay? I just say it."))
         assertEquals(listOf("Jason: Time: 12 minutes."), speakerTurns("Jason: Time: 12 minutes."))
+        // A title before the name is no sentence end (GTA 6: "Dr." was looked up on its own).
+        assertEquals(listOf("Dr. Bill: Shut the damn dog up, man! Drive to the office"),
+            speakerTurns("Dr. Bill: Shut the damn dog up, man! Drive to the office"))
+        assertEquals(listOf("Cal: Ask Mr. Fontaine.", "Dr. Bill: Sure."), speakerTurns("Cal: Ask Mr. Fontaine. Dr. Bill: Sure."))
     }
 
     @Test fun anObjectiveLineBelowASubtitleIsNotJoinedToIt() {

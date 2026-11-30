@@ -1,8 +1,6 @@
 import '../l10n/app_localizations.dart';
 import 'dart:async';
 import '../services/access_service.dart';
-import '../services/tv_app_update.dart';
-import 'tv_app_update_screen.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -11,9 +9,11 @@ import 'package:flutter/services.dart';
 import '../models/subtitle_cover.dart';
 import '../models/subtitle_settings.dart';
 import '../services/subtitle_presentation.dart';
+import '../services/subtitle_settings_hub.dart';
 import '../services/subtitle_settings_store.dart';
 import '../services/tv_output_service.dart';
 import '../widgets/normalized_rect_editor.dart';
+import '../widgets/subtitle_option_cards.dart';
 import '../widgets/game_subtitle_text.dart';
 
 const _ps5Channel = MethodChannel(
@@ -89,14 +89,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
   /// The game selected in the game library: "GTA 6 telefonunu çevir" is
   /// offered (and works) only while it is GTA 6.
   String? _selectedGameId;
-  bool get _gtaPhoneGame {
-    final id = _selectedGameId?.trim().toLowerCase();
-    if (id == null) return false;
-    return id == 'gta6' ||
-        id.startsWith('gta6-') ||
-        id.startsWith('gta6.') ||
-        id.startsWith('gta6_');
-  }
+  bool get _gtaPhoneGame => isGta6GameId(_selectedGameId);
 
   Future<void> _refreshSelectedGame() async {
     try {
@@ -143,6 +136,9 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
   Timer? _subtitleSettingsSaveTimer;
   bool _subtitleSettingsDirty = false;
   final GlobalKey _rectangleControlsKey = GlobalKey();
+
+  /// Whether the OCR panel's "Gelişmiş" group is open.
+  bool _ocrAdvancedOpen = false;
   Timer? _reconnectTimer;
   int _reconnectAttempt = 0;
   bool _manualDisconnectRequested = false;
@@ -154,7 +150,10 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     WidgetsBinding.instance.addObserver(this);
     _hidePreviewDuringAutoStart = widget.activateSubtitlesOnStart;
     _subtitleSettingsVisible = widget.openSubtitleSettingsOnStart;
-    _editingSubtitleBounds = widget.openSubtitleSettingsOnStart;
+    _editingSubtitleBounds =
+        widget.openSubtitleSettingsOnStart && _takeRequestedEditor();
+    // Options changed on the Ayarlar tab's pages while this screen is open.
+    SubtitleSettingsHub.instance.external.addListener(_adoptExternalSettings);
     // Keep the Remote Play preview visible by default. The user can hide it
     // explicitly without stopping the native video surface or OCR sampling.
     _mobilePreviewHidden = false;
@@ -170,6 +169,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         _subtitleSettings = settings;
         _settingsLoaded = true;
       });
+      SubtitleSettingsHub.instance.live = settings;
       if (widget.activateSubtitlesOnStart) {
         _tvSubtitleClient.updateSettings(settings);
         await _ps5Channel.invokeMethod<void>(
@@ -497,6 +497,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     setState(() {
       _subtitleSettings = settings;
     });
+    SubtitleSettingsHub.instance.live = settings;
     _subtitleSettingsDirty = true;
     _subtitleSettingsSaveTimer?.cancel();
     _subtitleSettingsSaveTimer = Timer(const Duration(milliseconds: 300), () {
@@ -514,15 +515,45 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
 
   void _openSubtitleSettings() {
     final isOpening = !_subtitleSettingsVisible;
-    if (isOpening && _subtitleSettings.turkishVoiceActive) {
-      unawaited(_checkTurkishVoice());
-    }
     if (isOpening) unawaited(_refreshSelectedGame());
     if (!isOpening) unawaited(_persistSubtitleSettings());
     setState(() {
       _subtitleSettingsVisible = !_subtitleSettingsVisible;
-      if (isOpening) _editingSubtitleBounds = true;
+      if (isOpening) _editingSubtitleBounds = _takeRequestedEditor();
     });
+  }
+
+  /// Whether the settings panel opens on the subtitle look (true) or on the
+  /// OCR areas, as the Ayarlar tab asked; the next opening starts on the look.
+  bool _takeRequestedEditor() {
+    final hub = SubtitleSettingsHub.instance;
+    final appearance = hub.requestedEditor == SubtitleEditor.appearance;
+    hub.requestedEditor = SubtitleEditor.appearance;
+    return appearance;
+  }
+
+  /// Settings the Ayarlar tab saved while this screen is open (under the
+  /// home screen during a translation): shown, sent to the TV and the OCR at
+  /// once; this screen's own copy never writes them back over.
+  void _adoptExternalSettings() {
+    final settings = SubtitleSettingsHub.instance.external.value;
+    if (settings == null ||
+        !mounted ||
+        !_settingsLoaded ||
+        identical(settings, _subtitleSettings)) {
+      return;
+    }
+    _subtitleSettingsSaveTimer?.cancel();
+    _subtitleSettingsDirty = false;
+    setState(() => _subtitleSettings = settings);
+    _tvSubtitleClient.updateSettings(settings);
+    _runtimeSettingsTimer?.cancel();
+    unawaited(
+      _ps5Channel.invokeMethod<void>(
+        'updateSubtitleSettingsRuntime',
+        settings.toMap(),
+      ),
+    );
   }
 
   Future<void> _showHomeForTranslation() async {
@@ -771,6 +802,9 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         : '${percent.toStringAsFixed(1)}%';
   }
 
+  /// One position or size slider of the area being edited: name and value on
+  /// a line, the slider below. A value the area's size leaves no room for is
+  /// shown with a disabled slider.
   Widget _coordinateControl({
     required String title,
     required IconData icon,
@@ -781,87 +815,30 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     VoidCallback? onCenter,
     Color? accent,
   }) {
-    final color = accent ?? const Color(0xFF36D6BE);
-    final safeValue = value.clamp(min, max).toDouble();
+    final color = accent ?? _panelAccent;
+    final movable = max - min >= 0.005;
     var divisions = ((max - min) * 200).round().clamp(2, 200);
     if (divisions.isOdd) divisions++;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(13, 10, 8, 7),
-      decoration: BoxDecoration(
-        color: const Color(0xFF121D30),
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: const Color(0xFF26364D)),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 17, color: color),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    color: Color(0xFFD8E1F0),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.13),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  _percentLabel(safeValue),
-                  style: TextStyle(color: color, fontWeight: FontWeight.bold),
-                ),
-              ),
-              if (onCenter != null) ...[
-                const SizedBox(width: 4),
-                IconButton(
-                  tooltip: context.tr("Tam ortaya hizala · %50"),
-                  visualDensity: VisualDensity.compact,
-                  onPressed: onCenter,
-                  icon: Icon(Icons.filter_center_focus, color: color, size: 19),
-                ),
-              ],
-            ],
-          ),
-          if (max - min >= 0.005)
-            SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                activeTrackColor: color,
-                inactiveTrackColor: color.withValues(alpha: 0.18),
-                thumbColor: color,
-                overlayColor: color.withValues(alpha: 0.12),
-                trackHeight: 3,
-                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
-                overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
-              ),
-              child: Slider(
-                value: safeValue,
-                min: min,
-                max: max,
-                divisions: divisions,
-                onChanged: onChanged,
-              ),
-            )
-          else
-            Padding(
-              padding: EdgeInsets.only(bottom: 8),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  context.tr("Bu ölçü için konum sabit."),
-                  style: TextStyle(color: Color(0xFF8D9AAF), fontSize: 11),
-                ),
-              ),
+    return _sliderRow(
+      icon: icon,
+      label: title,
+      value: _percentLabel(value.clamp(0.0, 1.0).toDouble()),
+      color: color,
+      current: movable ? value : 0.5,
+      min: movable ? min : 0,
+      max: movable ? max : 1,
+      divisions: movable ? divisions : null,
+      onChanged: movable ? onChanged : null,
+      trailing: onCenter == null
+          ? null
+          : IconButton(
+              tooltip: context.tr("Tam ortaya hizala · %50"),
+              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints(minWidth: 34, minHeight: 30),
+              padding: EdgeInsets.zero,
+              onPressed: movable ? onCenter : null,
+              icon: Icon(Icons.filter_center_focus, color: color, size: 18),
             ),
-        ],
-      ),
     );
   }
 
@@ -881,36 +858,44 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
+        Row(
           children: [
-            Text(
-              _editingSubtitleBounds &&
-                      !_selectedSubtitleSettings.backgroundFitToText
-                  ? context.tr("Arka plan konumu ve boyutu")
-                  : context.tr("Konum ve boyut"),
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+            Expanded(
+              child: Text(
+                _editingSubtitleBounds &&
+                        !_selectedSubtitleSettings.backgroundFitToText
+                    ? context.tr("Arka plan konumu ve boyutu")
+                    : context.tr("Konum ve boyut"),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
+              ),
             ),
-            TextButton.icon(
+            IconButton(
+              tooltip: context.tr("Tümünü ortala"),
+              visualDensity: VisualDensity.compact,
               onPressed: _centerAllEditedRegions,
-              icon: const Icon(Icons.center_focus_strong, size: 17),
-              label: Text(context.tr("Tümünü ortala")),
-              style: TextButton.styleFrom(
-                foregroundColor: const Color(0xFF36D6BE),
-                visualDensity: VisualDensity.compact,
+              icon: Icon(
+                Icons.center_focus_strong,
+                size: 20,
+                color: _panelAccent,
+              ),
+            ),
+            IconButton(
+              tooltip: _editingSubtitleBounds
+                  ? context.tr("Altyazı kutusunu sıfırla")
+                  : context.tr("Seçili OCR alanını sıfırla"),
+              visualDensity: VisualDensity.compact,
+              onPressed: _resetEditedRect,
+              icon: const Icon(
+                Icons.restart_alt,
+                size: 20,
+                color: Color(0xFF929DB4),
               ),
             ),
           ],
         ),
-        Text(
-          context.tr(
-            "Alanı sürükleyebilir veya değerleri hassas biçimde ayarlayabilirsin.",
-          ),
-          style: TextStyle(fontSize: 12, color: Color(0xFF929DB4)),
-        ),
-        const SizedBox(height: 10),
         _coordinateControl(
           title: context.tr("Yatay merkez"),
           icon: Icons.swap_horiz_rounded,
@@ -934,7 +919,6 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             ),
           ),
         ),
-        const SizedBox(height: 8),
         _coordinateControl(
           title: context.tr("Dikey merkez"),
           icon: Icons.swap_vert_rounded,
@@ -958,7 +942,6 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             ),
           ),
         ),
-        const SizedBox(height: 8),
         _coordinateControl(
           title: context.tr("Genişlik"),
           icon: Icons.crop_16_9_rounded,
@@ -975,7 +958,6 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             ),
           ),
         ),
-        const SizedBox(height: 8),
         _coordinateControl(
           title: context.tr("Yükseklik"),
           icon: Icons.height,
@@ -1575,58 +1557,35 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     );
   }
 
-  Widget _buildCoverModeInfo() => Container(
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: const Color(0xFF36D6BE).withValues(alpha: 0.08),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(
-        color: const Color(0xFF36D6BE).withValues(alpha: 0.45),
+  /// The subtitle shown over the English text has no fixed place to edit:
+  /// one line says so, and one button gives it its fixed place back.
+  Widget _buildCoverModeInfo() => _panelGroup([
+    Padding(
+      padding: const EdgeInsets.only(top: 4, right: 6),
+      child: Row(
+        children: [
+          const Icon(Icons.layers_outlined, color: Color(0xFF36D6BE), size: 19),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              context.tr("Altyazı {0} İngilizce metnin üstünde", [
+                _selectedSubtitleIndex + 1,
+              ]),
+              style: _panelRowStyle,
+            ),
+          ),
+        ],
       ),
     ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            const Icon(
-              Icons.layers_outlined,
-              color: Color(0xFF36D6BE),
-              size: 19,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                context.tr("Altyazı {0} İngilizce metnin üstünde", [
-                  _selectedSubtitleIndex + 1,
-                ]),
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Text(
-          context.tr(
-            "Çeviri, OCR {0} alanının okuduğu İngilizce metnin tam üstünde görünür ve onunla birlikte yer değiştirir; art arda konuşan kişiler ayrı kutularda, düğme ipuçları tek tek gösterilir. Bu yüzden sabit konum ayarı kapalı. Yazı boyutu, renk ve arka plan ayarları geçerli.",
-            [_selectedSubtitleIndex + 1],
-          ),
-          style: const TextStyle(
-            fontSize: 12,
-            color: Color(0xFFB8C1D3),
-            height: 1.35,
-          ),
-        ),
-        const SizedBox(height: 4),
-        TextButton.icon(
-          onPressed: () =>
-              _setCoverEnglishSubtitle(_selectedSubtitleIndex, false),
-          icon: const Icon(Icons.push_pin_outlined, size: 18),
-          label: Text(context.tr("Sabit konuma dön")),
-        ),
-      ],
+    Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        onPressed: () => _setCoverEnglishSubtitle(_selectedSubtitleIndex, false),
+        icon: const Icon(Icons.push_pin_outlined, size: 18),
+        label: Text(context.tr("Sabit konuma dön")),
+      ),
     ),
-  );
+  ]);
 
   Widget _buildSubtitlePreview(int regionIndex, Size videoPreviewSize) {
     final settings = _subtitleSettings.settingsForSubtitle(regionIndex);
@@ -1709,559 +1668,355 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       Text(context.tr(label), maxLines: 1, overflow: TextOverflow.ellipsis),
   ];
 
-  Widget _buildSubtitleSettings() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      const SizedBox(height: 10),
-      Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color:
-              (_editingSubtitleBounds
-                      ? const Color(0xFF36D6BE)
-                      : const Color(0xFFFFC857))
-                  .withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color:
-                (_editingSubtitleBounds
-                        ? const Color(0xFF36D6BE)
-                        : const Color(0xFFFFC857))
-                    .withValues(alpha: 0.55),
+  Widget _buildSubtitleSettings() {
+    final subtitles = _editingSubtitleBounds;
+    final showFollow =
+        subtitles &&
+        !_subtitleBoxLocked &&
+        _selectedSubtitleIndex < _subtitleSettings.effectiveOcrRegions.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 12),
+        // What the panel edits: where the game's text is read (yellow areas)
+        // or how and where the translation shows (turquoise areas).
+        SegmentedButton<bool>(
+          key: const ValueKey('settings-panel-mode'),
+          segments: [
+            ButtonSegment(
+              value: false,
+              icon: const Icon(Icons.document_scanner_outlined),
+              label: Text(context.tr("OCR alanları")),
+            ),
+            ButtonSegment(
+              value: true,
+              icon: const Icon(Icons.subtitles_outlined),
+              label: Text(context.tr("Altyazı görünümü")),
+            ),
+          ],
+          selected: {subtitles},
+          showSelectedIcon: false,
+          style: SegmentedButton.styleFrom(
+            selectedBackgroundColor: _panelAccent.withValues(alpha: 0.85),
+            selectedForegroundColor: Colors.black,
+          ),
+          onSelectionChanged: (selection) =>
+              setState(() => _editingSubtitleBounds = selection.first),
+        ),
+        const SizedBox(height: 12),
+        _buildAreaChips(),
+        if (_subtitleBoxLocked)
+          _buildCoverModeInfo()
+        else
+          KeyedSubtree(
+            key: _rectangleControlsKey,
+            child: _panelGroup([
+              if (showFollow) ...[
+                _panelSwitch(
+                  title: context.tr("OCR {0} ile birlikte taşı", [
+                    _selectedSubtitleIndex + 1,
+                  ]),
+                  value: _subtitleSettings
+                      .effectiveOcrSettings[_selectedSubtitleIndex]
+                      .subtitleFollowsOcr,
+                  onChanged: (follow) => _updateSubtitleSettings(
+                    _subtitleSettings.withSubtitleFollowing({
+                      _selectedSubtitleIndex: follow,
+                    }),
+                  ),
+                ),
+                const Divider(height: 12, color: _panelDivider),
+              ],
+              _buildRectangleControls(),
+            ]),
+          ),
+        if (subtitles)
+          ..._buildSubtitleLookSettings()
+        else
+          ..._buildOcrReadingSettings(),
+      ],
+    );
+  }
+
+  /// The areas of the current mode as chips, with add and delete.
+  Widget _buildAreaChips() => _panelGroup([
+    Row(
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(
+            color: _panelAccent,
+            shape: BoxShape.circle,
           ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              context.tr("Önizleme üzerinde hangi alanı ayarlayacaksın?"),
-              style: TextStyle(fontWeight: FontWeight.bold),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            _editingSubtitleBounds
+                ? context.tr("Altyazı alanları")
+                : context.tr("OCR alanları"),
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+        if (!_editingSubtitleBounds)
+          _settingInfoButton(
+            context.tr("OCR ipucu"),
+            context.tr(
+              'OCR ipucu: Oyun ayarları izin veriyorsa İngilizce altyazının arka planını açıp opaklığını artır. Koyu zemin ve açık renk yazı, metnin daha net okunmasına ve çevirinin iyileşmesine yardımcı olabilir.',
             ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: _areaModeButton(
-                    label: context.tr("OCR alanı"),
-                    icon: Icons.document_scanner_outlined,
-                    selected: !_editingSubtitleBounds,
-                    color: const Color(0xFFFFC857),
-                    onPressed: () =>
-                        setState(() => _editingSubtitleBounds = false),
+          )
+        else
+          const SizedBox(height: 40),
+      ],
+    ),
+    Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 4,
+        children: _editingSubtitleBounds
+            ? [
+                for (
+                  var index = 0;
+                  index < _subtitleSettings.effectiveSubtitleRegions.length;
+                  index++
+                )
+                  ChoiceChip(
+                    label: Text(context.tr("Altyazı {0}", [index + 1])),
+                    selected: _selectedSubtitleIndex == index,
+                    onSelected: (_) =>
+                        setState(() => _selectedSubtitleIndex = index),
                   ),
+                ActionChip(
+                  avatar: const Icon(Icons.add, size: 18),
+                  label: Text(context.tr("Altyazı alanı ekle")),
+                  onPressed:
+                      _subtitleSettings.effectiveSubtitleRegions.length >= 12
+                      ? null
+                      : _addSubtitleRegion,
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _areaModeButton(
-                    label: context.tr("Altyazı yeri"),
-                    icon: Icons.subtitles_outlined,
-                    selected: _editingSubtitleBounds,
-                    color: const Color(0xFF36D6BE),
-                    onPressed: () =>
-                        setState(() => _editingSubtitleBounds = true),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              _editingSubtitleBounds
-                  ? context.tr(
-                      "Her altyazı alanının konumunu ve görünümünü ayrı düzenleyebilirsin. Yeni alanlar varsayılan ayarlarla eklenir.",
-                    )
-                  : context.tr(
-                      "Her OCR alanının konumunu ve tarama ayarlarını ayrı düzenleyebilirsin. Yeni alanlar varsayılan ayarlarla eklenir.",
-                    ),
-              style: const TextStyle(
-                fontSize: 12,
-                color: Color(0xFFB8C1D3),
-                height: 1.35,
-              ),
-            ),
-            if (_editingSubtitleBounds) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                children: [
-                  for (
-                    var index = 0;
-                    index < _subtitleSettings.effectiveSubtitleRegions.length;
-                    index++
-                  )
-                    ChoiceChip(
-                      label: Text(context.tr("Altyazı {0}", [index + 1])),
-                      selected: _selectedSubtitleIndex == index,
-                      onSelected: (_) =>
-                          setState(() => _selectedSubtitleIndex = index),
-                    ),
+                if (_subtitleSettings.effectiveSubtitleRegions.length > 1)
                   ActionChip(
-                    avatar: const Icon(Icons.add, size: 18),
-                    label: Text(context.tr("Altyazı alanı ekle")),
-                    onPressed:
-                        _subtitleSettings.effectiveSubtitleRegions.length >= 12
-                        ? null
-                        : _addSubtitleRegion,
+                    avatar: const Icon(Icons.remove_circle_outline, size: 18),
+                    label: Text(context.tr("Seçili alanı sil")),
+                    onPressed: _removeSelectedSubtitleRegion,
                   ),
-                  if (_subtitleSettings.effectiveSubtitleRegions.length > 1)
-                    ActionChip(
-                      avatar: const Icon(Icons.remove_circle_outline, size: 18),
-                      label: Text(context.tr("Seçili alanı sil")),
-                      onPressed: _removeSelectedSubtitleRegion,
-                    ),
-                ],
+              ]
+            : [
+                for (
+                  var index = 0;
+                  index < _subtitleSettings.effectiveOcrRegions.length;
+                  index++
+                )
+                  ChoiceChip(
+                    label: Text('OCR ${index + 1}'),
+                    selected: _selectedOcrIndex == index,
+                    onSelected: (_) =>
+                        setState(() => _selectedOcrIndex = index),
+                  ),
+                ActionChip(
+                  avatar: const Icon(Icons.add, size: 18),
+                  label: Text(context.tr("OCR alanı ekle")),
+                  onPressed: _subtitleSettings.effectiveOcrRegions.length >= 12
+                      ? null
+                      : _addOcrRegion,
+                ),
+                if (_subtitleSettings.effectiveOcrRegions.length > 1)
+                  ActionChip(
+                    avatar: const Icon(Icons.remove_circle_outline, size: 18),
+                    label: Text(context.tr("Seçili OCR alanını sil")),
+                    onPressed: _removeSelectedOcrRegion,
+                  ),
+              ],
+      ),
+    ),
+  ]);
+
+  /// The OCR area mode: how the selected area is read, and the fine-tuning
+  /// most players never need folded under "Gelişmiş".
+  List<Widget> _buildOcrReadingSettings() => [
+    _panelSection(context.tr("Okuma")),
+    _panelGroup([
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              context.tr("OCR {0} tarama sıklığı", [_selectedOcrIndex + 1]),
+              style: _panelRowStyle,
+            ),
+          ),
+          const SizedBox(width: 10),
+          DropdownButton<double>(
+            value: _selectedOcrSettings.sampleRateHz,
+            dropdownColor: const Color(0xFF131A2B),
+            underline: const SizedBox.shrink(),
+            borderRadius: BorderRadius.circular(12),
+            items: subtitleOcrSamplingRatesHz
+                .map(
+                  (rate) => DropdownMenuItem<double>(
+                    value: rate,
+                    child: Text(_samplingRateLabel(rate)),
+                  ),
+                )
+                .toList(),
+            onChanged: (value) {
+              if (value != null) {
+                _updateSelectedOcrSettings(
+                  _selectedOcrSettings.copyWith(sampleRateHz: value),
+                );
+              }
+            },
+          ),
+        ],
+      ),
+      const Divider(height: 8, color: _panelDivider),
+      _panelSwitch(
+        title: context.tr("OCR {0} diyalog filtresi", [_selectedOcrIndex + 1]),
+        value: _subtitleSettings.ocrDialogueFilterFor(_selectedOcrIndex),
+        onChanged: (enabled) => _updateSelectedOcrSettings(
+          _selectedOcrSettings.copyWith(ocrDialogueFilter: enabled),
+        ),
+      ),
+      _panelSwitch(
+        key: ValueKey('cover-english-$_selectedOcrIndex'),
+        title: context.tr("Çeviriyi İngilizce altyazının üstünde göster"),
+        value: _coversArea(_selectedOcrIndex),
+        onChanged: (enabled) =>
+            _setCoverEnglishSubtitle(_selectedOcrIndex, enabled),
+      ),
+    ]),
+    InkWell(
+      key: const ValueKey('ocr-advanced'),
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => setState(() => _ocrAdvancedOpen = !_ocrAdvancedOpen),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(4, 12, 4, 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                context.tr("Gelişmiş"),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ],
+            ),
+            AnimatedRotation(
+              turns: _ocrAdvancedOpen ? 0.5 : 0,
+              duration: const Duration(milliseconds: 200),
+              child: const Icon(Icons.expand_more, color: Color(0xFF929DB4)),
+            ),
           ],
         ),
       ),
-      const SizedBox(height: 8),
-      const SizedBox(height: 12),
-      if (!_editingSubtitleBounds)
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFC857).withValues(alpha: 0.10),
-            border: Border.all(
-              color: const Color(0xFFFFC857).withValues(alpha: 0.55),
-            ),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                context.tr("SARI ALANLAR • OCR NEREDEN OKUSUN?"),
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                context.tr(
-                  "Oyun görüntüsünde metnin bulunduğu yeri seç. OCR yalnızca seçtiğin alanları tarar. Her alanı ayrı taşıyıp boyutlandırabilirsin.",
+    ),
+    if (_ocrAdvancedOpen) ...[
+      _panelGroup([
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Expanded(
+              child: DropdownButtonFormField<int>(
+                isExpanded: true,
+                itemHeight: null,
+                selectedItemBuilder: (_) =>
+                    _selectedOcrLabels(_ocrPreprocessingLabels),
+                key: ValueKey(
+                  'ocr-preprocessing-$_selectedOcrIndex-${_selectedOcrSettings.ocrPreprocessingMode}',
                 ),
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF929DB4),
-                  height: 1.35,
+                initialValue: _subtitleSettings.ocrPreprocessingModeFor(
+                  _selectedOcrIndex,
                 ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                children: [
+                decoration: _panelFieldDecoration(
+                  context.tr("OCR {0} görüntü ön işlemesi", [
+                    _selectedOcrIndex + 1,
+                  ]),
+                ),
+                items: [
                   for (
                     var index = 0;
-                    index < _subtitleSettings.effectiveOcrRegions.length;
+                    index < _ocrPreprocessingLabels.length;
                     index++
                   )
-                    ChoiceChip(
-                      label: Text('OCR ${index + 1}'),
-                      selected: _selectedOcrIndex == index,
-                      onSelected: (_) =>
-                          setState(() => _selectedOcrIndex = index),
-                    ),
-                  ActionChip(
-                    avatar: const Icon(Icons.add, size: 18),
-                    label: Text(context.tr("OCR alanı ekle")),
-                    onPressed:
-                        _subtitleSettings.effectiveOcrRegions.length >= 12
-                        ? null
-                        : _addOcrRegion,
-                  ),
-                  if (_subtitleSettings.effectiveOcrRegions.length > 1)
-                    ActionChip(
-                      avatar: const Icon(Icons.remove_circle_outline, size: 18),
-                      label: Text(context.tr("Seçili OCR alanını sil")),
-                      onPressed: _removeSelectedOcrRegion,
+                    DropdownMenuItem(
+                      value: index,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Text(context.tr(_ocrPreprocessingLabels[index])),
+                      ),
                     ),
                 ],
-              ),
-            ],
-          ),
-        )
-      else
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: const Color(0xFF36D6BE).withValues(alpha: 0.10),
-            border: Border.all(
-              color: const Color(0xFF36D6BE).withValues(alpha: 0.55),
-            ),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                context.tr("TURKUAZ KUTULAR • ALTYAZILAR NEREDE GÖRÜNSÜN?"),
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              SizedBox(height: 4),
-              Text(
-                context.tr(
-                  "Her turkuaz alan aynı çevrilmiş altyazıyı seçtiğin konumda gösterir. OCR alanlarından bağımsızdır; birden fazla yere ekleyebilirsin.",
-                ),
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF929DB4),
-                  height: 1.35,
-                ),
-              ),
-            ],
-          ),
-        ),
-      if (!_editingSubtitleBounds) ...[
-        const SizedBox(height: 10),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: const Color(0xFF20243A),
-            borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: const Color(0xFF4A456B)),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.tips_and_updates_outlined,
-                color: Color(0xFFFFD166),
-                size: 19,
-              ),
-              SizedBox(width: 9),
-              Expanded(
-                child: Text(
-                  context.tr(
-                    'OCR ipucu: Oyun ayarları izin veriyorsa İngilizce altyazının arka planını açıp opaklığını artır. Koyu zemin ve açık renk yazı, metnin daha net okunmasına ve çevirinin iyileşmesine yardımcı olabilir.',
-                  ),
-                  style: TextStyle(
-                    color: Color(0xFFD5D9E5),
-                    fontSize: 12,
-                    height: 1.45,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-      const SizedBox(height: 10),
-      if (_subtitleBoxLocked) ...[
-        _buildCoverModeInfo(),
-        const SizedBox(height: 10),
-      ] else ...[
-        if (_editingSubtitleBounds &&
-            _selectedSubtitleIndex <
-                _subtitleSettings.effectiveOcrRegions.length) ...[
-          _settingsCard(
-            SwitchListTile.adaptive(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              activeThumbColor: const Color(0xFF36D6BE),
-              activeTrackColor: const Color(0xFF36D6BE).withValues(alpha: 0.45),
-              title: Text(
-                context.tr("Altyazı {0}, OCR {1} alanıyla birlikte taşınsın", [
-                  _selectedSubtitleIndex + 1,
-                  _selectedSubtitleIndex + 1,
-                ]),
-              ),
-              subtitle: Text(
-                context.tr(
-                  "Açıkken altyazı OCR alanının tam üstünde durur ve onu taşıdıkça o da taşınır. Altyazı kutusunu elle taşırsan kendi yerinde kalır.",
-                ),
-                style: const TextStyle(color: Color(0xFF929DB4), fontSize: 12),
-              ),
-              value: _subtitleSettings
-                  .effectiveOcrSettings[_selectedSubtitleIndex]
-                  .subtitleFollowsOcr,
-              onChanged: (follow) => _updateSubtitleSettings(
-                _subtitleSettings.withSubtitleFollowing({
-                  _selectedSubtitleIndex: follow,
-                }),
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-        ],
-        KeyedSubtree(
-          key: _rectangleControlsKey,
-          child: _buildRectangleControls(),
-        ),
-        const SizedBox(height: 10),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            onPressed: _resetEditedRect,
-            icon: const Icon(Icons.restart_alt),
-            label: Text(
-              _editingSubtitleBounds
-                  ? context.tr("Altyazı kutusunu sıfırla")
-                  : context.tr("Seçili OCR alanını sıfırla"),
-            ),
-          ),
-        ),
-      ],
-      // OCR settings belong to the OCR area mode only.
-      if (!_editingSubtitleBounds) ...[
-        _settingsCard(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (_ocrDebugText.isNotEmpty) ...[
-                Text(
-                  context.tr("Son OCR: {0}\n{1}", [
-                    _ocrDebugText,
-                    context.trMessage(_ocrTiming),
-                  ]),
-                  style: const TextStyle(
-                    color: Color(0xFFB8C1D3),
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 6),
-              ],
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    context.trMessage(_ocrStatus),
-                    style: const TextStyle(color: Color(0xFFD8E1F0)),
-                  ),
-                  TextButton.icon(
-                    onPressed: _sessionActive ? _testOcrSelectedRegion : null,
-                    icon: const Icon(Icons.document_scanner_outlined),
-                    label: Text(context.tr("Ham/filtreli OCR kıyasla")),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        _settingsCard(
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.tr("OCR {0} tarama sıklığı: {1}", [
-                        _selectedOcrIndex + 1,
-                        _samplingRateLabel(_selectedOcrSettings.sampleRateHz),
-                      ]),
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      context.tr(
-                        "Düşük değer daha az pil harcar; metni daha geç yakalayabilir.",
-                      ),
-                      style: TextStyle(color: Color(0xFF929DB4), fontSize: 11),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              DropdownButton<double>(
-                value: _selectedOcrSettings.sampleRateHz,
-                dropdownColor: const Color(0xFF131A2B),
-                items: subtitleOcrSamplingRatesHz
-                    .map(
-                      (rate) => DropdownMenuItem<double>(
-                        value: rate,
-                        child: Text(_samplingRateLabel(rate)),
-                      ),
-                    )
-                    .toList(),
                 onChanged: (value) {
                   if (value != null) {
                     _updateSelectedOcrSettings(
-                      _selectedOcrSettings.copyWith(sampleRateHz: value),
+                      _selectedOcrSettings.copyWith(ocrPreprocessingMode: value),
                     );
                   }
                 },
               ),
-            ],
-          ),
+            ),
+            _settingInfoButton(
+              context.tr("OCR görüntü ön işlemesi"),
+              context.tr(
+                "Yalnızca seçili OCR kırpımına uygulanır. Otomatik renk kanalı her karede kırpımdaki RGB kanallarının kontrastını ölçüp o sahnede en çok ayrım sağlayanı seçer; farklı yazı ve arka plan renklerine uyum sağlamayı dener. Sarı yazı seçeneği yalnızca sarı yazı/mavi-soğuk zemin içindir.",
+              ),
+            ),
+          ],
         ),
-        _settingsCard(
-          SwitchListTile.adaptive(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-            activeThumbColor: const Color(0xFF36D6BE),
-            activeTrackColor: const Color(0xFF36D6BE).withValues(alpha: 0.45),
-            title: Text(
-              context.tr("OCR {0} diyalog filtresi", [_selectedOcrIndex + 1]),
-            ),
-            subtitle: Text(
-              _subtitleSettings.ocrDialogueFilterFor(_selectedOcrIndex)
-                  ? context.tr(
-                      "Konuşmacı adı, cümle yapısı ve konuma göre diyalog benzeri satırları seçer.",
-                    )
-                  : context.tr(
-                      "Kapalı: seçili OCR alanındaki tüm metinler tanınır.",
-                    ),
-              style: const TextStyle(color: Color(0xFF929DB4), fontSize: 12),
-            ),
-            value: _subtitleSettings.ocrDialogueFilterFor(_selectedOcrIndex),
-            onChanged: (enabled) {
-              _updateSelectedOcrSettings(
-                _selectedOcrSettings.copyWith(ocrDialogueFilter: enabled),
-              );
-            },
-          ),
-        ),
-        _settingsCard(
-          SwitchListTile.adaptive(
-            key: ValueKey('cover-english-$_selectedOcrIndex'),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-            activeThumbColor: const Color(0xFF36D6BE),
-            activeTrackColor: const Color(0xFF36D6BE).withValues(alpha: 0.45),
-            title: Text(
-              context.tr("Çeviriyi İngilizce altyazının üstünde göster"),
-            ),
-            subtitle: Text(
-              _coversArea(_selectedOcrIndex)
-                  ? context.tr(
-                      "Açık: çeviri, okunan İngilizce metnin tam üstünde çıkar; art arda konuşan kişiler ayrı ayrı, düğme ipuçları (SEÇ, GERİ…) her biri kendi yazısının üstünde gösterilir ve oyundaki düğme simgeleri görünür kalır. Bu alanın sabit altyazı konumu kullanılmaz.",
-                    )
-                  : context.tr(
-                      "Kapalı: çeviri, Altyazı {0} için seçtiğin sabit yerde gösterilir.",
-                      [_selectedOcrIndex + 1],
-                    ),
-              style: const TextStyle(color: Color(0xFF929DB4), fontSize: 12),
-            ),
-            value: _coversArea(_selectedOcrIndex),
-            onChanged: (enabled) =>
-                _setCoverEnglishSubtitle(_selectedOcrIndex, enabled),
-          ),
-        ),
-        _settingsCard(
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: DropdownButtonFormField<int>(
-                  isExpanded: true,
-                  itemHeight: null,
-                  selectedItemBuilder: (_) =>
-                      _selectedOcrLabels(_ocrPreprocessingLabels),
-                  key: ValueKey(
-                    'ocr-preprocessing-$_selectedOcrIndex-${_selectedOcrSettings.ocrPreprocessingMode}',
-                  ),
-                  initialValue: _subtitleSettings.ocrPreprocessingModeFor(
-                    _selectedOcrIndex,
-                  ),
-                  decoration: InputDecoration(
-                    labelText: context.tr("OCR {0} görüntü ön işlemesi", [
-                      _selectedOcrIndex + 1,
-                    ]),
-                    filled: true,
-                    fillColor: const Color(0xFF0B1324),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFF26364D)),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFF26364D)),
-                    ),
-                  ),
-                  items: [
-                    for (
-                      var index = 0;
-                      index < _ocrPreprocessingLabels.length;
-                      index++
-                    )
-                      DropdownMenuItem(
-                        value: index,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: Text(
-                            context.tr(_ocrPreprocessingLabels[index]),
-                          ),
-                        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: DropdownButtonFormField<double>(
+                isExpanded: true,
+                itemHeight: null,
+                selectedItemBuilder: (_) => _selectedOcrLabels(
+                  _ocrScaleLabels.map((option) => option.label),
+                ),
+                key: ValueKey(
+                  'ocr-scale-$_selectedOcrIndex-${_selectedOcrSettings.ocrCaptureScale}',
+                ),
+                initialValue: _selectedOcrSettings.ocrCaptureScale,
+                decoration: _panelFieldDecoration(
+                  context.tr("OCR alanı büyütme"),
+                ),
+                items: [
+                  for (final option in _ocrScaleLabels)
+                    DropdownMenuItem(
+                      value: option.value,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Text(context.tr(option.label)),
                       ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) {
-                      _updateSelectedOcrSettings(
-                        _selectedOcrSettings.copyWith(
-                          ocrPreprocessingMode: value,
-                        ),
-                      );
-                    }
-                  },
-                ),
-              ),
-              _settingInfoButton(
-                context.tr("OCR görüntü ön işlemesi"),
-                context.tr(
-                  "Yalnızca seçili OCR kırpımına uygulanır. Otomatik renk kanalı her karede kırpımdaki RGB kanallarının kontrastını ölçüp o sahnede en çok ayrım sağlayanı seçer; farklı yazı ve arka plan renklerine uyum sağlamayı dener. Sarı yazı seçeneği yalnızca sarı yazı/mavi-soğuk zemin içindir.",
-                ),
-              ),
-            ],
-          ),
-        ),
-        _settingsCard(
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: DropdownButtonFormField<double>(
-                  isExpanded: true,
-                  itemHeight: null,
-                  selectedItemBuilder: (_) => _selectedOcrLabels(
-                    _ocrScaleLabels.map((option) => option.label),
-                  ),
-                  key: ValueKey(
-                    'ocr-scale-$_selectedOcrIndex-${_selectedOcrSettings.ocrCaptureScale}',
-                  ),
-                  initialValue: _selectedOcrSettings.ocrCaptureScale,
-                  decoration: InputDecoration(
-                    labelText: context.tr("OCR alanı büyütme"),
-                    filled: true,
-                    fillColor: const Color(0xFF0B1324),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFF26364D)),
                     ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFF26364D)),
-                    ),
-                  ),
-                  items: [
-                    for (final option in _ocrScaleLabels)
-                      DropdownMenuItem(
-                        value: option.value,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: Text(context.tr(option.label)),
-                        ),
-                      ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) {
-                      _updateSelectedOcrSettings(
-                        _selectedOcrSettings.copyWith(ocrCaptureScale: value),
-                      );
-                    }
-                  },
-                ),
+                ],
+                onChanged: (value) {
+                  if (value != null) {
+                    _updateSelectedOcrSettings(
+                      _selectedOcrSettings.copyWith(ocrCaptureScale: value),
+                    );
+                  }
+                },
               ),
-              _settingInfoButton(
-                context.tr("OCR alanı büyütme"),
-                context.tr(
-                  "Ölçek uygulamadan seçilir ve yalnızca OCR kırpımına uygulanır; oyun görüntüsü değişmez. 1× en hızlısı, 1,5× genelde dengeli seçim, 2× küçük karakterler içindir. 1600 piksel genişlik sınırı korunur.",
-                ),
+            ),
+            _settingInfoButton(
+              context.tr("OCR alanı büyütme"),
+              context.tr(
+                "Ölçek uygulamadan seçilir ve yalnızca OCR kırpımına uygulanır; oyun görüntüsü değişmez. 1× en hızlısı, 1,5× genelde dengeli seçim, 2× küçük karakterler içindir. 1600 piksel genişlik sınırı korunur.",
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        _sliderSetting(
+        const SizedBox(height: 8),
+      ]),
+      _panelGroup([
+        _sliderRow(
           label: context.tr("OCR alanı boş kalırsa tut: {0} sn", [
             _selectedOcrSettings.holdSeconds.toStringAsFixed(1),
           ]),
-          value: _selectedOcrSettings.holdSeconds,
+          current: _selectedOcrSettings.holdSeconds,
           min: 0,
           max: 10,
           divisions: 20,
@@ -2269,356 +2024,426 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             _selectedOcrSettings.copyWith(holdSeconds: value),
           ),
         ),
-        _sliderSetting(
+        _sliderRow(
           label: context.tr("Metin yenilenmezse gizle: {0} sn", [
             _selectedOcrSettings.autoHideAfterSeconds.toStringAsFixed(1),
           ]),
-          value: _selectedOcrSettings.autoHideAfterSeconds,
+          current: _selectedOcrSettings.autoHideAfterSeconds,
           min: 0.5,
           max: 30,
           divisions: 59,
           onChanged: (value) => _updateSelectedOcrSettings(
             _selectedOcrSettings.copyWith(autoHideAfterSeconds: value),
           ),
-          info: context.tr(
-            "OCR alanında yeni metin algılanmazsa altyazı seçtiğin süre sonunda gizlenir.",
-          ),
         ),
-      ],
-      // Subtitle look and size belong to the subtitle position mode only.
-      if (_editingSubtitleBounds) ...[
-        // The over-the-English subtitle has no fixed box to size.
-        if (!_subtitleBoxLocked) ...[
-          _sliderSetting(
-            label: context.tr("Altyazı {0} genişliği: {1}%", [
-              _selectedSubtitleIndex + 1,
-              (_selectedSubtitleBounds.width * 100).round(),
+      ]),
+      _panelGroup([
+        if (_ocrDebugText.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            context.tr("Son OCR: {0}\n{1}", [
+              _ocrDebugText,
+              context.trMessage(_ocrTiming),
             ]),
-            value: _selectedSubtitleBounds.width.clamp(0.10, 1.0).toDouble(),
-            min: 0.10,
-            max: 1,
-            divisions: 180,
-            onChanged: (value) {
-              final bounds = _selectedSubtitleBounds;
-              final width = value.clamp(0.10, 1.0).toDouble();
-              _updateSelectedSubtitleRegion(
-                NormalizedRect(
-                  left: bounds.left.clamp(0.0, 1.0 - width).toDouble(),
-                  top: bounds.top,
-                  width: width,
-                  height: bounds.height,
-                ),
-              );
-            },
-          ),
-          _sliderSetting(
-            label: context.tr("Altyazı {0} yüksekliği: {1}%", [
-              _selectedSubtitleIndex + 1,
-              (_selectedSubtitleBounds.height * 100).round(),
-            ]),
-            value: _selectedSubtitleBounds.height.clamp(0.05, 0.70).toDouble(),
-            min: 0.05,
-            max: 0.70,
-            divisions: 130,
-            onChanged: (value) {
-              final bounds = _selectedSubtitleBounds;
-              final height = value.clamp(0.05, 0.70).toDouble();
-              _updateSelectedSubtitleRegion(
-                NormalizedRect(
-                  left: bounds.left,
-                  top: bounds.top.clamp(0.0, 1.0 - height).toDouble(),
-                  width: bounds.width,
-                  height: height,
-                ),
-              );
-            },
+            style: const TextStyle(color: Color(0xFFB8C1D3), fontSize: 12),
           ),
         ],
-        _sliderSetting(
-          label: context.tr("Yazı boyutu: {0}", [
-            _selectedSubtitleSettings.fontSize.toStringAsFixed(1),
-          ]),
-          value: _selectedSubtitleSettings.fontSize,
-          min: 4,
-          max: 64,
-          divisions: 120,
-          onChanged: (value) => _updateSelectedSubtitleSettings(
-            _selectedSubtitleSettings.copyWith(fontSize: value),
+        const SizedBox(height: 4),
+        Text(
+          context.trMessage(_ocrStatus),
+          style: const TextStyle(color: Color(0xFFD8E1F0), fontSize: 13),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: _sessionActive ? _testOcrSelectedRegion : null,
+            icon: const Icon(Icons.document_scanner_outlined),
+            label: Text(context.tr("Ham/filtreli OCR kıyasla")),
           ),
         ),
-        _settingsCard(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(context.tr("Yazı tipi")),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 8,
-                children: [
-                  ChoiceChip(
-                    key: const ValueKey('subtitle-font-game'),
-                    label: Text(context.tr("Oyun fontu")),
-                    selected: _selectedSubtitleSettings.useGameFont,
-                    onSelected: (_) => _updateSelectedSubtitleSettings(
-                      _selectedSubtitleSettings.copyWith(useGameFont: true),
-                    ),
-                  ),
-                  ChoiceChip(
-                    key: const ValueKey('subtitle-font-system'),
-                    label: Text(context.tr("Sistem fontu")),
-                    selected: !_selectedSubtitleSettings.useGameFont,
-                    onSelected: (_) => _updateSelectedSubtitleSettings(
-                      _selectedSubtitleSettings.copyWith(useGameFont: false),
-                    ),
-                  ),
-                ],
-              ),
-              Text(
-                context.tr(
-                  "Oyun fontu yoksa sistem fontu kullanılır. Diğer görünüm ve konum ayarların korunur.",
-                ),
-                style: const TextStyle(fontSize: 12, color: Color(0xFF929DB4)),
-              ),
-            ],
-          ),
-        ),
-        _sliderSetting(
-          label: context.tr("Arka plan saydamlığı: {0}%", [
-            ((1 - _selectedSubtitleSettings.backgroundOpacity) * 100).round(),
-          ]),
-          value: 1 - _selectedSubtitleSettings.backgroundOpacity,
-          min: 0,
-          max: 1,
-          divisions: 100,
-          onChanged: (value) {
-            _updateSelectedSubtitleSettings(
-              _selectedSubtitleSettings.copyWith(backgroundOpacity: 1 - value),
-            );
-          },
-          info: context.tr(
-            "Saydamlık %0 iken arka plan tamamen opaktır. Saydamlık %100 iken arka plan tamamen görünmez olur.",
-          ),
-        ),
-        _settingsCard(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (!_subtitleBoxLocked) ...[
-                const SizedBox(height: 6),
-                Text(context.tr("Arka plan kutusu")),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    ChoiceChip(
-                      label: Text(context.tr("Yalnızca yazı kadar")),
-                      selected: _selectedSubtitleSettings.backgroundFitToText,
-                      onSelected: (_) => _updateSelectedSubtitleSettings(
-                        _selectedSubtitleSettings.copyWith(
-                          backgroundFitToText: true,
-                        ),
-                      ),
-                    ),
-                    ChoiceChip(
-                      label: Text(context.tr("Seçili alanı doldur")),
-                      selected: !_selectedSubtitleSettings.backgroundFitToText,
-                      onSelected: (_) {
-                        setState(() => _editingSubtitleBounds = true);
-                        _updateSelectedSubtitleSettings(
-                          _selectedSubtitleSettings.copyWith(
-                            backgroundFitToText: false,
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  _selectedSubtitleSettings.backgroundFitToText
-                      ? context.tr(
-                          "Arka plan yazıyla birlikte büyüyüp küçülür.",
-                        )
-                      : context.tr(
-                          "Arka plan turkuaz alanın tamamını doldurur. Kutuyu sürükleyebilir, kenarlarından boyutlandırabilir veya alan ayarlarını kullanabilirsin.",
-                        ),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF929DB4),
-                  ),
-                ),
-                if (!_selectedSubtitleSettings.backgroundFitToText)
-                  TextButton.icon(
-                    onPressed: () {
-                      setState(() => _editingSubtitleBounds = true);
-                      final target = _rectangleControlsKey.currentContext;
-                      if (target != null) {
-                        Scrollable.ensureVisible(
-                          target,
-                          duration: const Duration(milliseconds: 250),
-                        );
-                      }
-                    },
-                    icon: const Icon(Icons.crop_free),
-                    label: Text(context.tr("Arka plan alanını ayarla")),
-                  ),
-              ],
-              const SizedBox(height: 6),
-              Text(context.tr("Arka plan rengi")),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 10,
-                runSpacing: 8,
-                children: [
-                  for (final color in const [
-                    Color(0xB3000000),
-                    Color(0xB3333333),
-                    Color(0xB31B5E20),
-                    Color(0xB38E2400),
-                    Color(0xB300315B),
-                    Color(0xB34A148C),
-                    Color(0xB3AD1457),
-                    Color(0xB3F9A825),
-                  ])
-                    _colorChoice(
-                      color: color,
-                      selected:
-                          (Color(
-                                _selectedSubtitleSettings.backgroundColor,
-                              ).toARGB32() &
-                              0x00FFFFFF) ==
-                          (color.toARGB32() & 0x00FFFFFF),
-                      onTap: () => _updateSelectedSubtitleSettings(
-                        _selectedSubtitleSettings.copyWith(
-                          backgroundColor: color.toARGB32(),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: _chooseBackgroundColor,
-                  icon: Icon(
-                    Icons.palette_outlined,
-                    color: Color(
-                      _selectedSubtitleSettings.effectiveBackgroundColor,
-                    ),
-                  ),
-                  label: Text(context.tr("Özel arka plan rengi seç")),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(context.tr("Yazı rengi")),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 10,
-                runSpacing: 8,
-                children: [
-                  for (final color in const [
-                    Colors.white,
-                    Color(0xFFFFEB3B),
-                    Color(0xFF80DEEA),
-                    Color(0xFFA5D6A7),
-                    Color(0xFFFFAB91),
-                    Color(0xFFCE93D8),
-                    Color(0xFF212121),
-                  ])
-                    _textColorChoice(color),
-                ],
-              ),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: _chooseTextColor,
-                  icon: Icon(
-                    Icons.color_lens_outlined,
-                    color: Color(_selectedSubtitleSettings.textColor),
-                  ),
-                  label: Text(
-                    context.tr("Özel yazı rengi seç · #{0}", [
-                      _selectedSubtitleSettings.textColor
-                          .toRadixString(16)
-                          .padLeft(8, '0')
-                          .substring(2)
-                          .toUpperCase(),
-                    ]),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(context.tr("Hizalama ve kalınlık")),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  _formatChoice(
-                    label: _selectedSubtitleSettings.centered
-                        ? context.tr("Ortala")
-                        : context.tr("Sola hizala"),
-                    icon: _selectedSubtitleSettings.centered
-                        ? Icons.format_align_center
-                        : Icons.format_align_left,
-                    onTap: () => _updateSelectedSubtitleSettings(
-                      _selectedSubtitleSettings.copyWith(
-                        centered: !_selectedSubtitleSettings.centered,
-                      ),
-                    ),
-                  ),
-                  _formatChoice(
-                    label: _selectedSubtitleSettings.bold
-                        ? context.tr("Kalın")
-                        : context.tr("Normal"),
-                    icon: Icons.format_bold,
-                    selected: _selectedSubtitleSettings.bold,
-                    onTap: () => _updateSelectedSubtitleSettings(
-                      _selectedSubtitleSettings.copyWith(
-                        bold: !_selectedSubtitleSettings.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        _buildScreenTextSettings(),
-        if (_gtaPhoneGame) _buildGtaPhoneSettings(),
-        if (speakerColorsAvailable) _buildSpeakerColorSettings(),
-        if (turkishVoiceAvailable) _buildTurkishVoiceSettings(),
-      ],
+      ]),
     ],
+  ];
+
+  /// The subtitle look mode: the text, then its background.
+  List<Widget> _buildSubtitleLookSettings() => [
+    _panelSection(context.tr("Yazı")),
+    _panelGroup([
+      _sliderRow(
+        label: context.tr("Yazı boyutu: {0}", [
+          _selectedSubtitleSettings.fontSize.toStringAsFixed(1),
+        ]),
+        current: _selectedSubtitleSettings.fontSize,
+        min: 4,
+        max: 64,
+        divisions: 120,
+        onChanged: (value) => _updateSelectedSubtitleSettings(
+          _selectedSubtitleSettings.copyWith(fontSize: value),
+        ),
+      ),
+      _panelLabel(context.tr("Yazı tipi")),
+      Wrap(
+        spacing: 8,
+        children: [
+          ChoiceChip(
+            key: const ValueKey('subtitle-font-game'),
+            label: Text(context.tr("Oyun fontu")),
+            selected: _selectedSubtitleSettings.useGameFont,
+            onSelected: (_) => _updateSelectedSubtitleSettings(
+              _selectedSubtitleSettings.copyWith(useGameFont: true),
+            ),
+          ),
+          ChoiceChip(
+            key: const ValueKey('subtitle-font-system'),
+            label: Text(context.tr("Sistem fontu")),
+            selected: !_selectedSubtitleSettings.useGameFont,
+            onSelected: (_) => _updateSelectedSubtitleSettings(
+              _selectedSubtitleSettings.copyWith(useGameFont: false),
+            ),
+          ),
+        ],
+      ),
+      _panelLabel(context.tr("Yazı rengi")),
+      Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        children: [
+          for (final color in const [
+            Colors.white,
+            Color(0xFFFFEB3B),
+            Color(0xFF80DEEA),
+            Color(0xFFA5D6A7),
+            Color(0xFFFFAB91),
+            Color(0xFFCE93D8),
+            Color(0xFF212121),
+          ])
+            _textColorChoice(color),
+          _customColorChoice(
+            Color(_selectedSubtitleSettings.textColor),
+            _chooseTextColor,
+          ),
+        ],
+      ),
+      _panelLabel(context.tr("Hizalama ve kalınlık")),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          SegmentedButton<bool>(
+            segments: [
+              ButtonSegment(
+                value: false,
+                icon: const Icon(Icons.format_align_left),
+                label: Text(context.tr("Sola hizala")),
+              ),
+              ButtonSegment(
+                value: true,
+                icon: const Icon(Icons.format_align_center),
+                label: Text(context.tr("Ortala")),
+              ),
+            ],
+            selected: {_selectedSubtitleSettings.centered},
+            showSelectedIcon: false,
+            onSelectionChanged: (selection) => _updateSelectedSubtitleSettings(
+              _selectedSubtitleSettings.copyWith(centered: selection.first),
+            ),
+          ),
+          SegmentedButton<bool>(
+            segments: [
+              ButtonSegment(value: false, label: Text(context.tr("Normal"))),
+              ButtonSegment(
+                value: true,
+                icon: const Icon(Icons.format_bold),
+                label: Text(context.tr("Kalın")),
+              ),
+            ],
+            selected: {_selectedSubtitleSettings.bold},
+            showSelectedIcon: false,
+            onSelectionChanged: (selection) => _updateSelectedSubtitleSettings(
+              _selectedSubtitleSettings.copyWith(bold: selection.first),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
+    ]),
+    _panelSection(context.tr("Arka plan")),
+    _panelGroup([
+      _sliderRow(
+        label: context.tr("Arka plan saydamlığı: {0}%", [
+          ((1 - _selectedSubtitleSettings.backgroundOpacity) * 100).round(),
+        ]),
+        current: 1 - _selectedSubtitleSettings.backgroundOpacity,
+        min: 0,
+        max: 1,
+        divisions: 100,
+        onChanged: (value) => _updateSelectedSubtitleSettings(
+          _selectedSubtitleSettings.copyWith(backgroundOpacity: 1 - value),
+        ),
+      ),
+      if (!_subtitleBoxLocked) ...[
+        _panelLabel(context.tr("Arka plan kutusu")),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            ChoiceChip(
+              label: Text(context.tr("Yalnızca yazı kadar")),
+              selected: _selectedSubtitleSettings.backgroundFitToText,
+              onSelected: (_) => _updateSelectedSubtitleSettings(
+                _selectedSubtitleSettings.copyWith(backgroundFitToText: true),
+              ),
+            ),
+            ChoiceChip(
+              label: Text(context.tr("Seçili alanı doldur")),
+              selected: !_selectedSubtitleSettings.backgroundFitToText,
+              onSelected: (_) {
+                setState(() => _editingSubtitleBounds = true);
+                _updateSelectedSubtitleSettings(
+                  _selectedSubtitleSettings.copyWith(
+                    backgroundFitToText: false,
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+        if (!_selectedSubtitleSettings.backgroundFitToText)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () {
+                setState(() => _editingSubtitleBounds = true);
+                final target = _rectangleControlsKey.currentContext;
+                if (target != null) {
+                  Scrollable.ensureVisible(
+                    target,
+                    duration: const Duration(milliseconds: 250),
+                  );
+                }
+              },
+              icon: const Icon(Icons.crop_free),
+              label: Text(context.tr("Arka plan alanını ayarla")),
+            ),
+          ),
+      ],
+      _panelLabel(context.tr("Arka plan rengi")),
+      Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        children: [
+          for (final color in const [
+            Color(0xB3000000),
+            Color(0xB3333333),
+            Color(0xB31B5E20),
+            Color(0xB38E2400),
+            Color(0xB300315B),
+            Color(0xB34A148C),
+            Color(0xB3AD1457),
+            Color(0xB3F9A825),
+          ])
+            _colorChoice(
+              color: color,
+              selected:
+                  (Color(
+                        _selectedSubtitleSettings.backgroundColor,
+                      ).toARGB32() &
+                      0x00FFFFFF) ==
+                  (color.toARGB32() & 0x00FFFFFF),
+              onTap: () => _updateSelectedSubtitleSettings(
+                _selectedSubtitleSettings.copyWith(
+                  backgroundColor: color.toARGB32(),
+                ),
+              ),
+            ),
+          _customColorChoice(
+            Color(_selectedSubtitleSettings.effectiveBackgroundColor),
+            _chooseBackgroundColor,
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
+    ]),
+  ];
+
+  /// The panel's colour: yellow for the OCR areas, turquoise for the subtitles.
+  Color get _panelAccent => _editingSubtitleBounds
+      ? const Color(0xFF36D6BE)
+      : const Color(0xFFFFC857);
+
+  static const _panelDivider = Color(0xFF1E2A3F);
+
+  static const _panelRowStyle = TextStyle(
+    color: Color(0xFFD8E1F0),
+    fontSize: 13.5,
+    fontWeight: FontWeight.w600,
   );
 
-  Widget _areaModeButton({
+  /// A group's heading in the settings panel ("Okuma", "Yazı").
+  Widget _panelSection(String title) => Padding(
+    padding: const EdgeInsetsDirectional.fromSTEB(4, 12, 4, 8),
+    child: Text(
+      title,
+      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+    ),
+  );
+
+  /// A small label above a choice inside a group ("Yazı rengi").
+  Widget _panelLabel(String text) => Padding(
+    padding: const EdgeInsets.only(top: 10, bottom: 6),
+    child: Text(
+      text,
+      style: const TextStyle(color: Color(0xFF929DB4), fontSize: 12),
+    ),
+  );
+
+  /// Settings that belong together, on one card.
+  Widget _panelGroup(List<Widget> children) => Container(
+    margin: const EdgeInsets.only(bottom: 10),
+    padding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
+    decoration: BoxDecoration(
+      color: const Color(0xFF121D30),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: const Color(0xFF26364D)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    ),
+  );
+
+  /// A switch row inside a group: the title only, no explanation under it.
+  Widget _panelSwitch({
+    Key? key,
+    required String title,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) => SwitchListTile.adaptive(
+    key: key,
+    contentPadding: const EdgeInsets.only(right: 4),
+    activeThumbColor: const Color(0xFF36D6BE),
+    activeTrackColor: const Color(0xFF36D6BE).withValues(alpha: 0.45),
+    title: Text(title, style: _panelRowStyle),
+    value: value,
+    onChanged: onChanged,
+  );
+
+  /// One slider inside a group: its name (and value) on a line, the slider
+  /// below. Without [onChanged] the slider is shown disabled.
+  Widget _sliderRow({
     required String label,
-    required IconData icon,
-    required bool selected,
-    required Color color,
-    required VoidCallback onPressed,
-  }) => selected
-      ? FilledButton.icon(
-          onPressed: onPressed,
-          icon: Icon(icon, size: 18),
-          label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-          style: FilledButton.styleFrom(
-            backgroundColor: color.withValues(alpha: 0.85),
-            foregroundColor: Colors.black,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+    String? value,
+    IconData? icon,
+    Color? color,
+    Widget? trailing,
+    required double current,
+    required double min,
+    required double max,
+    int? divisions,
+    required ValueChanged<double>? onChanged,
+  }) {
+    final accent = color ?? const Color(0xFF36D6BE);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 16, color: accent),
+                const SizedBox(width: 8),
+              ],
+              Expanded(child: Text(label, style: _panelRowStyle)),
+              if (value != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Text(
+                    value,
+                    style: TextStyle(
+                      color: accent,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ?trailing,
+            ],
           ),
-        )
-      : OutlinedButton.icon(
-          onPressed: onPressed,
-          icon: Icon(icon, size: 18, color: color),
-          label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: Colors.white,
-            side: BorderSide(color: color.withValues(alpha: 0.75)),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              activeTrackColor: accent,
+              inactiveTrackColor: accent.withValues(alpha: 0.18),
+              thumbColor: accent,
+              overlayColor: accent.withValues(alpha: 0.12),
+              trackHeight: 3,
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+            ),
+            child: Slider(
+              value: current.clamp(min, max).toDouble(),
+              min: min,
+              max: max,
+              divisions: divisions,
+              onChanged: onChanged,
+            ),
           ),
-        );
+        ],
+      ),
+    );
+  }
+
+  InputDecoration _panelFieldDecoration(String label) => InputDecoration(
+    labelText: label,
+    filled: true,
+    fillColor: const Color(0xFF0B1324),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFF26364D)),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFF26364D)),
+    ),
+  );
+
+  /// The last swatch of a colour row: a colour wheel that opens the picker,
+  /// ringed in the current colour.
+  Widget _customColorChoice(Color current, VoidCallback onTap) => Tooltip(
+    message: context.tr("Renk seç · #{0}", [
+      current.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase(),
+    ]),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        width: 36,
+        height: 36,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: current.withValues(alpha: 1), width: 2),
+        ),
+        child: const DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: SweepGradient(
+              colors: [
+                Color(0xFFFF5252),
+                Color(0xFFFFEB3B),
+                Color(0xFF69F0AE),
+                Color(0xFF40C4FF),
+                Color(0xFF7C4DFF),
+                Color(0xFFFF4081),
+                Color(0xFFFF5252),
+              ],
+            ),
+          ),
+          child: Icon(Icons.add, size: 16, color: Colors.white),
+        ),
+      ),
+    ),
+  );
 
   /// The look of a GTA 6 phone bubble's cover: the game's bubble colours, a
   /// plain font. Matches the styles sent to the TV (subtitle_presentation).
@@ -2634,547 +2459,6 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         fontSize: 40,
       );
 
-  /// "GTA 6 telefonunu çevir": shown while GTA 6 is the selected game. On by
-  /// default; the translation goes over each bubble or beside the phone.
-  Widget _buildGtaPhoneSettings() {
-    final enabled = _subtitleSettings.gtaPhone;
-    final beside = _subtitleSettings.gtaPhoneBeside;
-    return _settingsCard(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SwitchListTile.adaptive(
-            key: const ValueKey('gta-phone'),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-            activeThumbColor: const Color(0xFF36D6BE),
-            activeTrackColor: const Color(0xFF36D6BE).withValues(alpha: 0.45),
-            title: Text(context.tr("GTA 6 telefonunu çevir")),
-            subtitle: Text(
-              enabled
-                  ? context.tr(
-                      "Açık: oyundaki telefonun mesajları balon balon çevrilir. Yalnız oyun kütüphanesinde GTA 6 seçiliyken çalışır.",
-                    )
-                  : context.tr("Kapalı: oyundaki telefon okunmaz."),
-              style: const TextStyle(color: Color(0xFF929DB4), fontSize: 12),
-            ),
-            value: enabled,
-            onChanged: (value) => _updateSubtitleSettings(
-              _subtitleSettings.copyWith(gtaPhone: value),
-            ),
-          ),
-          _tvVersionNote(gtaPhoneMinTvVersion),
-          if (enabled) ...[
-            const SizedBox(height: 4),
-            Text(context.tr("Telefon çevirisi nerede gösterilsin?")),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                _formatChoice(
-                  label: context.tr("Telefonun üzerinde"),
-                  icon: Icons.smartphone,
-                  selected: !beside,
-                  onTap: () => _updateSubtitleSettings(
-                    _subtitleSettings.copyWith(gtaPhoneBeside: false),
-                  ),
-                ),
-                _formatChoice(
-                  label: context.tr("Telefonun yanında"),
-                  icon: Icons.chat_bubble_outline,
-                  selected: beside,
-                  onTap: () => _updateSubtitleSettings(
-                    _subtitleSettings.copyWith(gtaPhoneBeside: true),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              beside
-                  ? context.tr(
-                      "Telefonun yanında: sohbet telefonun solunda ayrı balonlarla gösterilir; karşı taraf solda, sen sağdasın. Telefondaki İngilizce yazılar görünür kalır.",
-                    )
-                  : context.tr(
-                      "Telefonun üzerinde: her mesajın çevirisi kendi balonunun üstüne, balonun renginde yazılır.",
-                    ),
-              style: const TextStyle(color: Color(0xFF929DB4), fontSize: 12),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  /// "Ekran yazılarını otomatik çevir": screen text outside the OCR areas
-  /// (objectives, help boxes and button prompts, other labels), for every
-  /// game. Off by default; each kind has its own chip.
-  Widget _buildScreenTextSettings() {
-    final settings = _subtitleSettings;
-    final enabled = settings.screenText;
-    const accent = Color(0xFF36D6BE);
-    const muted = Color(0xFF929DB4);
-    // Each kind is its own row with a clear tick, so what is on reads at a glance.
-    Widget kind({
-      required String label,
-      required IconData icon,
-      required bool selected,
-      required SubtitleSettings Function(bool) toggle,
-    }) => InkWell(
-      borderRadius: BorderRadius.circular(10),
-      onTap: () => _updateSubtitleSettings(toggle(!selected)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        child: Row(
-          children: [
-            Icon(icon, size: 20, color: selected ? accent : muted),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(color: selected ? null : muted),
-              ),
-            ),
-            Checkbox(
-              value: selected,
-              activeColor: accent,
-              checkColor: Colors.black,
-              side: const BorderSide(color: muted, width: 1.5),
-              onChanged: (value) =>
-                  _updateSubtitleSettings(toggle(value ?? false)),
-            ),
-          ],
-        ),
-      ),
-    );
-    return _settingsCard(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SwitchListTile.adaptive(
-            key: const ValueKey('screen-text'),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-            activeThumbColor: accent,
-            activeTrackColor: accent.withValues(alpha: 0.45),
-            title: Text(context.tr("Ekran yazılarını otomatik çevir")),
-            subtitle: Text(
-              context.tr(
-                "Görev, yardım kutuları, menüler ve ekrandaki diğer yazılar.",
-              ),
-              style: const TextStyle(color: muted, fontSize: 12),
-            ),
-            value: enabled,
-            onChanged: (value) =>
-                _updateSubtitleSettings(settings.copyWith(screenText: value)),
-          ),
-          _tvVersionNote(screenTextMinTvVersion),
-          if (enabled) ...[
-            const SizedBox(height: 6),
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
-                    child: Text(
-                      context.tr("Neler çevrilsin?"),
-                      style: const TextStyle(color: muted, fontSize: 12),
-                    ),
-                  ),
-                  kind(
-                    label: context.tr("Menüler (duraklatma, harita, ayarlar)"),
-                    icon: Icons.menu,
-                    selected: settings.screenTextMenu,
-                    toggle: (value) => settings.copyWith(screenTextMenu: value),
-                  ),
-                  if (settings.screenTextMenu)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 32),
-                      child: SwitchListTile.adaptive(
-                        key: const ValueKey('screen-text-menu-beside'),
-                        dense: true,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                        ),
-                        activeThumbColor: accent,
-                        activeTrackColor: accent.withValues(alpha: 0.45),
-                        title: Text(
-                          context.tr("Menülerde Türkçeyi yanına yaz"),
-                          style: const TextStyle(fontSize: 14),
-                        ),
-                        value: settings.screenTextMenuBeside,
-                        onChanged: (value) => _updateSubtitleSettings(
-                          settings.copyWith(screenTextMenuBeside: value),
-                        ),
-                      ),
-                    ),
-                  kind(
-                    label: context.tr("Görev ve hedef yazısı"),
-                    icon: Icons.flag_outlined,
-                    selected: settings.screenTextMission,
-                    toggle: (value) =>
-                        settings.copyWith(screenTextMission: value),
-                  ),
-                  kind(
-                    label: context.tr("Yardım kutuları ve tuş ipuçları"),
-                    icon: Icons.help_outline,
-                    selected: settings.screenTextHelp,
-                    toggle: (value) => settings.copyWith(screenTextHelp: value),
-                  ),
-                  kind(
-                    label: context.tr("Diğer ekran yazıları"),
-                    icon: Icons.text_fields,
-                    selected: settings.screenTextOther,
-                    toggle: (value) =>
-                        settings.copyWith(screenTextOther: value),
-                  ),
-                ],
-              ),
-            ),
-            if (settings.effectiveSubtitleRegions.length > screenTextArea)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  context.tr(
-                    "En fazla 9 OCR alanıyla çalışır; fazlası olunca ekran yazıları okunmaz.",
-                  ),
-                  style: const TextStyle(color: Color(0xFFFFB86B), fontSize: 12),
-                ),
-              ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  /// A setting the TV draws only from a given TV app version on: while the
-  /// paired Android TV's app is older, says so and opens the phone's TV app
-  /// update screen. A TV app before 1.0.8 does not say its version, so it
-  /// gets the note too; with no Android TV paired there is nothing to say.
-  Widget _tvVersionNote(({String name, int code}) minVersion) =>
-      ListenableBuilder(
-        listenable: TvAppUpdates.instance,
-        builder: (context, _) {
-          final tv = TvOutputService.instance;
-          final code = tv.androidTvAppVersionCode;
-          if (tv.kind != TvOutputKind.android ||
-              !tv.isConnected ||
-              (code != null && code >= minVersion.code)) {
-            return const SizedBox.shrink();
-          }
-          return _tvVersionNoteRow(minVersion.name);
-        },
-      );
-
-  Widget _tvVersionNoteRow(String minVersion) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 2, 4, 4),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        const Icon(Icons.tv_rounded, size: 16, color: Color(0xFFFFC46B)),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            context.tr(
-              "Çalışması için TV uygulaması en az {0} sürümü olmalı.",
-              [minVersion],
-            ),
-            style: const TextStyle(color: Color(0xFFFFC46B), fontSize: 12),
-          ),
-        ),
-        TextButton.icon(
-          key: ValueKey('tv-version-$minVersion'),
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const TvAppUpdateScreen()),
-          ),
-          icon: const Icon(Icons.system_update_tv_rounded, size: 16),
-          label: Text(context.tr("Güncelle")),
-          style: TextButton.styleFrom(
-            foregroundColor: const Color(0xFF36D6BE),
-            visualDensity: VisualDensity.compact,
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            textStyle: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-
-  /// Speaker names in their game colour: off by default, a choice per user.
-  Widget _buildSpeakerColorSettings() {
-    final enabled = _subtitleSettings.speakerColors;
-    final fixed = _subtitleSettings.speakerFixedColor;
-    return _settingsCard(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SwitchListTile.adaptive(
-            key: const ValueKey('speaker-colors'),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-            activeThumbColor: const Color(0xFF36D6BE),
-            activeTrackColor: const Color(0xFF36D6BE).withValues(alpha: 0.45),
-            title: Text(context.tr("Konuşmacı adlarını renklendir")),
-            subtitle: Text(
-              enabled
-                  ? context.tr(
-                      "Açık: konuşmacı adı, oyunda hangi renkle yazılıyorsa çeviride de o renkte gösterilir.",
-                    )
-                  : context.tr(
-                      "Kapalı: konuşmacı adları yazı rengiyle gösterilir.",
-                    ),
-              style: const TextStyle(color: Color(0xFF929DB4), fontSize: 12),
-            ),
-            value: enabled,
-            onChanged: (value) => _updateSubtitleSettings(
-              _subtitleSettings.copyWith(speakerColors: value),
-            ),
-          ),
-          _tvVersionNote(speakerColorsMinTvVersion),
-          if (enabled) ...[
-            const SizedBox(height: 4),
-            Text(context.tr("Oyunda renksiz yazılan adlar için sabit renk")),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 10,
-              runSpacing: 8,
-              children: [
-                _speakerFixedColorChoice(null),
-                for (final color in const [
-                  Color(0xFFFFEB3B),
-                  Color(0xFF80DEEA),
-                  Color(0xFFA5D6A7),
-                  Color(0xFFFFAB91),
-                  Color(0xFFCE93D8),
-                ])
-                  _speakerFixedColorChoice(color),
-              ],
-            ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: _chooseSpeakerFixedColor,
-                icon: Icon(
-                  Icons.color_lens_outlined,
-                  color: fixed == 0 ? Colors.white54 : Color(fixed),
-                ),
-                label: Text(context.tr("Özel ad rengi seç")),
-              ),
-            ),
-            Text(
-              fixed == 0
-                  ? context.tr(
-                      "Renk seçilmedi: oyunda renksiz yazılan adlar yazı rengiyle kalır.",
-                    )
-                  : context.tr(
-                      "Oyun bir adı renksiz yazıyorsa ad bu renkte gösterilir; oyunun kendi renkleri değişmez.",
-                    ),
-              style: const TextStyle(color: Color(0xFF929DB4), fontSize: 12),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  /// Turkish dubbing (first stage, debug builds only): the phone reads the
-  /// Turkish subtitles aloud with its own Turkish voice.
-  Widget _buildTurkishVoiceSettings() {
-    final enabled = _subtitleSettings.turkishVoice;
-    final female = _subtitleSettings.turkishVoiceUnknownFemale;
-    final turkishTarget = _subtitleSettings.targetLanguageCode.startsWith('tr');
-    return _settingsCard(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SwitchListTile.adaptive(
-            key: const ValueKey('turkish-voice'),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-            activeThumbColor: const Color(0xFF36D6BE),
-            activeTrackColor: const Color(0xFF36D6BE).withValues(alpha: 0.45),
-            title: Text(context.tr("Türkçe seslendirme")),
-            subtitle: Text(
-              enabled
-                  ? context.tr(
-                      "Açık: çeviriler telefonun Türkçe sesiyle okunur. Ses telefondan çıkar.",
-                    )
-                  : context.tr(
-                      "Kapalı: çeviriler yalnız yazı olarak gösterilir.",
-                    ),
-              style: const TextStyle(color: Color(0xFF929DB4), fontSize: 12),
-            ),
-            value: enabled,
-            onChanged: (value) {
-              _updateSubtitleSettings(
-                _subtitleSettings.copyWith(turkishVoice: value),
-              );
-              if (value) unawaited(_checkTurkishVoice());
-            },
-          ),
-          if (enabled) ...[
-            if (!turkishTarget)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text(
-                  context.tr(
-                    "Seslendirme yalnız çeviri dili Türkçeyken çalışır.",
-                  ),
-                  style: const TextStyle(
-                    color: Color(0xFFFFB74D),
-                    fontSize: 12,
-                  ),
-                ),
-              ),
-            if (_turkishVoiceMissing)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.tr(
-                        "Telefonda Türkçe ses bulunamadı. Metin okuma ayarlarından Türkçe ses paketini indir.",
-                      ),
-                      style: const TextStyle(
-                        color: Color(0xFFFFB74D),
-                        fontSize: 12,
-                      ),
-                    ),
-                    TextButton.icon(
-                      onPressed: () => _ps5Channel
-                          .invokeMethod<bool>('openTurkishVoiceSettings')
-                          .catchError((Object _) => false),
-                      icon: const Icon(Icons.download_outlined),
-                      label: Text(context.tr("Türkçe ses paketini aç")),
-                    ),
-                  ],
-                ),
-              ),
-            Text(context.tr("Adı tanınmayan karakterlerin sesi")),
-            const SizedBox(height: 6),
-            SegmentedButton<bool>(
-              segments: [
-                ButtonSegment(
-                  value: false,
-                  icon: const Icon(Icons.man_outlined),
-                  label: Text(context.tr("Erkek")),
-                ),
-                ButtonSegment(
-                  value: true,
-                  icon: const Icon(Icons.woman_outlined),
-                  label: Text(context.tr("Kadın")),
-                ),
-              ],
-              selected: {female},
-              showSelectedIcon: false,
-              onSelectionChanged: (selection) => _updateSubtitleSettings(
-                _subtitleSettings.copyWith(
-                  turkishVoiceUnknownFemale: selection.first,
-                ),
-              ),
-            ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: () => _ps5Channel
-                    .invokeMethod<void>('previewTurkishVoice', {
-                      'female': female,
-                    })
-                    .catchError((Object _) {}),
-                icon: const Icon(Icons.volume_up_outlined),
-                label: Text(context.tr("Dinle")),
-              ),
-            ),
-            Text(
-              context.tr(
-                "Deneme sürümü: karakterler adlarına göre erkek ya da kadın sesiyle okunur; ses TV'ye gitmez.",
-              ),
-              style: const TextStyle(color: Color(0xFF929DB4), fontSize: 12),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  /// Whether the last check found no Turkish voice on this phone.
-  bool _turkishVoiceMissing = false;
-
-  Future<void> _checkTurkishVoice() async {
-    try {
-      final status = await _ps5Channel.invokeMapMethod<String, Object?>(
-        'getTurkishVoiceStatus',
-      );
-      if (!mounted || status == null) return;
-      setState(() => _turkishVoiceMissing = status['turkish'] != true);
-    } on PlatformException {
-      // A phone without a speech engine shows the same note.
-      if (mounted) setState(() => _turkishVoiceMissing = true);
-    }
-  }
-
-  /// One fixed name colour to pick; [color] null is "none".
-  Widget _speakerFixedColorChoice(Color? color) {
-    final fixed = _subtitleSettings.speakerFixedColor;
-    final selected = color == null
-        ? fixed == 0
-        : fixed != 0 &&
-              (fixed & 0x00FFFFFF) == (color.toARGB32() & 0x00FFFFFF);
-    return InkWell(
-      onTap: () => _updateSubtitleSettings(
-        _subtitleSettings.copyWith(speakerFixedColor: color?.toARGB32() ?? 0),
-      ),
-      borderRadius: BorderRadius.circular(24),
-      child: Tooltip(
-        message: color == null
-            ? context.tr("Sabit renk yok")
-            : '#${color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}',
-        child: Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: color ?? Colors.transparent,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: selected ? Colors.white : Colors.white38,
-              width: selected ? 3 : 1,
-            ),
-          ),
-          child: color == null
-              ? Icon(
-                  Icons.block,
-                  color: selected ? Colors.white : Colors.white54,
-                  size: 20,
-                )
-              : selected
-              ? const Icon(Icons.check, color: Colors.black, size: 18)
-              : null,
-        ),
-      ),
-    );
-  }
-
-  Future<void> _chooseSpeakerFixedColor() async {
-    final fixed = _subtitleSettings.speakerFixedColor;
-    final color = await _pickSubtitleColor(
-      fixed == 0 ? const Color(0xFFFFEB3B) : Color(fixed),
-    );
-    if (color == null || !mounted) return;
-    _updateSubtitleSettings(
-      _subtitleSettings.copyWith(
-        speakerFixedColor: color.withValues(alpha: 1).toARGB32(),
-      ),
-    );
-  }
-
   Widget _textColorChoice(Color color) {
     final selected =
         (Color(_selectedSubtitleSettings.textColor).toARGB32() & 0x00FFFFFF) ==
@@ -3188,8 +2472,8 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         message:
             '#${color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}',
         child: Container(
-          width: 42,
-          height: 42,
+          width: 36,
+          height: 36,
           decoration: BoxDecoration(
             color: color,
             shape: BoxShape.circle,
@@ -3231,111 +2515,8 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     );
   }
 
-  Future<Color?> _pickSubtitleColor(Color initial) async {
-    var hsv = HSVColor.fromColor(initial);
-    return showModalBottomSheet<Color>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: const Color(0xFF171D30),
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) => SafeArea(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              20,
-              20,
-              20 + MediaQuery.viewInsetsOf(context).bottom,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  context.tr("Renk seç · #{0}", [
-                    hsv
-                        .toColor()
-                        .toARGB32()
-                        .toRadixString(16)
-                        .padLeft(8, '0')
-                        .substring(2)
-                        .toUpperCase(),
-                  ]),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Container(
-                  height: 58,
-                  decoration: BoxDecoration(
-                    color: hsv.toColor(),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white54),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                _hsvSlider(
-                  label: context.tr("Ton"),
-                  value: hsv.hue,
-                  min: 0,
-                  max: 360,
-                  color: hsv.toColor(),
-                  onChanged: (value) =>
-                      setSheetState(() => hsv = hsv.withHue(value)),
-                ),
-                _hsvSlider(
-                  label: context.tr("Doygunluk"),
-                  value: hsv.saturation,
-                  min: 0,
-                  max: 1,
-                  color: hsv.toColor(),
-                  onChanged: (value) =>
-                      setSheetState(() => hsv = hsv.withSaturation(value)),
-                ),
-                _hsvSlider(
-                  label: context.tr("Parlaklık"),
-                  value: hsv.value,
-                  min: 0,
-                  max: 1,
-                  color: hsv.toColor(),
-                  onChanged: (value) =>
-                      setSheetState(() => hsv = hsv.withValue(value)),
-                ),
-                const SizedBox(height: 8),
-                FilledButton.icon(
-                  onPressed: () => Navigator.pop(sheetContext, hsv.toColor()),
-                  icon: const Icon(Icons.check),
-                  label: Text(context.tr("Rengi uygula")),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _hsvSlider({
-    required String label,
-    required double value,
-    required double min,
-    required double max,
-    required Color color,
-    required ValueChanged<double> onChanged,
-  }) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text('$label: ${value.toStringAsFixed(2)}'),
-      Slider(
-        value: value.clamp(min, max),
-        min: min,
-        max: max,
-        activeColor: color,
-        onChanged: onChanged,
-      ),
-    ],
-  );
+  Future<Color?> _pickSubtitleColor(Color initial) =>
+      showSubtitleColorPicker(context, initial);
 
   Widget _colorChoice({
     required Color color,
@@ -3345,8 +2526,8 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     onTap: onTap,
     borderRadius: BorderRadius.circular(20),
     child: Container(
-      width: 42,
-      height: 42,
+      width: 36,
+      height: 36,
       decoration: BoxDecoration(
         color: color.withValues(
           alpha: _selectedSubtitleSettings.backgroundOpacity,
@@ -3358,80 +2539,6 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         ),
       ),
       child: selected ? const Icon(Icons.check, size: 18) : null,
-    ),
-  );
-
-  Widget _formatChoice({
-    required String label,
-    required IconData icon,
-    required VoidCallback onTap,
-    Color? color,
-    bool selected = false,
-  }) => ActionChip(
-    avatar: Icon(icon, size: 18, color: color),
-    label: Text(label),
-    onPressed: onTap,
-    backgroundColor: selected
-        ? Theme.of(context).colorScheme.primaryContainer
-        : null,
-  );
-
-  Widget _settingsCard(Widget child) => Container(
-    margin: const EdgeInsets.only(bottom: 8),
-    padding: const EdgeInsets.fromLTRB(13, 10, 13, 8),
-    decoration: BoxDecoration(
-      color: const Color(0xFF121D30),
-      borderRadius: BorderRadius.circular(15),
-      border: Border.all(color: const Color(0xFF26364D)),
-    ),
-    child: child,
-  );
-
-  Widget _sliderSetting({
-    required String label,
-    required double value,
-    required double min,
-    required double max,
-    required int divisions,
-    required ValueChanged<double> onChanged,
-    String? info,
-  }) => _settingsCard(
-    Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(
-                  color: Color(0xFFD8E1F0),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            if (info != null) _settingInfoButton(label, info),
-          ],
-        ),
-        SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            activeTrackColor: const Color(0xFF36D6BE),
-            inactiveTrackColor: const Color(0xFF36D6BE).withValues(alpha: 0.18),
-            thumbColor: const Color(0xFF36D6BE),
-            overlayColor: const Color(0xFF36D6BE).withValues(alpha: 0.12),
-            trackHeight: 3,
-            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
-          ),
-          child: Slider(
-            value: value.clamp(min, max).toDouble(),
-            min: min,
-            max: max,
-            divisions: divisions,
-            onChanged: onChanged,
-          ),
-        ),
-      ],
     ),
   );
 
@@ -3644,6 +2751,10 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    SubtitleSettingsHub.instance.external.removeListener(
+      _adoptExternalSettings,
+    );
+    SubtitleSettingsHub.instance.live = null;
     _reconnectTimer?.cancel();
     _runtimeSettingsTimer?.cancel();
     // Flush before leaving even if the slider's debounce has not elapsed.

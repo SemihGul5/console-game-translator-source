@@ -188,11 +188,14 @@ class _ProfileTabState extends State<ProfileTab> with WidgetsBindingObserver {
     final language = AppLanguageScope.maybeOf(context);
     return RefreshIndicator(
       onRefresh: () => _run(_service.refreshManually),
-      child: ListView(
+      // A short page: built whole, so every row is there to scroll to.
+      child: SingleChildScrollView(
         key: const PageStorageKey('profile-scroll'),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-        children: [
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
           SettingsPageHeader(
             title: context.tr("Profil"),
             description: context.tr(
@@ -430,7 +433,8 @@ class _ProfileTabState extends State<ProfileTab> with WidgetsBindingObserver {
                 ),
               ],
             ),
-        ],
+          ],
+        ),
       ),
     );
   }

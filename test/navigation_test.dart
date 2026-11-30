@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gametranslate/main.dart';
+import 'package:gametranslate/models/subtitle_settings.dart';
 import 'package:gametranslate/screens/access_screen.dart';
 import 'package:gametranslate/screens/help_screen.dart';
 import 'package:gametranslate/screens/ps5_stream_screen.dart';
@@ -65,7 +66,7 @@ Future<void> _openApp(
 Future<void> _selectTab(WidgetTester tester, String label) async {
   await tester.tap(find.widgetWithText(NavigationDestination, label));
   await tester.pumpAndSettle();
-  if (label == 'Altyazı' && find.byType(GameCoverCard).evaluate().isNotEmpty) {
+  if (label == 'Oyunlar' && find.byType(GameCoverCard).evaluate().isNotEmpty) {
     await tester.ensureVisible(find.byType(GameCoverCard).first);
     await tester.pumpAndSettle();
   }
@@ -243,7 +244,6 @@ void main() {
   late bool consoleSaved;
   late bool tvSaved;
   late bool translationRunning;
-  late bool setupWarningDismissed;
   String? smartTvPairing;
   late List<Uri> launched;
   late bool launchSucceeds;
@@ -254,6 +254,7 @@ void main() {
   var gameMemoryCacheHit = false;
   var rejectCachedFile = false;
   late List<Map<Object?, Object?>> gameMemoryActivations;
+  Map<Object?, Object?>? storedSubtitles;
 
   setUp(() {
     nativeCalls = [];
@@ -261,7 +262,6 @@ void main() {
     consoleSaved = false;
     tvSaved = false;
     translationRunning = false;
-    setupWarningDismissed = false;
     smartTvPairing = null;
     launched = [];
     launchSucceeds = true;
@@ -272,6 +272,7 @@ void main() {
     gameMemoryCacheHit = false;
     rejectCachedFile = false;
     gameMemoryActivations = [];
+    storedSubtitles = null;
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(_native, (call) async {
@@ -279,6 +280,11 @@ void main() {
       switch (call.method) {
         case 'getTranslationEngine':
           return 'mlkit';
+        case 'getSubtitleSettings':
+          return storedSubtitles;
+        case 'saveSubtitleSettings':
+          storedSubtitles = Map<Object?, Object?>.from(call.arguments as Map);
+          return null;
         case 'getSavedConsole':
           return consoleSaved
               ? {'host': '192.168.1.50', 'nickname': 'PS5'}
@@ -322,11 +328,6 @@ void main() {
           return checklist;
         case 'saveSetupChecklist':
           checklist = List<bool>.from(call.arguments as List);
-          return true;
-        case 'getIncompleteSetupWarningDismissed':
-          return setupWarningDismissed;
-        case 'setIncompleteSetupWarningDismissed':
-          setupWarningDismissed = call.arguments as bool;
           return true;
         case 'getSmartTvPairing':
           return smartTvPairing;
@@ -458,7 +459,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        1,
+        0,
       );
       expect(tester.takeException(), isNull);
     },
@@ -505,12 +506,10 @@ void main() {
   testWidgets(
     'missing PS5 still blocks translation before any setup warning',
     (tester) async {
-      setupWarningDismissed = true;
       await _openApp(tester);
       await tester.tap(find.text('ÇEVİRİYİ BAŞLAT'));
       await tester.pumpAndSettle();
       expect(find.text('PS5 gerekli'), findsOneWidget);
-      expect(find.text('Kurulum henüz tamamlanmadı'), findsNothing);
       expect(nativeCalls, isNot(contains('prepareTranslationModels')));
       expect(nativeCalls, isNot(contains('startTranslationForeground')));
       expect(tester.takeException(), isNull);
@@ -522,12 +521,10 @@ void main() {
     'missing TV still blocks translation and pairing explains the TV app download',
     (tester) async {
       consoleSaved = true;
-      setupWarningDismissed = true;
       await _openApp(tester);
       await tester.tap(find.text('ÇEVİRİYİ BAŞLAT'));
       await tester.pumpAndSettle();
       expect(find.text('TV gerekli'), findsOneWidget);
-      expect(find.text('Kurulum henüz tamamlanmadı'), findsNothing);
       expect(nativeCalls, isNot(contains('prepareTranslationModels')));
       await tester.tap(find.text('Tamam'));
       await tester.pumpAndSettle();
@@ -535,16 +532,10 @@ void main() {
       await tester.tap(find.text('TV’yi eşleştir'));
       await tester.pumpAndSettle();
       expect(find.byType(TvAppInstallNotice), findsOneWidget);
-      expect(find.text('Önce TV uygulamasını indir'), findsOneWidget);
+      // The TV app is installed from the phone (TV app 1.0.8): one button.
+      expect(find.text('Önce TV uygulamasını kur'), findsOneWidget);
       expect(find.textContaining('Oyun Çevirmeni TV'), findsOneWidget);
-      expect(find.text('Google Play’de aç'), findsOneWidget);
-      await tester.ensureVisible(find.text('Siteden indir'));
-      await tester.tap(find.text('Siteden indir'));
-      await tester.pumpAndSettle();
-      expect(
-        launched.last.toString(),
-        'https://example.com/tv-setup.html?brand=android&lang=tr',
-      );
+      expect(find.byKey(const ValueKey('tv-app-remote-install')), findsOneWidget);
       await _capture(tester, 'tv-install-notice');
       tester.view.physicalSize = const Size(320, 640);
       tester.platformDispatcher.textScaleFactorTestValue = 1.6;
@@ -639,8 +630,11 @@ void main() {
   );
 
   testWidgets(
-    'incomplete setup is advisory and can open the guide or continue translation',
+    'an unticked guide step does not stop starting the translation',
     (tester) async {
+      // Starting needs the PS5, the TV and the translation model, and with
+      // all three ready every guide step counts as done (autoCompletedSteps),
+      // so an unticked step never stops the start.
       consoleSaved = true;
       checklist = List.filled(SetupGuideScreen.totalSteps, true)..last = false;
       await _connectTestTv(tester);
@@ -648,96 +642,9 @@ void main() {
       expect(TvSubtitleClient.instance.isConnected, isTrue);
       await tester.tap(find.text('ÇEVİRİYİ BAŞLAT'));
       await tester.pumpAndSettle();
-      expect(find.text('Kurulum henüz tamamlanmadı'), findsOneWidget);
-      expect(find.text('7 / 8 adım tamamlandı'), findsWidgets);
-      expect(find.text('Kurulumu tamamla'), findsOneWidget);
-      expect(find.text('Yine de başlat'), findsOneWidget);
-      expect(
-        tester
-            .widget<CheckboxListTile>(
-              find.widgetWithText(CheckboxListTile, 'Bir daha gösterme'),
-            )
-            .value,
-        isFalse,
-      );
-      expect(nativeCalls, isNot(contains('prepareTranslationModels')));
-      expect(nativeCalls, isNot(contains('startTranslationForeground')));
-      await _capture(tester, 'setup-advisory');
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(nativeCalls, isNot(contains('prepareTranslationModels')));
-      await tester.tap(find.text('ÇEVİRİYİ BAŞLAT'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Kurulumu tamamla'));
-      await tester.pumpAndSettle();
-      expect(find.byType(SetupGuideScreen), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.byType(TvAppInstallNotice),
-        500,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('Önce TV uygulamasını indir'), findsOneWidget);
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
-      expect(nativeCalls, isNot(contains('prepareTranslationModels')));
-      await tester.tap(find.text('ÇEVİRİYİ BAŞLAT'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Yine de başlat'));
-      await tester.pumpAndSettle();
       await _continueWithoutGame(tester);
       expect(find.byType(AccessScreen), findsOneWidget);
       expect(nativeCalls, contains('prepareTranslationModels'));
-      expect(find.text('Kurulum henüz tamamlanmadı'), findsNothing);
-      expect(setupWarningDismissed, isFalse);
-      expect(
-        nativeCalls,
-        isNot(contains('setIncompleteSetupWarningDismissed')),
-      );
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.android),
-  );
-
-  testWidgets(
-    'do not show again persists across app recreation without completing setup',
-    (tester) async {
-      consoleSaved = true;
-      checklist = List.filled(SetupGuideScreen.totalSteps, true)..last = false;
-      await _connectTestTv(tester);
-      await _openApp(tester);
-      await tester.tap(find.text('ÇEVİRİYİ BAŞLAT'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Bir daha gösterme'));
-      await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<CheckboxListTile>(
-              find.widgetWithText(CheckboxListTile, 'Bir daha gösterme'),
-            )
-            .value,
-        isTrue,
-      );
-      await _capture(tester, 'setup-advisory-opt-out');
-      await tester.tap(find.text('Yine de başlat'));
-      await tester.pumpAndSettle();
-      await _continueWithoutGame(tester);
-      expect(find.byType(AccessScreen), findsOneWidget);
-      expect(setupWarningDismissed, isTrue);
-
-      await tester.pumpWidget(const SizedBox.shrink());
-      await _openApp(tester);
-      expect(find.text('7 / 8 adım tamamlandı'), findsOneWidget);
-      await tester.tap(find.text('ÇEVİRİYİ BAŞLAT'));
-      await tester.pumpAndSettle();
-      expect(find.text('Kurulum henüz tamamlanmadı'), findsNothing);
-      await _continueWithoutGame(tester);
-      expect(find.byType(AccessScreen), findsOneWidget);
-      expect(
-        nativeCalls.where(
-          (call) => call == 'setIncompleteSetupWarningDismissed',
-        ),
-        hasLength(1),
-      );
       expect(tester.takeException(), isNull);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),
@@ -752,7 +659,6 @@ void main() {
       await _openApp(tester);
       await tester.tap(find.text('ÇEVİRİYİ BAŞLAT'));
       await tester.pumpAndSettle();
-      expect(find.text('Kurulum henüz tamamlanmadı'), findsNothing);
       expect(nativeCalls, isNot(contains('prepareTranslationModels')));
       await _continueWithoutGame(tester);
       expect(find.byType(AccessScreen), findsOneWidget);
@@ -785,7 +691,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        0,
+        1,
       );
       expect(find.byKey(const ValueKey('game-library-search')), findsOneWidget);
       expect(find.byType(AccessScreen), findsNothing);
@@ -807,15 +713,15 @@ void main() {
         gameMemoryPreparation = Completer<Map<String, Object>>();
         await _openApp(tester, gameCatalog: catalog);
         if (loaded) {
-          await _selectTab(tester, 'Altyazı');
+          await _selectTab(tester, 'Oyunlar');
           await tester.tap(find.text('Downloaded Alpha'));
           await tester.pump();
           await tester.runAsync(() => Future<void>.delayed(Duration.zero));
           await tester.pump();
           expect(savedGameId, isNull);
           for (final tab in {
-            'Profil': 2,
-            'Ana sayfa': 1,
+            'Profil': 3,
+            'Ana sayfa': 0,
           }.entries) {
             await tester.tap(
               find.widgetWithText(NavigationDestination, tab.key),
@@ -874,7 +780,6 @@ void main() {
         nativeCalls,
         containsAll(['stopSession', 'stopTranslationForeground']),
       );
-      expect(find.text('Kurulum henüz tamamlanmadı'), findsNothing);
       expect(find.text('Oyun seçilmedi'), findsNothing);
       expect(find.text('ÇEVİRİYİ BAŞLAT'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -905,9 +810,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        2,
+        3,
       );
-      await _selectTab(tester, 'Altyazı');
+      await _selectTab(tester, 'Ayarlar');
       await _capture(tester, 'subtitles');
       await tester.ensureVisible(find.text('Altyazı görünümü'));
       await tester.pumpAndSettle();
@@ -920,11 +825,58 @@ void main() {
   );
 
   testWidgets(
+    'settings switches open their options in place and keep other changes',
+    (tester) async {
+      await _openApp(tester);
+      await _selectTab(tester, 'Ayarlar');
+      expect(find.text('Neler çevrilsin?'), findsNothing);
+      expect(find.text('Telefon çevirisi nerede gösterilsin?'), findsOneWidget);
+      // Meanwhile the stream screen saved a bigger subtitle.
+      storedSubtitles = {
+        ...const SubtitleSettings().toMap(),
+        'fontSize': 31.0,
+      };
+
+      await tester.ensureVisible(find.byKey(const ValueKey('screen-text')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('screen-text')));
+      await tester.pumpAndSettle();
+      // No page opens: the options show under the switch.
+      expect(find.byKey(const PageStorageKey('settings-scroll')), findsOneWidget);
+      expect(find.text('Neler çevrilsin?'), findsOneWidget);
+      expect(storedSubtitles!['screenText'], isTrue);
+      expect(storedSubtitles!['fontSize'], 31.0);
+
+      // A tap on the row flips its switch too, and the options close.
+      // The list builds only what is near the screen: scroll to the row.
+      await tester.scrollUntilVisible(
+        find.text('GTA 6 telefonu'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const PageStorageKey('settings-scroll')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('GTA 6 telefonu'));
+      await tester.pumpAndSettle();
+      expect(find.text('Telefon çevirisi nerede gösterilsin?'), findsNothing);
+      expect(storedSubtitles!['gtaPhone'], isFalse);
+      expect(storedSubtitles!['screenText'], isTrue);
+      expect(storedSubtitles!['fontSize'], 31.0);
+      expect(tester.takeException(), isNull);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
+  testWidgets(
     'games with different cover shapes have equal cards across screen sizes',
     (tester) async {
       final catalog = await _downloadedTestCatalog(tester);
       await _openApp(tester, gameCatalog: catalog);
-      await _selectTab(tester, 'Altyazı');
+      await _selectTab(tester, 'Oyunlar');
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       for (final width in [320.0, 390.0, 600.0]) {
         for (final scale in [1.0, 1.6]) {
@@ -934,7 +886,7 @@ void main() {
           if (find.byType(GameCoverCard).evaluate().isEmpty) {
             final scrollable = find
                 .descendant(
-                  of: find.byKey(const PageStorageKey('subtitles-scroll')),
+                  of: find.byKey(const PageStorageKey('games-scroll')),
                   matching: find.byType(Scrollable),
                 )
                 .first;
@@ -979,14 +931,15 @@ void main() {
         navigation.destinations.cast<NavigationDestination>().map(
           (destination) => destination.label,
         ),
-        ['Altyazı', 'Ana sayfa', 'Profil'],
+        ['Ana sayfa', 'Oyunlar', 'Ayarlar', 'Profil'],
       );
-      expect(navigation.selectedIndex, 1);
+      expect(navigation.selectedIndex, 0);
       expect(find.text('Oyun Kütüphanesi'), findsNothing);
       expect(find.text('Altyazı görünümü'), findsNothing);
-      await _selectTab(tester, 'Altyazı');
+      await _selectTab(tester, 'Oyunlar');
       expect(find.text('Oyun Kütüphanesi'), findsOneWidget);
-      expect(find.text('Altyazı görünümü'), findsOneWidget);
+      // The subtitle look moved to the Ayarlar tab.
+      expect(find.text('Altyazı görünümü'), findsNothing);
       expect(
         find.textContaining(
           'Daha hızlı ve kaliteli bir çeviri deneyimi için oynadığın oyun listede varsa seç.',
@@ -1033,7 +986,7 @@ void main() {
       await _selectTab(tester, 'Ana sayfa');
       expect(find.text('Oyun Kütüphanesi'), findsNothing);
       await _selectTab(tester, 'Profil');
-      await _selectTab(tester, 'Altyazı');
+      await _selectTab(tester, 'Oyunlar');
       expect(tester.widget<GameCoverCard>(selectedCard).selected, isTrue);
       expect(gameMemoryCalls.length, memoryCallCount);
       await tester.tap(find.text('Mafia: The Old Country'));
@@ -1083,6 +1036,9 @@ void main() {
       );
       expect(gameMemoryPreparation!.isCompleted, isFalse);
       final preparingCallCount = gameMemoryCalls.length;
+      // The card keeps spinning while the dictionary prepares: no settling.
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Ayarlar'));
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(find.text('Altyazı görünümü'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
@@ -1097,6 +1053,8 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(Ps5StreamScreen), findsNothing);
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Oyunlar'));
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(find.text('Mafia: The Old Country'));
       await tester.pump();
       await tester.binding.handlePopRoute();
@@ -1105,18 +1063,18 @@ void main() {
       expect(gameMemoryCalls.length, preparingCallCount);
       expect(
         tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        1,
+        0,
       );
       gameMemoryPreparation!.complete({'loaded': true});
       await tester.pumpAndSettle();
       expect(savedGameId, 'mafia-old-country');
-      await _selectTab(tester, 'Altyazı');
+      await _selectTab(tester, 'Oyunlar');
       expect(tester.widget<GameCoverCard>(selectedCard).preparing, isFalse);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(
         tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        1,
+        0,
       );
       expect(tester.takeException(), isNull);
     },
@@ -1127,7 +1085,7 @@ void main() {
     'prepared game reselects without transferring JSON or waiting for native parsing',
     (tester) async {
       await _openApp(tester);
-      await _selectTab(tester, 'Altyazı');
+      await _selectTab(tester, 'Oyunlar');
       await tester.runAsync(() async {
         final catalog = offlineGameCatalog;
         await catalog.loadJson((await catalog.loadCatalog()).first);
@@ -1178,7 +1136,7 @@ void main() {
         );
         rejectCachedFile = fallback;
         await _openApp(tester, gameCatalog: catalog);
-        await _selectTab(tester, 'Altyazı');
+        await _selectTab(tester, 'Oyunlar');
         await tester.tap(find.text('Downloaded Alpha'));
         await tester.pump();
         for (var i = 0; i < 4; i++) {
@@ -1221,7 +1179,7 @@ void main() {
         displayNames: {'Alpha': 'İstanbul Şehir', 'Beta': 'Zeta Beta'},
       );
       await _openApp(tester, gameCatalog: catalog);
-      await _selectTab(tester, 'Altyazı');
+      await _selectTab(tester, 'Oyunlar');
       List<String> names() => tester
           .widgetList<GameCoverCard>(find.byType(GameCoverCard))
           .map((card) => card.game.name)
@@ -1319,10 +1277,10 @@ void main() {
       );
       final catalog = await _downloadedTestCatalog(tester, gameNames: names);
       await _openApp(tester, gameCatalog: catalog);
-      await _selectTab(tester, 'Altyazı');
+      await _selectTab(tester, 'Oyunlar');
       final scrollable = find
           .descendant(
-            of: find.byKey(const PageStorageKey('subtitles-scroll')),
+            of: find.byKey(const PageStorageKey('games-scroll')),
             matching: find.byType(Scrollable),
           )
           .first;
@@ -1361,7 +1319,7 @@ void main() {
       final loads = gameMemoryCalls.length;
       await _capture(tester, 'game-library-selected-first');
       await _selectTab(tester, 'Ana sayfa');
-      await _selectTab(tester, 'Altyazı');
+      await _selectTab(tester, 'Oyunlar');
       expectPinned();
       expect(gameMemoryCalls, hasLength(loads));
       await tester.tap(find.text('Downloaded Game17'));
@@ -1383,16 +1341,22 @@ void main() {
   testWidgets(
     'long press deletes only the confirmed dictionary and clears an active selection',
     (tester) async {
+      // Deleting a pack removes several cache files one after another; real
+      // file work only moves on inside runAsync, so give it a few rounds.
       Future<void> settleGameWork() async {
-        await tester.pump();
-        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        for (var round = 0; round < 8; round++) {
+          await tester.pump();
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)),
+          );
+        }
         await tester.pumpAndSettle();
       }
 
       final catalog = await _downloadedTestCatalog(tester);
       final games = await catalog.loadCatalog();
       await _openApp(tester, gameCatalog: catalog);
-      await _selectTab(tester, 'Altyazı');
+      await _selectTab(tester, 'Oyunlar');
       await tester.tap(find.text('Downloaded Alpha'));
       await settleGameWork();
       expect(savedGameId, 'downloaded-alpha');
@@ -1514,7 +1478,7 @@ void main() {
       addTearDown(() => server.close(force: true));
       await _openApp(tester, gameCatalog: catalog);
       expect(checks, 1);
-      await tester.tap(find.widgetWithText(NavigationDestination, 'Altyazı'));
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Oyunlar'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('Oyun listesi yükleniyor…'), findsOneWidget);
@@ -1545,7 +1509,7 @@ void main() {
       expect(find.text('Server Game'), findsOneWidget);
       expect(requests.where((path) => path == '/catalog.json'), hasLength(1));
       await _selectTab(tester, 'Ana sayfa');
-      await _selectTab(tester, 'Altyazı');
+      await _selectTab(tester, 'Oyunlar');
       expect(requests.where((path) => path == '/catalog.json'), hasLength(1));
       expect(tester.takeException(), isNull);
     },
@@ -1568,7 +1532,7 @@ void main() {
       );
       await _openApp(tester, gameCatalog: catalog);
       expect(checks, 1);
-      await _selectTab(tester, 'Altyazı');
+      await _selectTab(tester, 'Oyunlar');
       expect(checks, 1);
       for (final state in [
         AppLifecycleState.inactive,
@@ -1583,7 +1547,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(checks, 1);
       await _selectTab(tester, 'Ana sayfa');
-      await _selectTab(tester, 'Altyazı');
+      await _selectTab(tester, 'Oyunlar');
       expect(checks, 1);
       expect(find.byType(GameCoverCard), findsNothing);
       expect(find.text('Henüz oyun eklenmedi.'), findsNothing);
@@ -1634,7 +1598,7 @@ void main() {
       await tester.pump();
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
       await tester.pumpAndSettle();
-      await _selectTab(tester, 'Altyazı');
+      await _selectTab(tester, 'Ayarlar');
       await tester.tap(find.text('Altyazı görünümü'));
       await tester.pumpAndSettle();
       expect(await result, isTrue);
@@ -1699,7 +1663,7 @@ void main() {
       (tester) async {
         launchSucceeds = emailAvailable;
         await _openApp(tester);
-        await _selectTab(tester, 'Altyazı');
+        await _selectTab(tester, 'Oyunlar');
         final search = find.byKey(const ValueKey('game-library-search'));
         await tester.ensureVisible(search);
         await tester.enterText(search, 'Yeni Oyun & لعبة');
@@ -1718,7 +1682,8 @@ void main() {
         final body = launched.single.queryParameters['body']!;
         expect(body, contains('Oyun adı: Yeni Oyun & لعبة'));
         expect(body, contains('İstenen dil:'));
-        expect(body, contains('Oyun sürümü (PS4 / PS5):'));
+        // The template asks for the game's name, the language and a note only.
+        expect(body, contains('Ek not:'));
         expect(find.byType(TextFormField), findsNothing);
         if (emailAvailable) {
           expect(find.byType(AlertDialog), findsNothing);
@@ -1795,10 +1760,13 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 1.6;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpAndSettle();
-      await _selectTab(tester, 'Altyazı');
+      await _selectTab(tester, 'Oyunlar');
       await _capture(tester, 'subtitles-large-text');
       await _selectTab(tester, 'Profil');
-      await tester.drag(find.byType(ListView), const Offset(0, -600));
+      await tester.drag(
+        find.byKey(const PageStorageKey('profile-scroll')),
+        const Offset(0, -600),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(NavigationBar), findsOneWidget);
       expect(tester.takeException(), isNull);

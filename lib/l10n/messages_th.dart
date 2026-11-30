@@ -355,16 +355,9 @@ const thaiMessages = <String, String>{
       "เลือก LG webOS หรือ Samsung Tizen ในหน้าจับคู่ทีวี LG ใช้โหมดแจ้งเตือนหลังจับคู่ด้วย IP และอนุญาตบนทีวี โดยทีวีกำหนดตำแหน่งและรูปแบบข้อความ Samsung ต้องใช้แอปรับสัญญาณ Tizen แยกต่างหากที่ติดตั้งจากคอมพิวเตอร์ และทดสอบ HDMI พร้อมคำบรรยายตัวอย่าง หากพบปัญหา ส่งรุ่นทีวีและภาพหน้าจอให้ทีมสนับสนุน สำหรับ Philips และ Sony ที่ใช้ Android TV / Google TV ให้เลือก Android TV",
   "Bu rehberdeki TV adımları Android TV içindir. LG webOS ve Samsung Tizen için TV eşleştirme ekranındaki ayrı seçeneği kullan ve kendi TV testini tamamla.":
       "ขั้นตอนทีวีในคู่มือนี้ใช้กับ Android TV สำหรับ LG webOS และ Samsung Tizen ให้ใช้ตัวเลือกเฉพาะในหน้าจับคู่ทีวีและทำการทดสอบของทีวีนั้นให้เสร็จ",
-  "Her altyazı alanının konumunu ve görünümünü ayrı düzenleyebilirsin. Yeni alanlar varsayılan ayarlarla eklenir.":
-      "ปรับตำแหน่งและรูปแบบของแต่ละพื้นที่คำบรรยายแยกกันได้ พื้นที่ใหม่จะใช้ค่าเริ่มต้น",
-  "Her OCR alanının konumunu ve tarama ayarlarını ayrı düzenleyebilirsin. Yeni alanlar varsayılan ayarlarla eklenir.":
-      "ปรับตำแหน่งและการสแกนของแต่ละพื้นที่ OCR แยกกันได้ พื้นที่ใหม่จะใช้ค่าเริ่มต้น",
-  "OCR {0} tarama sıklığı: {1}": "อัตราสแกน OCR {0}: {1}",
   "Yazı tipi": "แบบอักษร",
   "Oyun fontu": "แบบอักษรเกม",
   "Sistem fontu": "แบบอักษรระบบ",
-  "Oyun fontu yoksa sistem fontu kullanılır. Diğer görünüm ve konum ayarların korunur.":
-      "ใช้แบบอักษรระบบเมื่อไม่มีแบบอักษรเกม การตั้งค่ารูปแบบและตำแหน่งอื่น ๆ จะคงเดิม",
   "İndirilen çevirileri sil?": "ลบคำแปลที่ดาวน์โหลดไว้หรือไม่?",
   "{0} oyununun telefondaki çevirileri silinir. Seçiliyse seçim kaldırılır. Oyunu tekrar seçerek çevirileri yeniden indirebilirsin.":
       "คำแปลของ {0} จะถูกลบออกจากโทรศัพท์ หากเลือกเกมนี้อยู่จะยกเลิกการเลือกด้วย เลือกเกมอีกครั้งเพื่อดาวน์โหลดคำแปลใหม่ได้",
@@ -427,15 +420,9 @@ const thaiMessages = <String, String>{
   "Motor seçilemedi": "เลือกเอนจินแปลไม่ได้",
   "Dil çiftine uygun paketi seçip indir.":
       "เลือกและดาวน์โหลดแพ็กสำหรับคู่ภาษาของคุณ",
-  "Kurulum henüz tamamlanmadı": "ยังตั้งค่าไม่เสร็จ",
   "{0} / {1} adım tamamlandı": "เสร็จแล้ว {0} / {1} ขั้นตอน",
-  "PS5 ve TV bağlantıların hazır. En iyi deneyim için kurulum rehberindeki eksik adımları tamamlamanı öneririz. İstersen çeviriyi şimdi de başlatabilirsin.":
-      "การเชื่อมต่อ PS5 และทีวีพร้อมแล้ว เพื่อประสบการณ์ที่ดีที่สุด แนะนำให้ทำขั้นตอนตั้งค่าที่เหลือให้ครบ หรือเริ่มแปลตอนนี้ได้เช่นกัน",
   "Bir daha gösterme": "ไม่ต้องแสดงอีก",
   "Yine de başlat": "เริ่มเลย",
-  "Kurulumu tamamla": "ตั้งค่าให้เสร็จ",
-  "Tercih kaydedilemedi. Kurulum uyarısı tekrar görünebilir.":
-      "บันทึกการตั้งค่าไม่ได้ ข้อความเตือนการตั้งค่าอาจปรากฏอีก",
   "Android TV’yi eşleştir": "จับคู่ Android TV",
   "TV açık ve telefonla aynı Wi-Fi ağına bağlı olsun. İlk eşleştirme için TV uygulamasını açıp ekrandaki 6 haneli kodu gir. Eşleştirmeden sonra TV uygulamasını açmadan bağlanabilirsin.":
       "เปิดทีวีและเชื่อมต่อ Wi-Fi เดียวกับโทรศัพท์ สำหรับการจับคู่ครั้งแรก ให้เปิดแอปทีวีแล้วป้อนรหัส 6 หลักบนหน้าจอ หลังจับคู่แล้วจะเชื่อมต่อได้โดยไม่ต้องเปิดแอปทีวี",
@@ -556,11 +543,7 @@ const thaiMessages = <String, String>{
   "Ana sayfa": "หน้าหลัก",
   "Profil": "โปรไฟล์",
   "Ayarlar": "การตั้งค่า",
-  "Oyununu seç, altyazı görünümünü düzenle.": "เลือกเกมและปรับแต่งคำบรรยาย",
-  "Görünüm ve alanlar": "รูปแบบและพื้นที่",
   "Altyazı görünümü": "รูปแบบคำบรรยาย",
-  "Ekran önizlemesi, OCR alanları ve altyazı ayarları":
-      "ตัวอย่างหน้าจอ พื้นที่ OCR และการตั้งค่าคำบรรยาย",
   "Yeni veya kullanılmamış PSN hesabı gerekli":
       "ต้องใช้บัญชี PSN ใหม่หรือบัญชีที่ไม่ได้ใช้งาน",
   "Remote Play bağlı": "เชื่อมต่อ Remote Play แล้ว",
@@ -783,12 +766,9 @@ const thaiMessages = <String, String>{
       "กำลังสแกนพื้นที่ที่เลือกจากภาพหนึ่งเฟรม…",
   "Seçili alan sıfırlandı ve kaydedildi.": "รีเซ็ตและบันทึกพื้นที่ที่เลือกแล้ว",
   "Tam ortaya hizala · %50": "จัดกึ่งกลาง · 50%",
-  "Bu ölçü için konum sabit.": "ตำแหน่งถูกกำหนดตายตัวสำหรับขนาดนี้",
   "Arka plan konumu ve boyutu": "ตำแหน่งและขนาดพื้นหลัง",
   "Konum ve boyut": "ตำแหน่งและขนาด",
   "Tümünü ortala": "จัดทั้งหมดไว้กึ่งกลาง",
-  "Alanı sürükleyebilir veya değerleri hassas biçimde ayarlayabilirsin.":
-      "ลากพื้นที่หรือปรับค่าละเอียดได้",
   "Yatay merkez": "กึ่งกลางแนวนอน",
   "Dikey merkez": "กึ่งกลางแนวตั้ง",
   "Genişlik": "ความกว้าง",
@@ -801,9 +781,6 @@ const thaiMessages = <String, String>{
   "Arka plan alanı": "พื้นที่พื้นหลัง",
   "OCR alanı": "พื้นที่ OCR",
   "Altyazı önizlemesi": "ตัวอย่างคำบรรยาย",
-  "Önizleme üzerinde hangi alanı ayarlayacaksın?":
-      "ต้องการปรับพื้นที่ใดในตัวอย่าง?",
-  "Altyazı yeri": "ตำแหน่งคำบรรยาย",
   "Turkuaz çerçeveler çevirinin gösterileceği yerlerdir. Her alanı seçip görüntüde taşıyabilir ve boyutlandırabilirsin.":
       "กรอบสีฟ้าอมเขียวระบุตำแหน่งแสดงคำแปล เลือกแต่ละพื้นที่เพื่อย้ายและปรับขนาดในตัวอย่าง",
   "Sarı çerçeve oyundaki yazının taranacağı OCR alanıdır.":
@@ -811,15 +788,8 @@ const thaiMessages = <String, String>{
   "Altyazı {0}": "คำบรรยาย {0}",
   "Altyazı alanı ekle": "เพิ่มพื้นที่คำบรรยาย",
   "Seçili alanı sil": "ลบพื้นที่ที่เลือก",
-  "SARI ALANLAR • OCR NEREDEN OKUSUN?": "พื้นที่สีเหลือง • ให้ OCR อ่านตรงไหน?",
-  "Oyun görüntüsünde metnin bulunduğu yeri seç. OCR yalnızca seçtiğin alanları tarar. Her alanı ayrı taşıyıp boyutlandırabilirsin.":
-      "เลือกพื้นที่ที่มีข้อความในเกม OCR จะสแกนเฉพาะพื้นที่ที่เลือก คุณย้ายและปรับขนาดแต่ละพื้นที่แยกกันได้",
   "OCR alanı ekle": "เพิ่มพื้นที่ OCR",
   "Seçili OCR alanını sil": "ลบพื้นที่ OCR ที่เลือก",
-  "TURKUAZ KUTULAR • ALTYAZILAR NEREDE GÖRÜNSÜN?":
-      "กรอบสีฟ้าอมเขียว • ให้แสดงคำบรรยายตรงไหน?",
-  "Her turkuaz alan aynı çevrilmiş altyazıyı seçtiğin konumda gösterir. OCR alanlarından bağımsızdır; birden fazla yere ekleyebilirsin.":
-      "แต่ละพื้นที่สีฟ้าอมเขียวจะแสดงคำแปลเดียวกันในตำแหน่งที่คุณเลือก พื้นที่คำบรรยายแยกจากพื้นที่ OCR และเพิ่มได้หลายพื้นที่",
   "OCR ipucu: Oyun ayarları izin veriyorsa İngilizce altyazının arka planını açıp opaklığını artır. Koyu zemin ve açık renk yazı, metnin daha net okunmasına ve çevirinin iyileşmesine yardımcı olabilir.":
       "เคล็ดลับ OCR: หากเกมรองรับ ให้เปิดพื้นหลังคำบรรยายอังกฤษและเพิ่มความทึบ ตัวอักษรสีอ่อนบนพื้นหลังเข้มช่วยให้อ่านข้อความได้ชัดและอาจแปลได้ดีขึ้น",
   "Altyazı kutusunu sıfırla": "รีเซ็ตกรอบคำบรรยาย",
@@ -827,26 +797,10 @@ const thaiMessages = <String, String>{
   "Son OCR: {0}\n{1}": "OCR ล่าสุด: {0}\n{1}",
   "Ham/filtreli OCR kıyasla": "เปรียบเทียบ OCR ภาพต้นฉบับ / ภาพที่กรองแล้ว",
   "OCR tarama sıklığı: {0}": "ความถี่สแกน OCR: {0}",
-  "Düşük değer daha az pil harcar; metni daha geç yakalayabilir.":
-      "ค่าต่ำใช้แบตเตอรี่น้อยลง แต่อาจตรวจพบข้อความช้าลง",
   "OCR {0} diyalog filtresi": "ตัวกรองบทสนทนา OCR {0}",
-  "Konuşmacı adı, cümle yapısı ve konuma göre diyalog benzeri satırları seçer.":
-      "เลือกบรรทัดที่คล้ายบทสนทนาโดยดูจากชื่อผู้พูด โครงสร้างประโยค และตำแหน่ง",
-  "Kapalı: seçili OCR alanındaki tüm metinler tanınır.":
-      "ปิด: อ่านข้อความทั้งหมดในพื้นที่ OCR ที่เลือก",
   "Çeviriyi İngilizce altyazının üstünde göster": "แสดงคำแปลทับคำบรรยายอังกฤษ",
-  "Açık: çeviri, okunan İngilizce metnin tam üstünde çıkar; art arda konuşan kişiler ayrı ayrı, düğme ipuçları (SEÇ, GERİ…) her biri kendi yazısının üstünde gösterilir ve oyundaki düğme simgeleri görünür kalır. Bu alanın sabit altyazı konumu kullanılmaz.":
-      "เปิด: แสดงคำแปลตรงข้อความอังกฤษที่อ่านได้ ผู้พูดต่อเนื่องจะแยกกัน และคำแนะนำปุ่ม (เลือก ย้อนกลับ…) จะทับบนป้ายของตนโดยยังแสดงไอคอนปุ่มในเกม ไม่ใช้ตำแหน่งคำบรรยายคงที่ของพื้นที่นี้",
-  "Kapalı: çeviri, Altyazı {0} için seçtiğin sabit yerde gösterilir.":
-      "ปิด: แสดงคำแปลในตำแหน่งคงที่ที่เลือกไว้สำหรับคำบรรยาย {0}",
   "Altyazı {0} İngilizce metnin üstünde": "คำบรรยาย {0} แสดงทับข้อความอังกฤษ",
-  "Çeviri, OCR {0} alanının okuduğu İngilizce metnin tam üstünde görünür ve onunla birlikte yer değiştirir; art arda konuşan kişiler ayrı kutularda, düğme ipuçları tek tek gösterilir. Bu yüzden sabit konum ayarı kapalı. Yazı boyutu, renk ve arka plan ayarları geçerli.":
-      "คำแปลจะแสดงทับข้อความอังกฤษที่ OCR {0} อ่านได้และเคลื่อนตาม ผู้พูดต่อเนื่องจะแยกกล่อง ส่วนคำแนะนำปุ่มจะแสดงทับทีละรายการ จึงปิดการกำหนดตำแหน่งคงที่ แต่ยังใช้การตั้งค่าขนาด สี และพื้นหลัง",
   "Sabit konuma dön": "กลับไปใช้ตำแหน่งคงที่",
-  "Altyazı {0}, OCR {1} alanıyla birlikte taşınsın":
-      "ย้ายคำบรรยาย {0} ตามพื้นที่ OCR {1}",
-  "Açıkken altyazı OCR alanının tam üstünde durur ve onu taşıdıkça o da taşınır. Altyazı kutusunu elle taşırsan kendi yerinde kalır.":
-      "เมื่อเปิด คำบรรยายจะอยู่ตรงพื้นที่ OCR และเคลื่อนตาม หากย้ายกล่องคำบรรยายเอง กล่องจะอยู่ในตำแหน่งของตน",
   "OCR {0} görüntü ön işlemesi": "การประมวลผลภาพก่อนอ่าน OCR {0}",
   "Ham görüntü": "ภาพต้นฉบับ",
   "Gri tonlama + kontrast": "ระดับสีเทา + คอนทราสต์",
@@ -870,26 +824,14 @@ const thaiMessages = <String, String>{
   "OCR alanı boş kalırsa tut: {0} sn":
       "คงคำบรรยายเมื่อพื้นที่ OCR ว่าง: {0} วินาที",
   "Metin yenilenmezse gizle: {0} sn": "ซ่อนหากข้อความไม่อัปเดต: {0} วินาที",
-  "OCR alanında yeni metin algılanmazsa altyazı seçtiğin süre sonunda gizlenir.":
-      "หากไม่พบข้อความใหม่ในพื้นที่ OCR คำบรรยายจะซ่อนหลังเวลาที่เลือก",
-  "Altyazı {0} genişliği: {1}%": "ความกว้างคำบรรยาย {0}: {1}%",
-  "Altyazı {0} yüksekliği: {1}%": "ความสูงคำบรรยาย {0}: {1}%",
   "Yazı boyutu: {0}": "ขนาดตัวอักษร: {0}",
   "Arka plan saydamlığı: {0}%": "ความโปร่งใสพื้นหลัง: {0}%",
-  "Saydamlık %0 iken arka plan tamamen opaktır. Saydamlık %100 iken arka plan tamamen görünmez olur.":
-      "ที่ความโปร่งใส 0% พื้นหลังจะทึบทั้งหมด ที่ 100% พื้นหลังจะมองไม่เห็น",
   "Arka plan kutusu": "กล่องพื้นหลัง",
   "Yalnızca yazı kadar": "พอดีกับข้อความ",
   "Seçili alanı doldur": "เต็มพื้นที่ที่เลือก",
-  "Arka plan yazıyla birlikte büyüyüp küçülür.":
-      "พื้นหลังจะขยายและหดตามข้อความ",
-  "Arka plan turkuaz alanın tamamını doldurur. Kutuyu sürükleyebilir, kenarlarından boyutlandırabilir veya alan ayarlarını kullanabilirsin.":
-      "พื้นหลังเต็มพื้นที่สีฟ้าอมเขียว ลากกล่อง ปรับขนาดจากขอบ หรือใช้ตัวควบคุมพื้นที่ได้",
   "Arka plan alanını ayarla": "ปรับพื้นที่พื้นหลัง",
   "Arka plan rengi": "สีพื้นหลัง",
-  "Özel arka plan rengi seç": "เลือกสีพื้นหลังเอง",
   "Yazı rengi": "สีตัวอักษร",
-  "Özel yazı rengi seç · #{0}": "เลือกสีตัวอักษรเอง · #{0}",
   "Hizalama ve kalınlık": "การจัดแนวและความหนา",
   "Sola hizala": "ชิดซ้าย",
   "Kalın": "ตัวหนา",
@@ -1350,10 +1292,10 @@ const thaiMessages = <String, String>{
       "Model A กับ Model B ต่างกันอย่างไร?",
   "Model A daha yavaş çalışır ancak daha doğru ve kaliteli çeviriler sunar. Model B daha hızlıdır; çevirileri zaman zaman daha az isabetli olabilir. Kalite önceliğinse Model A’yı, hız önceliğinse Model B’yi tercih edebilirsin.":
       "Model A ช้ากว่า แต่แปลได้แม่นยำและมีคุณภาพสูงกว่า Model B เร็วกว่า แต่อาจแปลแม่นยำน้อยกว่าในบางครั้ง เลือก Model A เมื่อเน้นคุณภาพ หรือ Model B เมื่อเน้นความเร็ว",
-  "Altyazı sekmesindeki Oyun Kütüphanesi ne işe yarar?":
-      "คลังเกมในแท็บคำบรรยายมีไว้ทำอะไร?",
-  "Oyun Kütüphanesi, oyununa özel hazır çevirilerle hikâyeyi daha rahat takip etmene yardımcı olur. En iyi deneyim için oyunun listede varsa Altyazı sekmesindeki Oyun Kütüphanesi bölümünden seç.":
-      "คลังเกมช่วยให้ติดตามเนื้อเรื่องง่ายขึ้นด้วยคำแปลสำเร็จรูปของเกม เพื่อประสบการณ์ที่ดีที่สุด ให้เลือกเกมจากคลังเกมในแท็บคำบรรยายหากมีในรายการ",
+  "Oyunlar sekmesindeki Oyun Kütüphanesi ne işe yarar?":
+      "คลังเกมในแท็บเกมมีไว้ทำอะไร?",
+  "Oyun Kütüphanesi, oyununa özel hazır çevirilerle hikâyeyi daha rahat takip etmene yardımcı olur. En iyi deneyim için oyunun listede varsa Oyunlar sekmesindeki Oyun Kütüphanesi bölümünden seç.":
+      "คลังเกมช่วยให้ติดตามเนื้อเรื่องง่ายขึ้นด้วยคำแปลสำเร็จรูปของเกม เพื่อประสบการณ์ที่ดีที่สุด ให้เลือกเกมจากคลังเกมในแท็บเกมหากมีในรายการ",
   "Uygulamaya döndüğümde PS5’i yeniden kaydetmem gerekir mi?":
       "ต้องลงทะเบียน PS5 ใหม่เมื่อกลับมาใช้แอปไหม?",
   "Hayır. Oturum sürüyorsa mevcut Remote Play bağlantısı kullanılır. Beklenmedik kopmalarda uygulama yeniden bağlanmayı dener; PS5 kartında yeniden bağlanma veya görüntü yenileme durumunu görebilirsin. Denemeler sonuç vermezse konsolun ve ağın açık olduğunu kontrol edip çeviriyi tekrar başlat. PS5’i listeden kaldırmadığın sürece tekrar kayıt gerekmez.":
@@ -1410,11 +1352,11 @@ const thaiMessages = <String, String>{
       "เลือก Model A หรือ Model B ที่หน้าหลัก Model A ช้ากว่า แต่ให้คำแปลแม่นยำและคุณภาพสูงกว่า Model B เร็วกว่า แต่อาจแปลแม่นยำน้อยกว่าในบางครั้ง",
   "Dilleri görüntüle ve indir’i aç. Model A için İngilizceden çevireceğin hedef dil paketini, Model B için kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
       "เปิดดูและดาวน์โหลดภาษา สำหรับ Model A ดาวน์โหลดแพ็กจากอังกฤษเป็นภาษาปลายทาง ส่วน Model B ดาวน์โหลดแพ็กต้นทางและปลายทาง จากนั้นเลือกภาษา เช่น อังกฤษ → ไทย แต่ละโมเดลใช้แพ็กแยกกัน",
-  "Daha hızlı ve kaliteli bir çeviri deneyimi için Altyazı sekmesindeki Oyun Kütüphanesi bölümünden oyununu seç. Hazır oyun çevirileri, hikâyeyi daha doğal ve akıcı biçimde takip etmene yardımcı olur.":
-      "เพื่อการแปลที่เร็วและคุณภาพดีขึ้น ให้เลือกเกมจากคลังเกมในแท็บคำบรรยาย คำแปลสำเร็จรูปช่วยให้ติดตามเรื่องราวได้เป็นธรรมชาติและลื่นไหลยิ่งขึ้น",
+  "Daha hızlı ve kaliteli bir çeviri deneyimi için Oyunlar sekmesindeki Oyun Kütüphanesi bölümünden oyununu seç. Hazır oyun çevirileri, hikâyeyi daha doğal ve akıcı biçimde takip etmene yardımcı olur.":
+      "เพื่อการแปลที่เร็วและคุณภาพดีขึ้น ให้เลือกเกมจากคลังเกมในแท็บเกม คำแปลสำเร็จรูปช่วยให้ติดตามเรื่องราวได้เป็นธรรมชาติและลื่นไหลยิ่งขึ้น",
   "OCR ve altyazı alanlarını ayarla": "ปรับพื้นที่ OCR และคำบรรยาย",
-  "Altyazı sekmesinde Altyazı görünümü’nü aç. Canlı oyun görüntüsünü görmek için PS5 kartından Remote Play’i açabilirsin. Sarı OCR alanını oyundaki metni tam kapsayacak şekilde yerleştir; yalnızca bu alanlardaki metin okunur.":
-      "เปิดรูปแบบคำบรรยายในแท็บคำบรรยาย เปิด Remote Play จากการ์ด PS5 เพื่อดูภาพเกมสดได้ วางพื้นที่ OCR สีเหลืองให้ครอบข้อความเกมทั้งหมด ระบบจะอ่านเฉพาะข้อความในพื้นที่เหล่านี้",
+  "Ayarlar sekmesinde Altyazı görünümü’nü aç. Canlı oyun görüntüsünü görmek için PS5 kartından Remote Play’i açabilirsin. Sarı OCR alanını oyundaki metni tam kapsayacak şekilde yerleştir; yalnızca bu alanlardaki metin okunur.":
+      "เปิดรูปแบบคำบรรยายในแท็บการตั้งค่า เปิด Remote Play จากการ์ด PS5 เพื่อดูภาพเกมสดได้ วางพื้นที่ OCR สีเหลืองให้ครอบข้อความเกมทั้งหมด ระบบจะอ่านเฉพาะข้อความในพื้นที่เหล่านี้",
   "Çevrilmiş metnin yerini, boyutunu ve görünümünü altyazı ayarlarından düzenle. Sarı OCR alanı ile turkuaz altyazı alanı birbirinden bağımsızdır; birden fazla alan ekleyebilir, alanları sürükleyip boyutlandırabilirsin.":
       "ปรับตำแหน่ง ขนาด และรูปแบบข้อความแปลในการตั้งค่าคำบรรยาย พื้นที่ OCR สีเหลืองแยกจากพื้นที่คำบรรยายสีฟ้าอมเขียว เพิ่ม ย้าย และปรับขนาดได้หลายพื้นที่",
   "Konuşma altyazıları için diyalog filtresini deneyebilirsin; görev ve menü metinlerinde kapalı tut. Ön işleme ve OCR ölçeği her alan için ayrı ayarlanır. Değişiklikler otomatik kaydedilir; Kaydet ile de saklayabilirsin.":
@@ -1441,20 +1383,10 @@ const thaiMessages = <String, String>{
   "Seçili oyunun çeviri paketi {0}, çeviri dili ise {1}. Oyunun kendi çevirileri kullanılmayacak; oyunu {1} paketiyle yeniden seç ya da çeviri dilini değiştir.":
       "แพ็กคำแปลของเกมที่เลือกเป็นภาษา {0} แต่ภาษาที่ใช้แปลคือ {1} ระบบจะไม่ใช้คำแปลของเกม ให้เลือกเกมใหม่พร้อมแพ็กภาษา {1} หรือเปลี่ยนภาษาที่ใช้แปล",
   "Oyun paketinin dili farklı": "ภาษาแพ็กเกมไม่ตรงกัน",
-  "Konuşmacı adlarını renklendir":
-      "ใส่สีชื่อผู้พูด",
-  "Açık: konuşmacı adı, oyunda hangi renkle yazılıyorsa çeviride de o renkte gösterilir.":
-      "เปิด: ชื่อผู้พูดในคำแปลจะแสดงเป็นสีเดียวกับที่เกมใช้",
-  "Kapalı: konuşmacı adları yazı rengiyle gösterilir.":
-      "ปิด: ชื่อผู้พูดจะแสดงด้วยสีตัวอักษร",
   "Oyunda renksiz yazılan adlar için sabit renk":
       "สีคงที่สำหรับชื่อที่เกมเขียนแบบไม่มีสี",
   "Özel ad rengi seç":
       "เลือกสีชื่อเอง",
-  "Renk seçilmedi: oyunda renksiz yazılan adlar yazı rengiyle kalır.":
-      "ยังไม่ได้เลือกสี: ชื่อที่เกมเขียนแบบไม่มีสีจะใช้สีตัวอักษรเหมือนเดิม",
-  "Oyun bir adı renksiz yazıyorsa ad bu renkte gösterilir; oyunun kendi renkleri değişmez.":
-      "หากเกมเขียนชื่อแบบไม่มีสี ชื่อนั้นจะแสดงเป็นสีนี้ ส่วนสีของเกมเองจะไม่เปลี่ยน",
   "Sabit renk yok":
       "ไม่มีสีคงที่",
   "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
@@ -1465,10 +1397,6 @@ const thaiMessages = <String, String>{
       "เคยใช้สิทธิ์ทดลองแล้ว",
   "Türkçe seslendirme":
       "เสียงพากย์ภาษาตุรกี",
-  "Açık: çeviriler telefonun Türkçe sesiyle okunur. Ses telefondan çıkar.":
-      "เปิด: คำแปลจะถูกอ่านออกเสียงด้วยเสียงภาษาตุรกีของโทรศัพท์ เสียงออกจากโทรศัพท์",
-  "Kapalı: çeviriler yalnız yazı olarak gösterilir.":
-      "ปิด: คำแปลแสดงเป็นข้อความเท่านั้น",
   "Seslendirme yalnız çeviri dili Türkçeyken çalışır.":
       "เสียงพากย์ทำงานเฉพาะเมื่อภาษาคำแปลเป็นภาษาตุรกี",
   "Telefonda Türkçe ses bulunamadı. Metin okuma ayarlarından Türkçe ses paketini indir.":
@@ -1483,24 +1411,14 @@ const thaiMessages = <String, String>{
       "หญิง",
   "Dinle":
       "ฟัง",
-  "Deneme sürümü: karakterler adlarına göre erkek ya da kadın sesiyle okunur; ses TV'ye gitmez.":
-      "เวอร์ชันทดลอง: ตัวละครจะถูกอ่านด้วยเสียงชายหรือหญิงตามชื่อ เสียงไม่ถูกส่งไปที่ทีวี",
   "GTA 6 telefonunu çevir":
       "แปลโทรศัพท์ใน GTA 6",
-  "Açık: oyundaki telefonun mesajları balon balon çevrilir. Yalnız oyun kütüphanesinde GTA 6 seçiliyken çalışır.":
-      "เปิด: ข้อความในโทรศัพท์ของเกมจะถูกแปลทีละบับเบิล ใช้ได้เฉพาะเมื่อเลือก GTA 6 ในคลังเกม",
-  "Kapalı: oyundaki telefon okunmaz.":
-      "ปิด: ไม่อ่านโทรศัพท์ในเกม",
   "Telefon çevirisi nerede gösterilsin?":
       "จะแสดงคำแปลโทรศัพท์ที่ใด",
   "Telefonun üzerinde":
       "บนโทรศัพท์",
   "Telefonun yanında":
       "ข้างโทรศัพท์",
-  "Telefonun yanında: sohbet telefonun solunda ayrı balonlarla gösterilir; karşı taraf solda, sen sağdasın. Telefondaki İngilizce yazılar görünür kalır.":
-      "ข้างโทรศัพท์: แชทจะแสดงเป็นบับเบิลแยกทางซ้ายของโทรศัพท์ อีกฝ่ายอยู่ซ้าย คุณอยู่ขวา ข้อความภาษาอังกฤษบนโทรศัพท์ยังมองเห็นได้",
-  "Telefonun üzerinde: her mesajın çevirisi kendi balonunun üstüne, balonun renginde yazılır.":
-      "บนโทรศัพท์: คำแปลของแต่ละข้อความจะเขียนทับบับเบิลของตัวเองในสีของบับเบิล",
   "Çalışması için TV uygulaması en az {0} sürümü olmalı.":
       "ต้องใช้แอปทีวีเวอร์ชัน {0} ขึ้นไป",
   "Siteden indir / güncelle":
@@ -1625,10 +1543,29 @@ const thaiMessages = <String, String>{
       "ข้อความอื่นบนหน้าจอ",
   "En fazla 9 OCR alanıyla çalışır; fazlası olunca ekran yazıları okunmaz.":
       "ใช้ได้สูงสุด 9 พื้นที่ OCR หากมากกว่านั้นจะไม่อ่านข้อความบนหน้าจอ",
-  "Görev, yardım kutuları, menüler ve ekrandaki diğer yazılar.":
-      "ภารกิจ กล่องคำแนะนำ เมนู และข้อความอื่นบนหน้าจอ",
   "Menüler (duraklatma, harita, ayarlar)":
       "เมนู (หยุดชั่วคราว แผนที่ การตั้งค่า)",
   "Menülerde Türkçeyi yanına yaz":
       "เขียนคำแปลไว้ข้างข้อความเมนู",
+  "Oyunlar": "เกม",
+  "Yazı tipi, renk, boyut ve yeri": "แบบอักษร สี ขนาด และตำแหน่ง",
+  "OCR alanları": "พื้นที่ OCR",
+  "OCR {0} ile birlikte taşı": "เลื่อนตาม OCR {0}",
+  "OCR {0} tarama sıklığı": "อัตราการสแกน OCR {0}",
+  "Oyundaki yazıların okunduğu yerler": "ตำแหน่งที่อ่านข้อความในเกม",
+  "Konuşmacı adları": "ชื่อผู้พูด",
+  "Adlar oyundaki renkleriyle": "ชื่อตามสีในเกม",
+  "Ekran": "หน้าจอ",
+  "Ekran yazıları": "ข้อความบนหน้าจอ",
+  "Menüler, harita, görev ve yardım yazıları": "เมนู แผนที่ ภารกิจ และข้อความช่วยเหลือ",
+  "Çeviriler telefonun sesiyle okunur": "โทรศัพท์อ่านคำแปลออกเสียง",
+  "Altyazı, ekran yazıları ve oyuna özel ayarlar.": "การตั้งค่าคำบรรยาย ข้อความบนหน้าจอ และการตั้งค่าเฉพาะเกม",
+  "Oyuna özel": "เฉพาะเกม",
+  "GTA 6 telefonu": "โทรศัพท์ GTA 6",
+  "Yalnız GTA 6 seçiliyken çalışır": "ทำงานเฉพาะเมื่อเลือก GTA 6",
+  "Altyazı alanları": "พื้นที่คำบรรยาย",
+  "OCR ipucu": "เคล็ดลับ OCR",
+  "Okuma": "การอ่าน",
+  "Yazı": "ข้อความ",
+  "Arka plan": "พื้นหลัง",
 };

@@ -89,5 +89,5 @@ private val COMMON_DIALOGUE_REPLIES = setOf(
     "wait", "stop", "run", "help", "what", "why", "who", "where", "hello",
     "hi", "sorry", "right",
 )
-private val SPEAKER_LABEL_PATTERN = Regex("""^\s*\p{Lu}[\p{L}\p{N} .’'-]{0,24}:\s*\S""")
+private val SPEAKER_LABEL_PATTERN = Regex("""^\s*\p{Lu}[\p{L}\p{N} .’'&-]{0,24}:\s*\S""")
 private val TERMINAL_PUNCTUATION_PATTERN = Regex("""[.!?…][\p{Pe}"'’]*$""")

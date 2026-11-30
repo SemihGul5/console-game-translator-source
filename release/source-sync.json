@@ -1,6 +1,6 @@
 {
   "preparedOn": "2026-11-30",
-  "applicationVersion": "1.2.7+30",
+  "applicationVersion": "1.2.8+31",
   "comparison": "reviewed seed snapshot",
   "added": [
     "android/app/src/main/assets/ocr/ocr_corrections.v1.json",
@@ -137,12 +137,15 @@
     "lib/services/game_translation_pack.dart",
     "lib/services/lg_connect_manifest.dart",
     "lib/services/subtitle_presentation.dart",
+    "lib/services/subtitle_settings_hub.dart",
     "lib/services/translation_cache_service.dart",
     "lib/services/tv_app_update.dart",
     "lib/widgets/deepl_settings_panel.dart",
     "lib/widgets/free_trial_offer_card.dart",
     "lib/widgets/gemini_settings_panel.dart",
+    "lib/widgets/live_subtitle_settings.dart",
     "lib/widgets/subscription_offer_card.dart",
+    "lib/widgets/subtitle_option_cards.dart",
     "lib/widgets/tv_platform_selector.dart",
     "test/access_identity_test.dart",
     "test/deepl_integration_test.dart",

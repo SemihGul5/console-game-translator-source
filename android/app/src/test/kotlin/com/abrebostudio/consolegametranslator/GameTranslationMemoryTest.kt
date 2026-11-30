@@ -64,6 +64,19 @@ class GameTranslationMemoryTest {
         }
     }
 
+    @Test fun aSpeakerNameWithAnAmpersandIsALabel() {
+        // GTA 6: "Kolt & Associates: Where's the doctor?" went to MLKit with the row in the pack.
+        val memory = memory("Where's the doctor?" to "Doktor nerede?",
+            "Keep the window down." to "Camı açık tut.",
+            "Kolt & Associates" to "Kolt & Associates")
+        val line = requireNotNull(memory.findQuick("Kolt & Associates: Where's the doctor?"))
+        assertEquals("Doktor nerede?", line.target)
+        assertEquals("Kolt & Associates", line.speaker)
+        assertEquals("Camı açık tut.", memory.find("70 65 Kolt & Associates: Keep the window down.")?.target)
+        assertEquals("Kolt & Associates", memory.findQuick("Kolt & Associates")?.target)
+        assertEquals("Kolt & Associates", splitSpeakerLabel("Kolt & Associates: Where's the doctor?").label)
+    }
+
     @Test fun oneRowWithTheLabelInItsTextDoesNotHideTheSpeakersOtherLines() {
         // GTA 6: "Moses: All good." is written with its label; Moses's other lines are not.
         val memory = memory("Moses: All good." to "Moses: Her şey yolunda.",
