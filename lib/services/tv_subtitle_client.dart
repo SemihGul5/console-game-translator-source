@@ -362,7 +362,7 @@ class TvSubtitleClient {
       'text': _subtitle,
       'texts': _subtitles,
       'presentation': _presentation,
-      if (_coverMode) 'covers': _covers,
+      if (_coverMode) 'covers': _coversForTv,
       if (_hasRich) 'rich': _rich,
     });
   }
@@ -374,13 +374,24 @@ class TvSubtitleClient {
     'text': _subtitle,
     'texts': _subtitles,
     'presentation': _presentation,
-    if (_coverMode) 'covers': _covers,
+    if (_coverMode) 'covers': _coversForTv,
     // Translations with button icons, per area; only sent when there are any,
     // so other messages stay exactly as before. Older receivers ignore it.
     if (_hasRich) 'rich': _rich,
   };
 
   bool get _hasRich => _rich.any((entry) => entry.isNotEmpty);
+
+  /// The covers this TV app can draw. TV apps before 1.0.9 would draw a GTA 6
+  /// phone note ("Yeni mesajlar") as a bubble, so they get the chat without it.
+  List<Map<String, Object>> get _coversForTv {
+    final code = _tvAppVersionCode;
+    if (code != null && code >= gtaPhoneNotesMinTvVersion.code) return _covers;
+    return [
+      for (final cover in _covers)
+        if (cover['area'] != gtaPhoneNoteArea) cover,
+    ];
+  }
 
   Future<void> _openSocket(_Endpoint endpoint, {int? generation}) async {
     // A saved TLS identity must never be sent to a plaintext discovery result.

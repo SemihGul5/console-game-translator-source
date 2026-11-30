@@ -1,6 +1,6 @@
 {
-  "preparedOn": "2026-11-30",
-  "applicationVersion": "1.2.8+31",
+  "preparedOn": "2026-12-01",
+  "applicationVersion": "1.2.9+32",
   "comparison": "reviewed seed snapshot",
   "added": [
     "android/app/src/main/assets/ocr/ocr_corrections.v1.json",
@@ -32,6 +32,7 @@
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/HudEvidence.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/LatestLocalTranslationQueue.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/MenuText.kt",
+    "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/OcrChangeGate.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/OcrCorrectionTable.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/OcrFrameGeometry.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/OcrRecoveryPolicy.kt",
@@ -44,6 +45,7 @@
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/RemotePlayTrialGate.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/RgbaReadback.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SceneTextFilter.kt",
+    "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/ScreenColours.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/ScreenScan.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/ScreenText.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SpeakerColor.kt",
@@ -98,6 +100,7 @@
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/LocalLoggedOcrReplayTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/LoggedOcrRegressionTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/MenuTextTest.kt",
+    "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/OcrChangeGateTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/OcrCorrectionTableTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/OcrPipelineTimingTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/OcrRecoveryPolicyTest.kt",
@@ -105,6 +108,7 @@
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/PartialReadHoldTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/RemotePlayTrialGateTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/SceneTextFilterTest.kt",
+    "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/ScreenColoursTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/ScreenScanTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/ScreenTextTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/SpeakerColorTest.kt",
@@ -154,6 +158,7 @@
     "test/game_translation_pack_test.dart",
     "test/gemini_integration_test.dart",
     "test/gemini_settings_panel_test.dart",
+    "test/gta_phone_notes_test.dart",
     "test/multilingual_library_test.dart",
     "test/ocr_settings_localization_test.dart",
     "test/setup_guide_progress_test.dart",
@@ -3263,6 +3268,7 @@
     "test/subtitle_settings_persistence_test.dart",
     "test/support/offline_game_catalog.dart",
     "test/tv_setup_link_test.dart",
+    "test/tv_subtitle_client_test.dart",
     "test/widget_test.dart"
   ],
   "removed": [

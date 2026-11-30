@@ -14,7 +14,9 @@ import kotlin.math.min
  *
  * Covers reach the TV with the receivers' existing cover protocol: the two
  * bubble looks are two extra subtitle styles ([AREA_INCOMING],
- * [AREA_OUTGOING]), so the TV app needs no update.
+ * [AREA_OUTGOING]). The notes beside the phone ([AREA_NOTE], "Yeni mesajlar")
+ * are a third style that TV app 1.0.9 knows; the phone leaves them out for
+ * older TV apps.
  */
 internal object GtaPhone {
     /**
@@ -113,6 +115,12 @@ internal object GtaPhone {
     /** Subtitle style (and covers' area) of the other side's bubbles and of the player's. */
     const val AREA_INCOMING = 10
     const val AREA_OUTGOING = 11
+
+    /**
+     * Subtitle style of a note beside the phone ("New messages", "Today"):
+     * faded, centred text without a box, as CouchSubs shows them (idea only).
+     */
+    const val AREA_NOTE = 12
 
     /** Receivers know areas 0..11: with more user areas the phone has no free style slot. */
     const val MAX_USER_REGIONS = 10
@@ -404,6 +412,8 @@ internal data class PhoneBubble(
     val lineHeight: Float,
     val outgoing: Boolean,
     val icons: List<String> = emptyList(),
+    /** The screen's own label ("New messages"): beside the phone it is centred in the chat. */
+    val note: Boolean = false,
 )
 
 /** Where a bubble's translation is drawn ([box], frame fractions). */
@@ -413,7 +423,7 @@ internal data class PlacedBubble(val bubble: PhoneBubble, val box: CoverBox)
  * "Telefonun yanında": the translated chat stands left of the phone like a
  * second chat, in reading order, each bubble at the height of its English one
  * where there is room. The other side's bubbles keep to the panel's left edge,
- * the player's to its right edge.
+ * the player's to its right edge, and a note stands in the middle.
  *
  * Box sizes are estimated from the text so the receiver can write it at the
  * English line height (it shrinks only what does not fit).
@@ -435,7 +445,7 @@ internal object GtaPhoneLayout {
         aspect: Float = 16f / 9f,
     ): List<PlacedBubble> {
         fun mirror(box: CoverBox) = CoverBox(1f - box.right, box.top, 1f - box.left, box.bottom)
-        val mirrored = bubbles.map { it.copy(box = mirror(it.box), outgoing = !it.outgoing) }
+        val mirrored = bubbles.map { it.copy(box = mirror(it.box), outgoing = !it.outgoing && !it.note) }
         return beside(mirrored, 1f - phoneRight, maxBottom, aspect).map { placed ->
             val original = bubbles.first { it.id == placed.bubble.id }
             PlacedBubble(original, mirror(placed.box))
@@ -478,7 +488,11 @@ internal object GtaPhoneLayout {
         return sized.mapIndexedNotNull { index, (bubble, width, height) ->
             val top = tops[index] - shift
             if (top < MIN_TOP) return@mapIndexedNotNull null
-            val left = if (bubble.outgoing) panelRight - width else panelLeft
+            val left = when {
+                bubble.note -> (panelLeft + panelRight - width) / 2f
+                bubble.outgoing -> panelRight - width
+                else -> panelLeft
+            }
             PlacedBubble(bubble, CoverBox(left, top, left + width, top + height))
         }
     }

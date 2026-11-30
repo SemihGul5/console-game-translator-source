@@ -14,6 +14,11 @@ const speakerColorsMinTvVersion = (name: '1.0.6', code: 8);
 /// GTA 6 phone's translation is made of.
 const gtaPhoneMinTvVersion = (name: '1.0.5', code: 7);
 
+/// The first TV app version that draws the GTA 6 phone's notes ("Yeni
+/// mesajlar") beside the phone as faded, centred text; older TV apps get the
+/// chat without them.
+const gtaPhoneNotesMinTvVersion = (name: '1.0.9', code: 12);
+
 /// Whether a game library id is GTA 6 ("gta6", "gta6-en-tr"): only then is
 /// "GTA 6 telefonunu çevir" offered and used.
 bool isGta6GameId(String? id) {

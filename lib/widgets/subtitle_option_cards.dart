@@ -239,6 +239,9 @@ class GtaPhoneOptions extends StatelessWidget {
         onSelectionChanged: (selection) =>
             onChanged(settings.copyWith(gtaPhoneBeside: selection.first)),
       ),
+      // Beside the phone, its notes ("Yeni mesajlar") need TV app 1.0.9.
+      if (settings.gtaPhoneBeside)
+        const TvVersionNote(gtaPhoneNotesMinTvVersion),
       const SizedBox(height: 4),
     ],
   );

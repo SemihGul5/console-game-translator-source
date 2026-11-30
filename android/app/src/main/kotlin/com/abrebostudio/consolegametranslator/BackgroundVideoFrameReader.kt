@@ -139,10 +139,16 @@ internal class BackgroundVideoFrameReader : AutoCloseable {
 
     private fun readBitmap(bounds: Rect): Bitmap {
         makeCurrent(offscreen)
-        draw(WIDTH, HEIGHT)
-        pixels.clear()
         val width = bounds.width()
         val height = bounds.height()
+        // Only the read-back rectangle is drawn: a subtitle strip is a fraction of the 720p frame.
+        val partial = width < WIDTH || height < HEIGHT
+        if (partial) {
+            GLES20.glEnable(GLES20.GL_SCISSOR_TEST)
+            GLES20.glScissor(bounds.left, HEIGHT - bounds.bottom, width, height)
+        }
+        try { draw(WIDTH, HEIGHT) } finally { if (partial) GLES20.glDisable(GLES20.GL_SCISSOR_TEST) }
+        pixels.clear()
         GLES20.glReadPixels(bounds.left, HEIGHT - bounds.bottom, width, height, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, pixels)
         check(GLES20.glGetError() == GLES20.GL_NO_ERROR) { "Video readback failed" }
         val colors = rgbaReadbackPixels(pixels.asIntBuffer(), width, height, ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN)

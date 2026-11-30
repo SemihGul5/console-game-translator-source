@@ -49,7 +49,7 @@ describe previously built APKs/AABs.
 Turkish branding refreshed to AnlaOyna; store/site title: AnlaOyna: Konsol Oyun Çevirisi. Package identifiers and application behavior are unchanged.
 
 
-Manual source refresh: 2026-11-30, version 1.2.8+31.
+Manual source refresh: 2026-12-01, version 1.2.9+32.
 See release/source-sync.json for the changes relative to the reviewed seed.
 
 Current Turkish display name: Oyun Çevirmeni.

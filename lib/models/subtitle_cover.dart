@@ -151,6 +151,8 @@ class SubtitleCover {
     this.area = 0,
     this.fit = false,
     this.speakerColors = const <SpeakerColorSpan>[],
+    this.background,
+    this.textColor,
   });
 
   final int id;
@@ -170,6 +172,11 @@ class SubtitleCover {
 
   /// Speaker names in [text] painted in their game colour.
   final List<SpeakerColorSpan> speakerColors;
+
+  /// The game's own colours (ARGB) of a screen text cover: the panel behind
+  /// the English and its letters. Null: the area's look is used.
+  final int? background;
+  final int? textColor;
 
   static SubtitleCover? tryParse(Object? value) {
     if (value is! Map) return null;
@@ -203,10 +210,12 @@ class SubtitleCover {
       lineHeight: (read('lineHeight') ?? height).clamp(0.005, 0.5).toDouble(),
       icons: _iconList(value['icons']),
       area: value['area'] is num
-          ? (value['area'] as num).toInt().clamp(0, 11).toInt()
+          ? (value['area'] as num).toInt().clamp(0, 12).toInt()
           : 0,
       fit: value['fit'] == true,
       speakerColors: speakerColorSpans(value['speakerColors'], text.length),
+      background: value['background'] is int ? value['background'] as int : null,
+      textColor: value['textColor'] is int ? value['textColor'] as int : null,
     );
   }
 
@@ -220,5 +229,7 @@ class SubtitleCover {
     if (fit) 'fit': true,
     if (speakerColors.isNotEmpty)
       'speakerColors': [for (final span in speakerColors) span.toMap()],
+    'background': ?background,
+    'textColor': ?textColor,
   };
 }

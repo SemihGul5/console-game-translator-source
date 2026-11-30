@@ -6,6 +6,8 @@ import android.graphics.Color
 import android.graphics.Rect
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.Build
+import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Base64
 import android.util.Log
@@ -92,7 +94,8 @@ internal class SubtitleOcrController(
     private var fallbackMlkitPair: Pair<String, String>? = null
     private var geminiLocalFallback = createGeminiLocalFallback()
     private val latestMarianKeyByRegion = ConcurrentHashMap<Int, String>()
-    private val recognizer: TextRecognizer =
+    // Replaced by [captureWatchdog] when an OCR task never finishes.
+    @Volatile private var recognizer: TextRecognizer =
         TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
     private val ocrRecovery = OcrRecoveryPolicy { SystemClock.elapsedRealtime() }
     private val ocrCorrections by lazy {
@@ -143,6 +146,10 @@ internal class SubtitleOcrController(
     /** Whether a game menu is up (pause menu, map, settings), from the whole screen's reads. */
     private val screenMenu = MenuState()
     @Volatile private var screenMenuLogged = false
+    /** The game's colours of this read's screen units ([ScreenColours]), by box (frame). */
+    @Volatile private var screenUnitColours: List<Pair<CoverBox, TextColours>> = emptyList()
+    /** Each shown screen cover's game colours, kept while the cover stays. */
+    private val screenItemColours = ConcurrentHashMap<Int, TextColours>()
     /** The cheap pixel look before each whole-screen OCR (ScreenScan) and the last OCR result it may reuse. */
     private val screenScan = ScreenScan()
     @Volatile private var screenLastResult: com.google.mlkit.vision.text.Text? = null
@@ -155,6 +162,10 @@ internal class SubtitleOcrController(
     @Volatile private var phoneSurfaces: List<Triple<CoverBox, Boolean?, Boolean>> = emptyList()
     /** Each phone cover's side as shown; it changes only after reads agree (GtaPhoneChat.vote). */
     private val phoneKinds = ConcurrentHashMap<Int, PhoneKind>()
+    /** Boxes (frame) of the notes ("New messages") in the last phone read. */
+    @Volatile private var phoneNoteBoxes: List<CoverBox> = emptyList()
+    /** Phone covers that are notes: beside the phone they are drawn as faded, centred text ([GtaPhone.AREA_NOTE]). */
+    private val phoneNotes: MutableSet<Int> = ConcurrentHashMap.newKeySet()
     /** Each kept phone block's box (frame) and colour (blue minus red) in the last read. */
     @Volatile private var phoneBlockColours: List<Pair<CoverBox, Int>> = emptyList()
     /**
@@ -189,6 +200,45 @@ internal class SubtitleOcrController(
     @Volatile private var captureInFlight = false
     private var sampling = false
     private var lastSampleStartedAt = 0L
+    private var captureStartedAt = 0L
+    /** PowerManager thermal status; from moderate up it slows every area's OCR ([ocrThermalFloorMillis]). */
+    @Volatile private var thermalStatus = 0
+    /** OCR 1 (index 0) is the dialogue: it slows later and less than the other areas. */
+    private fun thermalFloor(index: Int): Long = ocrThermalFloorMillis(thermalStatus, dialogue = index == 0)
+    private val thermalListener: Any? = watchThermal()
+
+    private fun watchThermal(): Any? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+        val power = applicationContext.getSystemService(PowerManager::class.java) ?: return null
+        val listener = PowerManager.OnThermalStatusChangedListener { status ->
+            if (status != thermalStatus) Log.i(OCR_LOG_TAG, "OCR_THERMAL status=$status floorMs=${ocrThermalFloorMillis(status)}")
+            thermalStatus = status
+        }
+        return try {
+            power.addThermalStatusListener(java.util.concurrent.Executor { handler.post(it) }, listener)
+            listener
+        } catch (_: Exception) { null }
+    }
+
+    /**
+     * An ML Kit task that never calls back would leave [captureInFlight] set and stop OCR for the
+     * rest of the session. After [CAPTURE_STUCK_MS] the recognizer is replaced and sampling resumes.
+     */
+    private val captureWatchdog: Runnable = object : Runnable {
+        override fun run() {
+            if (closed || !captureInFlight) return
+            val stuckFor = SystemClock.elapsedRealtime() - captureStartedAt
+            if (stuckFor < CAPTURE_STUCK_MS) { handler.postDelayed(this, CAPTURE_STUCK_MS - stuckFor); return }
+            Log.w(OCR_LOG_TAG, "OCR_STUCK ms=$stuckFor recognizer replaced")
+            val stuck = recognizer
+            recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+            try { stuck.close() } catch (_: Exception) { }
+            visualOcrCaches.values.forEach { it.clear() }
+            captureInFlight = false
+            handler.removeCallbacks(sampleRunnable)
+            scheduleNext(0)
+        }
+    }
     private data class RegionState(
         var sourceText: String? = null,
         var sourceKey: String? = null,
@@ -215,7 +265,7 @@ internal class SubtitleOcrController(
         var copyMs: Long = 0, var ocrMs: Long = 0, var lookupMs: Long = 0, var reused: Int = 0, var intervals: Int = 0, var elapsedMs: Long = 0)
     private val performanceWindows = mutableMapOf<Int, PerformanceWindow>()
     private val lastPerformanceReadAt = mutableMapOf<Int, Long>()
-    private val visualOcrCaches = ConcurrentHashMap<Int, OcrVisualCache<com.google.mlkit.vision.text.Text>>()
+    private val visualOcrCaches = ConcurrentHashMap<Int, OcrChangeGate<com.google.mlkit.vision.text.Text>>()
     private var visualPixels = IntArray(0)
     @Volatile private var closed = false
 
@@ -565,6 +615,9 @@ internal class SubtitleOcrController(
         visualOcrCaches.clear()
         sampling = false
         handler.removeCallbacksAndMessages(null)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) (thermalListener as? PowerManager.OnThermalStatusChangedListener)?.let {
+            try { applicationContext.getSystemService(PowerManager::class.java)?.removeThermalStatusListener(it) } catch (_: Exception) { }
+        }
         recognitionExecutor.shutdownNow()
         try {
             marianExecutor.execute {
@@ -595,7 +648,8 @@ internal class SubtitleOcrController(
         if (captureInFlight) return@Runnable
         lastSampleStartedAt = SystemClock.elapsedRealtime()
         capture(debugOnly = false, completion = null)
-        if (!captureInFlight) scheduleNext(nextOcrSampleDelay(lastSampleStartedAt, SystemClock.elapsedRealtime(), sampleIntervalMillis))
+        if (!captureInFlight) scheduleNext(nextOcrSampleDelay(lastSampleStartedAt, SystemClock.elapsedRealtime(),
+            maxOf(sampleIntervalMillis, thermalFloor(0))))
     }
 
     private fun scheduleNext(delayMillis: Long) {
@@ -605,8 +659,9 @@ internal class SubtitleOcrController(
     private fun finishCapture() {
         handler.post {
             captureInFlight = false
+            handler.removeCallbacks(captureWatchdog)
             handler.removeCallbacks(sampleRunnable)
-            scheduleNext(regionSchedule.nextDelay(SystemClock.elapsedRealtime(), regionSettings))
+            scheduleNext(regionSchedule.nextDelay(SystemClock.elapsedRealtime(), regionSettings, ::thermalFloor))
         }
     }
 
@@ -628,7 +683,7 @@ internal class SubtitleOcrController(
         val allRegions = regions
         val settingsSnapshot = regionSettings
         val indices = if (debugOnly) listOf(debugRegionIndex.coerceIn(0, allRegions.lastIndex))
-            else regionSchedule.dueIndices(copyStartedAt, settingsSnapshot).filter { it < allRegions.size }
+            else regionSchedule.dueIndices(copyStartedAt, settingsSnapshot, ::thermalFloor).filter { it < allRegions.size }
         if (indices.isEmpty()) return
         val regionSnapshot = indices.map { allRegions[it] }
         var captured: CroppedVideoFrame? = null
@@ -657,6 +712,9 @@ internal class SubtitleOcrController(
             return
         }
         captureInFlight = true
+        captureStartedAt = SystemClock.elapsedRealtime()
+        handler.removeCallbacks(captureWatchdog)
+        handler.postDelayed(captureWatchdog, CAPTURE_STUCK_MS)
         try {
             if (!debugOnly) regionSchedule.sampled(indices, copyStartedAt)
             val bitmap = backgroundFrame
@@ -1053,9 +1111,12 @@ internal class SubtitleOcrController(
             val count = bitmap.width * bitmap.height
             if (visualPixels.size < count) visualPixels = IntArray(count)
             bitmap.getPixels(visualPixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
-            ocrPixelFingerprint(bitmap.width, bitmap.height, visualPixels)
+            ocrFrameSignature(bitmap.width, bitmap.height, visualPixels)
         } else null
-        val visualCache = if (!debugOnly) visualOcrCaches.getOrPut(regionIndex) { OcrVisualCache() } else null
+        val visualCache = if (!debugOnly) visualOcrCaches.getOrPut(regionIndex) {
+            // OCR 1 is the dialogue: never read less often just because it was empty a while.
+            OcrChangeGate(idleReadMillis = if (regionIndex == 0) 0L else 200L)
+        } else null
         data class Evaluated(
             val result: com.google.mlkit.vision.text.Text,
             val rawText: String,
@@ -1192,6 +1253,12 @@ internal class SubtitleOcrController(
                 if (senderAlone != null) coverSender = senderAlone.second
                 if (senderAlone == null) units else units.filterNot { it === senderAlone.first }
             } else null
+            // The screen's covers take the game's own colours where the English stands on a panel.
+            if (screenArea && coverUnits != null && region != null && !bitmap.isRecycled) {
+                screenUnitColours = coverUnits.mapNotNull { unit ->
+                    screenColoursOf(unit.box, bitmap, region)?.let { unit.box to it }
+                }
+            }
             // Controller button icons between the kept words ("Hold [L3] to …").
             val icons = if (!debugOnly && region != null) findButtonIcons(textBlocks, bitmap, region) else emptyList()
             val lines = textBlocks.flatMap(::withoutPlateLines).sortedWith(
@@ -1329,7 +1396,7 @@ internal class SubtitleOcrController(
             // Also retain a recovery result which found JSON, without adding work to primary JSON hits.
             if (visualKey != null && !visualReuse && currentFrameContext() &&
                 (currentRecoveryAllowed(current) || (attempts > 0 && selected.memoryMatch != null)))
-                visualCache?.remember(visualKey, SystemClock.elapsedRealtime(), current.result)
+                visualCache?.remember(visualKey, SystemClock.elapsedRealtime(), current.result, current.result.text.isBlank())
             if (!debugOnly) logLookup(regionIndex, text, current.memory, selected.memoryMatch,
                 copyMillis, ocrMillis, lookupMillis, visualReuse)
             if (!debugOnly) logOcrResult(regionIndex, current.rawText, text, confidence, bitmap.width, bitmap.height,
@@ -1367,7 +1434,7 @@ internal class SubtitleOcrController(
             completion?.invoke(text, details)
         }
         fun recognized(result: com.google.mlkit.vision.text.Text, visualReuse: Boolean) {
-            if (visualKey != null && !visualReuse) visualCache?.remember(visualKey, SystemClock.elapsedRealtime(), result)
+            if (visualKey != null && !visualReuse) visualCache?.remember(visualKey, SystemClock.elapsedRealtime(), result, result.text.isBlank())
             if (!visualReuse) onFreshResult?.invoke(result)
             val primary = evaluate(result)
             val raw = recoveryRaw
@@ -2626,7 +2693,10 @@ internal class SubtitleOcrController(
             val count = window.reads.toDouble()
             Log.i(OCR_LOG_TAG, "PIPELINE_PERF area=${index + 1} requestedHz=${1000.0 / sampleIntervalMillis} " +
                 "actualHz=${window.intervals * 1000.0 / window.elapsedMs.coerceAtLeast(1L)} reads=${window.reads} jsonHits=${window.hits} visualReuse=${window.reused} " +
-                "copyMsAvg=${window.copyMs / count} ocrMsAvg=${window.ocrMs / count} lookupMsAvg=${window.lookupMs / count}")
+                "copyMsAvg=${window.copyMs / count} ocrMsAvg=${window.ocrMs / count} lookupMsAvg=${window.lookupMs / count}" +
+                (visualOcrCaches[index]?.takeStats()?.let { gate ->
+                    " gateOcr=${gate.reads} gateSame=${gate.same} gateIdle=${gate.idle} legacyExactSkip=${gate.legacyWouldSkip}"
+                } ?: "") + " thermal=$thermalStatus")
             performanceWindows[index] = PerformanceWindow(now)
         }
     }
@@ -3234,6 +3304,7 @@ internal class SubtitleOcrController(
             val beside = MenuLayout.beside(labels.map { it.id to it.box }, screenWordBoxes)
             items.map { item -> beside[item.id]?.let { box -> item.copy(box = box, fit = true) } ?: item }
         } else items
+        val colours = if (wire == ScreenText.AREA) screenCoverColours(items) else emptyMap()
         if (diagnosticsEnabled()) Log.i(OCR_LOG_TAG, "SUBTITLE_COVERS area=${index + 1} items=${shown.size} " +
             shown.joinToString(" | ") { "#${it.id} top=${"%.3f".format(Locale.ROOT, it.box.top)} ${logText(it.text)}" })
         emit(mapOf(
@@ -3255,9 +3326,38 @@ internal class SubtitleOcrController(
                         if (spans.isEmpty()) emptyMap() else mapOf("speakerColors" to spans) } +
                     // A HUD area's covers (a phone message, a prompt) keep the size of
                     // the English they replace; subtitles use the subtitle font.
-                    (if (item.fit || hudCoverArea(index)) mapOf("fit" to true) else emptyMap())
+                    (if (item.fit || hudCoverArea(index)) mapOf("fit" to true) else emptyMap()) +
+                    // The game's own colours (TV app 1.0.9 draws them; older ones keep the area's look).
+                    (colours[item.id]?.let { colour ->
+                        mapOf("background" to (OPAQUE or colour.background), "textColor" to (OPAQUE or colour.text))
+                    } ?: emptyMap())
             },
         ))
+    }
+
+    /** The game's colours of the screen's covers: measured this read where a cover's English was read, else kept from before. */
+    private fun screenCoverColours(items: List<CoverItem>): Map<Int, TextColours> {
+        val measured = screenUnitColours
+        for (item in items) {
+            val best = measured.maxByOrNull { overlapShare(it.first, item.box) }
+                ?.takeIf { overlapShare(it.first, item.box) >= 0.5f } ?: continue
+            screenItemColours[item.id] = best.second
+        }
+        screenItemColours.keys.retainAll(items.mapTo(HashSet()) { it.id })
+        return HashMap(screenItemColours)
+    }
+
+    /** [ScreenColours] of a frame box, read from [bitmap] (the [region] of the frame). */
+    private fun screenColoursOf(box: CoverBox, bitmap: Bitmap, region: FloatArray): TextColours? {
+        if (region[2] <= 0f || region[3] <= 0f) return null
+        fun x(value: Float) = ((value - region[0]) / region[2] * bitmap.width).toInt()
+        fun y(value: Float) = ((value - region[1]) / region[3] * bitmap.height).toInt()
+        val pixels = intArrayOf(x(box.left), y(box.top), x(box.right), y(box.bottom))
+        return try {
+            ScreenColours.read(bitmap.width, bitmap.height, pixels) { px, py -> bitmap.getPixel(px, py) }
+        } catch (_: IllegalStateException) {
+            null
+        }
     }
 
     /**
@@ -3347,10 +3447,10 @@ internal class SubtitleOcrController(
 
     /**
      * The phone's kept blocks as messages ([GtaPhoneChat.messages]): one cover
-     * per bubble, a sender's name and the chat's header left as the game shows
-     * them, and beside the phone no note ("New messages", "Messages"). Each
-     * message's side is remembered for [emitPhoneCovers]: by its place, else by
-     * its colour next to the bubbles whose place told theirs.
+     * per bubble or note ("New messages", "Messages"), a sender's name and the
+     * chat's header left as the game shows them. Each message's side is
+     * remembered for [emitPhoneCovers]: by its place, else by its colour next to
+     * the bubbles whose place told theirs; notes are remembered as notes.
      */
     private fun phoneCoverUnits(
         regionIndex: Int,
@@ -3390,12 +3490,13 @@ internal class SubtitleOcrController(
             }
         }
         val shown = messages.withIndex().filter { (_, message) ->
-            !(message.note && gtaPhoneBeside) && message.unit.text.count(Char::isLetter) >= 2 &&
+            message.unit.text.count(Char::isLetter) >= 2 &&
                 !isNonLinguisticOcr(message.unit.text) && !isMeasureOrTime(message.unit.text)
         }
         phoneSurfaces = shown.map { (index, message) ->
             Triple(message.unit.box, message.outgoing ?: byColour[index], message.outgoing != null)
         }
+        phoneNoteBoxes = shown.filter { it.value.note }.map { it.value.unit.box }
         return shown.map { it.value.unit }
     }
 
@@ -3653,6 +3754,8 @@ internal class SubtitleOcrController(
     private fun dropScreenCovers(index: Int) {
         coverLabelsSeen.remove(index)
         coverTrackers.remove(index)?.reset()
+        screenItemColours.clear()
+        screenUnitColours = emptyList()
         emit(mapOf(
             "type" to "subtitleCovers",
             "regionIndex" to ScreenText.AREA,
@@ -3665,6 +3768,8 @@ internal class SubtitleOcrController(
         coverLabelsSeen.remove(index)
         coverTrackers.remove(index)?.reset()
         phoneKinds.clear()
+        phoneNotes.clear()
+        phoneNoteBoxes = emptyList()
         phoneSurfaces = emptyList()
         phoneBlockColours = emptyList()
         phoneScreen = null
@@ -3679,12 +3784,18 @@ internal class SubtitleOcrController(
     /**
      * The phone's covers: each bubble in its own colour (style area 10 for the
      * other side, 11 for the player), over its English or, with "Telefonun
-     * yanında", as a chat left of the phone. Receivers keep them under area 10.
+     * yanında", as a chat left of the phone; there a note is faded, centred text
+     * (style area 12; the phone app leaves it out for TV apps before 1.0.9).
+     * Over the phone a note keeps the other side's look: its English must be hidden.
+     * Receivers keep them under area 10.
      */
     private fun emitPhoneCovers(items: List<CoverItem>) {
         votePhoneSides(items)
+        val beside = gtaPhoneBeside
         val bubbles = items.map { item ->
-            PhoneBubble(item.id, item.text, item.box, item.lineHeight, phoneKinds[item.id]?.outgoing ?: false, item.icons)
+            val note = beside && item.id in phoneNotes
+            PhoneBubble(item.id, item.text, item.box, item.lineHeight, !note && phoneKinds[item.id]?.outgoing == true,
+                item.icons, note = note)
         }
         val placed = if (gtaPhoneBeside && bubbles.isNotEmpty()) {
             // The chat stays above the subtitle line (OCR 1, a strip at the bottom).
@@ -3701,7 +3812,7 @@ internal class SubtitleOcrController(
             }
         } else bubbles.map { PlacedBubble(it, it.box) }
         if (diagnosticsEnabled()) Log.i(OCR_LOG_TAG, "GTA_PHONE_COVERS beside=$gtaPhoneBeside items=${placed.size} " +
-            placed.joinToString(" | ") { "#${it.bubble.id} ${if (it.bubble.outgoing) "out" else "in"} " +
+            placed.joinToString(" | ") { "#${it.bubble.id} ${if (it.bubble.note) "note" else if (it.bubble.outgoing) "out" else "in"} " +
                 "top=${"%.3f".format(Locale.ROOT, it.box.top)} ${logText(it.bubble.text)}" })
         emit(mapOf(
             "type" to "subtitleCovers",
@@ -3717,7 +3828,11 @@ internal class SubtitleOcrController(
                     "width" to box.width.toDouble(),
                     "height" to box.height.toDouble(),
                     "lineHeight" to bubble.lineHeight.toDouble(),
-                    "area" to if (bubble.outgoing) GtaPhone.AREA_OUTGOING else GtaPhone.AREA_INCOMING,
+                    "area" to when {
+                        bubble.note -> GtaPhone.AREA_NOTE
+                        bubble.outgoing -> GtaPhone.AREA_OUTGOING
+                        else -> GtaPhone.AREA_INCOMING
+                    },
                     "fit" to true,
                 ) + (if (bubble.icons.isEmpty()) emptyMap() else mapOf("icons" to bubble.icons))
             },
@@ -3727,8 +3842,12 @@ internal class SubtitleOcrController(
     /** This read's sides of the shown phone covers into [phoneKinds]; true when one of them changed sides. */
     private fun votePhoneSides(items: List<CoverItem>): Boolean {
         val surfaces = phoneSurfaces
+        val notes = phoneNoteBoxes
         var changed = false
         for (item in items) {
+            // A cover read as a note this time is a note; one read as a bubble is not.
+            if (notes.any { overlapShare(it, item.box) >= 0.5f }) phoneNotes.add(item.id)
+            else if (surfaces.any { overlapShare(it.first, item.box) >= 0.5f }) phoneNotes.remove(item.id)
             val measured = surfaces.maxByOrNull { overlapShare(it.first, item.box) }
                 ?.takeIf { overlapShare(it.first, item.box) >= 0.5f }
             val before = phoneKinds[item.id]
@@ -3736,7 +3855,9 @@ internal class SubtitleOcrController(
             phoneKinds[item.id] = kind
             if (before != null && before.outgoing != kind.outgoing) changed = true
         }
-        phoneKinds.keys.retainAll(items.mapTo(HashSet()) { it.id })
+        val ids = items.mapTo(HashSet()) { it.id }
+        phoneKinds.keys.retainAll(ids)
+        phoneNotes.retainAll(ids)
         return changed
     }
 
@@ -3953,10 +4074,13 @@ internal class SubtitleOcrController(
         private const val MAX_COPY_WIDTH = 1600
         private const val MIN_CONFIDENT_OCR_THRESHOLD = 0.35f
         private const val MODEL_RETRY_DELAY_MS = 10000L
+        private const val CAPTURE_STUCK_MS = 8_000L
         // Diagnostics area number and local-queue slots of prompt-label translations.
         private const val COVER_LABEL_AREA = 99
         private const val COVER_LABEL_QUEUE = 1000
         private const val COVER_ID_STRIDE = 1_000_000
+        /** Alpha byte of the game's colours sent with a screen cover. */
+        private const val OPAQUE = 0xFF000000.toInt()
         private const val SCREEN_SCAN_STATS_MILLIS = 10_000L
         /** Covers of the whole screen's area stay this long after their text was last read: in a menu… */
         private const val SCREEN_MENU_MISS_MILLIS = 2_500L

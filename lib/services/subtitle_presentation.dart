@@ -33,9 +33,9 @@ const screenTextArea = 9;
 
 bool isScreenTextArea(int area) => area == screenTextArea;
 
-/// Styles after the user's areas, up to the 12 receivers know: the screen
-/// text's ([screenTextArea]) and the GTA 6 phone's ([gtaPhoneStyles]), with
-/// empty fillers between.
+/// Styles after the user's areas: the screen text's ([screenTextArea]) and the
+/// GTA 6 phone's ([gtaPhoneStyles]), with empty fillers between. TV apps before
+/// 1.0.9 know 12 styles and ignore the 13th (the phone's notes).
 List<Map<String, Object>> extraCoverStyles(SubtitleSettings settings) {
   final areas = settings.effectiveSubtitleRegions.length;
   final phone = gtaPhoneStyles(settings);
@@ -48,6 +48,7 @@ List<Map<String, Object>> extraCoverStyles(SubtitleSettings settings) {
     if (phone.isNotEmpty) ...{
       gtaPhoneIncomingArea: phone[0],
       gtaPhoneOutgoingArea: phone[1],
+      gtaPhoneNoteArea: phone[2],
     },
   };
   if (extra.isEmpty) return const [];
@@ -65,6 +66,11 @@ List<Map<String, Object>> extraCoverStyles(SubtitleSettings settings) {
 /// draw them with their usual cover code.
 const gtaPhoneIncomingArea = 10;
 const gtaPhoneOutgoingArea = 11;
+
+/// Cover area of a note beside the phone ("New messages", "Today"): faded,
+/// centred text without a box (TV app 1.0.9; [gtaPhoneNotesMinTvVersion]).
+const gtaPhoneNoteArea = 12;
+const gtaPhoneNoteText = 0xFFC3CAD6;
 const gtaPhoneIncomingBackground = 0xFFF6EFE8;
 const gtaPhoneOutgoingBackground = 0xFFD3DCF4;
 const gtaPhoneBubbleText = 0xFF2A2A2A;
@@ -75,9 +81,13 @@ const gtaPhoneBubbleText = 0xFF2A2A2A;
 const gtaPhoneCornerLines = 0.45;
 
 bool isGtaPhoneArea(int area) =>
-    area == gtaPhoneIncomingArea || area == gtaPhoneOutgoingArea;
+    area == gtaPhoneIncomingArea ||
+    area == gtaPhoneOutgoingArea ||
+    area == gtaPhoneNoteArea;
 
-/// The two bubble styles (incoming, outgoing), or none.
+bool isGtaPhoneNoteArea(int area) => area == gtaPhoneNoteArea;
+
+/// The phone's styles (incoming and outgoing bubbles, notes), or none.
 List<Map<String, Object>> gtaPhoneStyles(SubtitleSettings settings) {
   final areas = settings.effectiveSubtitleRegions.length;
   if (!settings.gtaPhone || areas > gtaPhoneIncomingArea) return const [];
@@ -98,6 +108,15 @@ List<Map<String, Object>> gtaPhoneStyles(SubtitleSettings settings) {
   return [
     bubble(gtaPhoneIncomingBackground),
     bubble(gtaPhoneOutgoingBackground),
+    {
+      ...bubble(0xFF000000),
+      'backgroundOpacity': 0.0,
+      'backgroundAlpha': 0,
+      'textColor': gtaPhoneNoteText,
+      'centered': true,
+      // Text alone, no box: nothing English is under a note beside the phone.
+      'coverPlain': true,
+    },
   ];
 }
 

@@ -207,6 +207,22 @@ class GtaPhoneTest {
         assertTrue(outgoing.right > incoming.right)
     }
 
+    @Test fun besideANoteStandsInTheMiddleOfTheChat() {
+        val bubbles = listOf(
+            PhoneBubble(1, "Selam", CoverBox(0.62f, 0.30f, 0.70f, 0.34f), lineHeight, outgoing = false),
+            PhoneBubble(2, "Yeni mesajlar", CoverBox(0.66f, 0.38f, 0.74f, 0.41f), lineHeight, outgoing = false, note = true),
+            PhoneBubble(3, "Geldim", CoverBox(0.70f, 0.45f, 0.78f, 0.49f), lineHeight, outgoing = true),
+        )
+        for (placed in listOf(GtaPhoneLayout.beside(bubbles, 0.59f), GtaPhoneLayout.besideRight(bubbles, 0.45f))) {
+            assertEquals(listOf(1, 2, 3), placed.map { it.bubble.id })
+            val left = placed.single { it.bubble.id == 1 }.box.left
+            val right = placed.single { it.bubble.id == 3 }.box.right
+            val note = placed.single { it.bubble.note }.box
+            assertEquals((left + right) / 2f, (note.left + note.right) / 2f, 1e-4f)
+            placed.zipWithNext().forEach { (upper, lower) -> assertTrue(lower.box.top >= upper.box.bottom) }
+        }
+    }
+
     @Test fun aBubblesSideIsTheEdgeItKeepsTo() {
         // A chat on a light screen (x 40-259 of 300) between the phone's dark edges.
         val texts = listOf(intArrayOf(55, 60, 160, 80), intArrayOf(150, 120, 245, 140), intArrayOf(55, 180, 245, 200))

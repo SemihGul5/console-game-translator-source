@@ -1356,6 +1356,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
   /// margin around the English text and grows with the translation, but stays
   /// centred on the original line.
   Widget _buildSubtitleCover(SubtitleCover cover, Size size) {
+    if (isGtaPhoneNoteArea(cover.area)) return _buildPhoneNoteCover(cover, size);
     final settings =
         (isGtaPhoneArea(cover.area)
                 ? _gtaPhoneCoverSettings(cover.area)
@@ -1363,7 +1364,12 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
                 : _subtitleSettings.settingsForSubtitle(
                     isScreenTextArea(cover.area) ? 0 : cover.area,
                   ))
-            .copyWith(centered: true);
+            // A screen text cover in the game's own colours, as the TV (1.0.9) draws it.
+            .copyWith(
+              centered: true,
+              backgroundColor: cover.background,
+              textColor: cover.textColor,
+            );
     final tvHeightDp = _tvSubtitleClient.tvDisplayHeightDp;
     final previewScale = tvHeightDp == null || tvHeightDp <= 0
         ? 1.0
@@ -1451,6 +1457,30 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       ),
     );
   }
+
+  /// A GTA 6 phone note beside the phone ("Yeni mesajlar"): faded, centred
+  /// text without a box, as the TV app (1.0.9) draws it.
+  Widget _buildPhoneNoteCover(SubtitleCover cover, Size size) => Positioned.fromRect(
+    key: ValueKey('subtitle-cover-${cover.id}'),
+    rect: _pixelsFor(cover.rect, size).inflate(2),
+    child: IgnorePointer(
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            cover.text,
+            maxLines: 1,
+            style: TextStyle(
+              color: const Color(gtaPhoneNoteText),
+              fontSize: math.max(6.0, cover.lineHeight * size.height * 0.95),
+              height: 1,
+              shadows: const [Shadow(blurRadius: 3, offset: Offset(1, 1))],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 
   /// One label of a button-prompt row or a HUD line: written at the English
   /// label's size (never larger than the subtitle font) and shrunk to its

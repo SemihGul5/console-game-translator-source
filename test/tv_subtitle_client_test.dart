@@ -157,4 +157,77 @@ void main() {
       );
     },
   );
+
+  for (final tvVersion in [11, 12]) {
+    test('GTA 6 phone notes reach only TV apps that draw them (TV build $tvVersion)', () async {
+      final previousHttpOverrides = HttpOverrides.current;
+      HttpOverrides.global = null;
+      addTearDown(() => HttpOverrides.global = previousHttpOverrides);
+      const channel = MethodChannel(
+        'com.abrebostudio.consolegametranslator/ps5_registration',
+      );
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (_) async => null);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+      final received = StreamController<Map<String, dynamic>>.broadcast();
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      final sockets = <WebSocket>[];
+      final connections = server.transform(WebSocketTransformer()).listen((
+        socket,
+      ) {
+        sockets.add(socket);
+        socket.listen((data) {
+          final message = Map<String, dynamic>.from(
+            jsonDecode(data as String) as Map,
+          );
+          if (message['type'] == 'pair') {
+            socket.add(
+              jsonEncode({
+                'type': 'paired',
+                'sessionToken': List.filled(48, 'a').join(),
+                'appVersionCode': tvVersion,
+              }),
+            );
+          } else {
+            received.add(message);
+          }
+        });
+      });
+      final client = TvSubtitleClient.instance;
+      addTearDown(() async {
+        await client.disconnect();
+        for (final socket in sockets) {
+          await socket.close();
+        }
+        await connections.cancel();
+        await server.close(force: true);
+        await received.close();
+      });
+
+      const settings = SubtitleSettings(gtaPhone: true);
+      Map<String, Object> cover(int id, int area) => {
+        'id': id,
+        'text': 'Yeni mesajlar',
+        'left': 0.4,
+        'top': 0.3,
+        'width': 0.1,
+        'height': 0.03,
+        'lineHeight': 0.03,
+        'area': area,
+        'fit': true,
+      };
+      final first = received.stream.first.timeout(const Duration(seconds: 5));
+      await client.connect('127.0.0.1:${server.port}', '123456');
+      await first;
+      final next = received.stream.first.timeout(const Duration(seconds: 5));
+      client.updateCovers([cover(1, 10), cover(2, 12)], settings);
+      final covers = ((await next)['covers'] as List).cast<Map>();
+      expect(
+        covers.map((cover) => cover['id']),
+        tvVersion >= 12 ? [1, 2] : [1],
+      );
+    });
+  }
 }
