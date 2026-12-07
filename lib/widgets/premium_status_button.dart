@@ -1,4 +1,5 @@
 import '../l10n/app_localizations.dart';
+import '../services/store_platform.dart';
 import 'package:flutter/material.dart';
 
 import '../services/access_service.dart';
@@ -73,12 +74,18 @@ class PremiumStatusButton extends StatelessWidget {
         : '${localizations.formatMediumDate(end)} · '
               '${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(end), alwaysUse24HourFormat: true)}';
     if (status.state == 'trial') {
-      return context.tr("Google Play deneme aboneliğin aktif. {0}{1}", [
-        date == null ? '' : context.tr("Deneme bitişi: {0}. ", [date]),
-        status.willRenew
-            ? context.tr("Deneme sonunda ücretli olarak yenilenir.")
-            : context.tr("Otomatik yenileme kapalı."),
-      ]);
+      return context.tr(
+        StorePlatform.text(
+          "Google Play deneme aboneliğin aktif. {0}{1}",
+          "App Store deneme aboneliğin aktif. {0}{1}",
+        ),
+        [
+          date == null ? '' : context.tr("Deneme bitişi: {0}. ", [date]),
+          status.willRenew
+              ? context.tr("Deneme sonunda ücretli olarak yenilenir.")
+              : context.tr("Otomatik yenileme kapalı."),
+        ],
+      );
     }
     return context.tr("Premium çeviri özelliklerini kullanabilirsin.\n\n{0}{1}", [
       status.willRenew

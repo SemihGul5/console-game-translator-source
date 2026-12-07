@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/subtitle_settings.dart';
 import 'game_fonts.dart';
+import 'lan_discovery.dart';
 import 'subtitle_presentation.dart';
 import 'tv_secure_transport.dart';
 
@@ -16,6 +17,9 @@ enum TvSubtitleConnectionState { disconnected, connecting, connected }
 /// and presentation settings, never PSN credentials or video frames.
 class TvSubtitleClient {
   static const int discoveryPort = 43821;
+
+  /// See [LanDiscovery]: the TV address is typed in by hand on iPhone for now.
+  static bool get lanDiscoveryAvailable => LanDiscovery.available;
   static const int _maxReconnectDelaySeconds = 30;
   static const MethodChannel _pairingChannel = MethodChannel(
     'com.abrebostudio.consolegametranslator/ps5_registration',
@@ -137,6 +141,25 @@ class TvSubtitleClient {
     _manuallyDisconnected = false;
     _reconnectGeneration++;
     await _attemptReconnect();
+  }
+
+  /// iOS suspended the app (screen locked, or left without the Picture in
+  /// Picture window). The socket may still look open while it is dead, and
+  /// the 15 s ping would notice only later: drop it and resume the saved
+  /// session now. Not used on Android, whose foreground service keeps the
+  /// connection alive.
+  Future<void> reconnectAfterSuspension() async {
+    final socket = _socket;
+    if (socket == null || !_socketPaired) return;
+    await _subscription?.cancel();
+    _subscription = null;
+    _onSocketEnded(socket);
+    unawaited(
+      socket
+          .close(WebSocketStatus.goingAway, 'Reconnecting')
+          .catchError((Object _) {}),
+    );
+    await retrySavedPairing();
   }
 
   /// Finds TV receivers on the local Wi-Fi without sending the pairing code.

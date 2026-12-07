@@ -94,6 +94,26 @@ class GameCatalogCache {
     }
   }
 
+  /// Deletes every cached file whose name matches; storage errors are ignored.
+  Future<void> removeWhere(bool Function(String name) test) async {
+    try {
+      final directory = (await _file('probe'))?.parent;
+      if (directory == null) return;
+      await for (final entity in directory.list()) {
+        final name = entity.uri.pathSegments.last;
+        if (entity is File && test(name)) {
+          try {
+            await entity.delete();
+          } on FileSystemException {
+            // Another cleanup or a read may race; the next launch retries.
+          }
+        }
+      }
+    } on FileSystemException {
+      // Cleanup must never block loading the catalog.
+    }
+  }
+
   Future<void> remove(String name) async {
     for (final path in [name, '$name.tmp']) {
       final file = await _file(path);

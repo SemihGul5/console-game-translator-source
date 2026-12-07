@@ -1,0 +1,291 @@
+package com.abrebostudio.consolegametranslator
+
+import kotlin.concurrent.Volatile
+
+// SubtitleOcrController's GTA 6 phone reads and cover-line helpers, moved unchanged (3d-2, piece 6).
+
+/**
+ * What the GTA 6 phone's area learned from its reads: the screen's place and steady edges, each kept block's colour,
+ * the messages' boxes and sides. [phoneKinds] and [phoneNotes] are the controller's (on Android concurrent ones).
+ */
+class GtaPhoneReads(
+    /** Each phone cover's side as shown; it changes only after reads agree (GtaPhoneChat.vote). */
+    val phoneKinds: MutableMap<Int, PhoneKind>,
+    /** Phone covers that are notes: beside the phone they are drawn as faded, centred text ([GtaPhone.AREA_NOTE]). */
+    val phoneNotes: MutableSet<Int>,
+) {
+    /** Message boxes (frame) of the last phone read, with whose each is (null: not told) and whether its place told it. */
+    @Volatile var phoneSurfaces: List<Triple<CoverBox, Boolean?, Boolean>> = emptyList()
+    /** Each phone cover's side as shown; it changes only after reads agree (GtaPhoneChat.vote). */
+    /** Boxes (frame) of the notes ("New messages") in the last phone read. */
+    @Volatile var phoneNoteBoxes: List<CoverBox> = emptyList()
+    /** Phone covers that are notes: beside the phone they are drawn as faded, centred text ([GtaPhone.AREA_NOTE]). */
+    /** Each kept phone block's box (frame) and colour (blue minus red) in the last read. */
+    @Volatile var phoneBlockColours: List<Pair<CoverBox, Int>> = emptyList()
+    /**
+     * The phone's screen, left and right edge (frame), held steady across reads:
+     * its width changes slowly, its middle follows the sway (CouchSubs holds the
+     * phone's panel steady too; idea, no code). When it was last measured.
+     */
+    @Volatile var phoneSpan: FloatArray? = null
+    @Volatile var phoneSpanAt = 0L
+    /** The phone's text area in the frame and when it was last seen. */
+    @Volatile var phoneScreen: CoverBox? = null
+    @Volatile var phoneScreenAt = 0L
+
+    /**
+     * The steady screen's edges, else the text read last, when seen within [PHONE_FOLLOW_MILLIS]: a read of only the
+     * right-hand bubbles must not cut the next one through the left-hand ones ("ate. Hold back…", 30 Nov log).
+     */
+    fun seenScreen(now: Long): CoverBox? =
+        phoneSpan?.takeIf { now - phoneSpanAt <= PHONE_FOLLOW_MILLIS }?.let { CoverBox(it[0], 0f, it[1], 1f) }
+            ?: phoneScreen?.takeIf { now - phoneScreenAt <= PHONE_FOLLOW_MILLIS }
+
+    /**
+     * The GTA 6 phone's area keeps only text on the phone's screen: a flat light
+     * panel with dark text ([GtaPhone.isPhoneText]) that also passes the HUD
+     * rules (a light shirt or sign behind the phone is garbled, a sign or
+     * unsettled). Each kept block's colour, the screen's steady edges and its
+     * place are remembered for [phoneCoverUnits], [readPhone] and [withoutPhoneText].
+     */
+    fun phoneBlocks(
+        regionIndex: Int,
+        blocks: List<OcrTextBlock>,
+        bitmap: OcrPixels,
+        region: FloatArray,
+        now: Long,
+        memory: GameTranslationMemory?,
+        settle: HudSettleTracker,
+        logged: MutableSet<String>,
+        log: OcrLog,
+    ): List<OcrTextBlock> {
+        if (bitmap.isRecycled) return emptyList()
+        fun luma(x: Int, y: Int): Int {
+            val pixel = bitmap.getPixel(x, y)
+            return (((pixel shr 16) and 0xff) * 299 + ((pixel shr 8) and 0xff) * 587 + (pixel and 0xff) * 114) / 1000
+        }
+        fun boxesOf(block: OcrTextBlock) =
+            block.lines.mapNotNull { line -> line.boundingBox?.let { intArrayOf(it.left, it.top, it.right, it.bottom) } }
+        // Each line's own corners (tilted with the phone), when the recognizer gives all four.
+        fun quadsOf(block: OcrTextBlock) = block.lines.mapNotNull { line ->
+            line.cornerPoints?.takeIf { it.size == 4 }?.let { points -> IntArray(8) { i -> if (i % 2 == 0) points[i / 2].x else points[i / 2].y } }
+        }.takeIf { it.size == block.lines.size }
+        val onPanel = blocks.filter { block ->
+            val quads = quadsOf(block)
+            val ink = (if (quads != null) GtaPhone.measureQuads(bitmap.width, bitmap.height, quads) { x, y -> luma(x, y) } else null)
+                ?: GtaPhone.measure(bitmap.width, bitmap.height, boxesOf(block)) { x, y -> luma(x, y) }
+            val keep = GtaPhone.isPhoneText(ink)
+            val text = block.lines.joinToString(" ") { it.text }
+            if (log.enabled && logged.add("${if (keep) "panel" else "not_phone"}|${canonicalTranslationKey(text)}")) {
+                if (logged.size > 64) logged.remove(logged.first())
+                log.info("GTA_PHONE area=${regionIndex + 1} verdict=${if (keep) "panel" else "not_phone"} " +
+                    "ground=${ink?.ground ?: -1} spread=${ink?.spread ?: -1} dark=${ink?.dark ?: 0} text=${logText(text)}")
+            }
+            keep
+        }
+        // The bottom-right notification card ("Burned Man / I sent you the cut…")
+        // is also a light panel with dark text and pokes into this area. It is
+        // read by the user's own notice area; here only the phone held up
+        // counts (see GtaPhone.phoneText).
+        val phoneText = GtaPhone.phoneText(onPanel.map { block ->
+            block.boundingBox?.let { frameBox(it, bitmap.width, bitmap.height, region) }
+        }, region)
+        val onPhone = onPanel.filterIndexed { index, block ->
+            val keep = phoneText[index]
+            if (!keep && log.enabled && logged.add("notice|${canonicalTranslationKey(block.text)}")) {
+                if (logged.size > 64) logged.remove(logged.first())
+                log.info("GTA_PHONE area=${regionIndex + 1} verdict=not_on_phone text=${logText(block.text)}")
+            }
+            keep
+        }
+        // The phone sways in the hand, so its lines need no settling time once it is clearly the phone:
+        // read a moment ago, or two bubbles at once. A single light sign with dark text still has to stay put.
+        val open = (phoneScreen != null && now - phoneScreenAt <= PHONE_FOLLOW_MILLIS) || onPhone.size >= 2
+        val kept = if (onPhone.isEmpty()) onPhone else hudEvidence(regionIndex, onPhone, bitmap, region, now, memory, settle, logged, log,
+            phone = open)
+        val frames = kept.mapNotNull { block ->
+            val frame = block.boundingBox?.let { frameBox(it, bitmap.width, bitmap.height, region) } ?: return@mapNotNull null
+            val ground = quadsOf(block)?.let { quads ->
+                GtaPhone.groundColorQuads(bitmap.width, bitmap.height, quads) { x, y -> bitmap.getPixel(x, y) and 0xffffff }
+            } ?: GtaPhone.groundColor(bitmap.width, bitmap.height, boxesOf(block)) { x, y -> bitmap.getPixel(x, y) and 0xffffff }
+            Triple(frame, ground, block)
+        }
+        phoneBlockColours = frames.mapNotNull { (frame, ground, _) -> ground?.let { frame to GtaPhone.blueness(it) } }
+        // The screen's edges, measured on this read; a width far from the phone's (a photo, the gallery) is no measure.
+        val span = if (bitmap.isRecycled) null else GtaPhone.screenSpan(bitmap.width, bitmap.height,
+            kept.flatMap(::boxesOf)) { x, y -> luma(x, y) }
+        val measuredSpan = span?.let { floatArrayOf(region[0] + it[0].toFloat() / bitmap.width * region[2],
+            region[0] + it[1].toFloat() / bitmap.width * region[2]) }
+            ?.takeIf { it[1] - it[0] in GtaPhone.SCREEN_WIDTH * SPAN_MIN_SHARE..GtaPhone.SCREEN_WIDTH * SPAN_MAX_SHARE }
+        val previousSpan = phoneSpan?.takeIf { now - phoneSpanAt <= PHONE_FOLLOW_MILLIS }
+        if (measuredSpan != null) {
+            phoneSpan = if (previousSpan == null) measuredSpan else {
+                val width = (previousSpan[1] - previousSpan[0]) * (1f - SPAN_WIDTH_WEIGHT) + (measuredSpan[1] - measuredSpan[0]) * SPAN_WIDTH_WEIGHT
+                val centre = (measuredSpan[0] + measuredSpan[1]) / 2f
+                floatArrayOf(centre - width / 2f, centre + width / 2f)
+            }
+            phoneSpanAt = now
+        }
+        frames.map { it.first }.reduceOrNull(CoverBox::union)?.let { phoneScreen = it; phoneScreenAt = now }
+        return kept
+    }
+
+    /**
+     * The phone's kept blocks as messages ([GtaPhoneChat.messages]): one cover
+     * per bubble or note ("New messages", "Messages"), a sender's name and the
+     * chat's header left as the game shows them. Each message's side is
+     * remembered for [emitPhoneCovers]: by its place, else by its colour next to
+     * the bubbles whose place told theirs; notes are remembered as notes.
+     */
+    fun phoneCoverUnits(
+        regionIndex: Int,
+        blocks: List<OcrTextBlock>,
+        width: Int,
+        height: Int,
+        region: FloatArray,
+        now: Long,
+        logged: MutableSet<String>,
+        log: OcrLog,
+    ): List<CoverUnit> {
+        val w = width.coerceAtLeast(1).toFloat()
+        val h = height.coerceAtLeast(1).toFloat()
+        val lines = blocks.flatMap(::withoutPlateLines).mapNotNull { line ->
+            val cover = coverLine(line, width, height, region) ?: return@mapNotNull null
+            val corners = line.cornerPoints?.takeIf { it.size == 4 }?.let { points ->
+                FloatArray(8) { i -> if (i % 2 == 0) region[0] + points[i / 2].x / w * region[2] else region[1] + points[i / 2].y / h * region[3] }
+            }
+            PhoneLine(cover.text, cover.box, corners)
+        }
+        val span = phoneSpan?.takeIf { now - phoneSpanAt <= PHONE_FOLLOW_MILLIS }
+        val messages = GtaPhoneChat.messages(lines, span?.get(0), span?.get(1), region[0], region[0] + region[2])
+        val colours = phoneBlockColours
+        val blueness = messages.map { message ->
+            colours.maxByOrNull { overlapShare(it.first, message.unit.box) }
+                ?.takeIf { overlapShare(it.first, message.unit.box) >= 0.5f }?.second
+        }
+        val byColour = GtaPhoneChat.byColour(blueness, messages.map { it.outgoing })
+        messages.forEachIndexed { index, message ->
+            val side = when { message.note -> "note"; message.outgoing == true -> "right"; message.outgoing == false -> "left"
+                byColour[index] == true -> "blue"; byColour[index] == false -> "cream"; else -> "-" }
+            if (log.enabled && logged.add("side|$side|${canonicalTranslationKey(message.unit.text)}")) {
+                if (logged.size > 64) logged.remove(logged.first())
+                val box = message.unit.box
+                log.info("GTA_PHONE_SIDE area=${regionIndex + 1} side=$side " +
+                    "box=${formatFixed(box.left, 3)}-${formatFixed(box.right, 3)} " +
+                    "screen=${formatFixed(span?.get(0) ?: -1f, 3)}-${formatFixed(span?.get(1) ?: -1f, 3)} text=${logText(message.unit.text)}")
+            }
+        }
+        val shown = messages.withIndex().filter { (_, message) ->
+            message.unit.text.count(Char::isLetter) >= 2 &&
+                !isNonLinguisticOcr(message.unit.text) && !isMeasureOrTime(message.unit.text)
+        }
+        phoneSurfaces = shown.map { (index, message) ->
+            Triple(message.unit.box, message.outgoing ?: byColour[index], message.outgoing != null)
+        }
+        phoneNoteBoxes = shown.filter { it.value.note }.map { it.value.unit.box }
+        return shown.map { it.value.unit }
+    }
+
+    /** This read's sides of the shown phone covers into [phoneKinds]; true when one of them changed sides. */
+    fun votePhoneSides(items: List<CoverItem>): Boolean {
+        val surfaces = phoneSurfaces
+        val notes = phoneNoteBoxes
+        var changed = false
+        for (item in items) {
+            // A cover read as a note this time is a note; one read as a bubble is not.
+            if (notes.any { overlapShare(it, item.box) >= 0.5f }) phoneNotes.add(item.id)
+            else if (surfaces.any { overlapShare(it.first, item.box) >= 0.5f }) phoneNotes.remove(item.id)
+            val measured = surfaces.maxByOrNull { overlapShare(it.first, item.box) }
+                ?.takeIf { overlapShare(it.first, item.box) >= 0.5f }
+            val before = phoneKinds[item.id]
+            val kind = GtaPhoneChat.vote(before, measured?.second, measured?.third ?: false) ?: continue
+            phoneKinds[item.id] = kind
+            if (before != null && before.outgoing != kind.outgoing) changed = true
+        }
+        val ids = items.mapTo(HashSet()) { it.id }
+        phoneKinds.keys.retainAll(ids)
+        phoneNotes.retainAll(ids)
+        return changed
+    }
+}
+
+/**
+ * One OCR line for the cover mode. Scene text glued in front of a speaker
+ * label ("YHO Lucia: …") is dropped from both the text and the box, so the
+ * translation is not stretched over the bottle or sign next to the subtitle.
+ */
+fun coverLine(line: OcrLine, width: Int, height: Int, region: FloatArray): CoverLine? {
+    val box = line.boundingBox ?: return null
+    val elements = line.elements
+    val drop = sceneWordsBeforeSpeaker(elements.map { it.text })
+    val afterScene = elements.drop(drop)
+    // A speedometer or counter read beside the line ("65 70 Drive to the office")
+    // is no part of it: kept in the box it moved the cover left and right (30 Nov log).
+    val words = if (afterScene.any { it.boundingBox == null }) null
+        else strayNumberEdges(afterScene.map { it.text }, afterScene.map { frameBox(it.boundingBox!!, width, height, region) })
+    val kept = if (words == null) afterScene else afterScene.subList(words.first, words.last + 1)
+    val keptBoxes = kept.mapNotNull { it.boundingBox }
+    if ((drop == 0 && kept.size == elements.size) || keptBoxes.size != kept.size || kept.isEmpty()) {
+        return CoverLine(line.text, frameBox(box, width, height, region))
+    }
+    return CoverLine(
+        kept.joinToString(" ") { it.text },
+        keptBoxes.map { frameBox(it, width, height, region) }.reduce(CoverBox::union),
+    )
+}
+
+fun coverWordLine(line: OcrLine, width: Int, height: Int, region: FloatArray): CoverWordLine? {
+    val cover = coverLine(line, width, height, region) ?: return null
+    val elements = line.elements
+    val afterScene = elements.drop(sceneWordsBeforeSpeaker(elements.map { it.text }))
+    val range = if (afterScene.any { it.boundingBox == null }) null
+        else strayNumberEdges(afterScene.map { it.text }, afterScene.map { frameBox(it.boundingBox!!, width, height, region) })
+    val kept = if (range == null) afterScene else afterScene.subList(range.first, range.last + 1)
+    val words = if (kept.any { it.boundingBox == null }) emptyList()
+        else kept.map { CoverWord(it.text, frameBox(it.boundingBox!!, width, height, region)) }
+    return CoverWordLine(cover, words)
+}
+
+/** [units] with each one's line height from its lines' corners (the letters' height), never taller than before. */
+fun withTrueLineHeights(
+    units: List<CoverUnit>,
+    blocks: List<OcrTextBlock>,
+    width: Int,
+    height: Int,
+    region: FloatArray,
+): List<CoverUnit> {
+    val heights = blocks.flatMap { it.lines }.mapNotNull { line ->
+        val box = line.boundingBox ?: return@mapNotNull null
+        val points = line.cornerPoints?.takeIf { it.size == 4 } ?: return@mapNotNull null
+        // Top left to bottom left, in frame heights (a frame is 16:9).
+        val dx = (points[3].x - points[0].x).toFloat() / width.coerceAtLeast(1) * region[2] * FRAME_ASPECT
+        val dy = (points[3].y - points[0].y).toFloat() / height.coerceAtLeast(1) * region[3]
+        frameBox(box, width, height, region) to kotlin.math.hypot(dx, dy)
+    }
+    if (heights.isEmpty()) return units
+    return units.map { unit ->
+        val inside = heights.filter { (box, _) ->
+            box.centerX in unit.box.left..unit.box.right && box.centerY in unit.box.top..unit.box.bottom
+        }.map { it.second }.filter { it > 0f }.sorted()
+        if (inside.isEmpty()) unit else unit.copy(lineHeight = minOf(unit.lineHeight, inside[inside.size / 2]))
+    }
+}
+
+/** Shared area of [a] and [b] over the smaller of the two. */
+fun overlapShare(a: CoverBox, b: CoverBox): Float {
+    val width = minOf(a.right, b.right) - maxOf(a.left, b.left)
+    val height = minOf(a.bottom, b.bottom) - maxOf(a.top, b.top)
+    if (width <= 0f || height <= 0f) return 0f
+    val smaller = minOf(a.width * a.height, b.width * b.height)
+    return if (smaller <= 0f) 0f else width * height / smaller
+}
+
+/** Frame width / height (Remote Play is 16:9). */
+private const val FRAME_ASPECT = 16f / 9f
+/** The phone's cut-out follows where it was read this recently. */
+const val PHONE_FOLLOW_MILLIS = 1_500L
+/** A measured screen width outside these shares of the phone's is no measure. */
+private const val SPAN_MIN_SHARE = 0.75f
+private const val SPAN_MAX_SHARE = 1.3f
+/** How much one read moves the steady screen's width. */
+private const val SPAN_WIDTH_WEIGHT = 0.3f

@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Konzoljáték-fordító";
+"CFBundleName" = "Konzoljáték-fordító";
+"NSLocalNetworkUsageDescription" = "A helyi hálózati hozzáférés ahhoz kell, hogy Remote Playjel csatlakozz a PS5-ödhöz, és a fordításokat elküldd az ugyanazon a Wi-Fi-hálózaton lévő tévédre.";

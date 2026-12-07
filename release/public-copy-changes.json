@@ -1,20 +1,32 @@
 [
   {
+    "path": "lib/services/game_translation_catalog.dart",
+    "originalSha256": "f5c18709075253a5839cd20e6cc6da4173d503429a46b2a68fc6a3d36c6ea2c1",
+    "publicCopySha256": "c8f0c4ef59cc06d7475d2a33eab49874bec1b76056254aae5cdfed05a21b14d2",
+    "reason": "Remove the publisher's game catalog origin; pass your own with --dart-define=GAME_CATALOG_URL (BUILDING.md)."
+  },
+  {
     "path": "chiaki-native/cmake/OpenSSLExternalProject.cmake",
-    "originalSha256": "47b559f0a6bf8d3c9dba67e0329279100b808c06e1b7b5415a7502f5027104cc",
-    "publicCopySha256": "83003868b474d366b87d9394252d3e45b2ce8aa8797e05119a4f8886dcc6c057",
-    "reason": "public-copy build configuration only"
+    "originalSha256": "956cab3d1e35041bd943e574fd8507a2a67d6c3c5ef343e14c0fb257c14cfeae",
+    "publicCopySha256": "f2e2b15c480481db25d8961e42117696a7542fcd052cbc0bdd8160d5947ef14d",
+    "reason": "Use the bundled, hash-verified OpenSSL archive (same file and SHA-256)."
   },
   {
     "path": "chiaki-native/CMakeLists.txt",
     "originalSha256": "7112512754615b1a315f7c51399903bbd0ce810c3b72b1943e2f507a0b9ff5dc",
     "publicCopySha256": "3f374ad3f1ebb502d12ae7d5eb863b6bc4fde025124380b22ed6383fa60c3a2b",
-    "reason": "public-copy build configuration only"
+    "reason": "Use the bundled native dependency sources in third_party/native (build path only)."
+  },
+  {
+    "path": "ios/Runner/PsnAccount.swift",
+    "originalSha256": "1ef073af43838502e1a5da57dddb0c6fcd5ba10f97f86c744650673dd13f10ce",
+    "publicCopySha256": "fcfdaad4568218670fe94f263ddeb6fab24f20e3b1c95b70595589d5b5e477b7",
+    "reason": "Remove the publisher's PSN broker origin; set your own deployment (BUILDING.md)."
   },
   {
     "path": "android/gradle.properties",
-    "originalSha256": "6ab1b22c5849f60d54d58a1d8702e0e8b625c5664771e41bfe1083f0693b8579",
+    "originalSha256": "81816d42f7636277b747f8ac8c4aaca0f75ecdd5dd2d6450c9c9bb872b5ed532",
     "publicCopySha256": "d90823dc0db753d9a644ce1f53b4b6b14942626af2ccf16a471337eee6ed42e1",
-    "reason": "public-copy build configuration only"
+    "reason": "Remove the publisher's PSN broker origin; set your own (BUILDING.md)."
   }
 ]

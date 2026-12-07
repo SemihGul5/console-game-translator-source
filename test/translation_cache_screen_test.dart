@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -483,6 +484,29 @@ void main() {
       await tester.tap(find.text('Vazgeç'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'iPhone has backups and limits but no developer contribution e-mail',
+    (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      try {
+        await open(tester);
+        for (final key in ['cache-contribute']) {
+          final scrollable = find.byType(Scrollable).first;
+          tester.state<ScrollableState>(scrollable).position.jumpTo(
+            tester.state<ScrollableState>(scrollable).position.maxScrollExtent,
+          );
+          await tester.pumpAndSettle();
+          expect(find.byKey(ValueKey(key)), findsNothing);
+        }
+        expect(find.text('Geliştirmeye katkıda bulun'), findsNothing);
+        expect(find.text('Dışarı aktar'), findsOneWidget);
+        expect(find.text('İçeri aktar'), findsOneWidget);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
     },
   );
 }

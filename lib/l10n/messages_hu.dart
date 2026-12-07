@@ -136,6 +136,10 @@ const hungarianMessages = <String, String>{
   "Gemini bekliyor. {0} sn sonra güncel altyazıyla yeniden denenecek.":
       "A Gemini várakozik. {0} másodperc múlva újrapróbálkozik az aktuális felirattal.",
   "Gemini (ücretsiz katman)": "Gemini (ingyenes szint)",
+  "Apple Çeviri": "Apple Fordító",
+  "Apple Çeviri dilleri": "Apple Fordító nyelvei",
+  "Apple Çeviri için seçili kaynak ve hedef dil paketlerini önce indir.":
+      "Előbb töltsd le az Apple Fordítóhoz a kiválasztott forrás- és célnyelv csomagjait.",
   "Gemini 3.5 Flash-Lite": "Gemini 3.5 Flash-Lite",
   "Ücretsiz Gemini API anahtarı al": "Ingyenes Gemini API-kulcs igénylése",
   "Google AI Studio kullanım ve limitleri":
@@ -1660,4 +1664,74 @@ const hungarianMessages = <String, String>{
   "Okuma": "Olvasás",
   "Yazı": "Szöveg",
   "Arka plan": "Háttér",
+  // iPhone (App Store, Sign in with Apple)
+  "Satın alma sistemi bu cihazda kullanılamıyor.": "Ezen az eszközön nem érhetők el vásárlások.",
+  "Apple hesabı doğrulanamadı. Hesabın silinmedi.": "Nem sikerült ellenőrizni az Apple-fiókot. A fiókod nem lett törölve.",
+  "App Store satın alımın bulundu ancak Premium erişimin doğrulanamadı. Yeniden ödeme yapma. Satın alımları geri yükle veya destekle iletişime geç.": "Az App Store-vásárlásod megvan, de a Premium hozzáférést nem sikerült ellenőrizni. Ne fizess újra. Állítsd vissza a vásárlásokat, vagy fordulj az ügyfélszolgálathoz.",
+  "Uygulamada giriş yaptığın hesabı seçerek tekrar dene.": "Válaszd azt a fiókot, amellyel az alkalmazásban bejelentkeztél, és próbáld újra.",
+  "Hesabın doğrulanamadı. Tekrar giriş yapmayı dene.": "Nem sikerült ellenőrizni a fiókodat. Próbálj meg újra bejelentkezni.",
+  "Bu satın alım App Store hesabında zaten aktif. Satın alımları geri yükle.": "Ez a vásárlás már aktív az App Store-fiókodban. Állítsd vissza a vásárlásokat.",
+  "Ödemen App Store onayı bekliyor. Tamamlandığında erişim durumunu yenile.": "A fizetésed az App Store jóváhagyására vár. Ha elkészült, frissítsd a hozzáférés állapotát.",
+  "Satın alım başka bir hesaba bağlı görünüyor. Satın aldığın Apple hesabını kontrol et veya destekle iletişime geç.": "Úgy tűnik, a vásárlás egy másik fiókhoz tartozik. Ellenőrizd az Apple-fiókot, amellyel vásároltál, vagy fordulj az ügyfélszolgálathoz.",
+  "App Store bu hesapta satın almaya izin vermiyor. Ekran Süresi kısıtlamalarını ve mağaza hesabını kontrol et.": "Az App Store ezen a fiókon nem engedi a vásárlást. Ellenőrizd a Képernyőidő-korlátozásokat és az áruházfiókot.",
+  "Uygulamadaki hesabın kalıcı olarak silinir ve oturumun kapatılır. Tekrarlanan denemeleri önleyen bitiş kaydı saklanır. Bu işlem App Store aboneliğini iptal etmez; aboneliğini iPhone Ayarlar › Apple Hesabı › Abonelikler’den yönetebilirsin.": "Az alkalmazásbeli fiókod véglegesen törlődik, és kijelentkezel. Az ismételt próbaidőket megakadályozó lejárati bejegyzés megmarad. Ez nem mondja le az App Store-előfizetésedet; azt az iPhone Beállítások › Apple-fiók › Előfizetések menüjében kezelheted.",
+  "Hesabın": "Fiókod",
+  "Deneme ve hesap işlemleri için Apple veya Google hesabınla giriş yap.": "A próbaidőhöz és a fiókműveletekhez jelentkezz be Apple- vagy Google-fiókkal.",
+  "Apple ile giriş yap": "Bejelentkezés Apple-lel",
+  "Giriş yöntemini seç": "Válaszd ki a bejelentkezés módját",
+  "App Store teklif kodu": "App Store ajánlatkód",
+  "Önceki satın alımlarını App Store’dan geri getir.": "Korábbi vásárlásaid visszaállítása az App Store-ból.",
+  "Girişin tamamlandı. Ücretsiz denemen, Çeviriyi başlat düğmesine basıp Remote Play bağlantısı kurulduğunda başlayacak.": "Bejelentkeztél. Az ingyenes próbaidő akkor indul, amikor a Fordítás indítása gombra koppintasz, és létrejön a Remote Play-kapcsolat.",
+  "App Store denemen {0} tarihine kadar aktif. Ücret alınmasını istemiyorsan deneme bitmeden App Store’dan iptal et.": "Az App Store-próbaidőd {0}-ig aktív. Ha nem szeretnél fizetni, mondd le az App Store-ban a próbaidő vége előtt.",
+  "Premium aktif. Aboneliğini App Store’dan yönetebilirsin.": "A Premium aktív. Az előfizetésedet az App Store-ban kezelheted.",
+  "App Store ile güvenli ödeme": "Biztonságos fizetés az App Store-ral",
+  "Son ödeme koşulları App Store ekranında gösterilir.": "A végleges fizetési feltételek az App Store képernyőjén jelennek meg.",
+  "App Store aboneliğini yönet / iptal et": "App Store-előfizetés kezelése / lemondása",
+  "Deneme için giriş yap": "Bejelentkezés a próbaidőhöz",
+  "Apple veya Google hesabınızla {0} dakika ücretsiz deneyebilirsiniz.": "Próbáld ki ingyen {0} percig Apple- vagy Google-fiókkal.",
+  "{0} / {1}. Aboneliğin otomatik yenilenir; App Store’dan iptal edebilirsin.": "{0} / {1}. Az előfizetés automatikusan megújul; az App Store-ban lemondhatod.",
+  "App Store deneme aboneliğin aktif. {0}{1}": "Az App Store-próbaelőfizetésed aktív. {0}{1}",
+  "Bu özellik iPhone sürümünde henüz yok.": "Ez a funkció iPhone-on még nem érhető el.",
+  "Model C iPhone'da kullanılamıyor.": "A Model C iPhone-on nem érhető el.",
+  "Deneme için Google veya Apple hesabınla giriş yap.": "A próbaidőhöz jelentkezz be Google- vagy Apple-fiókkal.",
+  "Deneme durumu alınamadı. Hesap girişini ve internet bağlantını kontrol et.": "Nem sikerült lekérni a próbaidő állapotát. Ellenőrizd a bejelentkezést és az internetkapcsolatot.",
+  "TV ekranındaki adresi yaz.": "Írd be a tévé képernyőjén látható címet.",
+  "Güvenlik doğrulaması açılamadı. Uygulamayı yeniden açıp tekrar dene.": "Nem sikerült megnyitni a biztonsági ellenőrzést. Nyisd meg újra az alkalmazást, és próbáld újra.",
+  "Remote Play karesi bekleniyor": "Várakozás a Remote Play képére",
+  "Ekranı açmak için dokun": "Koppints a képernyő visszakapcsolásához",
+  "Arka planda sürdür (Resim içinde resim)": "Folytatás a háttérben (Kép a képben)",
+  "Bu cihaz Resim içinde resmi desteklemiyor. Oyun oynarken uygulamayı ekranda açık tut.": "Ez az eszköz nem támogatja a Kép a képben funkciót. Játék közben tartsd nyitva az alkalmazást a képernyőn.",
+  "Uygulamadan çıkınca bu görüntü ve canlı altyazı küçük bir pencerede sürer, çeviri ve TV’ye gönderim devam eder. Küçük pencereyi kapatırsan iOS uygulamayı duraklatır.": "Ha kilépsz az alkalmazásból, ez a kép és az élő felirat egy kis ablakban folytatódik, a fordítás és a tévére küldés pedig tovább megy. Ha bezárod a kis ablakot, az iOS szünetelteti az alkalmazást.",
+  "Oyun oynarken uygulamayı ekranda açık tut ya da bu ayarı aç. iOS, uygulama arka plana geçince bağlantıyı durdurur.": "Játék közben tartsd nyitva az alkalmazást a képernyőn, vagy kapcsold be ezt a beállítást. Az iOS leállítja a kapcsolatot, amikor az alkalmazás a háttérbe kerül.",
+  "Küçük pencereyi aç": "Kis ablak megnyitása",
+  "Ekranı karart": "Képernyő elsötétítése",
+  "Ekran kilitlenirse iOS çeviriyi durdurur. Ekranı karartınca çeviri sürer; dokununca ekran açılır.": "Ha a képernyő lezárul, az iOS leállítja a fordítást. Elsötétített képernyővel a fordítás folytatódik; koppintásra visszakapcsol.",
+  "Uygulama arka plandayken ya da ekran kilitliyken iOS çeviriyi durdurdu. Remote Play yeniden bağlanıyor.": "Az iOS leállította a fordítást, amíg az alkalmazás a háttérben volt vagy a képernyő le volt zárva. A Remote Play újracsatlakozik.",
+  // iPhone: no Model A, so the local model is "Yerel - Hızlı" (2026-12-06).
+  "Yerel - Hızlı":
+      "Helyi – gyors",
+  "Yerel çeviri dilleri":
+      "Helyi fordítás nyelvei",
+  "Yerel çeviri için seçili kaynak ve hedef dil paketlerini önce indir.":
+      "Előbb töltsd le a helyi fordításhoz a kiválasztott forrás- és célnyelv csomagjait.",
+  "Yerel - Hızlı ile yerel çeviri kullanılıyor.":
+      "Helyi fordítás a Helyi – gyors modellel.",
+  "Bu dil çifti için yerel paket yüklü değil. Yerel - Hızlı dil paketini indir. Önbellekteki çeviriler kullanılabilir.":
+      "Ehhez a nyelvpárhoz nincs telepítve helyi csomag. Töltsd le a Helyi – gyors nyelvcsomagot. A gyorsítótárban lévő fordítások továbbra is használhatók.",
+  "Yerel paket açılamadı. Yerel - Hızlı dil paketini yeniden indir. Önbellekteki çeviriler kullanılabilir.":
+      "A helyi csomagot nem sikerült megnyitni. Töltsd le újra a Helyi – gyors nyelvcsomagot. A gyorsítótárban lévő fordítások továbbra is használhatók.",
+  "Gemini beklerken önce önbellek, ardından bu dil çifti için yüklü Yerel - Hızlı paketi kullanılır. Yerel paketleri Yerel - Hızlı’nın dil paketleri bölümünden indirebilirsin.":
+      "Amíg a Gemini vár, először a gyorsítótár, majd az ehhez a nyelvpárhoz telepített Helyi – gyors csomag kerül használatra. A helyi csomagokat a Helyi – gyors nyelvcsomagjai részben töltheted le.",
+  "En fazla 5 anahtar ekleyebilirsin. Bir anahtar sınıra ulaşırsa hazır diğer anahtara geçilir; hepsi bekliyorsa önbellek ve yüklü yerel paketler kullanılır.":
+      "Legfeljebb 5 kulcsot adhatsz hozzá. Ha egy kulcs eléri a korlátját, egy másik elérhető kulcs lép a helyére; ha mind várakozik, a gyorsítótár és a telepített helyi csomagok veszik át a fordítást.",
+  "Uygulama dili Yerel - Hızlı’nın hedef dilini otomatik ayarlar.":
+      "Az alkalmazás nyelve automatikusan beállítja a Helyi – gyors célnyelvét.",
+  "Dosya altyazı metinlerini içerir; API anahtarlarını ve hesap bilgilerini içermez. İçeri aktarma mevcut kayıtları birleştirir; ayarlarını değiştirmez. Yerel çeviri oturum önbelleği yedeğe dahil değildir.":
+      "A fájl feliratszövegeket tartalmaz, API-kulcsokat és fiókadatokat nem. Az importálás egyesíti a mentett bejegyzéseket, a beállításaidat nem változtatja meg. A helyi fordítás munkamenet-gyorsítótára nem része a mentésnek.",
+  "Dil menüleri seçili modelin desteklediği tüm dilleri gösterir; indirilmemiş olanlar “indirilmedi” olarak işaretlenir. Dili seçtikten sonra altındaki İndir’e dokun veya Dilleri görüntüle ve indir’den paketi indir. Kaynak ve hedef dil paketleri ayrı gerekir. Bir modelin listesinde bulunmayan dil için diğer modellerin desteklediği dilleri kontrol et.":
+      "A nyelvi menük a kiválasztott modell által támogatott összes nyelvet mutatják; a még le nem töltöttek „nincs letöltve” jelölést kapnak. Kiválasztás után koppints az alatta lévő Letöltés gombra, vagy töltsd le a csomagot a Nyelvek megtekintése és letöltése részből. A forrás- és célnyelvi csomagokra külön-külön szükség van. Ha egy modell nem sorol fel egy nyelvet, nézd meg a többi modell által támogatott nyelveket.",
+  "Ana sayfada çeviri modelini seç: Yerel - Hızlı, Apple Çeviri (iOS 26 ve sonrası), DeepL veya Gemini.":
+      "A kezdőképernyőn válassz fordítási modellt: Helyi – gyors, Apple Fordító (iOS 26 vagy újabb), DeepL vagy Gemini.",
+  "Dilleri görüntüle ve indir’i aç. Kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
+      "Nyisd meg a Nyelvek megtekintése és letöltése részt. Töltsd le a forrás- és célnyelvi csomagokat. Ezután válaszd ki a nyelveket, például English → Turkish. Minden modell külön csomagokat használ.",
 };

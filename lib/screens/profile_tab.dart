@@ -1,10 +1,15 @@
 import '../l10n/app_localizations.dart';
 import '../l10n/app_language.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
 
 import '../services/access_service.dart';
 import '../services/access_action_guard.dart';
 import '../services/app_links.dart';
+import '../services/store_platform.dart';
+import '../widgets/google_logo.dart';
 import '../widgets/settings_section.dart';
 import 'translation_cache_screen.dart';
 
@@ -86,8 +91,9 @@ class _ProfileTabState extends State<ProfileTab> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _signIn() => _run(() async {
-    await _service.signIn();
+  Future<void> _signIn([AccountProvider provider = AccountProvider.google]) =>
+      _run(() async {
+    await _service.signIn(provider);
     await _service.refresh(force: true);
   });
 
@@ -98,7 +104,10 @@ class _ProfileTabState extends State<ProfileTab> with WidgetsBindingObserver {
         title: Text(context.tr("Hesabını sil")),
         content: Text(
           context.tr(
-            "Uygulamadaki hesabın kalıcı olarak silinir ve oturumun kapatılır. Tekrarlanan denemeleri önleyen bitiş kaydı saklanır. Bu işlem Google Play aboneliğini iptal etmez; aboneliğini Google Play’den yönetebilirsin.",
+            StorePlatform.text(
+              "Uygulamadaki hesabın kalıcı olarak silinir ve oturumun kapatılır. Tekrarlanan denemeleri önleyen bitiş kaydı saklanır. Bu işlem Google Play aboneliğini iptal etmez; aboneliğini Google Play’den yönetebilirsin.",
+              "Uygulamadaki hesabın kalıcı olarak silinir ve oturumun kapatılır. Tekrarlanan denemeleri önleyen bitiş kaydı saklanır. Bu işlem App Store aboneliğini iptal etmez; aboneliğini iPhone Ayarlar › Apple Hesabı › Abonelikler’den yönetebilirsin.",
+            ),
           ),
         ),
         actions: [
@@ -155,7 +164,9 @@ class _ProfileTabState extends State<ProfileTab> with WidgetsBindingObserver {
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
             child: Text(
               context.tr(
-                'Uygulama dili Model B’nin hedef dilini otomatik ayarlar.',
+                defaultTargetPlatform == TargetPlatform.iOS
+                    ? 'Uygulama dili Yerel - Hızlı’nın hedef dilini otomatik ayarlar.'
+                    : 'Uygulama dili Model B’nin hedef dilini otomatik ayarlar.',
               ),
             ),
           ),
@@ -237,7 +248,12 @@ class _ProfileTabState extends State<ProfileTab> with WidgetsBindingObserver {
                                     ? context.tr(
                                         "Oyununa kaldığın yerden devam et",
                                       )
-                                    : context.tr("Google hesabın")),
+                                    : context.tr(
+                                        StorePlatform.text(
+                                          "Google hesabın",
+                                          "Hesabın",
+                                        ),
+                                      )),
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -247,7 +263,10 @@ class _ProfileTabState extends State<ProfileTab> with WidgetsBindingObserver {
                           Text(
                             user?.email ??
                                 context.tr(
-                                  "Deneme ve hesap işlemleri için Google hesabınla giriş yap.",
+                                  StorePlatform.text(
+                                    "Deneme ve hesap işlemleri için Google hesabınla giriş yap.",
+                                    "Deneme ve hesap işlemleri için Apple veya Google hesabınla giriş yap.",
+                                  ),
                                 ),
                             style: const TextStyle(
                               color: Color(0xFFB4C5DD),
@@ -260,11 +279,16 @@ class _ProfileTabState extends State<ProfileTab> with WidgetsBindingObserver {
                     ),
                   ],
                 ),
-                if (user == null) ...[
+                if (user == null && AccessService.appleSignInAvailable) ...[
                   const SizedBox(height: 12),
+                  // Apple's button is at least as prominent as Google's (guideline 4.8).
                   FilledButton.icon(
-                    onPressed: busy ? null : _signIn,
+                    onPressed: busy
+                        ? null
+                        : () => _signIn(AccountProvider.apple),
                     style: FilledButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: Colors.black,
                       minimumSize: const Size.fromHeight(40),
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -272,7 +296,33 @@ class _ProfileTabState extends State<ProfileTab> with WidgetsBindingObserver {
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    icon: const Icon(Icons.login_rounded, size: 18),
+                    icon: const Icon(Icons.apple, size: 20),
+                    label: Text(
+                      context.tr("Apple ile giriş yap"),
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+                if (user == null) ...[
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: busy ? null : () => _signIn(),
+                    // Google's dark sign-in button style with the official G.
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF131314),
+                      foregroundColor: const Color(0xFFE3E3E3),
+                      side: const BorderSide(color: Color(0xFF8E918F)),
+                      minimumSize: const Size.fromHeight(40),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    icon: const GoogleLogo(size: 18),
                     label: Text(
                       context.tr("Google ile giriş yap"),
                       style: const TextStyle(
@@ -310,9 +360,15 @@ class _ProfileTabState extends State<ProfileTab> with WidgetsBindingObserver {
               SettingsEntry(
                 icon: Icons.card_giftcard_rounded,
                 title: context.tr("Hediye kodunu kullan"),
-                subtitle: context.tr("Google Play hediye veya promosyon kodu"),
-                onTap: () =>
-                    AppLinks.openWeb(context, 'https://play.google.com/redeem'),
+                subtitle: context.tr(
+                  StorePlatform.text(
+                    "Google Play hediye veya promosyon kodu",
+                    "App Store teklif kodu",
+                  ),
+                ),
+                onTap: () => StorePlatform.apple
+                    ? _run(Purchases.presentCodeRedemptionSheet)
+                    : AppLinks.openWeb(context, 'https://play.google.com/redeem'),
               ),
               SettingsEntry(
                 icon: Icons.restore_rounded,
@@ -322,7 +378,10 @@ class _ProfileTabState extends State<ProfileTab> with WidgetsBindingObserver {
                         Duration.zero
                     ? context.tr("Tekrar denemeden önce kısa bir süre bekle.")
                     : context.tr(
-                        "Önceki satın alımlarını Google Play’den geri getir.",
+                        StorePlatform.text(
+                          "Önceki satın alımlarını Google Play’den geri getir.",
+                          "Önceki satın alımlarını App Store’dan geri getir.",
+                        ),
                       ),
                 onTap: busy || !_service.actions.canRun(AccessAction.restore)
                     ? null

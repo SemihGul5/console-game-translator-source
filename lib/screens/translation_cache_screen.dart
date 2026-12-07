@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -473,7 +475,9 @@ class _TranslationCacheScreenState extends State<TranslationCacheScreen>
           const SizedBox(height: 8),
           Text(
             context.tr(
-              'Dosya altyazı metinlerini içerir; API anahtarlarını ve hesap bilgilerini içermez. İçeri aktarma mevcut kayıtları birleştirir; ayarlarını değiştirmez. Model A/B oturum önbelleği yedeğe dahil değildir.',
+              defaultTargetPlatform == TargetPlatform.iOS
+                  ? 'Dosya altyazı metinlerini içerir; API anahtarlarını ve hesap bilgilerini içermez. İçeri aktarma mevcut kayıtları birleştirir; ayarlarını değiştirmez. Yerel çeviri oturum önbelleği yedeğe dahil değildir.'
+                  : 'Dosya altyazı metinlerini içerir; API anahtarlarını ve hesap bilgilerini içermez. İçeri aktarma mevcut kayıtları birleştirir; ayarlarını değiştirmez. Model A/B oturum önbelleği yedeğe dahil değildir.',
             ),
             style: const TextStyle(
               fontSize: 12,
@@ -500,32 +504,36 @@ class _TranslationCacheScreenState extends State<TranslationCacheScreen>
               ),
             ],
           ),
-          const SizedBox(height: 22),
-          Text(
-            context.tr('Geliştirmeye katkıda bulun'),
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            context.tr(
-              'İstersen son çevirilerinden bir dosyayı geliştiriciyle paylaşabilirsin. E-posta için en fazla 5.000 kayıt ve 5 MiB hazırlanır.',
+          // iPhone: no developer contribution e-mail for now (Semih,
+          // 2026-12-05); backups and limits work as on Android.
+          if (defaultTargetPlatform != TargetPlatform.iOS) ...[
+            const SizedBox(height: 22),
+            Text(
+              context.tr('Geliştirmeye katkıda bulun'),
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
-            style: const TextStyle(
-              fontSize: 12,
-              color: settingsMuted,
-              height: 1.4,
+            const SizedBox(height: 8),
+            Text(
+              context.tr(
+                'İstersen son çevirilerinden bir dosyayı geliştiriciyle paylaşabilirsin. E-posta için en fazla 5.000 kayıt ve 5 MiB hazırlanır.',
+              ),
+              style: const TextStyle(
+                fontSize: 12,
+                color: settingsMuted,
+                height: 1.4,
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: OutlinedButton.icon(
-              key: const ValueKey('cache-contribute'),
-              onPressed: _busy ? null : _contribute,
-              icon: const Icon(Icons.mail_outline_rounded),
-              label: Text(context.tr('Geliştiriciye gönder')),
+            const SizedBox(height: 10),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                key: const ValueKey('cache-contribute'),
+                onPressed: _busy ? null : _contribute,
+                icon: const Icon(Icons.mail_outline_rounded),
+                label: Text(context.tr('Geliştiriciye gönder')),
+              ),
             ),
-          ),
+          ],
         ],
       ],
     ),

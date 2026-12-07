@@ -48,7 +48,7 @@ class GameTranslationCatalog {
   static const catalogUrl = String.fromEnvironment(
     'GAME_CATALOG_URL',
     defaultValue:
-        'https://console-game-translator-games.abrebostudio.workers.dev/catalog.json',
+        'https://YOUR_CATALOG_HOST/catalog.json',
   );
   static const maxManifestBytes = 512 * 1024;
   static const catalogFreshness = Duration(hours: 6);
@@ -65,6 +65,11 @@ class GameTranslationCatalog {
     cache: GameCatalogCache(catalogUrl),
   );
   static final _digest = RegExp(r'^[a-f0-9]{64}$');
+
+  /// The first iOS release shows no Game Library covers (they are publishers'
+  /// artwork; App Store 5.2.1): on iOS they are neither downloaded nor shown,
+  /// and covers cached by earlier builds are deleted. Android is unchanged.
+  static bool get coversEnabled => defaultTargetPlatform != TargetPlatform.iOS;
 
   final Uri catalogUri;
   final bool allowLoopbackHttp;
@@ -152,6 +157,9 @@ class GameTranslationCatalog {
       throw const FormatException('Oyun kataloğu bir liste değil.');
     }
     _bundled = _parseEntries(decoded, remote: false);
+    if (!coversEnabled) {
+      await _cache.removeWhere((name) => name.startsWith('cover-'));
+    }
     final manualCheck = await _cache.read('catalog-manual-refresh-at.txt', 64);
     if (manualCheck != null) {
       _lastManualRefresh = DateTime.tryParse(
@@ -663,7 +671,7 @@ class GameTranslationCatalog {
   );
 
   Future<Uint8List?> loadCover(GameCatalogEntry game) async {
-    if (game.cover.isEmpty) return null;
+    if (!coversEnabled || game.cover.isEmpty) return null;
     final pending = _coverLoads.putIfAbsent(
       game.coverKey,
       () => _loadCover(game),

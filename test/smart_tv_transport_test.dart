@@ -587,4 +587,143 @@ void main() {
     locked.add(jsonEncode({'type': 'pair', 'code': session.pairingCode}));
     expect(await lockedMessages.moveNext(), isFalse);
   });
+
+  // iPhone (stage 4): iOS suspends the app on the lock button and without the
+  // Picture in Picture window. Samsung's receiver connects to this phone, so
+  // the phone's listener must come back on the same port; LG and Android TV
+  // sockets look open but are dead and must reconnect at once.
+
+  test(
+    'Samsung keeps a listener that answers and its connected receiver',
+    () async {
+      final session = await samsung();
+      final (socket, messages) = await receiver(session);
+      socket.add(jsonEncode({'type': 'pair', 'code': session.pairingCode}));
+      await next(messages);
+      socket.add('{"type":"ready","hdmiVisible":true}');
+      await next(messages);
+      final port = session.port;
+      expect(session.isListening, isTrue);
+      expect(await session.reviveIfSilent(), isTrue);
+      expect(session.port, port);
+      expect(session.isConnected, isTrue);
+      session.updateSubtitles(['hâlâ bağlı'], const SubtitleSettings());
+      expect((await next(messages))['texts'], ['hâlâ bağlı']);
+    },
+  );
+
+  test(
+    'Samsung reopens a listener iOS closed on the same port; the TV resumes and confirms HDMI again',
+    () async {
+      final session = await samsung();
+      session.reviveRetryDelay = const Duration(milliseconds: 20);
+      final (socket, messages) = await receiver(session);
+      socket.add(jsonEncode({'type': 'pair', 'code': session.pairingCode}));
+      final token = (await next(messages))['sessionToken'];
+      socket.add('{"type":"ready","hdmiVisible":true}');
+      await next(messages);
+      final port = session.port;
+      final endpoints = session.endpoints;
+
+      await session.closeListenerForTesting();
+      expect(session.isListening, isFalse);
+      expect(await session.answers(), isFalse);
+      expect(await session.reviveIfSilent(), isFalse);
+
+      expect(session.isRunning, isTrue);
+      expect(session.isListening, isTrue);
+      expect(session.port, port);
+      expect(session.endpoints, endpoints);
+      expect(session.hasReceiver, isFalse);
+      expect(session.isConnected, isFalse);
+      expect(await session.answers(), isTrue);
+
+      // A new receiver cannot take over with a PIN; the old one resumes.
+      final (intruder, intruderMessages) = await receiver(session);
+      intruder.add('{"type":"pair","code":"000000"}');
+      expect(await intruderMessages.moveNext(), isFalse);
+      final (resumed, resumedMessages) = await receiver(session);
+      resumed.add(jsonEncode({'type': 'resume', 'sessionToken': token}));
+      expect((await next(resumedMessages))['type'], 'paired');
+      expect(session.isConnected, isFalse);
+      session.updateSubtitles(['beklemede'], const SubtitleSettings());
+      resumed.add('{"type":"ready","hdmiVisible":true}');
+      expect((await next(resumedMessages))['texts'], isEmpty);
+      session.updateSubtitles(['geri döndü'], const SubtitleSettings());
+      expect((await next(resumedMessages))['texts'], ['geri döndü']);
+    },
+  );
+
+  test(
+    'Samsung ends the session when its port cannot be taken back',
+    () async {
+      final session = await samsung();
+      session.reviveRetryDelay = const Duration(milliseconds: 20);
+      final port = session.port;
+      await session.closeListenerForTesting();
+      final squatter = await HttpServer.bind(
+        InternetAddress.loopbackIPv4,
+        port,
+      );
+      addTearDown(() => squatter.close(force: true));
+      expect(await session.reviveIfSilent(), isFalse);
+      expect(session.isRunning, isFalse);
+      expect(session.pairingCode, isNull);
+      expect(session.endpoints, isEmpty);
+    },
+  );
+
+  test('a stopped Samsung session is not reopened', () async {
+    final session = await samsung();
+    await session.stop();
+    expect(await session.reviveIfSilent(), isTrue);
+    expect(session.isRunning, isFalse);
+  });
+
+  test(
+    'LG registers again with the saved key at once after a suspension',
+    () async {
+      final tv = FakeLg();
+      await tv.start();
+      final client = tv.client();
+      addTearDown(() async {
+        await client.disconnect();
+        await tv.close();
+      });
+      await client.connect('192.168.1.25', encrypted: false);
+      expect(client.isConnected, isTrue);
+      final registrations = tv.messages
+          .where((m) => m['type'] == 'register')
+          .length;
+
+      await client.reconnectAfterSuspension();
+      expect(client.isConnected, isTrue);
+      final again = tv.messages.where((m) => m['type'] == 'register').toList();
+      expect(again, hasLength(registrations + 1));
+      expect(
+        (again.last['payload'] as Map)['client-key'],
+        'private-lg-key',
+      );
+      expect(tv.sockets, hasLength(2));
+      client.updateSubtitles(['Askıdan sonra']);
+      await eventually(
+        () => tv.toasts.any(
+          (t) => (t['payload'] as Map)['message'] == 'Askıdan sonra',
+        ),
+      );
+    },
+  );
+
+  test('LG does nothing after a suspension when it was not connected', () async {
+    final tv = FakeLg();
+    await tv.start();
+    final client = tv.client();
+    addTearDown(() async {
+      await client.disconnect();
+      await tv.close();
+    });
+    await client.reconnectAfterSuspension();
+    expect(client.isConnected, isFalse);
+    expect(tv.sockets, isEmpty);
+  });
 }

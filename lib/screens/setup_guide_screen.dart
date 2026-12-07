@@ -1,4 +1,6 @@
 import '../l10n/app_localizations.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -81,6 +83,19 @@ class _SetupGuideScreenState extends State<SetupGuideScreen> {
 
   // The card stays hidden until a video URL is added here.
   static const String? _setupVideoUrl = null;
+  /// iPhone has no Model A (OPUS): its local model is "Yerel - Hızlı" (Semih, 2026-12-06).
+  static const _iosDetails = {
+    "Ana sayfada Model A veya Model B’yi seç. Model A daha yavaş çalışır ancak daha doğru ve kaliteli çeviriler sunar. Model B daha hızlıdır; çevirileri zaman zaman daha az isabetli olabilir.":
+        "Ana sayfada çeviri modelini seç: Yerel - Hızlı, Apple Çeviri (iOS 26 ve sonrası), DeepL veya Gemini.",
+    "Dilleri görüntüle ve indir’i aç. Model A için İngilizceden çevireceğin hedef dil paketini, Model B için kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
+        "Dilleri görüntüle ve indir’i aç. Kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.",
+  };
+
+  static String _detailForPlatform(String detail) =>
+      defaultTargetPlatform == TargetPlatform.iOS
+      ? _iosDetails[detail] ?? detail
+      : detail;
+
   static const _steps = <_SetupStep>[
     _SetupStep(
       title: "Telefonu, PS5’i ve TV’yi aynı ağa bağla",
@@ -512,7 +527,7 @@ class _SetupGuideScreenState extends State<SetupGuideScreen> {
                   ),
                   Expanded(
                     child: Text(
-                      context.tr(step.details[i]),
+                      context.tr(_detailForPlatform(step.details[i])),
                       style: TextStyle(
                         color: step.action == _SetupAction.ps5 && i == 0
                             ? Colors.amberAccent

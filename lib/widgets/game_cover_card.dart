@@ -5,9 +5,40 @@ import 'package:flutter/material.dart';
 import '../models/game_catalog_entry.dart';
 import '../l10n/app_localizations.dart';
 
+/// Short, recognisable letters for a game without a cover:
+/// "Red Dead Redemption 2" → RDR + 2, "Grand Theft Auto VI" → GTA + VI.
+({String letters, String suffix}) gameInitials(String name) {
+  final words = name
+      .split(RegExp(r"[\s:\-–—_/&+.,!?()\[\]]+"))
+      .map((word) => word.replaceAll(RegExp(r"['’]s$"), ''))
+      .where((word) => word.isNotEmpty)
+      .toList();
+  var suffix = '';
+  if (words.length > 1 &&
+      RegExp(r'^(\d{1,2}|[IVX]{1,4})$').hasMatch(words.last)) {
+    suffix = words.removeLast();
+  }
+  // "Part" and long numbers (years, "2077") make poor initials.
+  words.removeWhere(
+    (word) =>
+        word.toLowerCase() == 'part' || RegExp(r'^\d{3,}$').hasMatch(word),
+  );
+  if (words.isEmpty) return (letters: suffix, suffix: '');
+  final letters = words.length == 1
+      ? words.single.characters.take(2).toString()
+      : words.take(4).map((word) => word.characters.first).join();
+  return (letters: letters.toUpperCase(), suffix: suffix);
+}
+
 class GameCoverCard extends StatefulWidget {
   // Every game uses the same portrait frame and two-line title area.
   static const coverAspectRatio = 2 / 3;
+
+  // Without covers (first iOS release) a short landscape tile holds the badges.
+  static const plainAspectRatio = 3 / 2;
+
+  static double artAspectRatio(bool showCover) =>
+      showCover ? coverAspectRatio : plainAspectRatio;
 
   static double titleHeight(TextScaler scaler) =>
       (scaler.scale(12) * 1.3).ceilToDouble() * 2;
@@ -15,8 +46,12 @@ class GameCoverCard extends StatefulWidget {
   static double languageHeight(TextScaler scaler) =>
       (scaler.scale(9) * 1.4).ceilToDouble();
 
-  static double heightFor(double width, TextScaler scaler) =>
-      width / coverAspectRatio +
+  static double heightFor(
+    double width,
+    TextScaler scaler, {
+    bool showCover = true,
+  }) =>
+      width / artAspectRatio(showCover) +
       titleHeight(scaler) +
       languageHeight(scaler) +
       20;
@@ -30,6 +65,7 @@ class GameCoverCard extends StatefulWidget {
     required this.onTap,
     required this.loadCover,
     this.downloaded = false,
+    this.showCover = true,
     this.onLongPress,
   });
 
@@ -38,6 +74,9 @@ class GameCoverCard extends StatefulWidget {
   final bool downloading;
   final bool downloaded;
   final bool preparing;
+
+  /// False: the cover is never requested; the app's own plain tile is shown.
+  final bool showCover;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final Future<Uint8List?> Function(GameCatalogEntry) loadCover;
@@ -47,19 +86,23 @@ class GameCoverCard extends StatefulWidget {
 }
 
 class _GameCoverCardState extends State<GameCoverCard> {
-  late Future<Uint8List?> _cover;
+  Future<Uint8List?>? _cover;
+
+  Future<Uint8List?>? _requestCover() =>
+      widget.showCover ? widget.loadCover(widget.game) : null;
 
   @override
   void initState() {
     super.initState();
-    _cover = widget.loadCover(widget.game);
+    _cover = _requestCover();
   }
 
   @override
   void didUpdateWidget(GameCoverCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.game.coverKey != oldWidget.game.coverKey) {
-      _cover = widget.loadCover(widget.game);
+    if (widget.game.coverKey != oldWidget.game.coverKey ||
+        widget.showCover != oldWidget.showCover) {
+      _cover = _requestCover();
     }
   }
 
@@ -78,6 +121,93 @@ class _GameCoverCardState extends State<GameCoverCard> {
       size: 28,
     ),
   );
+
+  // Light tint for the letters' suffix, deep tone for the tile; navy like the app.
+  static const _palette = [
+    (Color(0xFF4DE2D0), Color(0xFF0F4A4F)),
+    (Color(0xFF8A9BFF), Color(0xFF26306E)),
+    (Color(0xFFC48BFF), Color(0xFF452070)),
+    (Color(0xFFFF8FA8), Color(0xFF6A2035)),
+    (Color(0xFFFFC76B), Color(0xFF6A4512)),
+    (Color(0xFF7BE3A0), Color(0xFF1C5233)),
+    (Color(0xFF7CCBFF), Color(0xFF17466B)),
+    (Color(0xFFFF9E7A), Color(0xFF6B2E1E)),
+  ];
+
+  /// The same game always gets the same colour (FNV-1a; String.hashCode
+  /// is not guaranteed stable across runs).
+  static (Color, Color) _colorsFor(String key) {
+    var hash = 0x811c9dc5;
+    for (final unit in key.codeUnits) {
+      hash = ((hash ^ unit) * 0x01000193) & 0xffffffff;
+    }
+    return _palette[hash % _palette.length];
+  }
+
+  Widget _plainTile() {
+    final (tint, tone) = _colorsFor(widget.game.gameId);
+    final initials = gameInitials(widget.game.name);
+    return Container(
+      key: ValueKey('game-initials-${widget.game.id}'),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [tone, const Color(0xFF101A2E)],
+        ),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned(
+            right: -14,
+            bottom: -18,
+            child: Transform.rotate(
+              angle: -0.35,
+              child: Icon(
+                Icons.sports_esports_rounded,
+                size: 72,
+                color: tint.withValues(alpha: 0.10),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: initials.letters),
+                      if (initials.suffix.isNotEmpty)
+                        TextSpan(
+                          text: RegExp(r'^\d+$').hasMatch(initials.suffix)
+                              ? initials.suffix
+                              : ' ${initials.suffix}',
+                          style: TextStyle(color: tint),
+                        ),
+                    ],
+                  ),
+                  maxLines: 1,
+                  // The name is read from the title below.
+                  semanticsLabel: '',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 30,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.5,
+                    height: 1,
+                    shadows: [Shadow(color: Colors.black38, blurRadius: 8)],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -117,22 +247,25 @@ class _GameCoverCardState extends State<GameCoverCard> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AspectRatio(
-                  aspectRatio: GameCoverCard.coverAspectRatio,
+                  aspectRatio: GameCoverCard.artAspectRatio(widget.showCover),
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      FutureBuilder<Uint8List?>(
-                        future: _cover,
-                        builder: (context, snapshot) => snapshot.data == null
-                            ? _placeholder()
-                            : Image.memory(
-                                snapshot.data!,
-                                fit: BoxFit.cover,
-                                cacheWidth: 320,
-                                excludeFromSemantics: true,
-                                errorBuilder: (_, _, _) => _placeholder(),
-                              ),
-                      ),
+                      if (_cover == null)
+                        _plainTile()
+                      else
+                        FutureBuilder<Uint8List?>(
+                          future: _cover,
+                          builder: (context, snapshot) => snapshot.data == null
+                              ? _placeholder()
+                              : Image.memory(
+                                  snapshot.data!,
+                                  fit: BoxFit.cover,
+                                  cacheWidth: 320,
+                                  excludeFromSemantics: true,
+                                  errorBuilder: (_, _, _) => _placeholder(),
+                                ),
+                        ),
                       const DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(

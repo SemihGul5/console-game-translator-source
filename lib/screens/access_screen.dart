@@ -6,6 +6,8 @@ import '../services/access_service.dart';
 import '../services/access_action_guard.dart';
 import '../widgets/premium_plan_card.dart';
 import '../widgets/free_trial_offer_card.dart';
+import '../widgets/account_provider_sheet.dart';
+import '../services/store_platform.dart';
 
 class AccessScreen extends StatefulWidget {
   const AccessScreen({super.key, this.forTranslation = false});
@@ -65,7 +67,11 @@ class _AccessScreenState extends State<AccessScreen> {
     }
   });
   Future<void> _tryTrial() => _run(() async {
-    if (_service.user == null) await _service.signIn();
+    if (_service.user == null) {
+      final provider = await chooseAccountProvider(context);
+      if (provider == null) return;
+      await _service.signIn(provider);
+    }
     if (widget.forTranslation) {
       final status = await _service.prepareTranslation();
       if (status.canPrepareTranslation && mounted) Navigator.pop(context, true);
@@ -81,7 +87,10 @@ class _AccessScreenState extends State<AccessScreen> {
         title: Text(context.tr("Hesabını sil")),
         content: Text(
           context.tr(
-            "Uygulamadaki hesabın kalıcı olarak silinir ve oturumun kapatılır. Tekrarlanan denemeleri önleyen bitiş kaydı saklanır. Bu işlem Google Play aboneliğini iptal etmez; aboneliğini Google Play’den yönetebilirsin.",
+            StorePlatform.text(
+              "Uygulamadaki hesabın kalıcı olarak silinir ve oturumun kapatılır. Tekrarlanan denemeleri önleyen bitiş kaydı saklanır. Bu işlem Google Play aboneliğini iptal etmez; aboneliğini Google Play’den yönetebilirsin.",
+              "Uygulamadaki hesabın kalıcı olarak silinir ve oturumun kapatılır. Tekrarlanan denemeleri önleyen bitiş kaydı saklanır. Bu işlem App Store aboneliğini iptal etmez; aboneliğini iPhone Ayarlar › Apple Hesabı › Abonelikler’den yönetebilirsin.",
+            ),
           ),
         ),
         actions: [
@@ -116,8 +125,7 @@ class _AccessScreenState extends State<AccessScreen> {
     }
   }
 
-  Future<void> _manage() =>
-      _open(Uri.https('play.google.com', '/store/account/subscriptions'));
+  Future<void> _manage() => _open(StorePlatform.manageSubscriptions);
   String? _description(AccessStatus status) {
     final end = status.expiresAt?.toLocal();
     final date = end == null
@@ -130,7 +138,10 @@ class _AccessScreenState extends State<AccessScreen> {
         [status.remainingLabel],
       ),
       'available' => context.tr(
-        "Google girişin tamamlandı. Ücretsiz denemen, Çeviriyi başlat düğmesine basıp Remote Play bağlantısı kurulduğunda başlayacak.",
+        StorePlatform.text(
+          "Google girişin tamamlandı. Ücretsiz denemen, Çeviriyi başlat düğmesine basıp Remote Play bağlantısı kurulduğunda başlayacak.",
+          "Girişin tamamlandı. Ücretsiz denemen, Çeviriyi başlat düğmesine basıp Remote Play bağlantısı kurulduğunda başlayacak.",
+        ),
       ),
       'expired' when status.trialUsedElsewhere => context.tr(
         "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.",
@@ -141,7 +152,10 @@ class _AccessScreenState extends State<AccessScreen> {
       'trial' =>
         status.willRenew
             ? context.tr(
-                "Google Play denemen {0} tarihine kadar aktif. Ücret alınmasını istemiyorsan deneme bitmeden Google Play’den iptal et.",
+                StorePlatform.text(
+                  "Google Play denemen {0} tarihine kadar aktif. Ücret alınmasını istemiyorsan deneme bitmeden Google Play’den iptal et.",
+                  "App Store denemen {0} tarihine kadar aktif. Ücret alınmasını istemiyorsan deneme bitmeden App Store’dan iptal et.",
+                ),
                 [date],
               )
             : context.tr(
@@ -151,7 +165,10 @@ class _AccessScreenState extends State<AccessScreen> {
       'premium' =>
         status.willRenew
             ? context.tr(
-                "Premium aktif. Aboneliğini Google Play’den yönetebilirsin.",
+                StorePlatform.text(
+                  "Premium aktif. Aboneliğini Google Play’den yönetebilirsin.",
+                  "Premium aktif. Aboneliğini App Store’dan yönetebilirsin.",
+                ),
               )
             : context.tr(
                 "Yenileme iptal edildi. {0} tarihine kadar Premium erişimin sürer.",
@@ -319,7 +336,12 @@ class _AccessScreenState extends State<AccessScreen> {
                     children: [
                       _TrustItem(
                         icon: Icons.lock_outline_rounded,
-                        text: context.tr('Google Play ile güvenli ödeme'),
+                        text: context.tr(
+                          StorePlatform.text(
+                            'Google Play ile güvenli ödeme',
+                            'App Store ile güvenli ödeme',
+                          ),
+                        ),
                       ),
                       if (selected.packageType != PackageType.lifetime)
                         _TrustItem(
@@ -332,7 +354,10 @@ class _AccessScreenState extends State<AccessScreen> {
                 const SizedBox(height: 10),
                 Text(
                   context.tr(
-                    "Deneme uygunluğu ve son ödeme koşulları Google Play ekranında gösterilir.",
+                    StorePlatform.text(
+                      "Deneme uygunluğu ve son ödeme koşulları Google Play ekranında gösterilir.",
+                      "Son ödeme koşulları App Store ekranında gösterilir.",
+                    ),
                   ),
                   textAlign: TextAlign.center,
                   style: small,
@@ -355,7 +380,10 @@ class _AccessScreenState extends State<AccessScreen> {
                 ),
                 if (_service.user != null) ...[
                   Text(
-                    _service.user!.email ?? context.tr("Google hesabı"),
+                    _service.user!.email ??
+                        context.tr(
+                          StorePlatform.text("Google hesabı", "Hesabın"),
+                        ),
                     textAlign: TextAlign.center,
                     style: small,
                   ),
@@ -377,7 +405,12 @@ class _AccessScreenState extends State<AccessScreen> {
                   TextButton(
                     onPressed: busy ? null : () => _run(_manage),
                     child: Text(
-                      context.tr("Google Play aboneliğini yönet / iptal et"),
+                      context.tr(
+                        StorePlatform.text(
+                          "Google Play aboneliğini yönet / iptal et",
+                          "App Store aboneliğini yönet / iptal et",
+                        ),
+                      ),
                     ),
                   ),
               ],
@@ -582,7 +615,12 @@ class _TrialSignInCard extends StatelessWidget {
             ),
             icon: const Icon(Icons.login_rounded, size: 18),
             label: Text(
-              context.tr("Deneme için Google ile giriş yap"),
+              context.tr(
+                StorePlatform.text(
+                  "Deneme için Google ile giriş yap",
+                  "Deneme için giriş yap",
+                ),
+              ),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
             ),

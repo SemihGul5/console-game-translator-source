@@ -230,4 +230,76 @@ void main() {
       );
     });
   }
+
+  test(
+    'after an iPhone suspension the client resumes its session on a new socket at once',
+    () async {
+      final previousHttpOverrides = HttpOverrides.current;
+      HttpOverrides.global = null;
+      addTearDown(() => HttpOverrides.global = previousHttpOverrides);
+      const channel = MethodChannel(
+        'com.abrebostudio.consolegametranslator/ps5_registration',
+      );
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (_) async => null);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+      final token = List.filled(48, 't').join();
+      final handshakes = <Map<String, dynamic>>[];
+      final subtitles = StreamController<List<dynamic>>.broadcast();
+      final sockets = <WebSocket>[];
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      final connections = server.transform(WebSocketTransformer()).listen((
+        socket,
+      ) {
+        sockets.add(socket);
+        socket.listen((data) {
+          final message = Map<String, dynamic>.from(
+            jsonDecode(data as String) as Map,
+          );
+          if (message['type'] == 'pair' || message['type'] == 'resume') {
+            handshakes.add(message);
+            socket.add(jsonEncode({'type': 'paired', 'sessionToken': token}));
+          } else if (message['type'] == 'subtitle') {
+            subtitles.add(message['texts'] as List<dynamic>);
+          }
+        });
+      });
+      final client = TvSubtitleClient.forTesting();
+      addTearDown(() async {
+        await client.disconnect();
+        for (final socket in sockets) {
+          await socket.close();
+        }
+        await connections.cancel();
+        await server.close(force: true);
+        await subtitles.close();
+      });
+
+      client.updateSubtitles(['Askıdan önce'], const SubtitleSettings());
+      final first = subtitles.stream.first.timeout(const Duration(seconds: 5));
+      await client.connect('127.0.0.1:${server.port}', '123456');
+      expect(await first, ['Askıdan önce']);
+      expect(client.isConnected, isTrue);
+
+      final resent = subtitles.stream.first.timeout(
+        const Duration(seconds: 5),
+      );
+      await client.reconnectAfterSuspension();
+      expect(client.isConnected, isTrue);
+      expect(sockets, hasLength(2));
+      expect(handshakes.map((h) => h['type']), ['pair', 'resume']);
+      expect(handshakes.last['sessionToken'], token);
+      // The TV gets the current subtitle again on the new socket.
+      expect(await resent, ['Askıdan önce']);
+    },
+  );
+
+  test('a client that was not connected does nothing after a suspension', () async {
+    final client = TvSubtitleClient.forTesting();
+    await client.reconnectAfterSuspension();
+    expect(client.isConnected, isFalse);
+    expect(client.isConnecting, isFalse);
+  });
 }

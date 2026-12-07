@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../models/subtitle_settings.dart';
@@ -18,6 +19,9 @@ class SamsungTvSession {
   final _changes = StreamController<void>.broadcast();
   final _sockets = <WebSocket>{};
   HttpServer? _server;
+  InternetAddress? _bindAddress;
+  bool _listening = false;
+  bool _reopening = false;
   WebSocket? _receiver;
   String? _sentFont;
   String? _token;
@@ -35,10 +39,15 @@ class SamsungTvSession {
 
   Stream<void> get changes => _changes.stream;
   bool get isRunning => _server != null;
+
+  /// The listener is open. iOS may close it while the app is suspended.
+  bool get isListening => _server != null && _listening;
   bool get isConnected => _receiver != null && _ready;
   bool get hasReceiver => _receiver != null;
   String? get pairingCode => _code;
-  int get port => _server?.port ?? 0;
+  /// Kept at bind time: a listener iOS closed no longer reports its port.
+  int get port => _server == null ? 0 : _port;
+  int _port = 0;
   List<String> get endpoints =>
       isRunning ? addresses.map((ip) => '$ip:$port').toList() : const [];
 
@@ -60,16 +69,106 @@ class SamsungTvSession {
     _code = Random.secure().nextInt(1000000).toString().padLeft(6, '0');
     _pairingDeadline = _now().add(const Duration(minutes: 2));
     _failures = 0;
-    final server = await HttpServer.bind(
-      bindAddress ?? InternetAddress.anyIPv4,
-      0,
-    );
+    _bindAddress = bindAddress ?? InternetAddress.anyIPv4;
+    final server = await HttpServer.bind(_bindAddress, 0);
+    _listen(server);
+    _changes.add(null);
+  }
+
+  void _listen(HttpServer server) {
     _server = server;
+    _port = server.port;
+    _listening = true;
     server.listen(
       (request) => unawaited(_handle(request, server)),
       onError: (_) {},
+      onDone: () {
+        if (identical(_server, server)) _listening = false;
+      },
     );
-    _changes.add(null);
+  }
+
+  /// Whether a connection to the listener on this phone succeeds now.
+  Future<bool> answers() async {
+    final server = _server;
+    if (server == null || !_listening) return false;
+    try {
+      final socket = await Socket.connect(
+        InternetAddress.loopbackIPv4,
+        _port,
+        timeout: const Duration(seconds: 2),
+      );
+      socket.destroy();
+      return true;
+    } on SocketException {
+      return false;
+    } on TimeoutException {
+      return false;
+    }
+  }
+
+  /// Back from the background on iPhone: iOS may have closed the listener
+  /// while the app was suspended, and a listener that still looks open may not
+  /// accept connections. Unless it answers (asked twice, half a second apart,
+  /// as a just-resumed app can miss one), it is reopened on the same port: the
+  /// TV keeps the phone's address and resumes with its session token, then
+  /// confirms HDMI again as after any reconnect. A receiver whose socket died
+  /// with the suspension is dropped. True if the listener answered.
+  Future<bool> reviveIfSilent() async {
+    if (_server == null || _reopening) return true;
+    if (await answers()) return true;
+    await Future<void>.delayed(reviveRetryDelay);
+    if (_server == null || _reopening) return true;
+    if (await answers()) return true;
+    await _reopen();
+    return false;
+  }
+
+  @visibleForTesting
+  Duration reviveRetryDelay = const Duration(milliseconds: 500);
+
+  Future<void> _reopen() async {
+    final old = _server;
+    final address = _bindAddress;
+    if (old == null || address == null) return;
+    final port = _port;
+    _reopening = true;
+    try {
+      _server = null;
+      _listening = false;
+      _receiver = null;
+      _ready = false;
+      for (final socket in _sockets.toList()) {
+        unawaited(
+          socket.close(WebSocketStatus.goingAway).catchError((Object _) {}),
+        );
+      }
+      _sockets.clear();
+      await old.close(force: true).catchError((Object _) {});
+      // The closed listener may hold the port for a moment.
+      for (var attempt = 1; ; attempt++) {
+        try {
+          _listen(await HttpServer.bind(address, port));
+          return;
+        } on SocketException {
+          if (attempt >= 10) break;
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        }
+      }
+    } finally {
+      _reopening = false;
+      _changes.add(null);
+    }
+    // The port is gone: the TV cannot find the phone again. End the session
+    // so the phone shows Samsung as stopped instead of a dead address.
+    await stop();
+  }
+
+  /// Closes the listener as iOS does while the app is suspended (tests).
+  @visibleForTesting
+  Future<void> closeListenerForTesting() async {
+    await _server?.close(force: true);
+    _listening = false;
   }
 
   Future<void> _handle(HttpRequest request, HttpServer server) async {
@@ -249,6 +348,7 @@ class SamsungTvSession {
   Future<void> stop() async {
     final server = _server;
     _server = null;
+    _listening = false;
     _code = null;
     _token = null;
     _receiver = null;

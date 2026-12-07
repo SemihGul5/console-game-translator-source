@@ -3,6 +3,7 @@ import 'dart:async';
 import '../services/access_service.dart';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -1172,10 +1173,16 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         return Stack(
           fit: StackFit.expand,
           children: [
-            const AndroidView(
-              viewType: _videoViewType,
-              creationParamsCodec: StandardMessageCodec(),
-            ),
+            if (defaultTargetPlatform == TargetPlatform.iOS)
+              const UiKitView(
+                viewType: _videoViewType,
+                creationParamsCodec: StandardMessageCodec(),
+              )
+            else
+              const AndroidView(
+                viewType: _videoViewType,
+                creationParamsCodec: StandardMessageCodec(),
+              ),
             if (!_remotePlayConnected)
               Positioned.fill(
                 child: ColoredBox(

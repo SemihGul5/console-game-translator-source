@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../services/store_platform.dart';
+
 import '../l10n/app_localizations.dart';
 
 class FreeTrialOfferCard extends StatelessWidget {
@@ -37,7 +39,10 @@ class FreeTrialOfferCard extends StatelessWidget {
           minutes == null
               ? context.tr('Ücretsiz deneme süresi kontrol ediliyor.')
               : context.tr(
-                  'Google hesabınızla {0} dakika ücretsiz deneyebilirsiniz.',
+                  StorePlatform.text(
+                    'Google hesabınızla {0} dakika ücretsiz deneyebilirsiniz.',
+                    'Apple veya Google hesabınızla {0} dakika ücretsiz deneyebilirsiniz.',
+                  ),
                   [minutes],
                 ),
           style: const TextStyle(
@@ -62,7 +67,9 @@ class FreeTrialOfferCard extends StatelessWidget {
             ),
           ),
           child: Text(
-            context.tr('Google ile ücretsiz dene'),
+            context.tr(
+              StorePlatform.text('Google ile ücretsiz dene', 'Ücretsiz dene'),
+            ),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
           ),

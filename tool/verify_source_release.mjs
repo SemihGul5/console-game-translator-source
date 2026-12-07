@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
-const generated = new Set(['build', '.dart_tool', '.gradle', '.cxx', '.kotlin', '.idea', 'node_modules', '__pycache__', '.buildResult', 'output']);
+const generated = new Set(['build', '.dart_tool', '.gradle', '.cxx', '.kotlin', '.idea', 'node_modules', '__pycache__', '.buildResult', 'output', 'Pods', '.symlinks', 'xcuserdata', 'DerivedData']);
 const problems = [];
 const testKeyFiles = new Set(['test/fixtures/tv_tls/a-key.pem', 'test/fixtures/tv_tls/b-key.pem']);
 function list(folder) {
@@ -20,7 +20,7 @@ function list(folder) {
 const files = list(root);
 for (const file of files) {
   const relative = path.relative(root, file).replaceAll('\\', '/');
-  if (/(^|\/)(key|access|appcheck-debug|local)\.properties$|(^|\/)google-services\.json$|\.(jks|keystore|p12|pfx|apk|aab|apks)$|(^|\/)\.env(?:\.|$)|(^|\/)\.dev\.vars/.test(relative)) {
+  if (/(^|\/)(key|access|appcheck-debug|local)\.properties$|(^|\/)google-services\.json$|\.(jks|keystore|p12|pfx|apk|aab|apks)$|(^|\/)\.env(?:\.|$)|(^|\/)\.dev\.vars|(^|\/)(GoogleService-Info\.plist|Secrets\.xcconfig|upload\.env)$|\.(p8|ipa|mobileprovision)$/.test(relative)) {
     problems.push({ path: relative, reason: 'local credentials/configuration or built package in source release' });
   }
   const bytes = fs.readFileSync(file);
@@ -38,6 +38,7 @@ for (const file of files) {
     ['AWS access key', /(?:AKIA|ASIA)[0-9A-Z]{16}/g],
     ['payment secret', /sk_(?:live|test)_[0-9A-Za-z]{16,}/g],
     ['embedded SDK key', /goog_[0-9A-Za-z]{16,}/g],
+    ['embedded iOS SDK key', /appl_[0-9A-Za-z]{16,}/g],
     ['JWT credential', /eyJ[0-9A-Za-z_-]{10,}\.[0-9A-Za-z_-]{10,}\.[0-9A-Za-z_-]{20,}/g],
   ];
   for (const [reason, pattern] of patterns) {
@@ -57,6 +58,10 @@ else for (const line of fs.readFileSync(sumsFile, 'utf8').trim().split('\n')) {
 const archive = path.join(root, 'third_party/archives/openssl-1.1.1w.tar.gz');
 if (!fs.existsSync(archive) || sha256(fs.readFileSync(archive)) !== 'cf3098950cb4d853ad95c0841f1f9c6d3dc102dccfcacd521d93925208b76ac8') {
   problems.push({ reason: 'OpenSSL source archive missing or hash mismatch' });
+}
+const libevent = path.join(root, 'third_party/archives/libevent-release-2.1.12-stable.tar.gz');
+if (!fs.existsSync(libevent) || sha256(fs.readFileSync(libevent)) !== '7180a979aaa7000e1264da484f712d403fcf7679b1e9212c4e3d09f5c93efc24') {
+  problems.push({ reason: 'libevent source archive missing or hash mismatch' });
 }
 const status = JSON.parse(fs.readFileSync(path.join(root, 'release/publication.json'), 'utf8'));
 console.log(JSON.stringify({

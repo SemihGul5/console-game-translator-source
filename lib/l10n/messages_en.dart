@@ -137,6 +137,10 @@ const englishMessages = <String, String>{
   'Gemini bekliyor. {0} sn sonra güncel altyazıyla yeniden denenecek.':
       'Gemini is waiting. It will retry with the current subtitle in {0} seconds.',
   'Gemini (ücretsiz katman)': 'Gemini (free tier)',
+  'Apple Çeviri': 'Apple Translate',
+  'Apple Çeviri dilleri': 'Apple Translate languages',
+  'Apple Çeviri için seçili kaynak ve hedef dil paketlerini önce indir.':
+      'Download the language packs for the selected source and target languages for Apple Translate first.',
   'Gemini 3.5 Flash-Lite': 'Gemini 3.5 Flash-Lite',
   'Ücretsiz Gemini API anahtarı al': 'Get a free Gemini API key',
   'Google AI Studio kullanım ve limitleri': 'Google AI Studio usage and limits',
@@ -1531,4 +1535,74 @@ const englishMessages = <String, String>{
   "Okuma": "Reading",
   "Yazı": "Text",
   "Arka plan": "Background",
+  // iPhone (App Store, Sign in with Apple)
+  "Satın alma sistemi bu cihazda kullanılamıyor.": "Purchases aren't available on this device.",
+  "Apple hesabı doğrulanamadı. Hesabın silinmedi.": "Couldn't verify your Apple account. Your account wasn't deleted.",
+  "App Store satın alımın bulundu ancak Premium erişimin doğrulanamadı. Yeniden ödeme yapma. Satın alımları geri yükle veya destekle iletişime geç.": "Your App Store purchase was found, but Premium access couldn't be verified. Don't pay again. Restore purchases or contact support.",
+  "Uygulamada giriş yaptığın hesabı seçerek tekrar dene.": "Choose the account you signed in with in the app and try again.",
+  "Hesabın doğrulanamadı. Tekrar giriş yapmayı dene.": "Couldn't verify your account. Try signing in again.",
+  "Bu satın alım App Store hesabında zaten aktif. Satın alımları geri yükle.": "This purchase is already active on your App Store account. Restore purchases.",
+  "Ödemen App Store onayı bekliyor. Tamamlandığında erişim durumunu yenile.": "Your payment is waiting for App Store approval. Refresh your access status once it's complete.",
+  "Satın alım başka bir hesaba bağlı görünüyor. Satın aldığın Apple hesabını kontrol et veya destekle iletişime geç.": "This purchase seems to belong to another account. Check the Apple Account you bought it with or contact support.",
+  "App Store bu hesapta satın almaya izin vermiyor. Ekran Süresi kısıtlamalarını ve mağaza hesabını kontrol et.": "The App Store doesn't allow purchases on this account. Check Screen Time restrictions and your store account.",
+  "Uygulamadaki hesabın kalıcı olarak silinir ve oturumun kapatılır. Tekrarlanan denemeleri önleyen bitiş kaydı saklanır. Bu işlem App Store aboneliğini iptal etmez; aboneliğini iPhone Ayarlar › Apple Hesabı › Abonelikler’den yönetebilirsin.": "Your account in the app is permanently deleted and you're signed out. The end record that prevents repeated trials is kept. This doesn't cancel your App Store subscription; manage it in iPhone Settings › Apple Account › Subscriptions.",
+  "Hesabın": "Your account",
+  "Deneme ve hesap işlemleri için Apple veya Google hesabınla giriş yap.": "Sign in with your Apple or Google account for the trial and account actions.",
+  "Apple ile giriş yap": "Sign in with Apple",
+  "Giriş yöntemini seç": "Choose how to sign in",
+  "App Store teklif kodu": "App Store offer code",
+  "Önceki satın alımlarını App Store’dan geri getir.": "Restore your previous purchases from the App Store.",
+  "Girişin tamamlandı. Ücretsiz denemen, Çeviriyi başlat düğmesine basıp Remote Play bağlantısı kurulduğunda başlayacak.": "You're signed in. Your free trial starts when you tap Start translation and the Remote Play connection is established.",
+  "App Store denemen {0} tarihine kadar aktif. Ücret alınmasını istemiyorsan deneme bitmeden App Store’dan iptal et.": "Your App Store trial is active until {0}. If you don't want to be charged, cancel in the App Store before the trial ends.",
+  "Premium aktif. Aboneliğini App Store’dan yönetebilirsin.": "Premium is active. You can manage your subscription in the App Store.",
+  "App Store ile güvenli ödeme": "Secure payment with the App Store",
+  "Son ödeme koşulları App Store ekranında gösterilir.": "Final payment terms are shown on the App Store screen.",
+  "App Store aboneliğini yönet / iptal et": "Manage / cancel App Store subscription",
+  "Deneme için giriş yap": "Sign in for the trial",
+  "Apple veya Google hesabınızla {0} dakika ücretsiz deneyebilirsiniz.": "Try it free for {0} minutes with your Apple or Google account.",
+  "{0} / {1}. Aboneliğin otomatik yenilenir; App Store’dan iptal edebilirsin.": "{0} / {1}. Your subscription renews automatically; you can cancel in the App Store.",
+  "App Store deneme aboneliğin aktif. {0}{1}": "Your App Store trial subscription is active. {0}{1}",
+  "Bu özellik iPhone sürümünde henüz yok.": "This feature isn't available on iPhone yet.",
+  "Model C iPhone'da kullanılamıyor.": "Model C isn't available on iPhone.",
+  "Deneme için Google veya Apple hesabınla giriş yap.": "Sign in with your Google or Apple account for the trial.",
+  "Deneme durumu alınamadı. Hesap girişini ve internet bağlantını kontrol et.": "Couldn't get the trial status. Check your account sign-in and internet connection.",
+  "TV ekranındaki adresi yaz.": "Type the address shown on the TV screen.",
+  "Güvenlik doğrulaması açılamadı. Uygulamayı yeniden açıp tekrar dene.": "Couldn't open the security check. Reopen the app and try again.",
+  "Remote Play karesi bekleniyor": "Waiting for the Remote Play picture",
+  "Ekranı açmak için dokun": "Tap to turn the screen back on",
+  "Arka planda sürdür (Resim içinde resim)": "Keep translating in the background (Picture in Picture)",
+  "Bu cihaz Resim içinde resmi desteklemiyor. Oyun oynarken uygulamayı ekranda açık tut.": "This device does not support Picture in Picture. Keep the app open on the screen while you play.",
+  "Uygulamadan çıkınca bu görüntü ve canlı altyazı küçük bir pencerede sürer, çeviri ve TV’ye gönderim devam eder. Küçük pencereyi kapatırsan iOS uygulamayı duraklatır.": "When you leave the app, this picture and the live subtitle continue in a small window, and translation and sending to the TV keep going. If you close the small window, iOS pauses the app.",
+  "Oyun oynarken uygulamayı ekranda açık tut ya da bu ayarı aç. iOS, uygulama arka plana geçince bağlantıyı durdurur.": "Keep the app open on the screen while you play, or turn this setting on. iOS stops the connection when the app goes to the background.",
+  "Küçük pencereyi aç": "Open small window",
+  "Ekranı karart": "Dim screen",
+  "Ekran kilitlenirse iOS çeviriyi durdurur. Ekranı karartınca çeviri sürer; dokununca ekran açılır.": "If the screen locks, iOS stops translation. With the screen dimmed, translation keeps going; tap to turn it back on.",
+  "Uygulama arka plandayken ya da ekran kilitliyken iOS çeviriyi durdurdu. Remote Play yeniden bağlanıyor.": "iOS stopped translation while the app was in the background or the screen was locked. Remote Play is reconnecting.",
+  // iPhone: no Model A, so the local model is "Yerel - Hızlı" (2026-12-06).
+  "Yerel - Hızlı":
+      "Local - Fast",
+  "Yerel çeviri dilleri":
+      "Local translation languages",
+  "Yerel çeviri için seçili kaynak ve hedef dil paketlerini önce indir.":
+      "Download the selected source and target packs for local translation first.",
+  "Yerel - Hızlı ile yerel çeviri kullanılıyor.":
+      "Using Local - Fast for local translation.",
+  "Bu dil çifti için yerel paket yüklü değil. Yerel - Hızlı dil paketini indir. Önbellekteki çeviriler kullanılabilir.":
+      "No local pack is installed for this language pair. Download a Local - Fast language pack. Cached translations remain available.",
+  "Yerel paket açılamadı. Yerel - Hızlı dil paketini yeniden indir. Önbellekteki çeviriler kullanılabilir.":
+      "The local pack could not be opened. Download the Local - Fast language pack again. Cached translations remain available.",
+  "Gemini beklerken önce önbellek, ardından bu dil çifti için yüklü Yerel - Hızlı paketi kullanılır. Yerel paketleri Yerel - Hızlı’nın dil paketleri bölümünden indirebilirsin.":
+      "While Gemini waits, cached translations are used first, then an installed Local - Fast pack for this language pair. Download local packs from Local - Fast’s language packs section.",
+  "En fazla 5 anahtar ekleyebilirsin. Bir anahtar sınıra ulaşırsa hazır diğer anahtara geçilir; hepsi bekliyorsa önbellek ve yüklü yerel paketler kullanılır.":
+      "You can add up to 5 keys. If one reaches its limit, another available key is used. When all keys are waiting, cached translations and installed local packs take over.",
+  "Uygulama dili Yerel - Hızlı’nın hedef dilini otomatik ayarlar.":
+      "The app language automatically sets Local - Fast’s target language.",
+  "Dosya altyazı metinlerini içerir; API anahtarlarını ve hesap bilgilerini içermez. İçeri aktarma mevcut kayıtları birleştirir; ayarlarını değiştirmez. Yerel çeviri oturum önbelleği yedeğe dahil değildir.":
+      "The file contains subtitle text, but no API keys or account details. Import merges saved entries without changing your settings. Local translation session caches are not included.",
+  "Dil menüleri seçili modelin desteklediği tüm dilleri gösterir; indirilmemiş olanlar “indirilmedi” olarak işaretlenir. Dili seçtikten sonra altındaki İndir’e dokun veya Dilleri görüntüle ve indir’den paketi indir. Kaynak ve hedef dil paketleri ayrı gerekir. Bir modelin listesinde bulunmayan dil için diğer modellerin desteklediği dilleri kontrol et.":
+      "Language menus show every language the selected model supports; languages not downloaded yet are marked “not downloaded”. After selecting one, tap Download below it or download the pack from View and download languages. Source and target language packs are needed separately. If a model does not list a language, check the languages supported by the other models.",
+  "Ana sayfada çeviri modelini seç: Yerel - Hızlı, Apple Çeviri (iOS 26 ve sonrası), DeepL veya Gemini.":
+      "On the home screen, choose a translation model: Local - Fast, Apple Translate (iOS 26 and later), DeepL or Gemini.",
+  "Dilleri görüntüle ve indir’i aç. Kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
+      "Open View and download languages. Download the source and target language packs. Then select your languages, for example English → Turkish. Each model uses separate packs.",
 };

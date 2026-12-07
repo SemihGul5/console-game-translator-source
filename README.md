@@ -1,4 +1,4 @@
-# Oyun Çevirmeni / Console Game Translator — Android source
+# Oyun Çevirmeni / Console Game Translator — Android and iOS source
 
 <!-- application-links:start -->
 **Türkçe / Turkish:** Oyun Çevirmeni  
@@ -7,19 +7,20 @@
 [Google Play'de görüntüle / View on Google Play](https://play.google.com/store/apps/details?id=com.abrebostudio.consolegametranslator)
 <!-- application-links:end -->
 
-This repository contains the Flutter application, Android/Kotlin integration,
-modified Chiaki/chiaki-ng core and JNI bindings used by Console Game Translator.
-It is a source snapshot prepared on **2026-12-01** from version **1.2.9+32** of the
+This repository contains the Flutter application, the Android (Kotlin/Java, JNI)
+and iOS (Swift) integrations, the Kotlin Multiplatform engine shared by both, and
+the modified Chiaki/chiaki-ng core used by Console Game Translator.
+It is a source snapshot prepared on **2026-12-08** from version **1.2.9+33** of the
 working tree. It is not a copy of the private development repository's history.
 
 **Publication status:** source preparation, not a completed binary compliance
 release. Final binary/source pairing and public source links still need resolution.
 ML Kit compatibility is assumed by the publisher for this preparation. See [RELEASE-CHECKLIST.tr.md](RELEASE-CHECKLIST.tr.md).
-Do not describe this snapshot as a compliance certificate for an existing APK/AAB.
+Do not describe this snapshot as a compliance certificate for an existing APK/AAB/IPA.
 
 ## Latest source synchronization
 
-Manually refreshed on **2026-12-01** for **1.2.9+32**.
+Manually refreshed on **2026-12-08** for **1.2.9+33**.
 See `release/source-sync.json` for changed, added and removed source paths.
 The development checkout and previous snapshots were not modified.
 
@@ -45,31 +46,33 @@ and [MODIFICATIONS.md](MODIFICATIONS.md).
 
 ```text
 lib/                         Flutter UI, game matching integration, settings, auth and TV clients
+shared/                      Kotlin Multiplatform engine (OCR decisions, game memory, cloud clients) for Android and iOS
 android/                     Kotlin/Java, JNI, resources, Gradle wrapper and build configuration
+ios/                         Swift app (Remote Play bridge, VideoToolbox, Vision OCR, PiP), Xcode project, build scripts
 chiaki-native/               Modified Chiaki core and bundled upstream dependencies
-assets/                      Assets used by the Android app, font notice, packaged Samsung receiver
+assets/                      App assets, font notice, packaged Samsung receiver
 samsung_tv/                  Editable sources of the receiver bundled in assets/tv/
 third_party/native/          Native dependency source snapshots, including CTranslate2 submodules
-third_party/archives/         Hash-verified OpenSSL 1.1.1w source archive
-third_party/pub/              Resolved Pub dependency sources
-third_party/maven-sources/    Available exact-version Android dependency source JARs
+third_party/archives/        Hash-verified OpenSSL 1.1.1w and libevent 2.1.12 (iOS) source archives
+third_party/pub/             Resolved Pub dependency sources
+third_party/maven-sources/   Available exact-version Android dependency source JARs
 third_party/flutter-framework/ Flutter framework/localization Dart sources for the pinned SDK
 LICENSES/                    Upstream licenses and notices for resolved Pub packages
 test/                        Application tests and isolated TLS test fixtures
-server/game-catalog/         Font/profile fixtures used by tests only; no production backend/data
-tool/                        Relevant native verification and receiver packaging scripts
-release/                     Source inventory, dependency provenance and publication status
+server/game-catalog/         Font/OCR-area profile fixtures used by tests only; no backend code or game data
+tool/                        Native verification and receiver packaging scripts
+release/                     Source inventory, dependency provenance (Pub, Maven, CocoaPods) and publication status
 publication/                 Legal/source notice text and an optional standalone legal page
 ```
 
 See [BUILDING.md](BUILDING.md) for build instructions. Production signing keys,
-passwords, Firebase configuration, App Check debug tokens, service-account keys,
-server secrets, game translation datasets, private history and build output are
-not included. Public service origins and source-code identifiers are not secrets.
+passwords, Firebase configuration (`google-services.json`, `GoogleService-Info.plist`),
+App Store Connect keys, the iOS `Secrets.xcconfig`, App Check debug tokens,
+service-account keys, the publisher's service addresses, server code and secrets,
+game translation datasets, private history and build output are not included.
 
-The separate iOS skeleton and Android TV receiver application are not part of this
-Android source release. They must be handled separately if distributed. The
-Samsung receiver actually embedded in the Android app is included in editable form.
+The Android TV receiver application is not part of this source release. The
+Samsung receiver actually embedded in the app is included in editable form.
 
 ## Releases and source availability
 

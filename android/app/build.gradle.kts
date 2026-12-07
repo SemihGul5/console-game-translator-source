@@ -186,6 +186,7 @@ dependencies {
     // prebuilt x86_64 JNI library is only 4 KB aligned. 1.4.2 aligns both 64-bit ABIs.
     implementation("com.google.ai.edge.litert:litert:1.4.2")
     implementation("com.google.code.gson:gson:2.11.0")
+    implementation(project(":shared"))
 }
 
 flutter {

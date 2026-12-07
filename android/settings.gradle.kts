@@ -30,6 +30,11 @@ plugins {
     id("com.android.application") version "8.11.1" apply false
     id("org.jetbrains.kotlin.android") version "2.4.21" apply false
     id("com.google.gms.google-services") version "4.4.4" apply false
+    id("org.jetbrains.kotlin.multiplatform") version "2.4.21" apply false
+    id("com.android.library") version "8.11.1" apply false
 }
 
 include(":app")
+// Engine code shared with iOS lives at the repository root (docs/ios/asama-3-plan.md).
+include(":shared")
+project(":shared").projectDir = file("../shared")

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart' as crypto;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gametranslate/services/game_translation_catalog.dart';
@@ -450,6 +451,40 @@ void main() {
       expect(await offline.loadCover(saved), coverBytes);
       expect(requests.length, count);
       expect(diskTransfers, isEmpty);
+    },
+  );
+
+  test(
+    'iOS downloads no covers, keeps packs working and deletes covers cached by older builds',
+    () async {
+      final android = catalog();
+      final remote = (await android.refresh()).single;
+      expect(await android.loadCover(remote), coverBytes);
+      Iterable<File> cachedCovers() => directory
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((file) => file.uri.pathSegments.last.startsWith('cover-'));
+      expect(cachedCovers(), hasLength(1));
+      final coverRequests = requests
+          .where((path) => path.startsWith('/covers/'))
+          .length;
+
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      try {
+        expect(GameTranslationCatalog.coversEnabled, isFalse);
+        final ios = catalog();
+        final game = (await ios.loadCatalog()).single;
+        expect(await ios.loadCover(game), isNull);
+        expect(await ios.loadJson(game), firstPack);
+        expect(
+          requests.where((path) => path.startsWith('/covers/')),
+          hasLength(coverRequests),
+        );
+        expect(cachedCovers(), isEmpty);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+      expect(GameTranslationCatalog.coversEnabled, isTrue);
     },
   );
 

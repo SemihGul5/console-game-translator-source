@@ -3,6 +3,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../services/lan_discovery.dart';
+import '../services/lan_tv_address.dart';
 import 'ps5_stream_screen.dart';
 import 'psn_login_screen.dart';
 
@@ -391,6 +393,8 @@ class _Ps5RegistrationScreenState extends State<Ps5RegistrationScreen> {
                   ),
                   const SizedBox(height: 16),
                 ],
+                // Without Apple's multicast entitlement the PS5 address is typed in.
+                if (LanDiscovery.available)
                 OutlinedButton.icon(
                   onPressed: _isDiscovering ? null : _discoverPs5,
                   icon: _isDiscovering
@@ -421,11 +425,13 @@ class _Ps5RegistrationScreenState extends State<Ps5RegistrationScreen> {
                     ),
                   ),
                 ],
-                const SizedBox(height: 12),
-                Text(
-                  context.tr("PS5 bulunamazsa IP adresini elle yazabilirsin."),
-                  style: TextStyle(color: muted, fontSize: 12),
-                ),
+                if (LanDiscovery.available) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    context.tr("PS5 bulunamazsa IP adresini elle yazabilirsin."),
+                    style: TextStyle(color: muted, fontSize: 12),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(18),
@@ -439,7 +445,7 @@ class _Ps5RegistrationScreenState extends State<Ps5RegistrationScreen> {
                       TextFormField(
                         textDirection: TextDirection.ltr,
                         controller: _hostController,
-                        keyboardType: TextInputType.number,
+                        keyboardType: LanTvAddress.ipv4Keyboard,
                         inputFormatters: [
                           FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                         ],

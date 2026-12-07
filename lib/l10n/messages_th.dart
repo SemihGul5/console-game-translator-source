@@ -129,6 +129,10 @@ const thaiMessages = <String, String>{
   "Gemini bekliyor. {0} sn sonra güncel altyazıyla yeniden denenecek.":
       "Gemini กำลังรอ จะลองแปลข้อความปัจจุบันอีกครั้งใน {0} วินาที",
   "Gemini (ücretsiz katman)": "Gemini (ระดับฟรี)",
+  "Apple Çeviri": "Apple แปล",
+  "Apple Çeviri dilleri": "ภาษาของ Apple แปล",
+  "Apple Çeviri için seçili kaynak ve hedef dil paketlerini önce indir.":
+      "ดาวน์โหลดชุดภาษาต้นทางและภาษาปลายทางที่เลือกสำหรับ Apple แปล ก่อน",
   "Gemini 3.5 Flash-Lite": "Gemini 3.5 Flash-Lite",
   "Ücretsiz Gemini API anahtarı al": "รับคีย์ Gemini API ฟรี",
   "Google AI Studio kullanım ve limitleri":
@@ -1568,4 +1572,74 @@ const thaiMessages = <String, String>{
   "Okuma": "การอ่าน",
   "Yazı": "ข้อความ",
   "Arka plan": "พื้นหลัง",
+  // iPhone (App Store, Sign in with Apple)
+  "Satın alma sistemi bu cihazda kullanılamıyor.": "ไม่สามารถซื้อบนอุปกรณ์นี้ได้",
+  "Apple hesabı doğrulanamadı. Hesabın silinmedi.": "ยืนยันบัญชี Apple ไม่ได้ บัญชีของคุณยังไม่ถูกลบ",
+  "App Store satın alımın bulundu ancak Premium erişimin doğrulanamadı. Yeniden ödeme yapma. Satın alımları geri yükle veya destekle iletişime geç.": "พบการซื้อใน App Store แต่ยืนยันสิทธิ์ Premium ไม่ได้ อย่าชำระเงินซ้ำ กู้คืนการซื้อหรือติดต่อฝ่ายสนับสนุน",
+  "Uygulamada giriş yaptığın hesabı seçerek tekrar dene.": "เลือกบัญชีที่คุณใช้ลงชื่อเข้าในแอปแล้วลองอีกครั้ง",
+  "Hesabın doğrulanamadı. Tekrar giriş yapmayı dene.": "ยืนยันบัญชีของคุณไม่ได้ ลองลงชื่อเข้าใช้อีกครั้ง",
+  "Bu satın alım App Store hesabında zaten aktif. Satın alımları geri yükle.": "การซื้อนี้ใช้งานอยู่แล้วในบัญชี App Store กู้คืนการซื้อ",
+  "Ödemen App Store onayı bekliyor. Tamamlandığında erişim durumunu yenile.": "การชำระเงินของคุณกำลังรอการอนุมัติจาก App Store รีเฟรชสถานะสิทธิ์เมื่อเสร็จสิ้น",
+  "Satın alım başka bir hesaba bağlı görünüyor. Satın aldığın Apple hesabını kontrol et veya destekle iletişime geç.": "การซื้อนี้ดูเหมือนผูกกับบัญชีอื่น ตรวจสอบบัญชี Apple ที่ใช้ซื้อหรือติดต่อฝ่ายสนับสนุน",
+  "App Store bu hesapta satın almaya izin vermiyor. Ekran Süresi kısıtlamalarını ve mağaza hesabını kontrol et.": "App Store ไม่อนุญาตให้ซื้อในบัญชีนี้ ตรวจสอบข้อจำกัดเวลาหน้าจอและบัญชีร้านค้า",
+  "Uygulamadaki hesabın kalıcı olarak silinir ve oturumun kapatılır. Tekrarlanan denemeleri önleyen bitiş kaydı saklanır. Bu işlem App Store aboneliğini iptal etmez; aboneliğini iPhone Ayarlar › Apple Hesabı › Abonelikler’den yönetebilirsin.": "บัญชีของคุณในแอปจะถูกลบถาวรและออกจากระบบ ระบบจะเก็บบันทึกการสิ้นสุดที่ป้องกันการทดลองซ้ำ การดำเนินการนี้ไม่ยกเลิกการสมัคร App Store จัดการได้ที่ การตั้งค่า iPhone › บัญชี Apple › การสมัครใช้งาน",
+  "Hesabın": "บัญชีของคุณ",
+  "Deneme ve hesap işlemleri için Apple veya Google hesabınla giriş yap.": "ลงชื่อเข้าด้วยบัญชี Apple หรือ Google เพื่อทดลองใช้และจัดการบัญชี",
+  "Apple ile giriş yap": "ลงชื่อเข้าด้วย Apple",
+  "Giriş yöntemini seç": "เลือกวิธีลงชื่อเข้าใช้",
+  "App Store teklif kodu": "รหัสข้อเสนอ App Store",
+  "Önceki satın alımlarını App Store’dan geri getir.": "กู้คืนการซื้อก่อนหน้าจาก App Store",
+  "Girişin tamamlandı. Ücretsiz denemen, Çeviriyi başlat düğmesine basıp Remote Play bağlantısı kurulduğunda başlayacak.": "ลงชื่อเข้าใช้เรียบร้อยแล้ว การทดลองใช้ฟรีจะเริ่มเมื่อคุณแตะเริ่มแปลและเชื่อมต่อ Remote Play แล้ว",
+  "App Store denemen {0} tarihine kadar aktif. Ücret alınmasını istemiyorsan deneme bitmeden App Store’dan iptal et.": "การทดลองใช้ใน App Store ใช้งานได้ถึง {0} หากไม่ต้องการถูกเรียกเก็บเงิน ให้ยกเลิกใน App Store ก่อนการทดลองสิ้นสุด",
+  "Premium aktif. Aboneliğini App Store’dan yönetebilirsin.": "Premium ใช้งานอยู่ จัดการการสมัครได้ใน App Store",
+  "App Store ile güvenli ödeme": "ชำระเงินอย่างปลอดภัยผ่าน App Store",
+  "Son ödeme koşulları App Store ekranında gösterilir.": "เงื่อนไขการชำระเงินขั้นสุดท้ายจะแสดงบนหน้าจอ App Store",
+  "App Store aboneliğini yönet / iptal et": "จัดการ / ยกเลิกการสมัคร App Store",
+  "Deneme için giriş yap": "ลงชื่อเข้าเพื่อทดลองใช้",
+  "Apple veya Google hesabınızla {0} dakika ücretsiz deneyebilirsiniz.": "ทดลองใช้ฟรี {0} นาทีด้วยบัญชี Apple หรือ Google",
+  "{0} / {1}. Aboneliğin otomatik yenilenir; App Store’dan iptal edebilirsin.": "{0} / {1} การสมัครต่ออายุอัตโนมัติ ยกเลิกได้ใน App Store",
+  "App Store deneme aboneliğin aktif. {0}{1}": "การสมัครทดลองใช้ใน App Store ของคุณใช้งานอยู่ {0}{1}",
+  "Bu özellik iPhone sürümünde henüz yok.": "ฟีเจอร์นี้ยังไม่มีใน iPhone",
+  "Model C iPhone'da kullanılamıyor.": "Model C ใช้ไม่ได้บน iPhone",
+  "Deneme için Google veya Apple hesabınla giriş yap.": "ลงชื่อเข้าด้วยบัญชี Google หรือ Apple เพื่อทดลองใช้",
+  "Deneme durumu alınamadı. Hesap girişini ve internet bağlantını kontrol et.": "ดึงสถานะการทดลองใช้ไม่ได้ ตรวจสอบการลงชื่อเข้าใช้และการเชื่อมต่ออินเทอร์เน็ต",
+  "TV ekranındaki adresi yaz.": "พิมพ์ที่อยู่ที่แสดงบนหน้าจอทีวี",
+  "Güvenlik doğrulaması açılamadı. Uygulamayı yeniden açıp tekrar dene.": "เปิดการตรวจสอบความปลอดภัยไม่ได้ เปิดแอปใหม่แล้วลองอีกครั้ง",
+  "Remote Play karesi bekleniyor": "กำลังรอภาพจาก Remote Play",
+  "Ekranı açmak için dokun": "แตะเพื่อเปิดหน้าจอ",
+  "Arka planda sürdür (Resim içinde resim)": "ทำงานต่อในเบื้องหลัง (ภาพซ้อนภาพ)",
+  "Bu cihaz Resim içinde resmi desteklemiyor. Oyun oynarken uygulamayı ekranda açık tut.": "อุปกรณ์นี้ไม่รองรับภาพซ้อนภาพ เปิดแอปค้างไว้บนหน้าจอขณะเล่น",
+  "Uygulamadan çıkınca bu görüntü ve canlı altyazı küçük bir pencerede sürer, çeviri ve TV’ye gönderim devam eder. Küçük pencereyi kapatırsan iOS uygulamayı duraklatır.": "เมื่อออกจากแอป ภาพนี้และคำบรรยายสดจะแสดงต่อในหน้าต่างเล็ก การแปลและการส่งไปยังทีวีจะทำงานต่อ หากปิดหน้าต่างเล็ก iOS จะหยุดแอปชั่วคราว",
+  "Oyun oynarken uygulamayı ekranda açık tut ya da bu ayarı aç. iOS, uygulama arka plana geçince bağlantıyı durdurur.": "เปิดแอปค้างไว้บนหน้าจอขณะเล่น หรือเปิดการตั้งค่านี้ iOS จะหยุดการเชื่อมต่อเมื่อแอปไปอยู่เบื้องหลัง",
+  "Küçük pencereyi aç": "เปิดหน้าต่างเล็ก",
+  "Ekranı karart": "หรี่หน้าจอ",
+  "Ekran kilitlenirse iOS çeviriyi durdurur. Ekranı karartınca çeviri sürer; dokununca ekran açılır.": "หากหน้าจอล็อก iOS จะหยุดการแปล เมื่อหรี่หน้าจอ การแปลจะทำงานต่อ แตะเพื่อเปิดหน้าจอ",
+  "Uygulama arka plandayken ya da ekran kilitliyken iOS çeviriyi durdurdu. Remote Play yeniden bağlanıyor.": "iOS หยุดการแปลขณะที่แอปอยู่เบื้องหลังหรือหน้าจอล็อกอยู่ Remote Play กำลังเชื่อมต่อใหม่",
+  // iPhone: no Model A, so the local model is "Yerel - Hızlı" (2026-12-06).
+  "Yerel - Hızlı":
+      "ในเครื่อง - รวดเร็ว",
+  "Yerel çeviri dilleri":
+      "ภาษาของการแปลในเครื่อง",
+  "Yerel çeviri için seçili kaynak ve hedef dil paketlerini önce indir.":
+      "ดาวน์โหลดชุดภาษาต้นทางและภาษาปลายทางที่เลือกสำหรับการแปลในเครื่องก่อน",
+  "Yerel - Hızlı ile yerel çeviri kullanılıyor.":
+      "กำลังใช้ ในเครื่อง - รวดเร็ว สำหรับการแปลในเครื่อง",
+  "Bu dil çifti için yerel paket yüklü değil. Yerel - Hızlı dil paketini indir. Önbellekteki çeviriler kullanılabilir.":
+      "ยังไม่ได้ติดตั้งแพ็กในเครื่องสำหรับคู่ภาษานี้ ดาวน์โหลดชุดภาษา ในเครื่อง - รวดเร็ว คำแปลที่แคชไว้ยังใช้ได้",
+  "Yerel paket açılamadı. Yerel - Hızlı dil paketini yeniden indir. Önbellekteki çeviriler kullanılabilir.":
+      "เปิดแพ็กในเครื่องไม่ได้ ดาวน์โหลดชุดภาษา ในเครื่อง - รวดเร็ว อีกครั้ง คำแปลที่แคชไว้ยังใช้ได้",
+  "Gemini beklerken önce önbellek, ardından bu dil çifti için yüklü Yerel - Hızlı paketi kullanılır. Yerel paketleri Yerel - Hızlı’nın dil paketleri bölümünden indirebilirsin.":
+      "ระหว่างรอ Gemini จะใช้คำแปลที่แคชไว้ก่อน แล้วจึงใช้แพ็ก ในเครื่อง - รวดเร็ว ที่ติดตั้งไว้สำหรับคู่ภาษานี้ ดาวน์โหลดแพ็กในเครื่องได้จากส่วนชุดภาษาของ ในเครื่อง - รวดเร็ว",
+  "En fazla 5 anahtar ekleyebilirsin. Bir anahtar sınıra ulaşırsa hazır diğer anahtara geçilir; hepsi bekliyorsa önbellek ve yüklü yerel paketler kullanılır.":
+      "เพิ่มคีย์ได้สูงสุด 5 คีย์ หากคีย์หนึ่งถึงขีดจำกัด ระบบจะใช้คีย์อื่นที่พร้อม หากทุกคีย์กำลังรอ จะใช้คำแปลที่แคชไว้และแพ็กในเครื่องที่ติดตั้งไว้แทน",
+  "Uygulama dili Yerel - Hızlı’nın hedef dilini otomatik ayarlar.":
+      "ภาษาของแอปจะตั้งค่าภาษาปลายทางของ ในเครื่อง - รวดเร็ว โดยอัตโนมัติ",
+  "Dosya altyazı metinlerini içerir; API anahtarlarını ve hesap bilgilerini içermez. İçeri aktarma mevcut kayıtları birleştirir; ayarlarını değiştirmez. Yerel çeviri oturum önbelleği yedeğe dahil değildir.":
+      "ไฟล์มีข้อความคำบรรยาย แต่ไม่มีคีย์ API หรือข้อมูลบัญชี การนำเข้าจะรวมรายการที่บันทึกไว้โดยไม่เปลี่ยนการตั้งค่าของคุณ ไม่รวมแคชเซสชันของการแปลในเครื่อง",
+  "Dil menüleri seçili modelin desteklediği tüm dilleri gösterir; indirilmemiş olanlar “indirilmedi” olarak işaretlenir. Dili seçtikten sonra altındaki İndir’e dokun veya Dilleri görüntüle ve indir’den paketi indir. Kaynak ve hedef dil paketleri ayrı gerekir. Bir modelin listesinde bulunmayan dil için diğer modellerin desteklediği dilleri kontrol et.":
+      "เมนูภาษาแสดงทุกภาษาที่โมเดลที่เลือกรองรับ ภาษาที่ยังไม่ได้ดาวน์โหลดจะมีป้าย “ยังไม่ได้ดาวน์โหลด” หลังเลือกภาษาแล้ว แตะดาวน์โหลดด้านล่าง หรือดาวน์โหลดแพ็กจาก ดูและดาวน์โหลดภาษา ต้องใช้ชุดภาษาต้นทางและปลายทางแยกกัน หากโมเดลใดไม่มีภาษาที่ต้องการ ให้ตรวจดูภาษาที่โมเดลอื่นรองรับ",
+  "Ana sayfada çeviri modelini seç: Yerel - Hızlı, Apple Çeviri (iOS 26 ve sonrası), DeepL veya Gemini.":
+      "ที่หน้าหลัก เลือกโมเดลการแปล: ในเครื่อง - รวดเร็ว, Apple แปล (iOS 26 ขึ้นไป), DeepL หรือ Gemini",
+  "Dilleri görüntüle ve indir’i aç. Kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
+      "เปิด ดูและดาวน์โหลดภาษา ดาวน์โหลดชุดภาษาต้นทางและปลายทาง จากนั้นเลือกภาษา เช่น English → Turkish แต่ละโมเดลใช้แพ็กแยกกัน",
 };

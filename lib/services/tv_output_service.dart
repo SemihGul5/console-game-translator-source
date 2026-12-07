@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 import '../models/subtitle_settings.dart';
+import 'app_suspension.dart';
 import 'lg_webos_client.dart';
 import 'samsung_tv_session.dart';
 import 'tv_subtitle_client.dart';
@@ -22,7 +25,56 @@ class TvOutputService {
       final settings = _latestSettings;
       if (settings != null) updateSettings(settings);
     });
+    // Android keeps the TV connection in its foreground service; iPhone
+    // checks it on every return from the background.
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      _lifecycle = AppLifecycleListener(onStateChange: _lifecycleChanged);
+    }
   }
+  // Registered with the binding for the app's lifetime.
+  // ignore: unused_field
+  AppLifecycleListener? _lifecycle;
+  final _suspension = AppSuspensionClock();
+  Timer? _backgroundTicker;
+
+  void _lifecycleChanged(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused && !_suspension.away) {
+      _suspension.left();
+      _backgroundTicker?.cancel();
+      _backgroundTicker = Timer.periodic(
+        const Duration(seconds: 1),
+        (_) => _suspension.tick(),
+      );
+    } else if (state == AppLifecycleState.resumed) {
+      _backgroundTicker?.cancel();
+      _backgroundTicker = null;
+      if (!_suspension.away) return;
+      unawaited(afterBackground(suspended: _suspension.returned()));
+    }
+  }
+
+  /// Back from the background on iPhone. After a suspension the Android TV
+  /// and LG sockets are dead although they may look open: they reconnect now
+  /// with the saved session instead of after the next 15 s ping. Samsung's
+  /// receiver connects to this phone, whose listener iOS may have closed: it
+  /// is checked after every trip and reopened on the same port if silent.
+  @visibleForTesting
+  Future<void> afterBackground({required bool suspended}) async {
+    try {
+      switch (kind) {
+        case TvOutputKind.android:
+          if (suspended) await _android.reconnectAfterSuspension();
+        case TvOutputKind.lg:
+          if (suspended) await _lg?.reconnectAfterSuspension();
+        case TvOutputKind.samsung:
+          if (samsung.isRunning) await samsung.reviveIfSilent();
+      }
+    } catch (_) {
+      // The clients' own retries and the home screen's retry still run.
+    }
+    _emit();
+  }
+
   static final instance = TvOutputService._();
   static const _storage = MethodChannel(
     'com.abrebostudio.consolegametranslator/ps5_registration',
@@ -68,6 +120,7 @@ class TvOutputService {
   bool get usesSecureTransport => kind == TvOutputKind.android
       ? _android.usesSecureTransport
       : kind == TvOutputKind.lg && (_lg?.secure ?? false);
+
   /// The Android TV app's version code (null: not paired, another TV kind,
   /// or a TV app before 1.0.8 that did not report it).
   int? get androidTvAppVersionCode =>

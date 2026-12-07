@@ -6,6 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'access_action_guard.dart';
+import 'store_platform.dart';
+
+/// Sign-in providers. Apple is offered on iPhone (App Store guideline 4.8).
+enum AccountProvider { google, apple }
 
 class AccessStatus {
   // Defensive display bound, matching Firestore validation; the actual offer
@@ -112,10 +116,9 @@ class AccessService extends ChangeNotifier {
   }
 
   Future<void> _initialize() async {
-    if (defaultTargetPlatform != TargetPlatform.android) {
-      throw StateError(
-        'Satın alma sistemi şu anda Android için kullanılabilir.',
-      );
+    if (defaultTargetPlatform != TargetPlatform.android &&
+        defaultTargetPlatform != TargetPlatform.iOS) {
+      throw StateError('Satın alma sistemi bu cihazda kullanılamıyor.');
     }
     final config = await _channel.invokeMapMethod<String, dynamic>(
       'configuration',
@@ -124,8 +127,12 @@ class AccessService extends ChangeNotifier {
       throw StateError('Satın alma hizmeti henüz kullanıma hazır değil.');
     }
     if (Firebase.apps.isEmpty) await Firebase.initializeApp();
+    // iOS reads its client ID from GoogleService-Info.plist and sends none.
+    final webClientId = config!['googleWebClientId'] as String?;
     await GoogleSignIn.instance.initialize(
-      serverClientId: config!['googleWebClientId'] as String?,
+      serverClientId: webClientId == null || webClientId.isEmpty
+          ? null
+          : webClientId,
     );
     if (!await Purchases.isConfigured) {
       await Purchases.configure(
@@ -296,14 +303,26 @@ class AccessService extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> signIn() async {
+  /// Sign in with Apple is offered only on iPhone.
+  static bool get appleSignInAvailable => StorePlatform.apple;
+
+  static AppleAuthProvider _appleProvider() =>
+      AppleAuthProvider()..addScope('email');
+
+  Future<void> signIn([
+    AccountProvider provider = AccountProvider.google,
+  ]) async {
     await initialize();
     if (user == null) {
-      final account = await GoogleSignIn.instance.authenticate();
-      final token = account.authentication.idToken;
-      if (token == null) throw StateError('Google hesabı doğrulanamadı.');
-      final credential = GoogleAuthProvider.credential(idToken: token);
-      await FirebaseAuth.instance.signInWithCredential(credential);
+      if (provider == AccountProvider.apple) {
+        await FirebaseAuth.instance.signInWithProvider(_appleProvider());
+      } else {
+        final account = await GoogleSignIn.instance.authenticate();
+        final token = account.authentication.idToken;
+        if (token == null) throw StateError('Google hesabı doğrulanamadı.');
+        final credential = GoogleAuthProvider.credential(idToken: token);
+        await FirebaseAuth.instance.signInWithCredential(credential);
+      }
     }
     await _syncIdentity();
     _lastRefresh = null;
@@ -369,12 +388,31 @@ class AccessService extends ChangeNotifier {
     if (account == null) {
       throw StateError('Hesabını silmek için önce giriş yap.');
     }
-    try {
+    if (_isAppleAccount(account)) {
+      // App Store guideline 5.1.1(v): revoke the Apple tokens on deletion.
+      // Revocation needs a fresh authorization code, so Apple asks once more.
+      final credential = await account.reauthenticateWithProvider(
+        _appleProvider(),
+      );
+      if (user?.uid != account.uid) {
+        throw StateError(
+          'Oturumun değişti. Hesap silme işlemini yeniden başlat.',
+        );
+      }
+      final code = credential.additionalUserInfo?.authorizationCode;
+      if (code == null || code.isEmpty) {
+        throw StateError('Apple hesabı doğrulanamadı. Hesabın silinmedi.');
+      }
+      await FirebaseAuth.instance.revokeTokenWithAuthorizationCode(code);
       await account.delete();
-    } on FirebaseAuthException catch (error) {
-      if (error.code != 'requires-recent-login') rethrow;
-      await _reauthenticateForDeletion(account);
-      await account.delete();
+    } else {
+      try {
+        await account.delete();
+      } on FirebaseAuthException catch (error) {
+        if (error.code != 'requires-recent-login') rethrow;
+        await _reauthenticateForDeletion(account);
+        await account.delete();
+      }
     }
     try {
       await signOut();
@@ -384,6 +422,10 @@ class AccessService extends ChangeNotifier {
       );
     }
   }
+
+  static bool _isAppleAccount(User account) => account.providerData.any(
+    (provider) => provider.providerId == 'apple.com',
+  );
 
   Future<void> _reauthenticateForDeletion(User account) async {
     final googleAccount = await GoogleSignIn.instance.authenticate();
@@ -436,13 +478,15 @@ class AccessService extends ChangeNotifier {
     final version = _sessionVersion;
     // The app's server-configured trial is separate from store billing. Purchase
     // the base plan explicitly instead of automatically selecting a Play trial.
+    // App Store products have no subscription options; the iOS products carry
+    // no introductory offer, so the package is bought as is.
     final basePlans =
         package.storeProduct.subscriptionOptions
             ?.where((option) => option.isBasePlan)
             .toList() ??
         <SubscriptionOption>[];
     final lifetime = package.packageType == PackageType.lifetime;
-    if (!lifetime && basePlans.isEmpty) {
+    if (!lifetime && !StorePlatform.apple && basePlans.isEmpty) {
       throw StateError(
         'Abonelik planı yüklenemedi. Paketleri yenileyip tekrar dene.',
       );
@@ -450,7 +494,7 @@ class AccessService extends ChangeNotifier {
     final PurchaseResult result;
     try {
       result = await Purchases.purchase(
-        lifetime
+        lifetime || StorePlatform.apple
             ? PurchaseParams.package(package)
             : PurchaseParams.subscriptionOption(basePlans.first),
       );
@@ -460,7 +504,7 @@ class AccessService extends ChangeNotifier {
           PurchasesErrorCode.productAlreadyPurchasedError) {
         rethrow;
       }
-      // Play already owns the product. Reconcile that purchase instead of
+      // The store already owns the product. Reconcile that purchase instead of
       // leaving the user on the paywall with a raw SDK error.
       await _restore();
       return;
@@ -502,8 +546,12 @@ class AccessService extends ChangeNotifier {
     if (info.activeSubscriptions.isNotEmpty ||
         info.nonSubscriptionTransactions.isNotEmpty) {
       throw StateError(
-        'Google Play satın alımın bulundu ancak Premium erişimin doğrulanamadı. '
-        'Yeniden ödeme yapma. Satın alımları geri yükle veya destekle iletişime geç.',
+        StorePlatform.text(
+          'Google Play satın alımın bulundu ancak Premium erişimin doğrulanamadı. '
+              'Yeniden ödeme yapma. Satın alımları geri yükle veya destekle iletişime geç.',
+          'App Store satın alımın bulundu ancak Premium erişimin doğrulanamadı. '
+              'Yeniden ödeme yapma. Satın alımları geri yükle veya destekle iletişime geç.',
+        ),
       );
     }
     throw StateError(
@@ -536,14 +584,28 @@ class AccessService extends ChangeNotifier {
       };
     }
     if (error is FirebaseAuthException) {
+      if (const {
+        'canceled',
+        'web-context-canceled',
+        'web-context-cancelled',
+      }.contains(error.code)) {
+        return '';
+      }
       return switch (error.code) {
         'network-request-failed' =>
           'Google hesabı doğrulanamadı. İnternet bağlantını kontrol edip tekrar dene.',
-        'user-mismatch' =>
+        'user-mismatch' => StorePlatform.text(
           'Uygulamada giriş yaptığın Google hesabını seçerek tekrar dene.',
+          'Uygulamada giriş yaptığın hesabı seçerek tekrar dene.',
+        ),
         'requires-recent-login' =>
           'Hesabını silmek için yeniden giriş yapıp tekrar dene.',
-        _ => 'Google hesabı doğrulanamadı. Tekrar giriş yapmayı dene.',
+        // On iPhone the Firebase code is appended for support; the localized
+        // text still matches through AppLocalizations.message's "(…)" suffix rule.
+        _ => StorePlatform.text(
+          'Google hesabı doğrulanamadı. Tekrar giriş yapmayı dene.',
+          'Hesabın doğrulanamadı. Tekrar giriş yapmayı dene. (${error.code})',
+        ),
       };
     }
     if (error is PlatformException) {
@@ -552,19 +614,28 @@ class AccessService extends ChangeNotifier {
       }
       return switch (_purchaseErrorCode(error)) {
         PurchasesErrorCode.purchaseCancelledError => '',
-        PurchasesErrorCode.productAlreadyPurchasedError =>
+        PurchasesErrorCode.productAlreadyPurchasedError => StorePlatform.text(
           'Bu satın alım Google Play hesabında zaten aktif. Satın alımları geri yükle.',
-        PurchasesErrorCode.paymentPendingError =>
+          'Bu satın alım App Store hesabında zaten aktif. Satın alımları geri yükle.',
+        ),
+        PurchasesErrorCode.paymentPendingError => StorePlatform.text(
           'Ödemen Google Play onayı bekliyor. Tamamlandığında erişim durumunu yenile.',
+          'Ödemen App Store onayı bekliyor. Tamamlandığında erişim durumunu yenile.',
+        ),
         PurchasesErrorCode.networkError ||
         PurchasesErrorCode.offlineConnectionError ||
         PurchasesErrorCode.apiEndpointBlocked =>
           'Satın alma hizmetine bağlanılamadı. İnternet bağlantını kontrol edip tekrar dene.',
         PurchasesErrorCode.receiptAlreadyInUseError ||
-        PurchasesErrorCode.receiptInUseByOtherSubscriberError =>
+        PurchasesErrorCode
+            .receiptInUseByOtherSubscriberError => StorePlatform.text(
           'Satın alım başka bir hesaba bağlı görünüyor. Satın aldığın Google Play hesabını kontrol et veya destekle iletişime geç.',
-        PurchasesErrorCode.purchaseNotAllowedError =>
+          'Satın alım başka bir hesaba bağlı görünüyor. Satın aldığın Apple hesabını kontrol et veya destekle iletişime geç.',
+        ),
+        PurchasesErrorCode.purchaseNotAllowedError => StorePlatform.text(
           'Google Play bu hesapta satın almaya izin vermiyor. Mağaza hesabını kontrol et.',
+          'App Store bu hesapta satın almaya izin vermiyor. Ekran Süresi kısıtlamalarını ve mağaza hesabını kontrol et.',
+        ),
         PurchasesErrorCode.configurationError ||
         PurchasesErrorCode.invalidCredentialsError =>
           'Satın alma hizmeti şu anda kullanılamıyor. Destekle iletişime geç.',

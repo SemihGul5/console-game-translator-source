@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
 import '../l10n/app_localizations.dart';
+import '../services/store_platform.dart';
 
 /// A selectable plan tile. The purchase button lives on the screen and buys
 /// the selected package; this tile only shows price, period and savings.
@@ -31,7 +32,10 @@ class PremiumPlanCard extends StatelessWidget {
       return context.tr('{0} · tek ödeme, otomatik yenilenmez.', [price]);
     }
     return context.tr(
-      '{0} / {1}. Aboneliğin otomatik yenilenir; Google Play’den iptal edebilirsin.',
+      StorePlatform.text(
+        '{0} / {1}. Aboneliğin otomatik yenilenir; Google Play’den iptal edebilirsin.',
+        '{0} / {1}. Aboneliğin otomatik yenilenir; App Store’dan iptal edebilirsin.',
+      ),
       [price, _periodWord(context, package)],
     );
   }

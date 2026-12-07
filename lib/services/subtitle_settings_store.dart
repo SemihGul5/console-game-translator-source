@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../models/subtitle_settings.dart';
@@ -79,11 +80,26 @@ class SubtitleSettingsStore {
       await _channel.invokeMethod<String>('getTranslationEngine') ??
       defaultTranslationEngine;
 
+  /// Apple Çeviri: Apple's on-device translation, iPhone/iPad with iOS 26 or later only.
+  Future<bool> isAppleTranslationAvailable() async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return false;
+    try {
+      return await _channel.invokeMethod<bool>('isAppleTranslationAvailable') ??
+          false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
   Future<bool> isOpusModelInstalled() async =>
       await _channel.invokeMethod<bool>('getOpusModelStatus') ?? false;
 
+  /// Model C (HPLT) is Android-only; iPhone never offers or downloads it.
   Future<bool> isHpltModelInstalled() async =>
-      await _channel.invokeMethod<bool>('getHpltModelStatus') ?? false;
+      defaultTargetPlatform != TargetPlatform.iOS &&
+      (await _channel.invokeMethod<bool>('getHpltModelStatus') ?? false);
 
   Future<List<Map<String, dynamic>>> loadOfflineTranslationModels() async {
     final values = await _channel.invokeMethod<List<dynamic>>(

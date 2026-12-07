@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -223,7 +225,9 @@ class _GeminiSettingsPanelState extends State<GeminiSettingsPanel>
       const SizedBox(height: 8),
       Text(
         context.tr(
-          'En fazla 5 anahtar ekleyebilirsin. Bir anahtar sınıra ulaşırsa hazır diğer anahtara geçilir; hepsi bekliyorsa önbellek ve yüklü Model A/B kullanılır.',
+          defaultTargetPlatform == TargetPlatform.iOS
+              ? 'En fazla 5 anahtar ekleyebilirsin. Bir anahtar sınıra ulaşırsa hazır diğer anahtara geçilir; hepsi bekliyorsa önbellek ve yüklü yerel paketler kullanılır.'
+              : 'En fazla 5 anahtar ekleyebilirsin. Bir anahtar sınıra ulaşırsa hazır diğer anahtara geçilir; hepsi bekliyorsa önbellek ve yüklü Model A/B kullanılır.',
         ),
         style: const TextStyle(fontSize: 12, height: 1.4),
       ),
@@ -283,6 +287,13 @@ class _GeminiSettingsPanelState extends State<GeminiSettingsPanel>
                 const SizedBox(height: 6),
                 Text(
                   context.tr(switch (_fallback) {
+                    // iPhone has no Model A: its only local model is "Yerel - Hızlı".
+                    'mlkit' when defaultTargetPlatform == TargetPlatform.iOS =>
+                      'Yerel - Hızlı ile yerel çeviri kullanılıyor.',
+                    'unavailable' when defaultTargetPlatform == TargetPlatform.iOS =>
+                      'Bu dil çifti için yerel paket yüklü değil. Yerel - Hızlı dil paketini indir. Önbellekteki çeviriler kullanılabilir.',
+                    'failed' when defaultTargetPlatform == TargetPlatform.iOS =>
+                      'Yerel paket açılamadı. Yerel - Hızlı dil paketini yeniden indir. Önbellekteki çeviriler kullanılabilir.',
                     'opus' => 'Model A ile yerel çeviri kullanılıyor.',
                     'mlkit' => 'Model B ile yerel çeviri kullanılıyor.',
                     'unavailable' =>
@@ -304,7 +315,9 @@ class _GeminiSettingsPanelState extends State<GeminiSettingsPanel>
       ],
       Text(
         context.tr(
-          'Gemini beklerken önce önbellek, ardından bu dil çifti için yüklü Model A veya Model B kullanılır. İkisi de hazırsa Model A seçilir. Yerel paketleri ilgili modelin dil paketleri bölümünden indirebilirsin.',
+          defaultTargetPlatform == TargetPlatform.iOS
+              ? 'Gemini beklerken önce önbellek, ardından bu dil çifti için yüklü Yerel - Hızlı paketi kullanılır. Yerel paketleri Yerel - Hızlı’nın dil paketleri bölümünden indirebilirsin.'
+              : 'Gemini beklerken önce önbellek, ardından bu dil çifti için yüklü Model A veya Model B kullanılır. İkisi de hazırsa Model A seçilir. Yerel paketleri ilgili modelin dil paketleri bölümünden indirebilirsin.',
         ),
         style: const TextStyle(fontSize: 12, height: 1.4),
       ),

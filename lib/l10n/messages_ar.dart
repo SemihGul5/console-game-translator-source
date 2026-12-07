@@ -135,6 +135,10 @@ const arabicMessages = <String, String>{
   "Gemini bekliyor. {0} sn sonra güncel altyazıyla yeniden denenecek.":
       "Gemini قيد الانتظار. ستُعاد المحاولة بالنص الحالي بعد {0} ثانية.",
   "Gemini (ücretsiz katman)": "Gemini (الفئة المجانية)",
+  "Apple Çeviri": "ترجمة Apple",
+  "Apple Çeviri dilleri": "لغات ترجمة Apple",
+  "Apple Çeviri için seçili kaynak ve hedef dil paketlerini önce indir.":
+      "نزّل أولاً حزم اللغة المصدر واللغة الهدف المحددتين لترجمة Apple.",
   "Gemini 3.5 Flash-Lite": "Gemini 3.5 Flash-Lite",
   "Ücretsiz Gemini API anahtarı al": "الحصول على مفتاح Gemini API مجاني",
   "Google AI Studio kullanım ve limitleri":
@@ -1589,4 +1593,74 @@ const arabicMessages = <String, String>{
   "Okuma": "القراءة",
   "Yazı": "النص",
   "Arka plan": "الخلفية",
+  // iPhone (App Store, Sign in with Apple)
+  "Satın alma sistemi bu cihazda kullanılamıyor.": "عمليات الشراء غير متاحة على هذا الجهاز.",
+  "Apple hesabı doğrulanamadı. Hesabın silinmedi.": "تعذّر التحقق من حساب Apple. لم يُحذف حسابك.",
+  "App Store satın alımın bulundu ancak Premium erişimin doğrulanamadı. Yeniden ödeme yapma. Satın alımları geri yükle veya destekle iletişime geç.": "تم العثور على عملية الشراء من App Store، لكن تعذّر التحقق من وصول Premium. لا تدفع مرة أخرى. استعد المشتريات أو تواصل مع الدعم.",
+  "Uygulamada giriş yaptığın hesabı seçerek tekrar dene.": "اختر الحساب الذي سجّلت الدخول به في التطبيق وحاول مرة أخرى.",
+  "Hesabın doğrulanamadı. Tekrar giriş yapmayı dene.": "تعذّر التحقق من حسابك. حاول تسجيل الدخول مرة أخرى.",
+  "Bu satın alım App Store hesabında zaten aktif. Satın alımları geri yükle.": "عملية الشراء هذه نشطة بالفعل في حساب App Store. استعد المشتريات.",
+  "Ödemen App Store onayı bekliyor. Tamamlandığında erişim durumunu yenile.": "دفعتك بانتظار موافقة App Store. حدّث حالة الوصول عند اكتمالها.",
+  "Satın alım başka bir hesaba bağlı görünüyor. Satın aldığın Apple hesabını kontrol et veya destekle iletişime geç.": "يبدو أن عملية الشراء مرتبطة بحساب آخر. تحقّق من حساب Apple الذي اشتريت به أو تواصل مع الدعم.",
+  "App Store bu hesapta satın almaya izin vermiyor. Ekran Süresi kısıtlamalarını ve mağaza hesabını kontrol et.": "لا يسمح App Store بالشراء على هذا الحساب. تحقّق من قيود مدة استخدام الجهاز وحساب المتجر.",
+  "Uygulamadaki hesabın kalıcı olarak silinir ve oturumun kapatılır. Tekrarlanan denemeleri önleyen bitiş kaydı saklanır. Bu işlem App Store aboneliğini iptal etmez; aboneliğini iPhone Ayarlar › Apple Hesabı › Abonelikler’den yönetebilirsin.": "يُحذف حسابك في التطبيق نهائيًا ويُسجَّل خروجك. يُحتفظ بسجل الانتهاء الذي يمنع تكرار التجارب. لا يُلغي هذا اشتراكك في App Store؛ يمكنك إدارته من إعدادات iPhone › حساب Apple › الاشتراكات.",
+  "Hesabın": "حسابك",
+  "Deneme ve hesap işlemleri için Apple veya Google hesabınla giriş yap.": "سجّل الدخول بحساب Apple أو Google لاستخدام التجربة وإجراءات الحساب.",
+  "Apple ile giriş yap": "تسجيل الدخول باستخدام Apple",
+  "Giriş yöntemini seç": "اختر طريقة تسجيل الدخول",
+  "App Store teklif kodu": "رمز عرض App Store",
+  "Önceki satın alımlarını App Store’dan geri getir.": "استعد مشترياتك السابقة من App Store.",
+  "Girişin tamamlandı. Ücretsiz denemen, Çeviriyi başlat düğmesine basıp Remote Play bağlantısı kurulduğunda başlayacak.": "اكتمل تسجيل الدخول. تبدأ تجربتك المجانية عند الضغط على بدء الترجمة وإنشاء اتصال Remote Play.",
+  "App Store denemen {0} tarihine kadar aktif. Ücret alınmasını istemiyorsan deneme bitmeden App Store’dan iptal et.": "تجربتك في App Store نشطة حتى {0}. إذا كنت لا تريد الدفع، فألغِها من App Store قبل انتهاء التجربة.",
+  "Premium aktif. Aboneliğini App Store’dan yönetebilirsin.": "Premium نشط. يمكنك إدارة اشتراكك من App Store.",
+  "App Store ile güvenli ödeme": "دفع آمن عبر App Store",
+  "Son ödeme koşulları App Store ekranında gösterilir.": "تظهر شروط الدفع النهائية في شاشة App Store.",
+  "App Store aboneliğini yönet / iptal et": "إدارة / إلغاء اشتراك App Store",
+  "Deneme için giriş yap": "سجّل الدخول للتجربة",
+  "Apple veya Google hesabınızla {0} dakika ücretsiz deneyebilirsiniz.": "جرّبه مجانًا لمدة {0} دقيقة بحساب Apple أو Google.",
+  "{0} / {1}. Aboneliğin otomatik yenilenir; App Store’dan iptal edebilirsin.": "{0} / {1}. يتجدد اشتراكك تلقائيًا؛ يمكنك الإلغاء من App Store.",
+  "App Store deneme aboneliğin aktif. {0}{1}": "اشتراكك التجريبي في App Store نشط. {0}{1}",
+  "Bu özellik iPhone sürümünde henüz yok.": "هذه الميزة غير متاحة على iPhone بعد.",
+  "Model C iPhone'da kullanılamıyor.": "Model C غير متاح على iPhone.",
+  "Deneme için Google veya Apple hesabınla giriş yap.": "سجّل الدخول بحساب Google أو Apple للتجربة.",
+  "Deneme durumu alınamadı. Hesap girişini ve internet bağlantını kontrol et.": "تعذّر الحصول على حالة التجربة. تحقّق من تسجيل الدخول واتصال الإنترنت.",
+  "TV ekranındaki adresi yaz.": "اكتب العنوان المعروض على شاشة التلفاز.",
+  "Güvenlik doğrulaması açılamadı. Uygulamayı yeniden açıp tekrar dene.": "تعذّر فتح التحقق الأمني. أعد فتح التطبيق وحاول مرة أخرى.",
+  "Remote Play karesi bekleniyor": "بانتظار صورة Remote Play",
+  "Ekranı açmak için dokun": "المس لإعادة تشغيل الشاشة",
+  "Arka planda sürdür (Resim içinde resim)": "المتابعة في الخلفية (صورة داخل صورة)",
+  "Bu cihaz Resim içinde resmi desteklemiyor. Oyun oynarken uygulamayı ekranda açık tut.": "هذا الجهاز لا يدعم صورة داخل صورة. أبقِ التطبيق مفتوحًا على الشاشة أثناء اللعب.",
+  "Uygulamadan çıkınca bu görüntü ve canlı altyazı küçük bir pencerede sürer, çeviri ve TV’ye gönderim devam eder. Küçük pencereyi kapatırsan iOS uygulamayı duraklatır.": "عند مغادرة التطبيق تستمر هذه الصورة والترجمة الحية في نافذة صغيرة، وتتواصل الترجمة والإرسال إلى التلفاز. إذا أغلقت النافذة الصغيرة يوقف iOS التطبيق مؤقتًا.",
+  "Oyun oynarken uygulamayı ekranda açık tut ya da bu ayarı aç. iOS, uygulama arka plana geçince bağlantıyı durdurur.": "أبقِ التطبيق مفتوحًا على الشاشة أثناء اللعب أو فعّل هذا الإعداد. يوقف iOS الاتصال عند انتقال التطبيق إلى الخلفية.",
+  "Küçük pencereyi aç": "افتح النافذة الصغيرة",
+  "Ekranı karart": "تعتيم الشاشة",
+  "Ekran kilitlenirse iOS çeviriyi durdurur. Ekranı karartınca çeviri sürer; dokununca ekran açılır.": "إذا قُفلت الشاشة يوقف iOS الترجمة. مع تعتيم الشاشة تستمر الترجمة، والمس لإعادة تشغيلها.",
+  "Uygulama arka plandayken ya da ekran kilitliyken iOS çeviriyi durdurdu. Remote Play yeniden bağlanıyor.": "أوقف iOS الترجمة بينما كان التطبيق في الخلفية أو كانت الشاشة مقفلة. يُعاد الآن اتصال Remote Play.",
+  // iPhone: no Model A, so the local model is "Yerel - Hızlı" (2026-12-06).
+  "Yerel - Hızlı":
+      "محلي - سريع",
+  "Yerel çeviri dilleri":
+      "لغات الترجمة المحلية",
+  "Yerel çeviri için seçili kaynak ve hedef dil paketlerini önce indir.":
+      "نزّل أولاً حزم اللغة المصدر واللغة الهدف المحددتين للترجمة المحلية.",
+  "Yerel - Hızlı ile yerel çeviri kullanılıyor.":
+      "تُستخدم الترجمة المحلية عبر محلي - سريع.",
+  "Bu dil çifti için yerel paket yüklü değil. Yerel - Hızlı dil paketini indir. Önbellekteki çeviriler kullanılabilir.":
+      "لا توجد حزمة محلية مثبتة لهذا الزوج اللغوي. نزّل حزمة لغة محلي - سريع. ستبقى الترجمات المخزنة متاحة.",
+  "Yerel paket açılamadı. Yerel - Hızlı dil paketini yeniden indir. Önbellekteki çeviriler kullanılabilir.":
+      "تعذّر فتح الحزمة المحلية. نزّل حزمة لغة محلي - سريع مرة أخرى. ستبقى الترجمات المخزنة متاحة.",
+  "Gemini beklerken önce önbellek, ardından bu dil çifti için yüklü Yerel - Hızlı paketi kullanılır. Yerel paketleri Yerel - Hızlı’nın dil paketleri bölümünden indirebilirsin.":
+      "أثناء انتظار Gemini تُستخدم الترجمات المخزنة أولاً، ثم حزمة محلي - سريع المثبتة لهذا الزوج اللغوي. يمكنك تنزيل الحزم المحلية من قسم حزم لغات محلي - سريع.",
+  "En fazla 5 anahtar ekleyebilirsin. Bir anahtar sınıra ulaşırsa hazır diğer anahtara geçilir; hepsi bekliyorsa önbellek ve yüklü yerel paketler kullanılır.":
+      "يمكنك إضافة 5 مفاتيح كحد أقصى. إذا بلغ أحدها حده يُستخدم مفتاح آخر متاح؛ وإذا كانت كلها في الانتظار تتولى الترجمات المخزنة والحزم المحلية المثبتة الترجمة.",
+  "Uygulama dili Yerel - Hızlı’nın hedef dilini otomatik ayarlar.":
+      "تضبط لغة التطبيق اللغة الهدف لـ محلي - سريع تلقائيًا.",
+  "Dosya altyazı metinlerini içerir; API anahtarlarını ve hesap bilgilerini içermez. İçeri aktarma mevcut kayıtları birleştirir; ayarlarını değiştirmez. Yerel çeviri oturum önbelleği yedeğe dahil değildir.":
+      "يحتوي الملف على نصوص الترجمة فقط، ولا يحتوي على مفاتيح API أو معلومات الحساب. يدمج الاستيراد السجلات المحفوظة دون تغيير إعداداتك. لا تُضمَّن ذاكرة جلسة الترجمة المحلية في النسخة الاحتياطية.",
+  "Dil menüleri seçili modelin desteklediği tüm dilleri gösterir; indirilmemiş olanlar “indirilmedi” olarak işaretlenir. Dili seçtikten sonra altındaki İndir’e dokun veya Dilleri görüntüle ve indir’den paketi indir. Kaynak ve hedef dil paketleri ayrı gerekir. Bir modelin listesinde bulunmayan dil için diğer modellerin desteklediği dilleri kontrol et.":
+      "تعرض قوائم اللغات كل اللغات التي يدعمها النموذج المحدد؛ وتُميَّز اللغات غير المنزّلة بعبارة “غير منزّلة”. بعد اختيار لغة، اضغط تنزيل أسفلها أو نزّل الحزمة من عرض اللغات وتنزيلها. تحتاج حزمتا اللغة المصدر والهدف إلى تنزيل منفصل. إذا لم يُدرج نموذجٌ لغةً ما، فتحقق من اللغات التي تدعمها النماذج الأخرى.",
+  "Ana sayfada çeviri modelini seç: Yerel - Hızlı, Apple Çeviri (iOS 26 ve sonrası), DeepL veya Gemini.":
+      "في الشاشة الرئيسية اختر نموذج الترجمة: محلي - سريع، أو ترجمة Apple ‏(iOS 26 والإصدارات الأحدث)، أو DeepL، أو Gemini.",
+  "Dilleri görüntüle ve indir’i aç. Kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
+      "افتح عرض اللغات وتنزيلها. نزّل حزمتي اللغة المصدر والهدف. ثم اختر اللغات، مثل English → Turkish. لكل نموذج حزمه الخاصة.",
 };

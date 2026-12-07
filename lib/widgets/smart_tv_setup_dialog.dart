@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
@@ -189,9 +190,10 @@ class _SmartTvSetupDialogState extends State<SmartTvSetupDialog> {
                   textDirection: TextDirection.ltr,
                   controller: _ip,
                   enabled: !_busy,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
+                  // Android keeps its decimal keyboard; iPhone gets one with a dot.
+                  keyboardType: defaultTargetPlatform == TargetPlatform.iOS
+                      ? LanTvAddress.ipv4Keyboard
+                      : const TextInputType.numberWithOptions(decimal: true),
                   decoration: InputDecoration(
                     labelText: context.tr('LG TV’nin yerel IPv4 adresi'),
                     hintText: '192.168.1.25',

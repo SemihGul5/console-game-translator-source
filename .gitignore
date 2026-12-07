@@ -16,6 +16,12 @@
 **/service-account*.json
 **/firebase-adminsdk*.json
 **/.git-credentials
+# iOS: local secrets, App Store Connect keys, signing files
+**/Secrets.xcconfig
+*.p8
+**/upload.env
+*.mobileprovision
+*.ipa
 
 # Generated output; keep Gradle wrapper jar and bundled source archives tracked.
 **/build/
@@ -30,6 +36,17 @@
 **/.idea/
 **/.buildResult/
 samsung_tv/output/
+# iOS generated files
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/ephemeral/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Runner/GeneratedPluginRegistrant.*
+ios/ThirdParty/build/
+ios/ThirdParty/*.xcframework/
+**/xcuserdata/
+**/DerivedData/
 .flutter-plugins-dependencies
 *.log
 *.pyc

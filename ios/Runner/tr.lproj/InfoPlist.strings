@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Oyun Çevirmeni";
+"CFBundleName" = "Oyun Çevirmeni";
+"NSLocalNetworkUsageDescription" = "PS5’ine Remote Play ile bağlanmak ve çevirileri aynı Wi-Fi ağındaki TV’ne göndermek için yerel ağ erişimi gerekir.";

@@ -32,13 +32,19 @@ if(ANDROID_ABI)
 
 	# Preserve Windows PATH separators inside the ExternalProject environment.
 	string(REPLACE ";" "$<SEMICOLON>" OPENSSL_ESCAPED_PATH "$ENV{PATH}")
+	# macOS and Linux hosts separate PATH entries with ":"; Windows keeps ";".
+	if(CMAKE_HOST_WIN32)
+		set(OPENSSL_PATH_SEPARATOR "$<SEMICOLON>")
+	else()
+		set(OPENSSL_PATH_SEPARATOR ":")
+	endif()
 
 	set(OPENSSL_BUILD_ENV
 		"ANDROID_NDK_HOME=${ANDROID_NDK}"
 		"CC=${CMAKE_C_COMPILER}"
 		"AR=${ANDROID_NDK_BIN_PATH}/llvm-ar"
 		"RANLIB=${ANDROID_NDK_BIN_PATH}/llvm-ranlib"
-		"PATH=${ANDROID_NDK_BIN_PATH}$<SEMICOLON>${OPENSSL_ESCAPED_PATH}"
+		"PATH=${ANDROID_NDK_BIN_PATH}${OPENSSL_PATH_SEPARATOR}${OPENSSL_ESCAPED_PATH}"
 	)
 else()
 	if(UNIX AND NOT APPLE AND CMAKE_SIZEOF_VOID_P STREQUAL "8")

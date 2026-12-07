@@ -37,8 +37,10 @@ const screenTextMinTvVersion = (name: '1.0.5', code: 7);
 /// Whether the "Türkçe seslendirme" (Turkish dubbing) setting is shown and
 /// used. First stage: only debug builds have it, so it can be tried before it
 /// is finished; release builds never send it as on. Set to true for the
-/// update that releases it.
-const turkishVoiceAvailable = kDebugMode;
+/// update that releases it. RELEASE_UI (store screenshots,
+/// test/store_screenshots_test.dart) shows a debug run as the release build does.
+const turkishVoiceAvailable =
+    kDebugMode && !bool.fromEnvironment('RELEASE_UI');
 
 const subtitleOcrSamplingRatesHz = <double>[0.25, 0.5, 1, 2, 5, 10, 15, 20];
 const subtitleOcrCaptureScales = <double>[1, 1.5, 2];

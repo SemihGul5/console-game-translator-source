@@ -106,6 +106,16 @@ class LgWebOsClient {
     await _connect(_generation);
   }
 
+  /// iOS suspended the app: the paired socket may look open while it is dead.
+  /// Drop it and register again with the saved key now (iPhone only).
+  Future<void> reconnectAfterSuspension() async {
+    final socket = _socket;
+    if (socket == null || !_paired) return;
+    _ended(socket);
+    unawaited(socket.close().catchError((Object _) {}));
+    await retry();
+  }
+
   Future<void> _connect(int generation) async {
     _connecting = true;
     lastError = null;

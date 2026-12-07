@@ -1,4 +1,6 @@
 import '../l10n/app_localizations.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 
 const _background = Color(0xFF090D18);
@@ -8,6 +10,25 @@ const _muted = Color(0xFF929DB4);
 
 class HelpScreen extends StatelessWidget {
   const HelpScreen({super.key});
+
+  /// iPhone has no Model A (OPUS): its local model is "Yerel - Hızlı" (Semih, 2026-12-06).
+  static const _iosAnswers = {
+    "İstediğim dil neden kaynak veya hedef listesinde görünmüyor?":
+        "Dil menüleri seçili modelin desteklediği tüm dilleri gösterir; indirilmemiş olanlar “indirilmedi” olarak işaretlenir. Dili seçtikten sonra altındaki İndir’e dokun veya Dilleri görüntüle ve indir’den paketi indir. Kaynak ve hedef dil paketleri ayrı gerekir. Bir modelin listesinde bulunmayan dil için diğer modellerin desteklediği dilleri kontrol et.",
+  };
+  static const _iosHidden = {"Model A ve Model B arasındaki fark nedir?"};
+
+  static Iterable<_HelpQuestion> get _questionsForPlatform {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return _questions;
+    return _questions
+        .where((question) => !_iosHidden.contains(question.title))
+        .map(
+          (question) => _HelpQuestion(
+            question.title,
+            _iosAnswers[question.title] ?? question.answer,
+          ),
+        );
+  }
 
   static const _questions = <_HelpQuestion>[
     _HelpQuestion(
@@ -97,7 +118,7 @@ class HelpScreen extends StatelessWidget {
             style: TextStyle(color: _muted, fontSize: 13, height: 1.4),
           ),
           const SizedBox(height: 10),
-          for (final question in _questions)
+          for (final question in _questionsForPlatform)
             Container(
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'services/game_fonts.dart';
 import 'package:flutter/services.dart';
@@ -9,6 +11,7 @@ import 'app_branding.dart';
 import 'l10n/app_language.dart';
 import 'l10n/app_localizations.dart';
 import 'widgets/game_cover_card.dart';
+import 'widgets/background_pip_card.dart';
 import 'models/subtitle_settings.dart';
 import 'models/game_catalog_entry.dart';
 import 'screens/psn_login_screen.dart';
@@ -20,6 +23,8 @@ import 'services/game_translation_catalog.dart';
 import 'services/game_library_search.dart';
 import 'services/app_links.dart';
 import 'services/tv_output_service.dart';
+import 'services/lan_tv_address.dart';
+import 'services/tv_subtitle_client.dart';
 import 'services/tv_app_update.dart';
 import 'screens/tv_app_update_screen.dart';
 import 'widgets/smart_tv_setup_dialog.dart';
@@ -385,6 +390,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _translationEngineDropdownRevision = 0;
   bool _deepLConfigured = false;
   bool _geminiConfigured = false;
+  /// Apple Çeviri can be offered (iOS 26+); never on Android.
+  bool _appleTranslationAvailable = false;
   List<TranslationLanguageModel> _deepLSourceLanguages = deepLSourceLanguages;
   List<TranslationLanguageModel> _deepLTargetLanguages = deepLTargetLanguages;
   String? _deepLLanguagesError;
@@ -664,12 +671,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         store.isHpltModelInstalled(),
         store.hasDeepLApiKey().catchError((_) => false),
         store.hasGeminiApiKey().catchError((_) => false),
+        store.isAppleTranslationAvailable(),
       ]);
       if (!mounted) return;
       setState(() {
         final savedEngine = values[0] as String;
+        _appleTranslationAvailable = values[6] as bool;
         _translationEngine =
-            const {'mlkit', 'opus', 'deepl', 'gemini'}.contains(savedEngine)
+            const {'mlkit', 'opus', 'deepl', 'gemini'}.contains(savedEngine) ||
+                (savedEngine == 'apple' && _appleTranslationAvailable)
             ? savedEngine
             : SubtitleSettingsStore.defaultTranslationEngine;
         _opusModelInstalled = values[1] as bool;
@@ -832,6 +842,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       await store.selectTranslationEngine(engine);
       if (mounted) setState(() => _translationEngine = engine);
       if (engine == 'mlkit') await _loadTranslationPreferences();
+      // ML Kit and Apple Çeviri list their own languages and packs.
+      if (engine == 'mlkit' || engine == 'apple') {
+        if (engine == 'apple') await _loadTranslationPreferences();
+        unawaited(_loadTranslationModels());
+      }
       if (engine == 'deepl' && _deepLConfigured) await _loadDeepLLanguages();
     } on PlatformException catch (error) {
       if (mounted) {
@@ -1179,6 +1194,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       case 'hplt':
         return _hpltModelInstalled;
       case 'mlkit':
+      case 'apple':
         if (sourceLanguageCode.isEmpty || targetLanguageCode.isEmpty) {
           return false;
         }
@@ -1303,12 +1319,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     'TV ve telefon aynı Wi-Fi ağında olsun; TV uygulamasını aç.',
                   ),
                   context.tr(
-                    'TV’yi ağda bul’a dokun ya da TV ekranındaki adresi yaz.',
+                    TvSubtitleClient.lanDiscoveryAvailable
+                        ? 'TV’yi ağda bul’a dokun ya da TV ekranındaki adresi yaz.'
+                        : 'TV ekranındaki adresi yaz.',
                   ),
                   context.tr('TV ekranındaki 6 haneli kodu girip eşleştir.'),
                 ].indexed)
                   _pairStep(index + 1, step),
                 const SizedBox(height: 8),
+                // Without Apple's multicast entitlement the address is typed in.
+                if (TvSubtitleClient.lanDiscoveryAvailable)
                 OutlinedButton.icon(
                   onPressed: busy || discovering
                       ? null
@@ -1416,7 +1436,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 TextField(
                   controller: addressController,
                   textDirection: TextDirection.ltr,
-                  keyboardType: TextInputType.url,
+                  // iPhone's URL keyboard hides ":" and digits; use the digits-and-punctuation one.
+                  keyboardType: defaultTargetPlatform == TargetPlatform.iOS
+                      ? LanTvAddress.ipv4Keyboard
+                      : TextInputType.url,
                   decoration: InputDecoration(
                     labelText: context.tr("TV ekranındaki adres"),
                     hintText: 'wss://192.168.1.25:43823',
@@ -2628,6 +2651,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           Text(
                             localEngine
                                 ? context.tr("Model A hedef dilleri")
+                                : _translationEngine == 'apple'
+                                ? context.tr("Apple Çeviri dilleri")
+                                : defaultTargetPlatform == TargetPlatform.iOS
+                                ? context.tr("Yerel çeviri dilleri")
                                 : context.tr("Model B dilleri"),
                             style: TextStyle(
                               fontSize: 18,
@@ -2905,7 +2932,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       );
       return;
     }
-    if (_translationEngine == 'mlkit' &&
+    if ((_translationEngine == 'mlkit' || _translationEngine == 'apple') &&
         (sourceLanguageCode.isEmpty || targetLanguageCode.isEmpty)) {
       showMessage(
         "Hedef dil seçilmedi",
@@ -2913,14 +2940,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       );
       return;
     }
-    if (_translationEngine == 'mlkit' &&
+    if ((_translationEngine == 'mlkit' || _translationEngine == 'apple') &&
         !_loadingTranslationModels &&
         _translationModels.isNotEmpty &&
         (!_isLanguageDownloaded(sourceLanguageCode) ||
             !_isLanguageDownloaded(targetLanguageCode))) {
       showMessage(
         "Dil paketi gerekli",
-        "Model B için seçili kaynak ve hedef dil paketlerini önce indir.",
+        _translationEngine == 'apple'
+            ? "Apple Çeviri için seçili kaynak ve hedef dil paketlerini önce indir."
+            : defaultTargetPlatform == TargetPlatform.iOS
+            ? "Yerel çeviri için seçili kaynak ve hedef dil paketlerini önce indir."
+            : "Model B için seçili kaynak ve hedef dil paketlerini önce indir.",
       );
       return;
     }
@@ -3009,9 +3040,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         return;
       }
       if (!mounted) return;
-      if (const {'mlkit', 'deepl', 'gemini'}.contains(_translationEngine)) {
+      if (const {
+        'mlkit',
+        'deepl',
+        'gemini',
+        'apple',
+      }.contains(_translationEngine)) {
         await _ps5Channel.invokeMethod<bool>('prepareTranslationModels');
-        if (_translationEngine == 'mlkit') unawaited(_loadTranslationModels());
+        if (_translationEngine == 'mlkit' || _translationEngine == 'apple') {
+          unawaited(_loadTranslationModels());
+        }
       }
       if (!mounted) return;
       accessAllowed = await _ensureTranslationAccess();
@@ -3757,6 +3795,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 const SizedBox(height: 12),
               ],
               _buildTranslateButton(),
+              // iPhone has no foreground service: Picture in Picture keeps
+              // translation running in the background (stage 4).
+              if (_translationRunning &&
+                  defaultTargetPlatform == TargetPlatform.iOS) ...[
+                const SizedBox(height: 16),
+                const BackgroundPipCard(),
+              ],
               if (_setupGuideCompletedCount < SetupGuideScreen.totalSteps) ...[
                 const SizedBox(height: 16),
                 _buildHelp(),
@@ -3898,8 +3943,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               if (_tvPairing && TvAppUpdates.instance.updateAvailable)
                 _buildTvAppUpdateButton(),
               const SizedBox(height: 24),
-              _buildLanguageCard(),
-              const SizedBox(height: 12),
               _buildTranslationEngineCard(),
               const SizedBox(height: 20),
               Center(
@@ -4183,62 +4226,52 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildLanguageCard() {
+  /// The translation languages, under the model in the translation card (one card since 2026-12-05).
+  List<Widget> _buildLanguageSection() {
     final localEngine = _translationEngine == 'opus';
     final hpltEngine = _translationEngine == 'hplt';
     final fixedEnglishTurkish = hpltEngine;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFF111A29),
-        borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: const Color(0xFF263247)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return [
+      Row(
         children: [
-          Row(
-            children: [
-              Icon(Icons.g_translate_rounded, color: cyan, size: 20),
-              SizedBox(width: 9),
-              Expanded(
-                child: Text(
-                  context.tr("ÇEVİRİ DİLLERİ"),
-                  style: TextStyle(
-                    fontSize: 11,
-                    letterSpacing: 1.2,
-                    fontWeight: FontWeight.bold,
-                    color: muted,
-                  ),
-                ),
+          Icon(Icons.g_translate_rounded, color: cyan, size: 20),
+          SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              context.tr("ÇEVİRİ DİLLERİ"),
+              style: TextStyle(
+                fontSize: 11,
+                letterSpacing: 1.2,
+                fontWeight: FontWeight.bold,
+                color: muted,
               ),
-            ],
+            ),
           ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: localEngine || fixedEnglishTurkish
-                    ? _fixedLanguageChip('English')
-                    : _languageDropdown(true),
-              ),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10),
-                child: Icon(Icons.arrow_forward_rounded, color: purple),
-              ),
-              Expanded(
-                child: fixedEnglishTurkish
-                    ? _fixedLanguageChip(context.tr("Türkçe"))
-                    : _languageDropdown(false),
-              ),
-            ],
-          ),
-          const SizedBox(height: 9),
-          _buildSelectedModelStatus(source: true),
-          _buildSelectedModelStatus(source: false),
         ],
       ),
-    );
+      const SizedBox(height: 14),
+      Row(
+        children: [
+          Expanded(
+            child: localEngine || fixedEnglishTurkish
+                ? _fixedLanguageChip('English')
+                : _languageDropdown(true),
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 10),
+            child: Icon(Icons.arrow_forward_rounded, color: purple),
+          ),
+          Expanded(
+            child: fixedEnglishTurkish
+                ? _fixedLanguageChip(context.tr("Türkçe"))
+                : _languageDropdown(false),
+          ),
+        ],
+      ),
+      const SizedBox(height: 9),
+      _buildSelectedModelStatus(source: true),
+      _buildSelectedModelStatus(source: false),
+    ];
   }
 
   Widget _buildGamesCard() => ValueListenableBuilder<Set<String>>(
@@ -4612,7 +4645,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       crossAxisCount: columns,
                       crossAxisSpacing: 10,
                       mainAxisSpacing: 12,
-                      mainAxisExtent: GameCoverCard.heightFor(width, scaler),
+                      mainAxisExtent: GameCoverCard.heightFor(
+                        width,
+                        scaler,
+                        showCover: GameTranslationCatalog.coversEnabled,
+                      ),
                     ),
                     itemBuilder: (context, index) {
                       final game = games[index];
@@ -4636,6 +4673,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                 !_gameCatalog.downloadingPacks.value.contains(
                                   game.contentKey,
                                 ),
+                            showCover: GameTranslationCatalog.coversEnabled,
                             loadCover: _gameCatalog.loadCover,
                             onLongPress:
                                 _selectingGame ||
@@ -4756,18 +4794,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
             ),
             items: [
-              DropdownMenuItem(
-                value: 'opus',
-                child: Text(
-                  context.tr('Model A - Yerel Kaliteli'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+              // OPUS (Model A) is not on iPhone (Semih, 2026-12-06); ML Kit is
+              // then the only local model and drops the "Model B" name there.
+              if (defaultTargetPlatform != TargetPlatform.iOS)
+                DropdownMenuItem(
+                  value: 'opus',
+                  child: Text(
+                    context.tr('Model A - Yerel Kaliteli'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
               DropdownMenuItem(
                 value: 'mlkit',
                 child: Text(
-                  context.tr('Model B - Yerel Hızlı'),
+                  context.tr(
+                    defaultTargetPlatform == TargetPlatform.iOS
+                        ? 'Yerel - Hızlı'
+                        : 'Model B - Yerel Hızlı',
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -4786,6 +4831,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              // Apple's on-device translation: iPhone/iPad with iOS 26 or later only.
+              if (_appleTranslationAvailable)
+                DropdownMenuItem(
+                  value: 'apple',
+                  child: Text(
+                    context.tr('Apple Çeviri'),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
             ],
             onChanged: !_translationPreferencesReady || _changingAppLanguage
                 ? null
@@ -4813,6 +4867,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               hasKey: _geminiConfigured,
               onChanged: (hasKey) => setState(() => _geminiConfigured = hasKey),
             ),
+          // The languages, below the model; their packs' notes and download button follow.
+          const SizedBox(height: 8),
+          const Divider(height: 1, color: Color(0xFF263247)),
+          const SizedBox(height: 14),
+          ..._buildLanguageSection(),
+          const SizedBox(height: 8),
           if (!cloudEngine && !selectedModelsReady)
             Text(
               hpltEngine

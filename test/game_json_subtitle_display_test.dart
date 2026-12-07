@@ -46,7 +46,7 @@ void main() {
     (tester) async {
       final fixture = await tester.runAsync(
         () => File(
-          'android/app/src/test/resources/game-json-display.json',
+          'shared/src/commonTest/resources/game-json-display.json',
         ).readAsString(),
       );
       final pack = GameTranslationPack.decode(
