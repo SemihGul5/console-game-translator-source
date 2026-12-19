@@ -28,11 +28,19 @@ enum NativeText {
 struct PsnBrokerClient {
   enum Failure: LocalizedError {
     case message(String)
-    var errorDescription: String? { if case .message(let text) = self { return text }; return nil }
+    /// The broker page never loaded (network, DNS or TLS), so another origin of the same broker may work.
+    case unreachable(String)
+    var errorDescription: String? {
+      switch self {
+      case .message(let text), .unreachable(let text): return text
+      }
+    }
   }
 
   /// Android's PSN broker origin (android/gradle.properties `psnBrokerUrl`).
   static let configuredOrigin = "https://YOUR_PSN_BROKER_HOST"
+  /// The same broker on another Cloudflare domain (`psnBrokerFallbackUrl`); some operators block pages.dev.
+  static let fallbackOrigin = "https://YOUR_PSN_BROKER_FALLBACK_HOST"
 
   let origin: String
 
@@ -90,6 +98,25 @@ struct PsnBrokerClient {
     }
     guard data.count <= 4096 else { throw Failure.message("PSN hesap yanıtı geçersiz.") }
     return try Self.parseAccountId(data)
+  }
+
+  /// Probes with the same URLSession stack as `exchange`. WKWebView may still reach a host over HTTP/3 (QUIC)
+  /// when an operator blocks its TCP connections, so a loaded challenge page proves nothing here.
+  func isReachable() async -> Bool {
+    var request = URLRequest(url: URL(string: "\(origin)/health")!)
+    request.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+    request.timeoutInterval = 5
+    let configuration = URLSessionConfiguration.ephemeral
+    configuration.timeoutIntervalForRequest = 5
+    configuration.urlCache = nil
+    let session = URLSession(configuration: configuration, delegate: NoRedirects(), delegateQueue: nil)
+    defer { session.finishTasksAndInvalidate() }
+    do {
+      let (_, response) = try await session.data(for: request)
+      return (response as? HTTPURLResponse)?.statusCode == 200
+    } catch {
+      return false
+    }
   }
 
   /// instanceFollowRedirects = false.
@@ -152,10 +179,13 @@ final class PsnTurnstileViewController: UIViewController, WKNavigationDelegate {
   private let onComplete: (Result<String, Error>) -> Void
   private var webView: WKWebView?
   private var finished = false
-  private var pageLoadRetried = false
+  private var pageLoadRetries = 0
+  /// 0 when another broker origin can be tried: switching is faster than retrying a blocked host.
+  private let maxRetries: Int
   private var timeout: DispatchWorkItem?
 
-  init(origin: String, digest: String, onComplete: @escaping (Result<String, Error>) -> Void) {
+  init(origin: String, digest: String, maxRetries: Int = 2, onComplete: @escaping (Result<String, Error>) -> Void) {
+    self.maxRetries = maxRetries
     page = "\(origin)/turnstile?cdata=\(digest)"
     policy = PsnTurnstilePolicy(page: page)
     brokerHost = URL(string: origin)?.host ?? ""
@@ -175,7 +205,8 @@ final class PsnTurnstileViewController: UIViewController, WKNavigationDelegate {
       throw PsnBrokerClient.Failure.message("Doğrulama için uygulamayı yeniden aç.")
     }
     var top = root
-    while let presented = top.presentedViewController { top = presented }
+    // Skip a challenge still animating away when the fallback origin is presented right after it.
+    while let presented = top.presentedViewController, !presented.isBeingDismissed { top = presented }
     let navigation = UINavigationController(rootViewController: self)
     navigation.modalPresentationStyle = .formSheet
     navigation.isModalInPresentation = true
@@ -248,7 +279,7 @@ final class PsnTurnstileViewController: UIViewController, WKNavigationDelegate {
                decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
     if response.isForMainFrame, let http = response.response as? HTTPURLResponse, http.statusCode >= 400 {
       decisionHandler(.cancel)
-      return fail("PSN hesap doğrulama hizmetine ulaşılamadı. Tekrar dene.")
+      return fail("PSN hesap doğrulama hizmetine ulaşılamadı. Tekrar dene. (HTTP \(http.statusCode))")
     }
     decisionHandler(.allow)
   }
@@ -273,23 +304,27 @@ final class PsnTurnstileViewController: UIViewController, WKNavigationDelegate {
     let certificate = [NSURLErrorServerCertificateUntrusted, NSURLErrorServerCertificateHasBadDate,
                        NSURLErrorServerCertificateHasUnknownRoot, NSURLErrorServerCertificateNotYetValid,
                        NSURLErrorSecureConnectionFailed, NSURLErrorClientCertificateRejected]
+    // The numeric code tells support whether DNS, TLS, the clock or a blocker stopped the page.
     if certificate.contains(error.code) {
-      return fail("Güvenlik doğrulaması için güvenli bağlantı kurulamadı.")
+      return unreachable("Güvenlik doğrulaması için güvenli bağlantı kurulamadı. (NSURLError \(error.code))")
     }
-    let transient = [NSURLErrorCannotFindHost, NSURLErrorDNSLookupFailed, NSURLErrorCannotConnectToHost,
-                     NSURLErrorNetworkConnectionLost, NSURLErrorTimedOut, NSURLErrorNotConnectedToInternet]
-    if !pageLoadRetried && transient.contains(error.code) {
-      pageLoadRetried = true
-      DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+    // These repeat on every attempt. Mobile networks often drop the first DNS or TLS try, so retry the rest.
+    let permanent = [NSURLErrorBadURL, NSURLErrorUnsupportedURL, NSURLErrorAppTransportSecurityRequiresSecureConnection]
+    if pageLoadRetries < maxRetries && !permanent.contains(error.code) {
+      let delay = Double(1 << pageLoadRetries)
+      pageLoadRetries += 1
+      DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
         guard let self, !self.finished else { return }
         self.load()
       }
     } else {
-      fail("Güvenlik doğrulama sayfası açılamadı. Tekrar dene.")
+      unreachable("Güvenlik doğrulama sayfası açılamadı. Tekrar dene. (NSURLError \(error.code))")
     }
   }
 
   private func fail(_ message: String) { finish(.failure(PsnBrokerClient.Failure.message(message))) }
+
+  private func unreachable(_ message: String) { finish(.failure(PsnBrokerClient.Failure.unreachable(message))) }
 
   private func finish(_ result: Result<String, Error>) {
     guard !finished else { return }

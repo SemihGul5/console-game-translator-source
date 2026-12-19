@@ -330,22 +330,100 @@ void main() {
     expect(styled.speakerColors, isTrue);
     expect(styled.speakerFixedColor, 0xFFFFEB3B);
   });
-  test('Turkish voice-over is off by default, debug-only, and is saved', () {
+  test('Dublaj mode is subtitles by default, is saved, and the old voice switch moves', () {
     const defaults = SubtitleSettings();
-    expect(defaults.turkishVoice, isFalse);
-    expect(defaults.turkishVoiceUnknownFemale, isFalse);
-    expect(SubtitleSettings.fromMap(const {}).turkishVoice, isFalse);
-    final chosen = defaults.copyWith(
-      turkishVoice: true,
-      turkishVoiceUnknownFemale: true,
+    // Not chosen yet: subtitles, or subtitles + dubbing once the pack is on the phone.
+    expect(defaults.dubbingMode, isNull);
+    expect(SubtitleSettings.fromMap(const {}).dubbingMode, isNull);
+    expect(defaults.effectiveDubbingMode(packReady: false), DubbingMode.subtitle);
+    expect(
+      defaults.effectiveDubbingMode(packReady: true),
+      DubbingMode.subtitleAndDub,
     );
-    // Tests run as debug builds, where the setting is available.
+    // A choice is kept, pack or not.
+    expect(
+      defaults
+          .copyWith(dubbingMode: DubbingMode.subtitle)
+          .effectiveDubbingMode(packReady: true),
+      DubbingMode.subtitle,
+    );
+    // Tests run as debug builds, where Dublaj is offered.
     expect(turkishVoiceAvailable, isTrue);
-    expect(chosen.toMap()['turkishVoice'], isTrue);
+    for (final mode in DubbingMode.values) {
+      // The native side gives back the mode it saved (setVoicePack).
+      final restored = SubtitleSettings.fromMap({'dubbingMode': mode.id});
+      expect(restored.dubbingMode, mode);
+      expect(restored.copyWith(fontSize: 30).dubbingMode, mode);
+      // Saving other settings never carries a mode: an older copy cannot put
+      // back a mode chosen since.
+      expect(
+        defaults.copyWith(dubbingMode: mode).toMap().containsKey('dubbingMode'),
+        isFalse,
+      );
+    }
+    // The old "Türkçe seslendirme" switch, when it was on, becomes subtitles + dubbing.
+    expect(
+      SubtitleSettings.fromMap(const {'turkishVoice': true}).dubbingMode,
+      DubbingMode.subtitleAndDub,
+    );
+    expect(
+      SubtitleSettings.fromMap(const {'turkishVoice': false}).dubbingMode,
+      isNull,
+    );
+    // A saved choice wins over the old switch; an unknown id is subtitles.
+    expect(
+      SubtitleSettings.fromMap(const {
+        'turkishVoice': true,
+        'dubbingMode': 'dub',
+      }).dubbingMode,
+      DubbingMode.dub,
+    );
+    expect(
+      SubtitleSettings.fromMap(const {'dubbingMode': 'tts'}).dubbingMode,
+      isNull,
+    );
+    expect(defaults.toMap().containsKey('turkishVoice'), isFalse);
+  });
+  test('frosted glass is off by default and saved; the voiced-line box is gone', () {
+    const defaults = SubtitleSettings();
+    expect(defaults.backgroundGlass, isFalse);
+    expect(defaults.coverVoicedLines, isFalse);
+    final chosen = defaults.copyWith(backgroundGlass: true, coverVoicedLines: true);
     final restored = SubtitleSettings.fromMap(chosen.toMap());
-    expect(restored.turkishVoice, isTrue);
-    expect(restored.turkishVoiceUnknownFemale, isTrue);
-    expect(restored.copyWith(fontSize: 30).turkishVoice, isTrue);
+    expect(restored.backgroundGlass, isTrue);
+    // "Seslendirilen satırları boş kutuyla kapat" was removed: a saved choice is ignored.
+    expect(restored.coverVoicedLines, isFalse);
+    expect(restored.copyWith(fontSize: 30).backgroundGlass, isTrue);
+    expect(SubtitleSettings.fromMap(const {}).coverVoicedLines, isFalse);
+  });
+  test('dubbing voice on the TV is on by default and its volume is kept in range', () {
+    const defaults = SubtitleSettings();
+    expect(defaults.dubbingAudioOnTv, isTrue);
+    expect(defaults.dubbingVolume, SubtitleSettings.defaultDubbingVolume);
+    final chosen = defaults.copyWith(dubbingAudioOnTv: false, dubbingVolume: 0.35);
+    final restored = SubtitleSettings.fromMap(chosen.toMap());
+    expect(restored.dubbingAudioOnTv, isFalse);
+    expect(restored.dubbingVolume, 0.35);
+    // Up to twice the recording's loudness; more is cut back.
+    expect(SubtitleSettings.fromMap(const {'dubbingVolume': 1.6}).dubbingVolume, 1.6);
+    expect(SubtitleSettings.fromMap(const {'dubbingVolume': 4}).dubbingVolume, 2);
+    expect(SubtitleSettings.fromMap(const {}).dubbingVolume, 1);
+  });
+  test('the GTA 6 phone follows the download until the user chooses', () {
+    const fresh = SubtitleSettings();
+    expect(fresh.gtaPhoneShown(gta6Downloaded: false), isFalse);
+    expect(fresh.gtaPhoneShown(gta6Downloaded: true), isTrue);
+    // The phone app reads it only with GTA 6 selected: on unless chosen off.
+    expect(SubtitleSettings.fromMap(const {'gtaPhone': false}).gtaPhone, isTrue);
+    final off = SubtitleSettings.fromMap(
+      fresh.copyWith(gtaPhone: false, gtaPhoneChosen: true).toMap(),
+    );
+    expect(off.gtaPhone, isFalse);
+    expect(off.gtaPhoneShown(gta6Downloaded: true), isFalse);
+    final on = SubtitleSettings.fromMap(
+      fresh.copyWith(gtaPhone: true, gtaPhoneChosen: true).toMap(),
+    );
+    expect(on.gtaPhoneShown(gta6Downloaded: false), isTrue);
   });
 }
 

@@ -70,6 +70,58 @@ class GameQuickLookupTest {
         assertEquals("Ne, buraya mı geliyorlar?", memory.find("What, they're coming here?")?.target)
     }
 
+    /** Rows with speakers, ids "0", "1", … in script order. */
+    private fun scene(vararg rows: Triple<String, String, String?>): GameTranslationMemory =
+        GameTranslationMemory.parse("test-game", "en", "tr", json(mapOf(
+            "game" to "test-game", "source" to "en", "target" to "tr",
+            "entries" to rows.mapIndexed { index, (source, target, speaker) ->
+                buildMap {
+                    put("id", "$index"); put("english", source); put("turkish", target)
+                    speaker?.let { put("speaker", it) }
+                }
+            },
+        )))
+
+    @Test fun aLineSeveralCharactersSayIsTheSceneSpeakersWithNoNameOnScreen() {
+        val filler = (1..200).map { Triple("Filler line number $it is here.", "Dolgu satırı $it.", null as String?) }
+        val memory = scene(*(listOf(
+            Triple("Come on.", "Hadi.", "Torrisi"),
+            Triple("We drink to the family tonight.", "Bu gece aile için içiyoruz.", "Torrisi"),
+        ) + filler + listOf(
+            Triple("I will move the goods tomorrow morning.", "Malları yarın sabah taşıyacağım.", "Leo"),
+            Triple("Come on.", "Hadi.", "Leo"),
+        )).toTypedArray())
+        // No scene yet: the text is known (one translation); the voice is a guess, the name is not shown.
+        val unplaced = requireNotNull(memory.find("Come on."))
+        assertEquals("Hadi.", unplaced.target)
+        assertEquals("common_exact", unplaced.matchType)
+        assertNull(unplaced.speaker)
+        // Leo's scene: Leo's row, so Leo's recording; still no name on screen.
+        assertNotNull(memory.findExact("I will move the goods tomorrow morning."))
+        val leo = requireNotNull(memory.find("Come on."))
+        assertEquals("203", leo.entryId)
+        assertEquals("context_exact", leo.matchType)
+        assertEquals("Hadi.", leo.target)
+        assertNull(leo.speaker)
+        // Back in Torrisi's scene: his row.
+        assertNotNull(memory.findExact("We drink to the family tonight."))
+        assertEquals("0", memory.find("Come on.")?.entryId)
+        // A name on screen still decides by itself.
+        assertEquals("203", memory.find("Leo: Come on.")?.entryId)
+    }
+
+    @Test fun twoCharactersEquallyCloseLeaveTheVoiceToTheCommonRule() {
+        val memory = scene(
+            Triple("Come on.", "Hadi.", "Torrisi"),
+            Triple("We drink to the family tonight.", "Bu gece aile için içiyoruz.", null),
+            Triple("Come on.", "Hadi.", "Leo"),
+        )
+        assertNotNull(memory.findExact("We drink to the family tonight."))
+        val match = requireNotNull(memory.find("Come on."))
+        assertEquals("common_exact", match.matchType)
+        assertEquals("Hadi.", match.target)
+    }
+
     @Test fun withoutAnyLineReadNearbyTwoTranslationsStayUndecided() {
         val filler = (1..200).map { "Filler line number $it is here." to "Dolgu satırı $it." }
         val memory = memory(*(listOf("Collect your cash today" to "Paranı bugün al") + filler +

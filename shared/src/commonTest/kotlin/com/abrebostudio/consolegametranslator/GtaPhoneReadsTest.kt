@@ -93,6 +93,95 @@ class GtaPhoneReadsTest {
         assertNotNull(phone.phoneScreen)
     }
 
+    @Test fun aDimmedChatInTheDarkIsKeptAndALoneGreySignIsNot() {
+        // Night street or the character in bed (measured: bubbles about 110, text about 40, the scene darker).
+        val log = Log()
+        val drawing = Drawing(Pixels(width, height).also { it.data.fill(0xff282828.toInt()) }, Random(2))
+        val screenLeft = frameX(0.63f)
+        drawing.pixels.fill(screenLeft, 40, screenLeft + 270, 400, 0xff62666e.toInt())
+        drawing.text(listOf("Where are you?"), screenLeft + 12, 120, 0xff6e7078.toInt(), 0xff2a2a2a.toInt())
+        drawing.text(listOf("On my way now."), screenLeft + 130, 180, 0xff686e80.toInt(), 0xff2a2a2a.toInt())
+        val phone = GtaPhoneReads(HashMap(), HashSet())
+        val kept = phone.phoneBlocks(2, drawing.blocks, drawing.pixels, region, 1000, null, HudSettleTracker(), LinkedHashSet(), log)
+        assertEquals(drawing.blocks, kept)
+        assertTrue(log.lines.any { "verdict=dim_panel" in it }, log.lines.toString())
+        val units = phone.phoneCoverUnits(2, kept, width, height, region, 1000, LinkedHashSet(), log)
+        assertEquals(listOf("Where are you?", "On my way now."), units.map { it.text })
+        assertEquals(listOf(false, true), phone.phoneSurfaces.map { it.second })
+        // The screen's edges are measured on the dim screen too.
+        val span = assertNotNull(phone.phoneSpan)
+        assertEquals(0.63f, span[0], 0.01f)
+
+        // A single grey sign with dark text, no phone read lately: not the phone.
+        val sign = Drawing(Pixels(width, height).also { it.data.fill(0xff282828.toInt()) }, Random(3))
+        sign.text(listOf("Laundry open late"), frameX(0.64f), 200, 0xff6e7078.toInt(), 0xff2a2a2a.toInt())
+        val fresh = GtaPhoneReads(HashMap(), HashSet())
+        assertEquals(emptyList(), fresh.phoneBlocks(2, sign.blocks, sign.pixels, region, 1000, null, HudSettleTracker(), LinkedHashSet(), Log()))
+        // The same sign right after the phone was read is taken as the phone's last bubble.
+        assertEquals(sign.blocks, phone.phoneBlocks(2, sign.blocks, sign.pixels, region, 1500, null, HudSettleTracker(), LinkedHashSet(), Log()))
+    }
+
+    @Test fun theSelectedReplyUnderTheChatIsReadAsThePlayers() {
+        // GTA 6 chat with two replies to pick at the bottom: the selected one blue with white text.
+        val log = Log()
+        val drawing = Drawing(Pixels(width, height).also { it.data.fill(0xff303030.toInt()) }, Random(4))
+        val screenLeft = frameX(0.63f)
+        drawing.pixels.fill(screenLeft, 40, screenLeft + 270, 400, 0xffeeeeee.toInt())
+        drawing.text(listOf("You bailed me out again bro!"), screenLeft + 12, 120, GtaPhone.INCOMING_BACKGROUND, GtaPhone.BUBBLE_TEXT)
+        drawing.text(listOf("I'm good. Thanks for", "the cash."), screenLeft + 90, 220, 0xff3058d0.toInt(), 0xffffffff.toInt())
+        val phone = GtaPhoneReads(HashMap(), HashSet())
+        val kept = phone.phoneBlocks(2, drawing.blocks, drawing.pixels, region, 1000, null, HudSettleTracker(), LinkedHashSet(), log)
+        assertEquals(drawing.blocks, kept)
+        assertTrue(log.lines.any { "verdict=reply_option" in it }, log.lines.toString())
+        val units = phone.phoneCoverUnits(2, kept, width, height, region, 1000, LinkedHashSet(), log)
+        assertEquals(listOf("You bailed me out again bro!", "I'm good. Thanks for the cash."), units.map { it.text })
+        assertEquals(true, phone.phoneSurfaces[1].second)
+
+        // A blue box with white text and no chat around it (a sign, a HUD panel) is not the phone.
+        val alone = Drawing(Pixels(width, height).also { it.data.fill(0xff303030.toInt()) }, Random(5))
+        alone.text(listOf("Thanks for the cash."), frameX(0.64f), 220, 0xff3058d0.toInt(), 0xffffffff.toInt())
+        assertEquals(emptyList(), GtaPhoneReads(HashMap(), HashSet())
+            .phoneBlocks(2, alone.blocks, alone.pixels, region, 1000, null, HudSettleTracker(), LinkedHashSet(), Log()))
+    }
+
+    @Test fun aBubbleAndTheReplyReadAsOneBlockAreSplitNotDropped() {
+        // iPad, 14 Dec: Vision read Lucia's bubble and the blue "Check In" under it as one block; whole, it was dropped
+        // and "savings." read alone was translated in its place.
+        val log = Log()
+        val drawing = Drawing(Pixels(width, height).also { it.data.fill(0xff303030.toInt()) }, Random(6))
+        val screenLeft = frameX(0.63f)
+        drawing.pixels.fill(screenLeft, 40, screenLeft + 270, 400, 0xffeeeeee.toInt())
+        drawing.text(listOf("Dropped a little more into our", "savings."), screenLeft + 12, 120, GtaPhone.INCOMING_BACKGROUND, GtaPhone.BUBBLE_TEXT)
+        drawing.text(listOf("Check In"), screenLeft + 150, 190, 0xff3058d0.toInt(), 0xffffffff.toInt())
+        val lines = drawing.blocks.flatMap { it.lines }
+        val boxes = lines.map { it.boundingBox!! }
+        val merged = OcrTextBlock(lines.joinToString("\n") { it.text },
+            OcrRect(boxes.minOf { it.left }, boxes.minOf { it.top }, boxes.maxOf { it.right }, boxes.maxOf { it.bottom }), lines)
+        val phone = GtaPhoneReads(HashMap(), HashSet())
+        val kept = phone.phoneBlocks(2, listOf(merged), drawing.pixels, region, 1000, null, HudSettleTracker(), LinkedHashSet(), log)
+        assertEquals(listOf("Dropped a little more into our\nsavings.", "Check In"), kept.map { it.text })
+        assertTrue(log.lines.any { "GTA_PHONE_SPLIT" in it && "looks=lit,lit,option" in it }, log.lines.toString())
+        val units = phone.phoneCoverUnits(2, kept, width, height, region, 1000, LinkedHashSet(), log)
+        assertEquals(listOf("Dropped a little more into our savings.", "Check In"), units.map { it.text })
+        assertEquals(listOf(false, true), phone.phoneSurfaces.map { it.second })
+    }
+
+    @Test fun anotherAreaLosesOnlyItsLinesOnThePhone() {
+        // The subtitle strip read the phone's last bubble with the steering wheel's badge below it as one block.
+        val strip = floatArrayOf(0f, 0.7f, 1f, 0.3f)
+        fun line(text: String, top: Int) = OcrLine(text, OcrRect(600, top, 700, top + 20), null, emptyList(), 0.9f, 0f)
+        val block = OcrTextBlock("some help with some hunting.\nDECLASSE", OcrRect(600, 10, 700, 200),
+            listOf(line("some help with some hunting.", 10), line("DECLASSE", 180)))
+        // 1000×300 strip: the first line's middle is at frame y 0.7 + 20/300 × 0.3 = 0.72, the badge's at 0.889.
+        val kept = withoutPhoneText(0, listOf(block), 1000, 300, strip, 1000, CoverBox(0.6f, 0.2f, 0.8f, 0.75f), 900, 3, Log())
+        assertEquals(listOf("DECLASSE"), kept.map { it.text })
+        assertEquals(listOf("DECLASSE"), kept.single().lines.map { it.text })
+        // A block wholly on the phone goes; one beside it stays as it is.
+        assertEquals(emptyList(), withoutPhoneText(0, listOf(OcrTextBlock("x", OcrRect(600, 10, 700, 30), listOf(line("x", 10)))),
+            1000, 300, strip, 1000, CoverBox(0.6f, 0.2f, 0.8f, 0.75f), 900, 3, Log()))
+        assertSame(block, withoutPhoneText(0, listOf(block), 1000, 300, strip, 1000, CoverBox(0.1f, 0.2f, 0.3f, 0.75f), 900, 3, Log()).single())
+    }
+
     @Test fun aCoverLineLeavesSceneWordsBeforeASpeakerOut() {
         val line = OcrLine("YHO Lucia: Come here.", OcrRect(0, 0, 210, 20), null, listOf(
             OcrElement("YHO", OcrRect(0, 0, 30, 20), 0.9f), OcrElement("Lucia:", OcrRect(60, 0, 110, 20), 0.9f),

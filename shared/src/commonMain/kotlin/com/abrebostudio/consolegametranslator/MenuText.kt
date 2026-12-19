@@ -312,7 +312,7 @@ fun isMenuLabelLine(text: String): Boolean {
  * description line; a short one ("at his trailer.", "wear.") right under a
  * description line, starting at the same left edge, continues it.
  */
-fun descriptionLines(lines: List<Pair<String, CoverBox>>): BooleanArray {
+fun descriptionLines(lines: List<Pair<String, CoverBox>>, startsItem: BooleanArray? = null): BooleanArray {
     val description = BooleanArray(lines.size) { !isMenuLabelLine(lines[it].first) }
     val order = lines.indices.sortedBy { lines[it].second.top }
     var changed = true
@@ -320,6 +320,8 @@ fun descriptionLines(lines: List<Pair<String, CoverBox>>): BooleanArray {
         changed = false
         for (index in order) {
             if (description[index]) continue
+            // A line under its own icon ("ⓧ Use item") starts an item: it continues no text above it.
+            if (startsItem?.get(index) == true) continue
             val (text, box) = lines[index]
             if (text.none(Char::isLowerCase)) continue
             val above = order.any { other ->
@@ -327,10 +329,12 @@ fun descriptionLines(lines: List<Pair<String, CoverBox>>): BooleanArray {
                 val previous = lines[other].second
                 val line = previous.height
                 val gap = box.top - previous.bottom
-                gap >= -line * 0.3f && gap <= line * DESCRIPTION_GAP_LINES &&
-                    box.overlapsHorizontally(previous) &&
-                    kotlin.math.abs(box.left - previous.left) <= line * DESCRIPTION_LEFT_LINES &&
-                    box.height in previous.height * 0.7f..previous.height * 1.4f
+                (gap >= -line * 0.3f && gap <= line * DESCRIPTION_GAP_LINES &&
+                    box.overlapsHorizontally(previous) && sameEdgeOrAxis(previous, box, line) &&
+                    box.height in previous.height * 0.7f..previous.height * 1.4f) ||
+                    // The rest of a row after a button icon ("press ⓡ to stomp on their face.").
+                    (text.trimStart().firstOrNull()?.isLowerCase() == true && endsWithButtonVerb(lines[other].first) &&
+                        continuesRow(previous, box))
             }
             if (above) {
                 description[index] = true
@@ -340,6 +344,18 @@ fun descriptionLines(lines: List<Pair<String, CoverBox>>): BooleanArray {
     }
     return description
 }
+
+/**
+ * A paragraph's next line starts at its left edge, or, in centred text (AC Valhalla's codex), stands on its
+ * middle ("off violence and intimidation." under a wider line).
+ */
+private fun sameEdgeOrAxis(previous: CoverBox, box: CoverBox, line: Float) =
+    kotlin.math.abs(box.left - previous.left) <= line * DESCRIPTION_LEFT_LINES ||
+        (kotlin.math.abs(box.centerX - previous.centerX) <= line * CENTRED_AXIS_LINES &&
+            box.left >= previous.left - line * CENTRED_AXIS_LINES && box.right <= previous.right + line * CENTRED_AXIS_LINES)
+
+/** Centred lines of one paragraph share their middle to within this much (the codex's: 4 px at 1080p). */
+private const val CENTRED_AXIS_LINES = 0.35f
 
 /** A paragraph's next line starts at most this far below the last, in line heights. */
 private const val DESCRIPTION_GAP_LINES = 0.9f
@@ -449,21 +465,69 @@ fun withoutListIcon(text: String): String? {
  * paragraph whose last line stands right above it (same left edge, a line's gap at most); lines of other
  * places on screen between them (a list entry at the left) no longer cut a card's text apart.
  */
-fun paragraphs(lines: List<Pair<String, CoverBox>>): List<List<Int>> {
+fun paragraphs(lines: List<Pair<String, CoverBox>>, startsItem: BooleanArray? = null): List<List<Int>> {
     val groups = ArrayList<MutableList<Int>>()
     for (index in lines.indices.sortedBy { lines[it].second.top }) {
         val box = lines[index].second
-        val group = groups.lastOrNull { group ->
+        // A line under its own icon starts a paragraph of its own (ScreenLegend, withoutLeadingIcon).
+        val group = if (startsItem?.get(index) == true) null else groups.lastOrNull { group ->
             val previous = lines[group.last()].second
             val line = previous.height
             val gap = box.top - previous.bottom
             gap >= -line * 0.3f && gap <= line * DESCRIPTION_GAP_LINES && box.overlapsHorizontally(previous) &&
-                kotlin.math.abs(box.left - previous.left) <= line * DESCRIPTION_LEFT_LINES
+                sameEdgeOrAxis(previous, box, line)
         }
         if (group != null) group += index else groups += mutableListOf(index)
     }
+    // The rest of a row after a button icon ("press ⓡ" / "to stomp on their face.") joins the paragraph the
+    // button's verb is in, which is then read row by row, left to right.
+    var merged = true
+    while (merged) {
+        merged = false
+        for (rest in groups) {
+            val first = rest.minByOrNull { lines[it].second.top } ?: continue
+            val (text, box) = lines[first]
+            if (text.trimStart().firstOrNull()?.isLowerCase() != true) continue
+            val host = groups.firstOrNull { group ->
+                group !== rest && group.any { member -> endsWithButtonVerb(lines[member].first) && continuesRow(lines[member].second, box) }
+            } ?: continue
+            host += rest
+            groups.remove(rest)
+            val ordered = readingOrder(host.map { lines[it].second }).map { host[it] }
+            host.clear(); host += ordered
+            merged = true
+            break
+        }
+    }
     return groups
 }
+
+/**
+ * [box] carries on the row of [previous] after a button icon OCR left out ("press ⓡ to stomp on their face.",
+ * AC Valhalla's skill card): on the same row, right of it, at most [ROW_ICON_GAP_LINES] line heights away. The
+ * callers also want [previous] to end with a button's verb and [box] to start in lower case: text side by side
+ * on one row is otherwise two things.
+ */
+private fun continuesRow(previous: CoverBox, box: CoverBox): Boolean {
+    val overlap = minOf(previous.bottom, box.bottom) - maxOf(previous.top, box.top)
+    val gap = box.left - previous.right
+    return overlap >= minOf(previous.height, box.height) * 0.5f && gap >= -previous.height * 0.2f &&
+        gap <= previous.height * ROW_ICON_GAP_LINES
+}
+
+/** [boxes]' indices in reading order: rows top to bottom (a line whose middle is in a row's band joins it), left to right. */
+private fun readingOrder(boxes: List<CoverBox>): List<Int> {
+    val rows = ArrayList<MutableList<Int>>()
+    for (index in boxes.indices.sortedBy { boxes[it].top }) {
+        val box = boxes[index]
+        val row = rows.lastOrNull()?.takeIf { row -> boxes[row.first()].let { box.centerY in it.top..it.bottom } }
+        if (row != null) row += index else rows += mutableListOf(index)
+    }
+    return rows.flatMap { row -> row.sortedBy { boxes[it].left } }
+}
+
+/** A row's rest after a button icon is at most this far from its start, in line heights. */
+private const val ROW_ICON_GAP_LINES = 3f
 
 /** Whether a menu is up: [observe] once per read of the whole screen. */
 class MenuState(private val holdMillis: Long = MenuText.HOLD_MILLIS) {
@@ -477,6 +541,11 @@ class MenuState(private val holdMillis: Long = MenuText.HOLD_MILLIS) {
     }
 
     fun active(now: Long) = now - seenAt <= holdMillis
+
+    /** The menu's page is still on screen: a menu that is up stays up (one read missing its interface words). */
+    fun hold(now: Long) {
+        if (active(now)) seenAt = now
+    }
 
     /** True once, on the first read after the menu went away. */
     fun ended(now: Long): Boolean {
@@ -546,3 +615,4 @@ object MenuLayout {
     private fun overlaps(a: CoverBox, b: CoverBox, clear: Float) =
         a.left < b.right + clear && b.left < a.right + clear && a.top < b.bottom + clear && b.top < a.bottom + clear
 }
+

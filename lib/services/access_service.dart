@@ -96,7 +96,34 @@ class AccessService extends ChangeNotifier {
   Timer? _countdown;
   bool _readingStatus = false;
   List<String> _premiumEntitlementIds = const ['premium'];
+  String _dubbingEntitlementId = 'dubbing';
   bool get configured => _initialized;
+
+  /// Dublaj: the store says this account has the dubbing entitlement, given in
+  /// RevenueCat to the monthly, annual and lifetime plans and not the weekly
+  /// one (the voices cost too much to generate for a week). Null until read.
+  /// Display only: the voice pack key server (server/game-catalog /keys) checks
+  /// the same entitlement itself.
+  bool? _dubbingEntitled;
+
+  /// The Premium product a plan upgrade replaces on Google Play.
+  String? _premiumProduct;
+
+  /// The account may have Dublaj (Premium on a monthly or longer plan).
+  bool get dubbingPlan => status.premium && _dubbingEntitled == true;
+
+  /// The dubbing entitlement was read from the store this run.
+  bool get dubbingPlanKnown => _dubbingEntitled != null;
+
+  /// Premium on the weekly plan: Dublaj needs an upgrade.
+  bool get needsDubbingUpgrade =>
+      status.premium &&
+      status.state != 'lifetime' &&
+      _dubbingEntitled == false;
+
+  /// The status came from the store or server at least once this run (not the
+  /// "inactive" placeholder): Dublaj deletes its packs only on such a status.
+  bool get statusConfirmed => _lastRefresh != null;
   String privacyUrl = '';
   String termsUrl = '';
   AccessStatus status = const AccessStatus('inactive');
@@ -147,12 +174,15 @@ class AccessService extends ChangeNotifier {
     _premiumEntitlementIds =
         (config['premiumEntitlementIds'] as List?)?.cast<String>() ??
         const ['premium'];
+    _dubbingEntitlementId =
+        config['dubbingEntitlementId'] as String? ?? 'dubbing';
     await _syncIdentity();
     _initialized = true;
     Purchases.addCustomerInfoUpdateListener(_customerInfoUpdated);
   }
 
-  void _customerInfoUpdated(CustomerInfo _) {
+  void _customerInfoUpdated(CustomerInfo info) {
+    _readPlan(info);
     _lastRefresh = null;
     if (_syncingIdentity != null || _signingOut) return;
     unawaited(_refreshCustomerInfo());
@@ -161,8 +191,54 @@ class AccessService extends ChangeNotifier {
   PlatformException _accountChanged() =>
       PlatformException(code: 'ACCESS_CHANGED', message: 'Hesap değişti.');
 
+  /// The dubbing entitlement and the Premium product, from the store's answer.
+  void _readPlan(CustomerInfo info) {
+    final dubbing = info.entitlements.active[_dubbingEntitlementId];
+    final entitled =
+        dubbing != null && dubbing.verification != VerificationResult.failed;
+    final premium = _premiumEntitlementIds
+        .map((id) => info.entitlements.active[id])
+        .whereType<EntitlementInfo>()
+        .firstOrNull;
+    final product = premium?.store == Store.playStore
+        ? premium?.productIdentifier.split(':').first
+        : null;
+    if (entitled == _dubbingEntitled && product == _premiumProduct) return;
+    _dubbingEntitled = entitled;
+    _premiumProduct = product;
+    notifyListeners();
+  }
+
+  /// The phone's anonymous RevenueCat customer while no account is signed
+  /// in: a plan bought without signing in is there, and the key server takes
+  /// it for Dublaj (only this "$RCAnonymousID:<32 hex>" form). Null when an
+  /// account is signed in or the store is not ready.
+  Future<String?> anonymousCustomerId() async {
+    try {
+      await initialize();
+      if (FirebaseAuth.instance.currentUser != null) return null;
+      if (!await Purchases.isAnonymous) return null;
+      final id = await Purchases.appUserID;
+      return _anonymousCustomer.hasMatch(id) ? id : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static final _anonymousCustomer = RegExp(r'^\$RCAnonymousID:[0-9a-f]{32}$');
+
+  Future<void> _readPlanFromStore() async {
+    try {
+      _readPlan(await Purchases.getCustomerInfo());
+    } catch (_) {
+      // Unknown stays unknown: Dublaj then keeps what it has.
+    }
+  }
+
   void _clearLocalAccess() {
     _sessionVersion++;
+    _dubbingEntitled = null;
+    _premiumProduct = null;
     _lastRefresh = null;
     _countdown?.cancel();
     _countdown = null;
@@ -263,6 +339,8 @@ class AccessService extends ChangeNotifier {
     if (map == null) throw StateError('Satın alma durumu alınamadı.');
     _setStatus(map);
     _lastRefresh = _refreshClock.elapsed;
+    await _readPlanFromStore();
+    if (version != _sessionVersion || _signingOut) throw _accountChanged();
     return status;
   }
 
@@ -496,7 +574,18 @@ class AccessService extends ChangeNotifier {
       result = await Purchases.purchase(
         lifetime || StorePlatform.apple
             ? PurchaseParams.package(package)
-            : PurchaseParams.subscriptionOption(basePlans.first),
+            : PurchaseParams.subscriptionOption(
+                basePlans.first,
+                // Weekly to a longer plan (for Dublaj): Google Play replaces the
+                // subscription and credits what is left of the week. On the App
+                // Store the plans share a group, which upgrades by itself.
+                productChangeInfo: status.premium && _premiumProduct != null
+                    ? StoreProductChangeInfo(
+                        _premiumProduct!,
+                        replacementMode: StoreReplacementMode.withTimeProration,
+                      )
+                    : null,
+              ),
       );
     } on PlatformException catch (error) {
       if (version != _sessionVersion || _signingOut) throw _accountChanged();
@@ -510,6 +599,7 @@ class AccessService extends ChangeNotifier {
       return;
     }
     if (version != _sessionVersion || _signingOut) throw _accountChanged();
+    _readPlan(result.customerInfo);
     await _refreshAfterPurchase(result.customerInfo);
   }
 

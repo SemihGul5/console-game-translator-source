@@ -8,6 +8,10 @@ import kotlin.concurrent.Volatile
 class SpeakerColours {
     /** Each speaker's name colour as the game paints it, read from the frames. */
     val speakerColors = SpeakerColorBook()
+    /** Coloured words inside white lines ("Get on Beverly's motorcycle."), under the same option. */
+    val accents = AccentBook()
+    /** Per area: the coloured words its covers were last sent with ([accentSignature]). */
+    private val accentsSent = HashMap<Int, Int>()
     /** The user's choice: names in colour at all, and the colour of names the game writes white. */
     @Volatile var speakerColorsEnabled = false
         private set
@@ -22,7 +26,10 @@ class SpeakerColours {
         if (enabled == speakerColorsEnabled && fixed == speakerFixedColor) return
         speakerColorsEnabled = enabled
         speakerFixedColor = fixed
-        if (!enabled) speakerColors.clear()
+        if (!enabled) {
+            speakerColors.clear()
+            accents.clear()
+        }
         // The covers on screen are sent again with or without their colours.
         speakerColors.touch()
     }
@@ -42,24 +49,33 @@ class SpeakerColours {
         lines: List<OcrLine>,
         bitmap: OcrPixels,
         log: OcrLog,
+        colonlessName: String? = null,
     ): List<Pair<String, Int?>> {
         if (bitmap.isRecycled) return emptyList()
         return lines.mapNotNull { line ->
-            val label = splitSpeakerLabel(line.text).label ?: return@mapNotNull null
+            val elements = line.elements
+            val colonLabel = splitSpeakerLabel(line.text).label
+            // The name the pack found at the start of a line read without its colon ("Saga Hey, kid.").
+            val nameWords = colonlessName?.takeIf { colonLabel == null }?.let { startingName(elements, it) }
+            val label = colonLabel ?: colonlessName?.takeIf { nameWords != null } ?: return@mapNotNull null
             if (speakerColors.isSettled(label)) return@mapNotNull null
             fun skipped(reason: String): Pair<String, Int?>? {
                 if (log.enabled) log.info("SPEAKER_COLOR area=${regionIndex + 1} name=${logText(label)} result=$reason")
                 return null
             }
-            val elements = line.elements
-            val colon = elements.indexOfFirst { it.text.endsWith(":") }
-            if (colon < 0 || colon > MAX_LABEL_ELEMENTS) return@mapNotNull skipped("no_colon")
+            // The elements of the name (with its colon), then the line's own.
+            val nameEnd = if (nameWords != null) nameWords else {
+                val colon = elements.indexOfFirst { it.text.endsWith(":") }
+                if (colon < 0 || colon > MAX_LABEL_ELEMENTS) return@mapNotNull skipped("no_colon")
+                colon + 1
+            }
             // "Lucia:" or "Lucia :" — the name's own words, the colon with them.
             val words = label.split(' ').size
-            val first = (colon + 1 - words - if (elements[colon].text.any(Char::isLetter)) 0 else 1).coerceAtLeast(0)
-            val name = pixelsIn(bitmap, elements.subList(first, colon + 1).mapNotNull { it.boundingBox })
+            val first = if (nameWords != null) 0 else
+                (nameEnd - words - if (elements[nameEnd - 1].text.any(Char::isLetter)) 0 else 1).coerceAtLeast(0)
+            val name = pixelsIn(bitmap, elements.subList(first, nameEnd).mapNotNull { it.boundingBox })
                 ?: return@mapNotNull skipped("no_box")
-            val body = pixelsIn(bitmap, elements.drop(colon + 1).take(MAX_LABEL_ELEMENTS).mapNotNull { it.boundingBox })
+            val body = pixelsIn(bitmap, elements.drop(nameEnd).take(MAX_LABEL_ELEMENTS).mapNotNull { it.boundingBox })
             val read = readLabelInk(name, body)
             if (log.enabled) {
                 fun hex(color: Int?) = color?.let { "#" + formatHex(it, 6) } ?: "-"
@@ -74,6 +90,15 @@ class SpeakerColours {
                 read.reason == "white" -> label to null
                 else -> null
             }
+        }
+    }
+
+    /** How many of [elements] spell [name] at the line's start, with words after it; else null. */
+    private fun startingName(elements: List<OcrElement>, name: String): Int? {
+        val words = name.split(' ').filter(String::isNotEmpty)
+        if (words.isEmpty() || elements.size <= words.size) return null
+        return words.size.takeIf {
+            words.indices.all { i -> elements[i].text.trim('|', '[', '(', '"').equals(words[i], ignoreCase = true) }
         }
     }
 
@@ -92,13 +117,37 @@ class SpeakerColours {
     }
 
     /**
+     * This raw frame's coloured words inside white lines into [accents]. A
+     * speaker's name at the start of a line is left to the speaker colours.
+     */
+    fun recordAccents(regionIndex: Int, lines: List<OcrLine>, bitmap: OcrPixels, log: OcrLog) {
+        if (bitmap.isRecycled) return
+        for (line in lines) {
+            if (line.elements.size < 2 || accents.isSettled(line.text)) continue
+            val label = splitSpeakerLabel(line.text).label
+            val start = if (label == null) 0 else line.elements.indexOfFirst { it.text.endsWith(":") } + 1
+            val words = line.elements.drop(start).filter { it.text.any(Char::isLetterOrDigit) }
+            if (words.size < 2) continue
+            val runs = readAccentRuns(words.map { word -> word.text to word.boundingBox?.let { pixelsIn(bitmap, listOf(it)) } })
+            accents.offer(line.text, runs)
+            if (runs.isNotEmpty() && log.enabled) log.info("ACCENT_COLOR area=${regionIndex + 1} line=${logText(line.text)} " +
+                runs.joinToString(" ") { "${logText(it.phrase)}=#${formatHex(it.color, 6)}" } +
+                " settled=${accents.isSettled(line.text)}")
+        }
+    }
+
+    /** True when [signature] differs from the one area [index]'s covers were last sent with; it is kept as sent. */
+    @Synchronized fun accentsChanged(index: Int, signature: Int): Boolean =
+        (accentsSent.put(index, signature) ?: NO_ACCENTS) != signature
+
+    /**
      * This raw frame's speaker names' colours into the book; a pack's own name for the speaker (when it differs from
      * the read, [shownSpeaker]) gets the read name's colour too.
      */
     fun recordSpeakerColours(regionIndex: Int, lines: List<OcrLine>, bitmap: OcrPixels, shownSpeaker: String?, log: OcrLog) {
         fun record(name: String, color: Int?) =
             if (color != null) speakerColors.offer(name, color) else speakerColors.offerColourless(name)
-        val samples = sampleSpeakerColors(regionIndex, lines, bitmap, log)
+        val samples = sampleSpeakerColors(regionIndex, lines, bitmap, log, colonlessName = shownSpeaker?.trim())
         samples.forEach { (label, color) -> record(label, color) }
         // Only a different name: the same one offered twice would pass for two agreeing frames.
         if (shownSpeaker != null && samples.size == 1 && !shownSpeaker.trim().equals(samples[0].first.trim(), ignoreCase = true))
@@ -167,16 +216,22 @@ fun CoverHost.emitSubtitleText(
         if (coverEnabled(index)) coverTracker(index).setLiveText(null)
         return
     }
-    val baseEvent = subtitleTextEvent(index, translatedText, engine, match, speakerColours::speakerColorFor)
+    val namedEvent = subtitleTextEvent(index, translatedText, engine, match, speakerColours::speakerColorFor)
+    val displayText = namedEvent["text"] as String
+    // Coloured words of the English (AccentBook) beside the speaker's name.
+    val accents = accentColorSpans(sourceText, displayText)
+    @Suppress("UNCHECKED_CAST")
+    val baseEvent = if (accents.isEmpty()) namedEvent else namedEvent + ("speakerColors" to
+        mergeColorSpans(namedEvent["speakerColors"] as? List<Map<String, Int>> ?: emptyList(), accents))
     val speaker = baseEvent["speaker"] as? String
-    val displayText = baseEvent["text"] as String
     // Button icons cut from the frame go back into the translation. "text"
     // stays plain for receivers that cannot draw them.
     val icons = iconReads.iconsFor(index, sourceText)
     val richText = if (icons.isEmpty()) null else insertButtonIcons(displayText, icons.size, targetIsTurkish())
     val event = if (richText == null) baseEvent
         else baseEvent + mapOf("richText" to richText, "icons" to icons.map { it.png }) +
-            speakerColorSpans(richText, speakerColours::speakerColorFor).let { spans ->
+            mergeColorSpans(speakerColorSpans(richText, speakerColours::speakerColorFor),
+                accentColorSpans(sourceText, richText)).let { spans ->
                 if (spans.isEmpty()) emptyMap() else mapOf("richSpeakerColors" to spans) }
     // A live (non-pack) translation covers the whole English when no line is
     // in the pack. A HUD area never gets one stretched box: each of its

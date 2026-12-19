@@ -43,7 +43,7 @@ class IosSubtitleOcrControllerTest {
             return FakeCrop(pixels)
         }
 
-        override fun recognize(crop: IosOcrCropHandle, sourceLanguage: String): OcrText {
+        override fun recognize(crop: IosOcrCropHandle, sourceLanguage: String, padBelow: Boolean): OcrText {
             val (line, confidence) = read(crop.pixels) ?: return OcrText("", emptyList())
             val right = minOf(crop.pixels.width - 10, 20 + line.length * 9)
             val box = OcrRect(20, 18, right, 42)

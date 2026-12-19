@@ -48,8 +48,11 @@ fun isUntranslatedEcho(source: String, translation: String): Boolean {
 
 // OCR writes clock digits as look-alike letters ("O0:07" -> "00:07"), which the
 // model then corrects: both sides map those letters to digits before comparing.
+// A Turkish engine echoes "UAPID" as "UAPİD": the dotted capital İ (and ı) is compared as a plain i, the same on
+// every platform (Kotlin/Native lower-cases "İ" differently from the JVM; the echo showed on the iPad, 15 Dec).
 private fun echoKey(text: String): String =
-    text.filter(Char::isLetterOrDigit).lowercase()
+    text.replace('İ', 'I').replace('ı', 'i').replace("\u0307", "")
+        .filter(Char::isLetterOrDigit).lowercase()
         .map { when (it) { 'o' -> '0'; 'i', 'l' -> '1'; else -> it } }.joinToString("")
 
 /**

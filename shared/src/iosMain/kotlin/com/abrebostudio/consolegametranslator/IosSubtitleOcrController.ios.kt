@@ -33,8 +33,11 @@ interface IosOcrPlatform {
     fun crop(left: Float, top: Float, width: Float, height: Float, captureScale: Float): IosOcrCropHandle?
     /** [pixels] (a part of a crop, or an enhanced crop) as a crop Vision can read (Swift OcrFrameReader.image). */
     fun image(pixels: BgraOcrPixels): IosOcrCropHandle?
-    /** The text of [crop] (Apple Vision), or null when reading failed. */
-    fun recognize(crop: IosOcrCropHandle, sourceLanguage: String): OcrText?
+    /**
+     * The text of [crop] (Apple Vision), or null when reading failed. [padBelow]: read with a few rows added below
+     * it ([ocrPadsBelow]: letters touching the frame's bottom edge were misread).
+     */
+    fun recognize(crop: IosOcrCropHandle, sourceLanguage: String, padBelow: Boolean): OcrText?
     /** The OCR correction table bundled with the app (`ocr/ocr_corrections.v1.json`, as on Android), or null. */
     fun ocrCorrections(): String?
     /** ML Kit's language codes for on-device translation. */
@@ -164,7 +167,11 @@ class IosSubtitleOcrController(
         private set
     private var translationModelDownloadInFlight = false
     private var translationModelRetryAfter = 0L
-    override val translationCache: MutableMap<String, String> = boundedLinkedMap(128, 16, true)
+    // One engine's and one language pair's translations only (ScopedTranslationCache).
+    override val translationCache: MutableMap<String, String> = ScopedTranslationCache(
+        { translationCacheScope(translationEngine, sourceLanguageCode, targetLanguageCode) },
+        boundedLinkedMap(128, 16, true),
+    )
     @kotlin.concurrent.Volatile override var regions = listOf(floatArrayOf(0.21f, 0.78f, 0.58f, 0.22f))
         private set
     // "GTA 6 telefonunu çevir": an area of its own after the user's areas while GTA 6 is selected (-1: none).
@@ -713,7 +720,7 @@ class IosSubtitleOcrController(
                 cached = visualCache(read.index).reuse(visualKey, elapsedRealtime())
             }
             val visualReuse = cached != null
-            val result = cached ?: (image ?: platform.image(read.pixels))?.let { platform.recognize(it, sourceLanguageCode) }
+            val result = cached ?: (image ?: platform.image(read.pixels))?.let { platform.recognize(it, sourceLanguageCode, padsBelow(read.index)) }
             if (run != generation) return
             if (result == null) {
                 dispatch_async(decisions) {
@@ -737,7 +744,7 @@ class IosSubtitleOcrController(
                 if (!go) break
                 val alternative = try { enhance(raw, mode) } catch (_: Exception) { null } ?: continue
                 read.attempts++
-                val alternativeResult = platform.recognize(alternative, sourceLanguageCode) ?: continue
+                val alternativeResult = platform.recognize(alternative, sourceLanguageCode, padsBelow(read.index)) ?: continue
                 if (run != generation) return
                 var finished = false
                 dispatch_sync(decisions) { finished = recovery.offer(alternativeResult, mode) }
@@ -785,11 +792,14 @@ class IosSubtitleOcrController(
             operator fun component4() = preprocessMs
         }
 
+        /** Area [index] is read with rows added below it (a user's area down to the frame's bottom edge). */
+        private fun padsBelow(index: Int) = ocrPadsBelow(index, screenIndex, phoneIndex, regions.getOrNull(index))
+
         /** One test read (SubtitleOcrController.recognize with debugOnly): its text and its details. */
         private fun testRead(image: IosOcrCropHandle?, mode: Int, copyMs: Long, cropMs: Long, preprocessMs: Long):
             Pair<String, Map<String, Any?>?> {
             val ocrStartedAt = elapsedRealtime()
-            val result = image?.let { platform.recognize(it, sourceLanguageCode) }
+            val result = image?.let { platform.recognize(it, sourceLanguageCode, padsBelow(0)) }
                 ?: return "OCR işlenemedi: Vision" to null
             var evaluated: EvaluatedRead? = null
             dispatch_sync(decisions) {
@@ -961,7 +971,8 @@ class IosSubtitleOcrController(
             if (prepared.corrections > 0) platform.log("OCR_CORRECTION area=${index + 1} " +
                 "replacements=${prepared.corrections} tableVersion=1")
         }
-        if (!closed && enabled && revision == read.frameRevision) deliverRead(index, current, selected)
+        if (!closed && enabled && revision == read.frameRevision)
+            deliverRead(index, current, selected, reused = visualReuse)
     }
 
     private fun logLookup(index: Int, text: String, memory: GameTranslationMemory?, match: GameTranslationMatch?,
@@ -1438,6 +1449,7 @@ class IosSubtitleOcrController(
     }
     override fun existingPartialHold(index: Int) = partialHolds[index]
     override fun existingCoverTracker(index: Int) = coverTrackers[index]
+    override val screenMenuBackdrop get() = screenScan.menuBackdrop
     override fun screenMenuHolds(now: Long) = screenIndex >= 0 && screenTextOptions.menu && screenMenu.active(now)
     override val screenMenuHoldsAt: (Long) -> Boolean = { now -> screenMenuHolds(now) }
     override val hasGameCheck: () -> Boolean = { selectedGame || gameTranslationMemory != null }
@@ -1451,6 +1463,9 @@ class IosSubtitleOcrController(
     override fun hudCoverArea(index: Int) = (index >= 0 && (index == screenIndex || index == phoneIndex)) ||
         regions.getOrNull(index)?.let { !isSubtitleShapedRegion(it) } == true
     override fun targetIsTurkish() = targetLanguageCode.startsWith("tr")
+
+    /** Türkçe seslendirme bu alanı okur mu (Android SubtitleOcrController.isDubbingArea); VoicePackPlayer.swift. */
+    fun isDubbingArea(index: Int) = targetIsTurkish() && !hudCoverArea(index)
     override fun removeCoverTracker(index: Int): SubtitleCoverTracker? = coverTrackers.remove(index)
     override fun applyScreenMenuSettings(regionIndex: Int, active: Boolean) {
         val current = regionSettings

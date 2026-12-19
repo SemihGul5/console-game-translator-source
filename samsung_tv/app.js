@@ -6,19 +6,51 @@
   document.documentElement.dir = ar ? 'rtl' : 'ltr';
   function t(turkish, english, arabic) { return tr ? turkish : ar ? arabic : english; }
   function el(id) { return document.getElementById(id); }
-  var socket = null, token = null, url = null, reconnect = null, watchdog = null;
+  var socket = null, token = null, url = null, reconnect = null, watchdog = null, grace = null;
   var paired = false, tested = false, ready = false, stopped = true, lastMessage = 0;
+  // hdmiConfirmed: the user saw gameplay and the sample together in this
+  // session. It survives a short connection drop and a trip to the background,
+  // so the receiver can resume without a new HDMI test.
+  var hdmiConfirmed = false, holding = false, shownSource = null;
   var sources = [], lastPacket = {type:'clear'}, testGeneration = 0;
+  // A short drop (Wi-Fi blip, phone briefly away) keeps the last subtitle on
+  // screen while the receiver reconnects; after this long it is cleared.
+  var HOLD_MS = 10000, QUICK_RETRY_MS = 1000, RETRY_MS = 2000;
   function status(value) { el('status').textContent = value; }
-  function clear() { lastPacket = {type:'clear'}; TvReceiver.render(el('subtitles'), lastPacket, window.innerHeight, document); }
-  function controls(show) { el('controls').style.display = show ? 'block' : 'none'; if (show) el('connect').focus(); }
-  function screensaver(enabled) {
-    try { webapis.appcommon.setScreenSaver(enabled ? webapis.appcommon.AppCommonScreenSaverState.SCREEN_SAVER_ON : webapis.appcommon.AppCommonScreenSaverState.SCREEN_SAVER_OFF); } catch (_) {}
+  function draw() {
+    TvReceiver.render(el('subtitles'), lastPacket, window.innerHeight, document, {width: window.innerWidth});
   }
+  function clear() { lastPacket = {type:'clear'}; draw(); }
+  function controls(show) { el('controls').style.display = show ? 'block' : 'none'; if (show) el('connect').focus(); }
+  function screensaver(enabled) { TvReceiver.setScreenSaver(window.webapis, enabled); }
+  function hello(message) {
+    message.receiver = TvReceiver.protocol; message.features = TvReceiver.features;
+    return JSON.stringify(message);
+  }
+  function endHold() { holding = false; clearTimeout(grace); grace = null; }
   function invalidate() {
-    testGeneration++;
-    ready = false; tested = false; el('confirm').disabled = true; clear(); screensaver(true);
+    testGeneration++; endHold();
+    ready = false; tested = false; hdmiConfirmed = false; el('confirm').disabled = true; clear(); screensaver(true);
     if (paired && socket && socket.readyState === 1) socket.send(JSON.stringify({type:'notReady'}));
+  }
+  function lost() {
+    status(t('Bağlantı kesildi. Telefonda oturumu ve kodu kontrol et.', 'Connection lost. Check the phone session and code.', 'انقطع الاتصال. تحقّق من الجلسة والرمز على الهاتف.'));
+  }
+  // Keeps the subtitle drawn while reconnecting, for at most HOLD_MS.
+  function hold() {
+    if (!holding) {
+      holding = true; clearTimeout(grace);
+      grace = setTimeout(function () {
+        grace = null; if (!holding) return;
+        invalidate(); controls(true); lost();
+      }, HOLD_MS);
+    }
+    ready = false; draw();
+    status(t('Bağlantı koptu, yeniden bağlanıyor…', 'Connection dropped, reconnecting…', 'انقطع الاتصال، جارٍ إعادة الاتصال…'));
+  }
+  function announceReady() {
+    endHold(); ready = true; hdmiConfirmed = true;
+    socket.send(hello({type:'ready',hdmiVisible:true})); screensaver(false); controls(false); draw();
   }
   function stop() {
     stopped = true; token = null; paired = false;
@@ -27,36 +59,49 @@
     invalidate(); controls(true); status(t('Bağlantı kapatıldı.', 'Disconnected.', 'تم قطع الاتصال.'));
   }
   function open() {
+    reconnect = null;
     var current = new WebSocket(url); socket = current; lastMessage = Date.now();
     current.onopen = function () {
-      current.send(JSON.stringify(token ? {type:'resume',sessionToken:token} : {type:'pair',code:el('code').value.trim()}));
+      current.send(hello(token ? {type:'resume',sessionToken:token} : {type:'pair',code:el('code').value.trim()}));
     };
     current.onmessage = function (event) {
-      if (current !== socket || typeof event.data !== 'string' || event.data.length > 262144) return;
+      if (current !== socket || typeof event.data !== 'string' || event.data.length > 1048576) return;
       lastMessage = Date.now();
       try {
         var packet = JSON.parse(event.data);
         if (packet.type === 'paired' && typeof packet.sessionToken === 'string') {
+          var resumed = token !== null && token === packet.sessionToken;
           token = packet.sessionToken; paired = true;
-          status(t('HDMI girişini seç ve örnek altyazıyı test et.', 'Select HDMI and test the sample subtitle.', 'اختر مدخل HDMI واختبر الترجمة التجريبية.'));
+          // Back within the hold time (or from the background) with the HDMI
+          // picture still confirmed: carry on without a new test.
+          if (resumed && holding && hdmiConfirmed) announceReady();
+          else status(t('HDMI girişini seç ve örnek altyazıyı test et.', 'Select HDMI and test the sample subtitle.', 'اختر مدخل HDMI واختبر الترجمة التجريبية.'));
         } else if (packet.type === 'ping') {
           current.send(JSON.stringify({type:'pong'}));
         } else if (paired && packet.type === 'font') {
           TvReceiver.receiveFont(packet, document, function () {
-            if (current === socket && ready) TvReceiver.render(el('subtitles'), lastPacket, window.innerHeight, document);
+            if (current === socket && ready) draw();
           }, function () { status(t('Altyazı fontu yüklenemedi.', 'Subtitle font could not be loaded.', 'تعذّر تحميل خط الترجمة.')); });
         } else if (ready && (packet.type === 'subtitle' || packet.type === 'presentation' || packet.type === 'clear')) {
-          lastPacket = packet; TvReceiver.render(el('subtitles'), packet, window.innerHeight, document);
+          lastPacket = packet; draw();
         }
       } catch (_) { clear(); }
     };
     current.onerror = function () { current.close(); };
     current.onclose = function (event) {
       if (current !== socket) return;
-      socket = null; paired = false; invalidate(); controls(true);
-      if (event.code === 1008) { token = null; stopped = true; }
-      status(t('Bağlantı kesildi. Telefonda oturumu ve kodu kontrol et.', 'Connection lost. Check the phone session and code.', 'انقطع الاتصال. تحقّق من الجلسة والرمز على الهاتف.'));
-      if (!stopped && token && !document.hidden) reconnect = setTimeout(open, 2000);
+      socket = null; paired = false;
+      if (event.code === 1008) {
+        // The phone ended the session or refused this receiver: no retries.
+        token = null; stopped = true; invalidate(); controls(true); lost(); return;
+      }
+      if (!stopped && token && !document.hidden && hdmiConfirmed && (ready || holding)) {
+        hold();
+        reconnect = setTimeout(open, QUICK_RETRY_MS);
+        return;
+      }
+      invalidate(); controls(true); lost();
+      if (!stopped && token && !document.hidden) reconnect = setTimeout(open, RETRY_MS);
     };
     clearInterval(watchdog);
     watchdog = setInterval(function () { if (socket && Date.now() - lastMessage > 16000) socket.close(); }, 3000);
@@ -68,7 +113,7 @@
   el('test').textContent = t('HDMI + örnek altyazı testi', 'Test HDMI + sample subtitle', 'اختبار HDMI والترجمة التجريبية');
   el('confirm').textContent = t('Oyunu ve örnek yazıyı birlikte görüyorum', 'I can see gameplay and the sample together', 'أرى اللعبة والنص التجريبي معًا');
   el('disconnect').textContent = t('Bağlantıyı kes', 'Disconnect', 'قطع الاتصال');
-  el('limits').textContent = t('Bu alıcı TV’de açık kalmalı. Home veya kaynak değiştirmek altyazıyı keser. Yerel bağlantı şifresizdir. HDR/VRR/oyun modu ve gecikmeyi cihazında kontrol et. Geri tuşu ayarları açar.', 'Keep this receiver open. Home or changing input stops subtitles. The LAN connection is unencrypted. Check HDR/VRR/game mode and latency on your TV. Back opens settings.', 'أبقِ تطبيق الاستقبال مفتوحًا على التلفزيون. تتوقف الترجمة عند الضغط على Home أو تغيير المدخل. الاتصال المحلي غير مشفّر. تحقّق من HDR وVRR ووضع الألعاب وزمن التأخير على تلفزيونك. يفتح زر الرجوع الإعدادات.');
+  el('limits').textContent = t('Bu alıcı TV’de açık kalmalı. Home’a ya da başka uygulamaya geçince altyazı durur; geri dönünce kendiliğinden sürer. Yerel bağlantı şifresizdir. HDR/VRR/oyun modu ve gecikmeyi cihazında kontrol et. Geri tuşu ayarları açar.', 'Keep this receiver open. Home or another app pauses subtitles; they resume when you come back. The LAN connection is unencrypted. Check HDR/VRR/game mode and latency on your TV. Back opens settings.', 'أبقِ تطبيق الاستقبال مفتوحًا على التلفزيون. تتوقف الترجمة عند الضغط على Home أو فتح تطبيق آخر، وتُستأنف عند عودتك. الاتصال المحلي غير مشفّر. تحقّق من HDR وVRR ووضع الألعاب وزمن التأخير على تلفزيونك. يفتح زر الرجوع الإعدادات.');
   el('support').textContent = t('Sorun mu yaşıyorsun? TV modelini, sorunun açıklamasını ve ekran görüntüsünü abrebostudio@gmail.com adresine gönder; birlikte çözelim.', 'Having trouble? Send your TV model, a description and a screenshot to abrebostudio@gmail.com so we can help.', 'هل تواجه مشكلة؟ أرسل طراز التلفزيون ووصف المشكلة ولقطة شاشة إلى abrebostudio@gmail.com لنساعدك في حلها.');
   el('connect').onclick = function () {
     stop();
@@ -87,13 +132,13 @@
       if (!paired || document.hidden || generation !== testGeneration) return;
       tested = true; el('confirm').disabled = false;
       TvReceiver.render(el('subtitles'), {type:'subtitle',text:t('Örnek altyazı • Oyun görüntüsüyle birlikte görüyor musun?', 'Sample subtitle • Is gameplay visible behind this text?', 'ترجمة تجريبية • هل ترى صورة اللعبة خلف هذا النص؟'),
-        presentation:{fontSize:28,backgroundOpacity:.8,textDirection:ar ? 'rtl' : 'ltr'}}, window.innerHeight, document);
+        presentation:{fontSize:28,backgroundOpacity:.8,textDirection:ar ? 'rtl' : 'ltr'}}, window.innerHeight, document, {width: window.innerWidth});
       status(t('Örnek yazıyı ve oyunu birlikte görüyorsan onayla.', 'Confirm only if both gameplay and the sample are visible.', 'أكّد فقط إذا كنت ترى اللعبة والنص التجريبي معًا.'));
     }, function () { if (generation !== testGeneration) return; invalidate(); status(t('HDMI üzerinde gösterim desteklenmiyor veya izin verilmedi.', 'HDMI display is unsupported or permission was denied.', 'العرض فوق HDMI غير مدعوم أو لم يُمنح الإذن.')); });
   };
   el('confirm').onclick = function () {
     if (!paired || !tested || !socket || socket.readyState !== 1) return;
-    clear(); ready = true; socket.send(JSON.stringify({type:'ready',hdmiVisible:true})); screensaver(false); controls(false);
+    clear(); shownSource = sources[Number(el('hdmi').value)] || null; announceReady();
   };
   el('hdmi').onchange = invalidate;
   el('disconnect').onclick = stop;
@@ -107,10 +152,32 @@
       if (!sources.length) status(t('Bağlı HDMI kaynağı bulunamadı.', 'No connected HDMI source found.', 'لم يُعثر على مصدر HDMI متصل.'));
     }, function () { status(t('HDMI kaynakları okunamadı.', 'Cannot read HDMI sources.', 'تعذّرت قراءة مصادر HDMI.')); });
   } catch (_) { status(t('HDMI gösterimi için Samsung Tizen TV gerekir. Tarayıcı önizlemesi cihaz doğrulaması değildir.', 'Samsung Tizen TV is required for HDMI display. A browser preview does not verify hardware.', 'يلزم تلفزيون Samsung Tizen للعرض فوق HDMI. معاينة المتصفح لا تتحقّق من دعم الجهاز.')); }
+  // Home or another app: the connection is closed and the screen emptied
+  // (Samsung pauses hidden apps), but the session token, the confirmed HDMI
+  // input and the last subtitle are kept. Back in front, the subtitle is drawn at once while the
+  // HDMI picture and the connection come back.
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
-      clearTimeout(reconnect); invalidate(); if (socket) socket.close();
-    } else { controls(true); if (!stopped && token && !socket) open(); }
+      clearTimeout(reconnect); reconnect = null; endHold(); ready = false;
+      var previous = socket; socket = null; paired = false;
+      if (previous) previous.close();
+      TvReceiver.render(el('subtitles'), {type:'clear'}, window.innerHeight, document);
+      screensaver(true);
+      return;
+    }
+    if (!stopped && token && hdmiConfirmed && shownSource) {
+      hold();
+      var generation = testGeneration;
+      TvReceiver.showHdmi(window.tizen, shownSource, function () {}, function () {
+        if (generation !== testGeneration) return;
+        invalidate(); controls(true);
+        status(t('HDMI üzerinde gösterim desteklenmiyor veya izin verilmedi.', 'HDMI display is unsupported or permission was denied.', 'العرض فوق HDMI غير مدعوم أو لم يُمنح الإذن.'));
+      });
+      if (!socket) open();
+      return;
+    }
+    invalidate(); controls(true);
+    if (!stopped && token && !socket) open();
   });
   document.addEventListener('keydown', function (event) {
     if (event.keyCode === 10009 || event.keyCode === 27) {
@@ -130,6 +197,6 @@
     }
   });
   window.addEventListener('unload', function () { stop(); try { tizen.tvwindow.hide(function () {}, function () {}); } catch (_) {} });
-  window.addEventListener('resize', function () { if (ready) TvReceiver.render(el('subtitles'), lastPacket, window.innerHeight, document); });
+  window.addEventListener('resize', function () { if (ready || holding) draw(); });
   el('address').focus();
 }());

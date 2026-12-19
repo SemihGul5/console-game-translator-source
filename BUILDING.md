@@ -75,17 +75,26 @@ ignored `android/appcheck-debug.properties`, if needed.
 
 The publisher's service addresses are replaced by placeholders in this copy:
 
-- PSN broker: Android takes `PSN_BROKER_URL` from the environment (or the Gradle
-  property `psnBrokerUrl`); on iOS set `PsnBrokerClient.configuredOrigin` in
+- PSN broker: Android takes `PSN_BROKER_URL` (and optionally `PSN_BROKER_FALLBACK_URL`)
+  from the environment, or the Gradle properties `psnBrokerUrl` / `psnBrokerFallbackUrl`;
+  on iOS set `PsnBrokerClient.configuredOrigin` and `fallbackOrigin` in
   `ios/Runner/PsnAccount.swift` (`https://YOUR_PSN_BROKER_HOST`).
-- Game catalog: pass your own catalog at compile time:
+- Game catalog and dubbing (voice pack) catalog: pass your own services at compile time:
 
 ```sh
-flutter build apk --debug --dart-define=GAME_CATALOG_URL=https://YOUR_CATALOG_HOST/catalog.json
+flutter build apk --debug \
+  --dart-define=GAME_CATALOG_URL=https://YOUR_CATALOG_HOST/catalog.json \
+  --dart-define=VOICE_CATALOG_BASE_URL=https://YOUR_CATALOG_HOST
 ```
 
+Any other publisher service address appears as `https://YOUR_SERVICE_HOST`.
+
 The client code contains the service interfaces and request/response handling.
-Separate deployed backend services and their data are not copied here. For a fork,
+Game translation packs and dubbing voice packs are the publisher's separately
+licensed content: they are not part of this source, are served only to the
+official app (App Check, account/entitlement checks, per-pack keys held by the
+server) and are not licensed for redistribution. Separate deployed backend
+services and their data are not copied here. For a fork,
 operate compatible services or modify the client. Do not send test traffic,
 credentials or attestation debug tokens to the publisher's production services.
 

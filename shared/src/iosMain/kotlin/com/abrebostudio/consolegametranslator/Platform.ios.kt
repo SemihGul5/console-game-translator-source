@@ -6,6 +6,7 @@ import platform.Foundation.NSLocale
 import platform.Foundation.NSString
 import platform.Foundation.decomposedStringWithCanonicalMapping
 import platform.Foundation.lowercaseStringWithLocale
+import platform.Foundation.precomposedStringWithCanonicalMapping
 import platform.Foundation.precomposedStringWithCompatibilityMapping
 import platform.Foundation.uppercaseStringWithLocale
 import platform.darwin.DISPATCH_QUEUE_PRIORITY_LOW
@@ -73,6 +74,8 @@ actual fun Char.titlecaseIn(locale: PlatformLocale): String {
 }
 
 actual fun normalizeNfd(text: String): String = text.ns().decomposedStringWithCanonicalMapping
+
+actual fun normalizeNfc(text: String): String = text.ns().precomposedStringWithCanonicalMapping
 
 actual fun normalizeNfkc(text: String): String = text.ns().precomposedStringWithCompatibilityMapping
 

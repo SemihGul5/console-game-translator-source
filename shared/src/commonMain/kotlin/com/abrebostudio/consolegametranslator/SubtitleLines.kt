@@ -261,8 +261,12 @@ fun SubtitleLineHost.onRecognized(
     state.fallbackVisibleKey = null
     sendEvent(mapOf("type" to "ocrDebug", "text" to effectiveText, "regionIndex" to index, "confidence" to effectiveConfidence))
     latestMarianKeyByRegion.remove(index)
-    val cachedTranslation = translationCache[effectiveKey] ?: if (isCloudEngine())
-        cloudCachedTranslation(effectiveKey) else null
+    val cachedTranslation = translationCache[effectiveKey] ?: (if (isCloudEngine())
+        cloudCachedTranslation(effectiveKey) else null) ?: similarCachedTranslation(translationCache, effectiveKey)?.let { (known, translated) ->
+            // The same line with OCR's misread letters: its translation again, no new request (OcrReadText.kt).
+            if (ocrLog.enabled) ocrLog.info("LIVE_SIMILAR_REUSE area=${index + 1} read=${logText(effectiveText)} known=${logText(known)}")
+            translated
+        }
     cachedTranslation?.let { cached ->
         translationCache[effectiveKey] = cached
         state.fallbackVisibleKey = null

@@ -10,8 +10,16 @@ import '../widgets/account_provider_sheet.dart';
 import '../services/store_platform.dart';
 
 class AccessScreen extends StatefulWidget {
-  const AccessScreen({super.key, this.forTranslation = false});
+  const AccessScreen({
+    super.key,
+    this.forTranslation = false,
+    this.offersDubbing = false,
+  });
   final bool forTranslation;
+
+  /// Dublaj exists in the user's language: the plans say which include it, and
+  /// a weekly subscriber is offered the longer plans.
+  final bool offersDubbing;
   @override
   State<AccessScreen> createState() => _AccessScreenState();
 }
@@ -40,8 +48,18 @@ class _AccessScreenState extends State<AccessScreen> {
 
   Future<void> _refresh() async {
     await _service.refresh(force: true);
-    if (!_service.status.premium) await _service.loadPackages();
+    if (!_service.status.premium || _upgrade) await _service.loadPackages();
   }
+
+  /// Premium on the weekly plan: the longer plans are offered for Dublaj.
+  bool get _upgrade => widget.offersDubbing && _service.needsDubbingUpgrade;
+
+  /// The plans offered: all of them, or the longer ones for an upgrade.
+  List<Package> get _plans => _upgrade
+      ? _service.packages
+            .where((p) => p.packageType != PackageType.weekly)
+            .toList()
+      : _service.packages;
 
   Future<void> _run(Future<void> Function() action) async {
     if (_busy || _service.actions.busy || !mounted) return;
@@ -77,7 +95,7 @@ class _AccessScreenState extends State<AccessScreen> {
       if (status.canPrepareTranslation && mounted) Navigator.pop(context, true);
     } else {
       await _service.refresh(force: true);
-      if (!_service.status.premium) await _service.loadPackages();
+      if (!_service.status.premium || _upgrade) await _service.loadPackages();
     }
   });
   Future<void> _deleteAccount() async {
@@ -185,7 +203,7 @@ class _AccessScreenState extends State<AccessScreen> {
   /// The plan the purchase button buys: the user's choice, otherwise the
   /// recommended one (lifetime, then annual, then monthly, then the first).
   Package? get _selectedPackage {
-    final packages = _service.packages;
+    final packages = _plans;
     if (packages.isEmpty) return null;
     for (final package in packages) {
       if (package.identifier == _selectedId) return package;
@@ -205,6 +223,7 @@ class _AccessScreenState extends State<AccessScreen> {
   Widget _package(Package package, Package? selected) => PremiumPlanCard(
     package: package,
     availablePackages: _service.packages,
+    showDubbing: widget.offersDubbing,
     selected: identical(package, selected),
     onSelect: () => setState(() => _selectedId = package.identifier),
   );
@@ -296,19 +315,29 @@ class _AccessScreenState extends State<AccessScreen> {
                 ),
                 const SizedBox(height: 20),
               ],
-              if (_service.configured && !status.premium) ...[
-                if (_service.packages.isNotEmpty)
+              if (_service.configured && (!status.premium || _upgrade)) ...[
+                if (_plans.isNotEmpty)
                   Text(
-                    context.tr('Planını seç'),
+                    context.tr(
+                      _upgrade ? 'Dublaj için planını yükselt' : 'Planını seç',
+                    ),
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 18,
                     ),
                   ),
-                if (_service.packages.isNotEmpty) const SizedBox(height: 12),
-                for (final package in _service.packages)
-                  _package(package, selected),
-                if (_service.packages.isEmpty && !busy && _error == null)
+                if (_upgrade && _plans.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    context.tr(
+                      'Dublaj aylık, yıllık ve süresiz planlarda. Haftalık planda altyazı çevirisi aynen devam eder.',
+                    ),
+                    style: const TextStyle(height: 1.4, color: muted),
+                  ),
+                ],
+                if (_plans.isNotEmpty) const SizedBox(height: 12),
+                for (final package in _plans) _package(package, selected),
+                if (_plans.isEmpty && !busy && _error == null)
                   Text(
                     context.tr(
                       "Satın alınabilir paket bulunamadı. Biraz sonra tekrar dene.",
@@ -328,6 +357,18 @@ class _AccessScreenState extends State<AccessScreen> {
                     textAlign: TextAlign.center,
                     style: small,
                   ),
+                  // A one-time purchase does not end the weekly subscription.
+                  if (_upgrade &&
+                      selected.packageType == PackageType.lifetime) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      context.tr(
+                        'Süresiz planı alırsan haftalık aboneliğini mağazadan iptal etmeyi unutma.',
+                      ),
+                      textAlign: TextAlign.center,
+                      style: small,
+                    ),
+                  ],
                   const SizedBox(height: 10),
                   Wrap(
                     alignment: WrapAlignment.center,

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 
 /// Whether the "colour speaker names" setting is shown: in every build. Its
@@ -34,13 +33,55 @@ bool isGta6GameId(String? id) {
 /// GTA 6 phone (TV app 1.0.5).
 const screenTextMinTvVersion = (name: '1.0.5', code: 7);
 
-/// Whether the "Türkçe seslendirme" (Turkish dubbing) setting is shown and
-/// used. First stage: only debug builds have it, so it can be tried before it
-/// is finished; release builds never send it as on. Set to true for the
-/// update that releases it. RELEASE_UI (store screenshots,
-/// test/store_screenshots_test.dart) shows a debug run as the release build does.
-const turkishVoiceAvailable =
-    kDebugMode && !bool.fromEnvironment('RELEASE_UI');
+/// Dublaj on the TV: the voice played by the TV app, and the frosted glass box.
+/// Older TV apps keep the voice on the phone and draw no glass. Tried as test
+/// builds 1.0.10-1.0.13; the first one on Google Play after 1.0.9 (12) is
+/// 1.0.10 (13) and has all of it, so the three steps below open together.
+const dubbingMinTvVersion = (name: '1.0.10', code: 13);
+
+/// The TV app tells the phone when each dubbing line really starts and ends,
+/// so the phone paces the voice by the TV's clock ([dubbingMinTvVersion]).
+const dubbingEventsMinTvVersion = dubbingMinTvVersion;
+
+/// The TV app plays the dubbing voice as raw sound the phone decoded and cut:
+/// one audio track kept open, so a line starts at once there
+/// ([dubbingMinTvVersion]).
+const dubbingPcmMinTvVersion = dubbingMinTvVersion;
+
+/// Whether Dublaj (the game's encrypted voice pack, docs/seslendirme/
+/// guvenli-paket.tr.md) is offered: the mode choice on the home screen and the
+/// Dublaj tab. On in every build since the update that released it (Semih,
+/// 17 Dec 2026); the native sides open with it (iOS VoicePackPlayer.available,
+/// Android TURKISH_VOICE_AVAILABLE). It is shown only where the catalog has
+/// dubbing in the user's language.
+const turkishVoiceAvailable = true;
+
+/// What the user chose when starting the translation (shared DubbingMode.kt:
+/// the same ids). Each line is decided on its own: in [dub] a line with a pack
+/// recording is spoken and its subtitle hidden, a line without one is shown.
+enum DubbingMode {
+  /// Subtitles only: today's behaviour and the default.
+  subtitle('subtitle'),
+
+  /// Subtitles always; a line with a pack recording is also spoken.
+  subtitleAndDub('subtitleAndDub'),
+
+  /// A line with a pack recording is spoken instead of shown.
+  dub('dub');
+
+  const DubbingMode(this.id);
+
+  final String id;
+
+  bool get speaks => this != DubbingMode.subtitle;
+
+  static DubbingMode? fromId(Object? id) {
+    for (final mode in values) {
+      if (mode.id == id) return mode;
+    }
+    return null;
+  }
+}
 
 const subtitleOcrSamplingRatesHz = <double>[0.25, 0.5, 1, 2, 5, 10, 15, 20];
 const subtitleOcrCaptureScales = <double>[1, 1.5, 2];
@@ -166,9 +207,13 @@ class SubtitleSettings {
     this.backgroundFitToText = true,
     this.speakerColors = false,
     this.speakerFixedColor = 0,
-    this.turkishVoice = false,
-    this.turkishVoiceUnknownFemale = false,
+    this.dubbingMode,
+    this.backgroundGlass = false,
+    this.coverVoicedLines = false,
+    this.dubbingAudioOnTv = true,
+    this.dubbingVolume = defaultDubbingVolume,
     this.gtaPhone = true,
+    this.gtaPhoneChosen = false,
     this.gtaPhoneBeside = false,
     this.screenText = false,
     this.screenTextMission = true,
@@ -265,20 +310,55 @@ class SubtitleSettings {
   /// without one. 0: such names keep the text colour.
   final int speakerFixedColor;
 
-  /// Translations read aloud with the phone's Turkish voice (Turkish target
-  /// only). Off by default; see [turkishVoiceAvailable].
-  final bool turkishVoice;
+  /// The mode the user chose on the home screen ("Altyazı", "Altyazı +
+  /// Dublaj", "Dublaj"); null until they choose one: a game whose pack is on
+  /// the phone then uses [DubbingMode.subtitleAndDub], any other subtitles
+  /// ([effectiveDubbingMode]). The old "Türkçe seslendirme" switch, when it was
+  /// on, counts as [DubbingMode.subtitleAndDub].
+  final DubbingMode? dubbingMode;
 
-  /// With [turkishVoice] on: characters whose name says nothing of their
-  /// gender (and unnamed lines) speak with a female voice. Default male.
-  final bool turkishVoiceUnknownFemale;
+  /// "Buzlu cam": the subtitle box blurs what is behind it (the game's own
+  /// subtitle) under a tint, instead of a flat colour; in every mode.
+  final bool backgroundGlass;
 
-  bool get turkishVoiceActive => turkishVoiceAvailable && turkishVoice;
+  /// Dublaj: a spoken line's place is covered with the frosted glass box,
+  /// empty, so the game's English line is not readable ("Dublaj" mode hides
+  /// the Turkish line; without this its English stays visible). Lines that
+  /// are not spoken (menus, documents) are shown as usual.
+  final bool coverVoicedLines;
+
+  /// "Dublaj sesi TV'den gelsin": with an Android TV app that plays it
+  /// ([dubbingMinTvVersion]), the dubbing voice comes from the TV; off, or
+  /// without such a TV, from this device. On by default.
+  final bool dubbingAudioOnTv;
+
+  /// The dubbing voice's loudness, on the TV and on this device; the game's
+  /// own sound is not changed. 1 is the recording as it is (the default and
+  /// "Varsayılana döndür"); up to [maxDubbingVolume] makes it louder than the
+  /// recording (Semih, 17 Dec: 100 % was not enough over the game).
+  final double dubbingVolume;
+  static const defaultDubbingVolume = 1.0;
+  static const maxDubbingVolume = 2.0;
+
+  /// The mode in use for a game; [packReady]: its voice pack is on the phone.
+  DubbingMode effectiveDubbingMode({required bool packReady}) =>
+      dubbingMode ??
+      (packReady ? DubbingMode.subtitleAndDub : DubbingMode.subtitle);
 
   /// "GTA 6 telefonunu çevir": the in-game phone's messages are translated
   /// bubble by bubble. On by default, but it only works while GTA 6 is the
   /// game selected in the game library (the phone app decides that).
   final bool gtaPhone;
+
+  /// The user set [gtaPhone] themselves: their choice stays. Until then the
+  /// Ayarlar switch shows it on only once GTA 6 is downloaded
+  /// ([gtaPhoneShown]); the phone app reads it only while GTA 6 is selected.
+  final bool gtaPhoneChosen;
+
+  /// What the "GTA 6 telefonu" switch shows; [gta6Downloaded]: GTA 6 is in
+  /// the user's library.
+  bool gtaPhoneShown({required bool gta6Downloaded}) =>
+      gtaPhoneChosen ? gtaPhone : gta6Downloaded;
 
   /// With [gtaPhone] on: the translated chat stands beside the phone
   /// ("Telefonun yanında") instead of over its bubbles (the default).
@@ -454,9 +534,13 @@ class SubtitleSettings {
     bool? backgroundFitToText,
     bool? speakerColors,
     int? speakerFixedColor,
-    bool? turkishVoice,
-    bool? turkishVoiceUnknownFemale,
+    DubbingMode? dubbingMode,
+    bool? backgroundGlass,
+    bool? coverVoicedLines,
+    bool? dubbingAudioOnTv,
+    double? dubbingVolume,
     bool? gtaPhone,
+    bool? gtaPhoneChosen,
     bool? gtaPhoneBeside,
     bool? screenText,
     bool? screenTextMission,
@@ -495,10 +579,13 @@ class SubtitleSettings {
     backgroundFitToText: backgroundFitToText ?? this.backgroundFitToText,
     speakerColors: speakerColors ?? this.speakerColors,
     speakerFixedColor: speakerFixedColor ?? this.speakerFixedColor,
-    turkishVoice: turkishVoice ?? this.turkishVoice,
-    turkishVoiceUnknownFemale:
-        turkishVoiceUnknownFemale ?? this.turkishVoiceUnknownFemale,
+    dubbingMode: dubbingMode ?? this.dubbingMode,
+    backgroundGlass: backgroundGlass ?? this.backgroundGlass,
+    coverVoicedLines: coverVoicedLines ?? this.coverVoicedLines,
+    dubbingAudioOnTv: dubbingAudioOnTv ?? this.dubbingAudioOnTv,
+    dubbingVolume: dubbingVolume ?? this.dubbingVolume,
     gtaPhone: gtaPhone ?? this.gtaPhone,
+    gtaPhoneChosen: gtaPhoneChosen ?? this.gtaPhoneChosen,
     gtaPhoneBeside: gtaPhoneBeside ?? this.gtaPhoneBeside,
     screenText: screenText ?? this.screenText,
     screenTextMission: screenTextMission ?? this.screenTextMission,
@@ -617,9 +704,26 @@ class SubtitleSettings {
       speakerFixedColor: value['speakerFixedColor'] is num
           ? (value['speakerFixedColor'] as num).toInt() & 0xFFFFFFFF
           : 0,
-      turkishVoice: value['turkishVoice'] == true,
-      turkishVoiceUnknownFemale: value['turkishVoiceUnknownFemale'] == true,
-      gtaPhone: value['gtaPhone'] is bool ? value['gtaPhone'] as bool : true,
+      dubbingMode:
+          DubbingMode.fromId(value['dubbingMode']) ??
+          (value['turkishVoice'] == true ? DubbingMode.subtitleAndDub : null),
+      backgroundGlass: value['backgroundGlass'] == true,
+      // "Seslendirilen satırları boş kutuyla kapat" was removed (14 Dec): a
+      // saved choice no longer applies.
+      coverVoicedLines: false,
+      dubbingAudioOnTv: value['dubbingAudioOnTv'] != false,
+      dubbingVolume: value['dubbingVolume'] is num
+          ? (value['dubbingVolume'] as num)
+                .toDouble()
+                .clamp(0.0, maxDubbingVolume)
+                .toDouble()
+          : defaultDubbingVolume,
+      // Not chosen by the user: on (it only works while GTA 6 is selected, which
+      // needs it downloaded), whatever the old default saved.
+      gtaPhone: value['gtaPhoneChosen'] == true && value['gtaPhone'] is bool
+          ? value['gtaPhone'] as bool
+          : true,
+      gtaPhoneChosen: value['gtaPhoneChosen'] == true,
       gtaPhoneBeside: value['gtaPhoneBeside'] == true,
       screenText: value['screenText'] == true,
       screenTextMission: value['screenTextMission'] != false,
@@ -662,10 +766,16 @@ class SubtitleSettings {
     'backgroundFitToText': backgroundFitToText,
     'speakerColors': speakerColors,
     'speakerFixedColor': speakerFixedColor,
-    // Release builds never turn it on, even with an old debug value saved.
-    'turkishVoice': turkishVoiceActive,
-    'turkishVoiceUnknownFemale': turkishVoiceUnknownFemale,
+    'backgroundGlass': backgroundGlass,
+    'coverVoicedLines': coverVoicedLines,
+    'dubbingAudioOnTv': dubbingAudioOnTv,
+    'dubbingVolume': dubbingVolume.clamp(0.0, maxDubbingVolume),
+    // [dubbingMode] is not saved with the rest: screens save their own copies
+    // of these settings, and an older copy put back a mode chosen since (10 Dec
+    // iPad test). The mode is saved only when chosen, with the voice pack
+    // (VoicePackService.activate -> setVoicePack).
     'gtaPhone': gtaPhone,
+    'gtaPhoneChosen': gtaPhoneChosen,
     'gtaPhoneBeside': gtaPhoneBeside,
     'screenText': screenText,
     'screenTextMission': screenTextMission,

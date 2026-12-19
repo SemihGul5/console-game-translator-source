@@ -17,8 +17,10 @@ fun areaCoverUnits(
     region: FloatArray,
     subtitleRegion: Boolean,
 ): AreaCoverUnits {
+    // A HUD area's label keeps the counter beside it out of its cover ("SCORE 51": "Puan" over "SCORE" only).
     fun wordLinesOf(blocks: List<OcrTextBlock>) =
         blocks.flatMap(::withoutPlateLines).mapNotNull { line -> coverWordLine(line, width, height, region) }
+            .map { line -> if (subtitleRegion) line else withoutEdgeNumbers(line) }
     val wordLines = wordLinesOf(textBlocks)
     // A sender's name over a phone message stays as the game shows it,
     // even when its contact icon made it look like a button label. The
@@ -54,17 +56,36 @@ fun screenCoverUnits(
     region: FloatArray,
     gameMemory: GameTranslationMemory?,
     menu: Boolean = false,
+    /** The read's blocks before the kinds were chosen: a list row's value ("15") is never translated, but tells a list. */
+    context: List<OcrTextBlock> = blocks,
 ): List<CoverUnit> {
     // Every line with its block: a map legend line ("2D VIEW") is no plate in a block of other lines.
+    // A button legend row ("Ⓐ:OK Ⓑ:Back") gives one label per button, the buttons left out (ScreenLegend);
+    // an icon read in front of a heading ("R Character Status") is no part of it.
+    val legendLabels = ArrayList<CoverUnit>()
+    val iconLed = HashSet<CoverWordLine>()
     val wordLines = blocks.flatMapIndexed { blockIndex, block ->
         val lines = if (block.lines.size < 2) block.lines
             else block.lines.filterNot { isPlateCode(it.text) && !isUiCommand(it.text) }
-        lines.mapNotNull { line -> coverWordLine(line, width, height, region)?.let { blockIndex to it } }
+        // A line that starts with a button or bullet icon starts an item of its own ("ⓧ Hold down to…" /
+        // "ⓧ Use item"); the lines under it without one continue it. Items are told apart by their part number.
+        var part = 0
+        lines.mapNotNull { line ->
+            val wordLine = coverWordLine(line, width, height, region) ?: return@mapNotNull null
+            legendUnits(wordLine)?.let { units -> legendLabels += units; return@mapNotNull null }
+            val unnumbered = withoutEdgeNumbers(wordLine)
+            val kept = withoutLeadingIcon(unnumbered)
+            if (kept !== unnumbered) { part++; iconLed += kept }
+            blockIndex * BLOCK_PARTS + part to kept
+        }
     }
     // A description's lines form one text even when each line came as a block of its own.
-    val described = descriptionLines(wordLines.map { (_, wordLine) -> wordLine.line.text to wordLine.line.box })
-    val descriptionLines = wordLines.filterIndexed { index, _ -> described[index] }.map { it.second.line }
-    val descriptions = paragraphs(descriptionLines.map { it.text to it.box }).map { group ->
+    val startsItem = BooleanArray(wordLines.size) { wordLines[it].second in iconLed }
+    val described = descriptionLines(wordLines.map { (_, wordLine) -> wordLine.line.text to wordLine.line.box }, startsItem)
+    val describedAt = wordLines.indices.filter { described[it] }
+    val descriptionLines = describedAt.map { wordLines[it].second.line }
+    val descriptions = paragraphs(descriptionLines.map { it.text to it.box },
+        BooleanArray(describedAt.size) { startsItem[describedAt[it]] }).map { group ->
         val lines = group.map { descriptionLines[it] }
         CoverUnit(
             text = lines.joinToString(" ") { it.text.trim() },
@@ -73,6 +94,8 @@ fun screenCoverUnits(
         )
     }
     val labels = wordLines.filterIndexed { index, _ -> !described[index] }
+    // Every line's box: what stands beside a list's rows (their values).
+    val rowMates = context.flatMap { it.lines }.mapNotNull { line -> line.boundingBox?.let { frameBox(it, width, height, region) } }
     val labelUnits = if (menu) {
         // Each menu label on its own; a row split at its wide gaps (tabs, "STYLE ... SOUVENIR").
         labels.flatMap { (_, wordLine) ->
@@ -81,12 +104,14 @@ fun screenCoverUnits(
         }
     } else {
         labels.groupBy({ it.first }, { it.second }).values.flatMap { blockLines ->
+            // A stack of short labels ("Vigor / Mind / Endurance") is a list: a label per row, never a paragraph.
+            listRowUnits(blockLines, rowMates)?.let { return@flatMap it }
             val split = splitCoverPrompts(blockLines)
             split.prompts + groupCoverUnits(split.rest)
         }
     }
     val memory = if (menu) gameMemory else null
-    return (labelUnits + descriptions).mapNotNull { unit ->
+    return (labelUnits + legendLabels + descriptions).mapNotNull { unit ->
         if (!menu) return@mapNotNull unit
         fun known(text: String) = isUiCommand(text) || memory?.findQuick(text) != null
         // A list entry's icon read as a letter or two ("P Donnie's Trailer"): the entry alone, when it is known.
@@ -114,3 +139,6 @@ fun screenColoursOf(box: CoverBox, bitmap: OcrPixels, region: FloatArray): TextC
         null
     }
 }
+
+/** Parts (items under their own icon) one block can be cut into ([screenCoverUnits]). */
+private const val BLOCK_PARTS = 1000

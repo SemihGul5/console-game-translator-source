@@ -52,6 +52,9 @@ fun groupCoverUnits(lines: List<CoverLine>): List<CoverUnit> {
         val startsNew = current == null || previousBox == null ||
             COVER_SPEAKER_LABEL.containsMatchIn(line.text) ||
             line.box.top - previousBox.bottom > typicalHeight * NEW_SUBTITLE_GAP_LINES ||
+            // An objective under a finished line ("Dr. Bill: Shut the dog up!" over "Drive to the office"):
+            // two texts close together, each covered on its own.
+            (SENTENCE_END.containsMatchIn(current!!.last().text) && screenTextKind(listOf(line.text)) == ScreenTextKind.MISSION) ||
             (!line.box.overlapsHorizontally(previousBox) && !sameRowNeighbour(current!!.last().box, line.box, typicalHeight))
         if (startsNew) groups.add(mutableListOf(line)) else current!!.add(line)
     }
@@ -88,6 +91,8 @@ data class CoverItem(
     val icons: List<String> = emptyList(),
     /** A prompt label: drawn at the English label's size, never wider than needed. */
     val fit: Boolean = false,
+    /** The English it translates (its coloured words are found by it: AccentBook), or null. */
+    val source: String? = null,
 )
 
 /**
@@ -109,6 +114,18 @@ data class CoverItem(
  *   seen for [missMillis].
  * - When no subtitle in the area is in the game pack, the area's live
  *   translation ([setLiveText]) covers all of its English as one box.
+ * - With the read's [CoverTraces] (the whole screen's area), a cover whose text
+ *   was not read stays while its place still looks as when its text was read
+ *   ([CoverTrace]): OCR missing a line of a still menu does not take it down.
+ * - A read that is the previous one again (the same frame, [observe]'s `fresh`
+ *   false) confirms nothing: one misread is not confirmed by being reused.
+ * - Where the place's pixels are unchanged ([CoverTrace.UNCHANGED]), another
+ *   reading of it (two lines read as one, an icon read as a letter) is OCR's:
+ *   the shown translation stays.
+ * - With [reboundPatience], a cover that went and came back within
+ *   [REBOUND_MILLIS] was still on screen: the area waits longer before taking
+ *   a cover down ([missMillis] up to [MAX_PATIENCE] + 1 times) where the
+ *   pixels cannot tell (no trace); a place that clearly changed goes on time.
  */
 class SubtitleCoverTracker(
     /** How long a cover stays after its text was last read (the whole screen's area changes it: menus). */
@@ -121,6 +138,9 @@ class SubtitleCoverTracker(
      * message list after a chat), instead of mixing with the new ones.
      */
     @Volatile var dropCovered: Boolean = false
+
+    /** The area learns from covers that went and came back ([REBOUND_MILLIS]): it waits longer before the next goes. */
+    @Volatile var reboundPatience: Boolean = false
 
     private fun overlaps(a: CoverBox, b: CoverBox) =
         minOf(a.right, b.right) > maxOf(a.left, b.left) && minOf(a.bottom, b.bottom) > maxOf(a.top, b.top)
@@ -137,8 +157,30 @@ class SubtitleCoverTracker(
         var pendingKey: String? = null,
         var pendingCount: Int = 0,
         var shrinkCount: Int = 0,
+        /** Frames in a row that read the same text elsewhere (or another size): one alone is OCR jitter. */
+        var moveCount: Int = 0,
         var previousKey: String? = null,
-    )
+        var source: String? = null,
+        /** Letters of the read that set [box]: a read with more (a second line) grows it at once. */
+        var boxLetters: Int = letterCount(source),
+        /** The place's [CoverTrace] when its text was read. */
+        var trace: IntArray? = null,
+    ) {
+        /**
+         * The last few ways OCR read its English: the coloured words settle on one of them
+         * ("Inspect the chemicals"), the cover may have come up with another ("IInspect …").
+         */
+        private val reads = ArrayDeque<String>().apply { source?.let(::add) }
+
+        fun addSource(text: String?) {
+            if (text.isNullOrBlank() || text in reads) return
+            reads.addLast(text)
+            while (reads.size > MAX_SOURCES) reads.removeFirst()
+        }
+
+        /** The reads, one per line; null without any. */
+        fun sources(): String? = reads.takeIf { it.isNotEmpty() }?.joinToString("\n")
+    }
 
     private class Candidate(
         val key: String,
@@ -148,6 +190,7 @@ class SubtitleCoverTracker(
         val immediate: Boolean,
         val icons: List<String> = emptyList(),
         val fit: Boolean = false,
+        val source: String? = null,
     )
 
     private class Pending(var count: Int, var lastFrame: Long)
@@ -160,6 +203,9 @@ class SubtitleCoverTracker(
     private var nextId = 1
     private var frame = 0L
     private var published: List<CoverItem> = emptyList()
+    /** Keys of covers that went, and when ([reboundPatience]). */
+    private val gone = LinkedHashMap<String, Long>()
+    private var patience = 0
 
     /**
      * The area's current live translation (not from the game pack), or null.
@@ -187,11 +233,32 @@ class SubtitleCoverTracker(
         liveSource = null
         liveIcons = emptyList()
         frame = 0
+        gone.clear()
+        patience = 0
         return publish(emptyList())
     }
 
-    /** Feed one frame. Returns the new cover list when what should be on screen changed, otherwise null. */
-    @Synchronized fun observe(observations: List<CoverObservation>, now: Long): List<CoverItem>? {
+    /**
+     * Share of the shown covers with a trace whose place still looks the same in [traces], or null when none can
+     * be compared: the page under the covers has not changed.
+     */
+    @Synchronized fun stillShare(traces: CoverTraces): Float? {
+        val compared = shown.filter { it.trace != null && traces.at(it.box) != null }
+        if (compared.isEmpty()) return null
+        return compared.count { CoverTrace.still(it.trace, traces.at(it.box)) }.toFloat() / compared.size
+    }
+
+    /**
+     * Feed one frame. Returns the new cover list when what should be on screen changed, otherwise null.
+     * [traces]: the places' traces in this frame (covers whose text was not read stay while theirs is still).
+     * [fresh]: false when this read is the previous one again (same frame): it keeps covers but confirms no change.
+     */
+    @Synchronized fun observe(
+        observations: List<CoverObservation>,
+        now: Long,
+        traces: CoverTraces? = null,
+        fresh: Boolean = true,
+    ): List<CoverItem>? {
         frame++
         val candidates = candidatesFrom(observations)
         val unassigned = candidates.toMutableList()
@@ -199,7 +266,11 @@ class SubtitleCoverTracker(
         val added = ArrayList<Shown>()
         // The same source line first, wherever OCR now places it; then by place.
         for (item in shown) {
-            val sameKey = unassigned.firstOrNull { it.key == item.key } ?: continue
+            // The same text twice on the whole screen ("first slot" in two lines of a Lies of P card): each cover
+            // takes the reading nearest to it, or the two swapped places with every read.
+            val sameKey = (if (traces == null) unassigned.firstOrNull { it.key == item.key }
+                else unassigned.filter { it.key == item.key }
+                    .minByOrNull { abs(it.box.centerY - item.box.centerY) + abs(it.box.centerX - item.box.centerX) }) ?: continue
             unassigned.remove(sameKey)
             claimed.add(item)
             keep(item, sameKey, now)
@@ -211,23 +282,45 @@ class SubtitleCoverTracker(
             val atPlace = unassigned.filter { samePlace(item, it) }.minByOrNull { abs(it.box.centerY - item.box.centerY) } ?: continue
             unassigned.remove(atPlace)
             claimed.add(item)
-            replaceWhenConfirmed(item, atPlace, now)
+            // The place's pixels did not change: another reading of the same text keeps the shown translation.
+            if (traces != null && CoverTrace.unchanged(item.trace, traces.at(item.box))) {
+                item.lastSeen = now
+                item.pendingKey = null
+                item.pendingCount = 0
+                continue
+            }
+            replaceWhenConfirmed(item, atPlace, now, fresh)
         }
         for (candidate in unassigned) {
             // A piece of a subtitle that is already covered (one of its lines
             // looked up on its own) never gets a second cover on top of it.
             if (claimed.any { mostlyInside(candidate.box, it.box) }) continue
             val pending = pendingNew.getOrPut(candidate.key) { Pending(0, frame - 1) }
-            pending.count = if (pending.lastFrame == frame - 1) pending.count + 1 else 1
+            // A reused read keeps a pending text waiting; only a fresh one counts.
+            pending.count = if (pending.lastFrame != frame - 1) 1 else if (fresh) pending.count + 1 else max(1, pending.count)
             pending.lastFrame = frame
             if (candidate.immediate || pending.count >= confirmFrames) {
                 pendingNew.remove(candidate.key)
                 shown.add(Shown(nextId++, candidate.key, candidate.text, candidate.box, candidate.lineHeight, now,
-                    candidate.icons, candidate.fit).also { added.add(it) })
+                    candidate.icons, candidate.fit, source = candidate.source).also { added.add(it) })
+                cameBack(candidate.key, now)
             }
         }
         pendingNew.entries.removeAll { it.value.lastFrame < frame }
-        shown.removeAll { now - it.lastSeen > missMillis }
+        if (traces != null) {
+            // Read this time: the place's look with its text (again after the box moved).
+            for (item in shown) if ((item in claimed || item in added) && item.trace == null) item.trace = traces.at(item.box)
+            // Not read, but the place still looks as it did with its text: OCR missed it, the text is there.
+            for (item in shown) if (item !in claimed && item !in added && CoverTrace.still(item.trace, traces.at(item.box)))
+                item.lastSeen = now
+        }
+        shown.removeAll { item ->
+            // Patience only where the pixels cannot tell: a place that clearly changed (another page) goes on time.
+            val judged = traces != null && item.trace != null &&
+                traces.at(item.box)?.let { CoverTrace.likeness(item.trace!!, it) } != null
+            val waitMillis = if (judged) missMillis else missMillis * (1 + patience)
+            (now - item.lastSeen > waitMillis).also { went -> if (went && reboundPatience) wentAway(item.key, now) }
+        }
         // A cover not read this time where a read one now stands is old text that moved
         // away (a scrolled chat, another screen): it goes at once, not after missMillis.
         if (dropCovered) {
@@ -235,13 +328,13 @@ class SubtitleCoverTracker(
             shown.removeAll { item -> item !in read && (otherScreen || read.any { overlaps(it.box, item.box) }) }
         }
         return publish(shown.sortedWith(compareBy<Shown> { it.box.top }.thenBy { it.box.left })
-            .map { CoverItem(it.id, it.text, it.box, it.lineHeight, it.icons, it.fit) })
+            .map { CoverItem(it.id, it.text, it.box, it.lineHeight, it.icons, it.fit, it.sources()) })
     }
 
     private fun candidatesFrom(observations: List<CoverObservation>): List<Candidate> {
         val matched = observations.filter { it.match != null }
         if (matched.isNotEmpty()) return matched.map { (unit, match) ->
-            Candidate(match!!.key, match.text, unit.box, unit.lineHeight, match.immediate, match.icons, unit.prompt)
+            Candidate(match!!.key, match.text, unit.box, unit.lineHeight, match.immediate, match.icons, unit.prompt, unit.text)
         }
         val live = liveText ?: return emptyList()
         val source = liveSource
@@ -253,11 +346,25 @@ class SubtitleCoverTracker(
         val box = units.map { it.unit.box }.reduce(CoverBox::union)
         val lineHeight = units.map { it.unit.lineHeight }.sorted()[units.size / 2]
         // The live pipeline has already corroborated this text before showing it.
-        return listOf(Candidate("$LIVE_KEY_PREFIX$live", live, box, lineHeight, immediate = true, icons = liveIcons))
+        return listOf(Candidate("$LIVE_KEY_PREFIX$live", live, box, lineHeight, immediate = true, icons = liveIcons,
+            source = source ?: units.joinToString(" ") { it.unit.text }))
+    }
+
+    private fun wentAway(key: String, now: Long) {
+        gone.remove(key)
+        gone[key] = now
+        while (gone.size > GONE_KEYS) gone.remove(gone.keys.first())
+    }
+
+    /** A cover that went a moment ago is shown again: its text was there all along; the area waits longer. */
+    private fun cameBack(key: String, now: Long) {
+        val at = gone.remove(key) ?: return
+        if (reboundPatience && now - at <= REBOUND_MILLIS) patience = min(MAX_PATIENCE, patience + 1)
     }
 
     private fun keep(item: Shown, candidate: Candidate, now: Long) {
         item.lastSeen = now
+        item.addSource(candidate.source)
         item.pendingKey = null
         item.pendingCount = 0
         // A button icon found a frame later is added once; a frame that misses
@@ -269,13 +376,23 @@ class SubtitleCoverTracker(
         val lineHeight = max(item.lineHeight, candidate.lineHeight)
         if (!moved(item.box, candidate.box, lineHeight)) {
             item.shrinkCount = 0
+            item.moveCount = 0
             return
         }
         // A frame that read only part of the subtitle does not shrink its cover.
-        if (inside(candidate.box, item.box, lineHeight) && ++item.shrinkCount < SHRINK_FRAMES) return
+        if (inside(candidate.box, item.box, lineHeight)) {
+            if (++item.shrinkCount < SHRINK_FRAMES) return
+        // One frame with a scrap glued to the line (a speedometer needle beside GTA 6's
+        // objective in a car, 16 Dec 2026) does not move or grow it: the box jumped every read.
+        // A real move (another place, not overlapping) or more text (a second line) is drawn at once.
+        } else if (overlaps(item.box, candidate.box) && letterCount(candidate.source) <= item.boxLetters + MORE_LETTERS &&
+            ++item.moveCount < MOVE_FRAMES) return
         item.shrinkCount = 0
+        item.moveCount = 0
+        item.boxLetters = letterCount(candidate.source)
         item.box = candidate.box
         item.lineHeight = candidate.lineHeight
+        item.trace = null
     }
 
     private fun mostlyInside(inner: CoverBox, outer: CoverBox): Boolean {
@@ -291,10 +408,11 @@ class SubtitleCoverTracker(
             inner.top >= outer.top - slack && inner.bottom <= outer.bottom + slack
     }
 
-    private fun replaceWhenConfirmed(item: Shown, candidate: Candidate, now: Long) {
+    private fun replaceWhenConfirmed(item: Shown, candidate: Candidate, now: Long, fresh: Boolean = true) {
         val live = candidate.key.startsWith(LIVE_KEY_PREFIX) && item.key.startsWith(LIVE_KEY_PREFIX) &&
             candidate.key != item.previousKey
-        if (item.pendingKey == candidate.key) item.pendingCount++ else {
+        // The same read again (the same frame) is no second sighting of a change.
+        if (item.pendingKey == candidate.key) { if (fresh) item.pendingCount++ } else {
             item.pendingKey = candidate.key
             item.pendingCount = 1
         }
@@ -306,8 +424,12 @@ class SubtitleCoverTracker(
         item.text = candidate.text
         item.icons = candidate.icons
         item.fit = candidate.fit
+        item.source = candidate.source
+        item.addSource(candidate.source)
+        item.boxLetters = letterCount(candidate.source)
         item.box = candidate.box
         item.lineHeight = candidate.lineHeight
+        item.trace = null
         item.lastSeen = now
         item.pendingKey = null
         item.pendingCount = 0
@@ -339,8 +461,10 @@ class SubtitleCoverTracker(
 
     private fun publish(items: List<CoverItem>): List<CoverItem>? {
         if (items == published) return null
+        val sameLook = items.size == published.size && items.zip(published).all { (a, b) -> a.copy(source = b.source) == b }
         published = items
-        return items
+        // Only another way of reading the English: nothing to draw again (its coloured words are checked apart).
+        return if (sameLook) null else items
     }
 
     companion object {
@@ -353,7 +477,19 @@ class SubtitleCoverTracker(
         private const val RESIZE_RATIO = 0.25f
         private const val SAME_PLACE_LINES = 0.5f
         private const val SHRINK_FRAMES = 3
+        private const val MOVE_FRAMES = 2
+        /** Reads of a cover's English kept for finding its coloured words. */
+        private const val MAX_SOURCES = 6
+        /** Letters a read must add to count as more text, not a scrap read with it. */
+        private const val MORE_LETTERS = 2
+
+        private fun letterCount(text: String?) = text?.count(Char::isLetter) ?: 0
         private const val MOSTLY_INSIDE = 0.6f
+        /** A cover shown again this soon after it went was still on screen ([reboundPatience]). */
+        const val REBOUND_MILLIS = 10_000L
+        /** [missMillis] grows to at most (1 + this) times. */
+        const val MAX_PATIENCE = 2
+        private const val GONE_KEYS = 64
     }
 }
 
@@ -374,8 +510,10 @@ fun strayNumberEdges(words: List<String>, boxes: List<CoverBox>): IntRange? {
             abs(number.centerY - word.centerY) > height * 0.5f
     var first = lettered.first()
     var last = lettered.last()
-    while (first > 0 && !apart(boxes[first - 1], boxes[first])) first--
-    while (last < words.lastIndex && !apart(boxes[last + 1], boxes[last])) last++
+    // A button glyph or a bracket at the edge ("🔺", "《") comes and goes from
+    // read to read: it must not move the cover (OcrDecorations.kt).
+    while (first > 0 && !isOcrDecorationOnly(words[first - 1]) && !apart(boxes[first - 1], boxes[first])) first--
+    while (last < words.lastIndex && !isOcrDecorationOnly(words[last + 1]) && !apart(boxes[last + 1], boxes[last])) last++
     return if (first == 0 && last == words.lastIndex) null else first..last
 }
 
@@ -403,5 +541,6 @@ private const val SAME_ROW_GAP_LINES = 3.5f
 /** A letterless token this many line heights from the words beside it is HUD. */
 private const val STRAY_NUMBER_GAP_LINES = 1f
 private const val NEW_SUBTITLE_GAP_LINES = 0.8f
+private val SENTENCE_END = Regex("""[.!?…]["'’”)]?\s*$""")
 private val COVER_WORD = Regex("""[\p{L}\p{N}]+""")
 private val COVER_SPEAKER_LABEL = Regex("""^\s*[-–—]?\s*\p{Lu}[\p{L}\p{N} .’'&-]{0,24}:\s*\S""")

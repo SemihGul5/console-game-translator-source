@@ -301,31 +301,76 @@ class TvOutputService {
 
   void updateSubtitle(String text, SubtitleSettings settings) =>
       updateSubtitles([text], settings, covers: const []);
+  /// The paired TV plays the dubbing voice and draws the glass box (Android TV
+  /// app 1.0.10). LG and Samsung do not yet.
+  bool get dubbingOnTv =>
+      kind == TvOutputKind.android && isConnected && _android.supportsDubbing;
+
+  /// The TV reports when each line starts and ends (Android TV app 1.0.10).
+  bool get dubbingEventsOnTv => dubbingOnTv && _android.reportsDubbing;
+
+  /// The TV plays raw dubbing sound (Android TV app 1.0.10).
+  bool get dubbingPcmOnTv => dubbingEventsOnTv && _android.playsRawDubbing;
+
+  /// Dublaj from the TV ([TvSubtitleClient.sendVoice]).
+  void sendVoice(
+    String action, {
+    int? id,
+    Uint8List? data,
+    double? rate,
+    double? volume,
+    String? format,
+    int? sampleRate,
+    int? channels,
+  }) {
+    if (kind == TvOutputKind.android) {
+      _android.sendVoice(
+        action,
+        id: id,
+        data: data,
+        rate: rate,
+        volume: volume,
+        format: format,
+        sampleRate: sampleRate,
+        channels: channels,
+      );
+    }
+  }
+
   void updateSubtitles(
     List<String> texts,
     SubtitleSettings settings, {
     List<Map<String, Object>>? covers,
     List<Map<String, Object>>? rich,
+    List<int> glassAreas = const [],
   }) {
     _latestSettings = settings;
     switch (kind) {
       case TvOutputKind.android:
-        _android.updateSubtitles(texts, settings, covers: covers, rich: rich);
+        _android.updateSubtitles(
+          texts,
+          settings,
+          covers: covers,
+          rich: rich,
+          glassAreas: glassAreas,
+        );
       case TvOutputKind.lg:
         _lg?.updateSubtitles(texts);
       case TvOutputKind.samsung:
-        samsung.updateSubtitles(texts, settings);
+        samsung.updateSubtitles(texts, settings, covers: covers, rich: rich);
     }
   }
 
-  /// Translations drawn over the English subtitle lines. Only the Android TV
-  /// receiver understands them; other TVs keep the fixed subtitle area.
+  /// Translations drawn over the English subtitle lines. The Android TV
+  /// receiver and Samsung receivers that say they draw them get the same
+  /// covers; LG keeps the fixed subtitle area.
   void updateCovers(
     List<Map<String, Object>> covers,
     SubtitleSettings settings,
   ) {
     _latestSettings = settings;
     if (kind == TvOutputKind.android) _android.updateCovers(covers, settings);
+    if (kind == TvOutputKind.samsung) samsung.updateCovers(covers, settings);
   }
 
   void updateSettings(SubtitleSettings settings) {

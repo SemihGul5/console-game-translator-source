@@ -43,7 +43,7 @@ fun readLabelInk(name: IntArray, body: IntArray?): LabelInk {
 fun labelInkColor(name: IntArray, body: IntArray?): Int? = readLabelInk(name, body).color
 
 /** The average of the most colourful bright pixels (the glyphs, not the picture between them). */
-private fun brightestColourful(pixels: IntArray): Int? {
+internal fun brightestColourful(pixels: IntArray): Int? {
     val bright = pixels.filter { maxChannel(it) >= MIN_INK_VALUE }
     if (bright.size < MIN_INK_PIXELS) return null
     val top = bright.sortedByDescending(::chroma).take(max(MIN_INK_PIXELS, bright.size / INK_SHARE))
@@ -59,7 +59,7 @@ private fun brightestColourful(pixels: IntArray): Int? {
 }
 
 /** Video compression and the glyph edges dim a colour: lift it to the game's brightness. */
-private fun brightened(color: Int): Int {
+internal fun brightened(color: Int): Int {
     val top = maxChannel(color)
     if (top >= BRIGHT_INK || top == 0) return color
     val scale = BRIGHT_INK.toFloat() / top

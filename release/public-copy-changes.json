@@ -1,15 +1,9 @@
 [
   {
-    "path": "lib/services/game_translation_catalog.dart",
-    "originalSha256": "f5c18709075253a5839cd20e6cc6da4173d503429a46b2a68fc6a3d36c6ea2c1",
-    "publicCopySha256": "c8f0c4ef59cc06d7475d2a33eab49874bec1b76056254aae5cdfed05a21b14d2",
-    "reason": "Remove the publisher's game catalog origin; pass your own with --dart-define=GAME_CATALOG_URL (BUILDING.md)."
-  },
-  {
-    "path": "chiaki-native/cmake/OpenSSLExternalProject.cmake",
-    "originalSha256": "956cab3d1e35041bd943e574fd8507a2a67d6c3c5ef343e14c0fb257c14cfeae",
-    "publicCopySha256": "f2e2b15c480481db25d8961e42117696a7542fcd052cbc0bdd8160d5947ef14d",
-    "reason": "Use the bundled, hash-verified OpenSSL archive (same file and SHA-256)."
+    "path": "android/gradle.properties",
+    "originalSha256": "c7ae31f66d562300479d2819a923e35a215535ff5379e00ab844a82ecbda6ba3",
+    "publicCopySha256": "b5d38a04c33325b38e3222baf58bc025811793196874684609e364f2220496ce",
+    "reason": "Remove the publisher's PSN broker origin; set your own (BUILDING.md)."
   },
   {
     "path": "chiaki-native/CMakeLists.txt",
@@ -18,15 +12,27 @@
     "reason": "Use the bundled native dependency sources in third_party/native (build path only)."
   },
   {
-    "path": "ios/Runner/PsnAccount.swift",
-    "originalSha256": "1ef073af43838502e1a5da57dddb0c6fcd5ba10f97f86c744650673dd13f10ce",
-    "publicCopySha256": "fcfdaad4568218670fe94f263ddeb6fab24f20e3b1c95b70595589d5b5e477b7",
-    "reason": "Remove the publisher's PSN broker origin; set your own deployment (BUILDING.md)."
+    "path": "chiaki-native/cmake/OpenSSLExternalProject.cmake",
+    "originalSha256": "359d9c022147d17b590f33940ae6638067294d3de260bbf18d1d9043c2e89c39",
+    "publicCopySha256": "236fd0f4f91685489cd6d3ba2637ab11769c3630068fe4483c61f9495e828538",
+    "reason": "Use the bundled, hash-verified OpenSSL archive (same file and SHA-256)."
   },
   {
-    "path": "android/gradle.properties",
-    "originalSha256": "81816d42f7636277b747f8ac8c4aaca0f75ecdd5dd2d6450c9c9bb872b5ed532",
-    "publicCopySha256": "d90823dc0db753d9a644ce1f53b4b6b14942626af2ccf16a471337eee6ed42e1",
-    "reason": "Remove the publisher's PSN broker origin; set your own (BUILDING.md)."
+    "path": "ios/Runner/PsnAccount.swift",
+    "originalSha256": "4ae21a32ef41bdcbc6d3943c25d69e016162c49b6051754245dda02c1e014359",
+    "publicCopySha256": "62a35e915ddbca72214b9cc82f15da80ae507ac720291e3f2f5cf279b191dfff",
+    "reason": "Publisher service address replaced by a placeholder (BUILDING.md)."
+  },
+  {
+    "path": "lib/services/game_translation_catalog.dart",
+    "originalSha256": "15af876c32715f54ad065bd01cd9066d021f3bd06d23837cc7b658eb9829608f",
+    "publicCopySha256": "8ed87e48201c169438c8d50a2491a280e14c098b827f958803bd6dee35e58213",
+    "reason": "Publisher service address replaced by a placeholder (BUILDING.md)."
+  },
+  {
+    "path": "lib/services/voice_pack_service.dart",
+    "originalSha256": "39d23896d2447380ea3595733a0d0eb33900c6b734f35fe2cd2d32b016463405",
+    "publicCopySha256": "4f1d447743ddb67d7e78bd18dd4fab23f7468b9b39cd9f364f95e7b770ba362c",
+    "reason": "Publisher service address replaced by a placeholder (BUILDING.md)."
   }
 ]

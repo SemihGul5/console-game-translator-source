@@ -44,7 +44,11 @@ interface CoverHost {
     fun sendEvent(event: Map<String, Any?>)
 }
 
-/** Each subtitle is looked up on its own, so two speakers get their own lines. */
+/**
+ * Each subtitle is looked up on its own, so two speakers get their own lines. The whole screen's area also passes
+ * the read's [traces] (covers whose text OCR missed stay while their place looks the same) and whether the read is
+ * [fresh] (false: the last OCR result used again for the same frame, which confirms no change).
+ */
 fun CoverHost.updateCovers(
     index: Int,
     areaUnits: List<CoverUnit>,
@@ -52,6 +56,8 @@ fun CoverHost.updateCovers(
     icons: List<ButtonIcon>,
     areaMatch: GameTranslationMatch?,
     sender: String? = null,
+    traces: CoverTraces? = null,
+    fresh: Boolean = true,
 ) {
     // An area whose whole text matched one pack line with certainty: the pieces
     // it was split into (at an icon, as short label rows, or a subtitle's
@@ -114,18 +120,20 @@ fun CoverHost.updateCovers(
             // Short labels get the HUD context; a sentence in a HUD area (a tip,
             // a message) is translated like a subtitle and shares its cache.
             val key = if (unit.prompt) coverLabelKey(unit.text) else canonicalTranslationKey(unit.text)
+            // A control hint with a button icon in it ("press ⓡ to stomp…") gets the game's icon back in the
+            // engine's translation too, as a pack line does; a prompt label leaves its button beside it.
+            val labelIcons = if (unit.prompt || !namesAButton(unit.text)) emptyList() else iconsInside(unit, icons, strict = true)
             return@map CoverObservation(unit, coverLabelTranslation(key, unit.text,
                 request = key in labelsBefore || key == earlyKey, hudContext = unit.prompt)
-                ?.let { translated -> CoverMatch("label:$key", translated,
-                    immediate = !(units.size == 1 && isNameLike(unit.text))) })
+                ?.let { translated -> CoverMatch("label:$key",
+                    if (labelIcons.isEmpty()) translated else insertButtonIcons(translated, labelIcons.size, targetIsTurkish()),
+                    immediate = !(units.size == 1 && isNameLike(unit.text)), icons = labelIcons.map { it.png }) })
         }
         if (match == null) return@map CoverObservation(unit, subtitleCoverWithoutWholeMatch(index, unit, memory, labelsBefore))
         CoverObservation(unit, match?.let {
             val text = subtitleTextEvent(index, it.target, "none", it)["text"] as String
             // The game's own buttons stay visible beside a prompt label.
-            val unitIcons = if (unit.prompt) emptyList() else icons.filter { icon ->
-                icon.box.centerX in unit.box.left..unit.box.right &&
-                    icon.box.centerY in (unit.box.top - unit.lineHeight)..(unit.box.bottom + unit.lineHeight) }
+            val unitIcons = if (unit.prompt) emptyList() else iconsInside(unit, icons)
             CoverMatch(
                 key = "${it.gameId}:${it.entryId}:${it.segmentIndex ?: -1}",
                 text = if (unitIcons.isEmpty()) text else insertButtonIcons(text, unitIcons.size, targetIsTurkish()),
@@ -147,8 +155,11 @@ fun CoverHost.updateCovers(
     val tracker = coverTracker(index)
     // A menu read misses a line now and then (a misread, the map dragged): its
     // covers stay longer, so they do not blink; they all go when the menu closes.
-    if (screen) tracker.missMillis = if (screenMenuHolds(elapsedRealtime())) SCREEN_MENU_MISS_MILLIS
-        else SCREEN_MISS_MILLIS
+    if (screen) {
+        tracker.missMillis = if (screenMenuHolds(elapsedRealtime())) SCREEN_MENU_MISS_MILLIS else SCREEN_MISS_MILLIS
+        // A still page's label that went and came back: the area waits longer before the next goes (CouchSubs' idea).
+        tracker.reboundPatience = true
+    }
     // A phone swaying in the hand is missed a frame or two: its bubbles stay (CouchSubs keeps them too),
     // and still go about a second after the phone is put away.
     if (index >= 0 && index == phoneIndex) {
@@ -156,16 +167,42 @@ fun CoverHost.updateCovers(
         // Another screen (the message list after a chat) or a scroll: the old bubbles go at once.
         tracker.dropCovered = true
     }
-    val changed = tracker.observe(observations, elapsedRealtime())
+    val changed = tracker.observe(observations, elapsedRealtime(), traces, fresh = fresh || !screen)
+    // Coloured words settled, or their phrase's translation arrived, after the covers went up: paint them now.
+    val accentsChanged = speakerColours.accentsChanged(index, accentSignature(tracker.current()))
     when {
         changed != null -> emitCovers(index, changed)
         // The same bubbles, but reads agreed one of them is on the other side: redraw it.
         index >= 0 && index == phoneIndex && phone.votePhoneSides(tracker.current()) -> emitCovers(index, tracker.current())
         // A speaker's colour settled after the line was put up: paint it now.
-        coverColoursOutdated(index) && tracker.current().isNotEmpty() ->
+        (coverColoursOutdated(index) || accentsChanged) && tracker.current().isNotEmpty() ->
             emitCovers(index, tracker.current())
     }
 }
+
+/**
+ * The spans of [text] (a translation of [source]) in the colour the game gave
+ * their English words ([AccentBook]), for receivers to paint. Off with the
+ * speaker colours' option. A phrase's own translation is asked once its colour
+ * settled; until it is cached only words the translation keeps (names) are found.
+ */
+fun CoverHost.accentColorSpans(source: String?, text: String): List<Map<String, Int>> {
+    if (!speakerColours.speakerColorsEnabled) return emptyList()
+    val runs = speakerColours.accents.runsFor(source)
+    if (runs.isEmpty()) return emptyList()
+    return accentSpans(text, runs) { phrase ->
+        coverLabelTranslation(ACCENT_KEY_PREFIX + canonicalTranslationKey(phrase), phrase, request = true, hudContext = true)
+    }
+}
+
+/** What the coloured words of [items] look like now ([NO_ACCENTS] without any): a change sends the covers again. */
+fun CoverHost.accentSignature(items: List<CoverItem>): Int =
+    if (!speakerColours.speakerColorsEnabled) NO_ACCENTS
+    else items.mapNotNull { item -> accentColorSpans(item.source, item.text).takeIf { it.isNotEmpty() }?.let { item.id to it } }
+        .hashCode()
+
+/** [accentSignature] of covers without coloured words. */
+val NO_ACCENTS = emptyList<Any>().hashCode()
 
 /**
  * A subtitle box no single pack line matches. Several pack lines shown
@@ -229,3 +266,14 @@ private const val SCREEN_MISS_MILLIS = 1_500L
 /** The GTA 6 phone's bubbles stay this long after their last read (4 reads a second). */
 private const val PHONE_MISS_MILLIS = 1_300L
 private const val COVER_LABEL_KEY_PREFIX = "hud-label:"
+/** A coloured phrase's own translation is cached apart from labels and lines. */
+private const val ACCENT_KEY_PREFIX = "accent:"
+
+/** The button icons standing among [unit]'s words; [strict]: inside its box, not on a line above or below. */
+private fun iconsInside(unit: CoverUnit, icons: List<ButtonIcon>, strict: Boolean = false): List<ButtonIcon> {
+    val margin = if (strict) 0f else unit.lineHeight
+    return icons.filter { icon ->
+        icon.box.centerX in unit.box.left..unit.box.right && icon.box.centerY in (unit.box.top - margin)..(unit.box.bottom + margin)
+    }
+}
+

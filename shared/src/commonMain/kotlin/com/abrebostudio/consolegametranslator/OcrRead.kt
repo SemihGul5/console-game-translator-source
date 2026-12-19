@@ -26,8 +26,12 @@ interface OcrReadHost : SubtitleLineHost {
     val hasGameCheck: () -> Boolean
     /** The selected pack when its languages are the app's, else null. */
     fun matchingGameMemory(): GameTranslationMemory?
-    /** The whole screen's read: whether a game menu is up (it may change the area's read rate and take its covers down). */
-    fun observeScreenMenu(regionIndex: Int, blocks: List<OcrTextBlock>, width: Int, height: Int, region: FloatArray, now: Long): Boolean
+    /**
+     * The whole screen's read: whether a game menu is up (it may change the area's read rate and take its covers
+     * down). [still]: the shown covers' places look as when their text was read (the page has not changed).
+     */
+    fun observeScreenMenu(regionIndex: Int, blocks: List<OcrTextBlock>, width: Int, height: Int, region: FloatArray,
+        now: Long, still: Boolean = false): Boolean
 }
 
 /** One OCR result's evaluation: the text chosen and its pack line, the cover units, icons and the sender's name. */
@@ -41,6 +45,8 @@ data class EvaluatedRead(
     val coverUnits: List<CoverUnit>? = null,
     val icons: List<ButtonIcon> = emptyList(),
     val coverSender: String? = null,
+    /** The whole screen's area: the traces of its shown covers and of the boxes read ([CoverTrace]). */
+    val coverTraces: CoverTraces? = null,
 ) {
     fun recoveryRead() = OcrRecoveryPolicy.Read(rawText, rawConfidence, selected.text, selected.confidence)
 }
@@ -69,6 +75,12 @@ fun OcrReadHost.evaluateRead(
     val now = elapsedRealtime()
     val sceneWords = if (debugOnly) null else sceneWordMemories.getOrPut(regionIndex) { SceneWordMemory() }
     val motion = if (debugOnly) null else sceneMotion.getOrPut(regionIndex) { SceneMotionTracker() }
+    // The whole screen's covers: how their places look now, before anything is decided from the read.
+    val screenTracker = if (screenArea && !debugOnly && region != null) existingCoverTracker(regionIndex) else null
+    val shownTraces = screenTracker?.current()?.takeIf { it.isNotEmpty() }
+        ?.let { items -> CoverTraces.measure(items.map { it.box }, pixels, region!!) }
+    // Most covers' text still in place: the page has not changed, whatever this read missed.
+    val pageStill = screenTracker != null && shownTraces != null && (screenTracker.stillShare(shownTraces) ?: 0f) >= STILL_PAGE_SHARE
     val sceneKept = withoutSceneText(result, pixels.width, pixels.height, region, regionIndex, phoneArea, screenArea,
         subtitleRegion, debugOnly, subtitleBand, sceneWords, motion, ocrStartedAt, now, screenMenuHoldsAt, ocrLog)
     // A HUD area translates text the pack does not know only with some
@@ -85,7 +97,7 @@ fun OcrReadHost.evaluateRead(
             // The whole screen's area leaves every user area's text to it.
             // While a menu is up it takes the user's areas' text too.
             if (screenArea && !debugOnly && region != null) {
-                if (observeScreenMenu(regionIndex, blocks, pixels.width, pixels.height, region, now)) blocks
+                if (observeScreenMenu(regionIndex, blocks, pixels.width, pixels.height, region, now, still = pageStill)) blocks
                 else withoutUserAreasText(regionIndex, blocks, pixels.width, pixels.height, region, regions, phoneIndex, ocrLog)
             }
             else if (debugOnly || phoneArea || region == null || !(subtitleRegion || regionIndex == 0)) blocks
@@ -108,19 +120,26 @@ fun OcrReadHost.evaluateRead(
         else -> hudEvidence(regionIndex, shielded, pixels, region, now, matchingGameMemory(),
             hudSettle.getOrPut(regionIndex) { HudSettleTracker() }, hudPanelLogged.getOrPut(regionIndex) { LinkedHashSet() }, ocrLog)
     }
+    // A subtitle strip: counters ("1,320") out, a speaker's name on its own line above the line kept apart
+    // (SubtitleHeader): it stays as the game shows it and only helps find the pack line.
+    val headed = if (!debugOnly && region != null && !screenArea && !phoneArea && (subtitleRegion || regionIndex == 0))
+        subtitleHeadedRead(textBlocks, pixels.width, pixels.height, region) else null
+    val readBlocks = headed?.blocks ?: textBlocks
     // Over-the-English mode: the kept lines, split into one subtitle per
     // speaker; a row of button prompts into one label per button.
-    var coverSender: String? = null
+    var coverSender: String? = headed?.speaker
     val coverUnits = if (screenArea && !debugOnly && region != null && coverEnabled(regionIndex)) {
-        screenCoverUnits(textBlocks, pixels.width, pixels.height, region, matchingGameMemory(), menu = screenMenuHolds(now))
+        screenCoverUnits(textBlocks, pixels.width, pixels.height, region, matchingGameMemory(), menu = screenMenuHolds(now),
+            context = shielded)
     } else if (phoneArea && !debugOnly && region != null && coverEnabled(regionIndex)) {
         // A sender's name over a phone message still helps find its pack line ("Donnie, good work…").
         coverSender = phoneCoverSender(shielded, pixels.width, pixels.height, region)
         phone.phoneCoverUnits(regionIndex, textBlocks, pixels.width, pixels.height, region, now,
             hudPanelLogged.getOrPut(regionIndex) { LinkedHashSet() }, ocrLog)
     } else if (!debugOnly && region != null && coverEnabled(regionIndex)) {
-        val area = areaCoverUnits(textBlocks, shielded, pixels.width, pixels.height, region, subtitleRegion)
-        coverSender = area.sender
+        val area = if (headed != null) areaCoverUnits(readBlocks, readBlocks, pixels.width, pixels.height, region, subtitleRegion)
+            else areaCoverUnits(textBlocks, shielded, pixels.width, pixels.height, region, subtitleRegion)
+        coverSender = area.sender ?: headed?.speaker
         area.units
     } else null
     // The screen's covers take the game's own colours where the English stands on a panel.
@@ -130,25 +149,35 @@ fun OcrReadHost.evaluateRead(
         }
     }
     // Controller button icons between the kept words ("Hold [L3] to …").
-    val icons = if (!debugOnly && region != null) findButtonIcons(textBlocks, pixels, region) else emptyList()
-    val lines = readingOrderLines(textBlocks)
+    val icons = if (!debugOnly && region != null) findButtonIcons(readBlocks, pixels, region) else emptyList()
+    val lines = readingOrderLines(readBlocks)
     val rawText = ocrRawText(lines)
     val rawConfidenceValues = ocrConfidenceValues(lines)
     val rawConfidence = averageOcrConfidence(rawConfidenceValues)
     val lookupStartedAt = elapsedRealtime()
     val memory = if (debugOnly) null else matchingGameMemory()
-    val selected = chooseOcrRead(textBlocks, pixels.width, pixels.height, rawText, rawConfidence,
+    val selected = chooseOcrRead(readBlocks, pixels.width, pixels.height, rawText, rawConfidence,
         rawConfidenceValues, memory, coverSender, regionIndex, screenArea, debugOnly, dialogueFilter,
         sourceLanguageCode, hasGameCheck, lastPackReads, now)
     // Speaker names keep the game's colour on the translation; a pack's own
     // name for the speaker (when it differs from the read) gets it too.
     // Only while the user has the option on; off, no frame is sampled.
-    if (!debugOnly && speakerColours.speakerColorsEnabled && preprocessingMode == 0)
+    if (!debugOnly && speakerColours.speakerColorsEnabled && preprocessingMode == 0) {
         speakerColours.recordSpeakerColours(regionIndex, lines, pixels, selected.memoryMatch?.speaker, ocrLog)
+        // Coloured words in a white line ("Stop the rival paparazzo." in red) keep their colour too;
+        // the phone's bubbles are coloured as a whole.
+        if (!phoneArea) speakerColours.recordAccents(regionIndex, lines, pixels, ocrLog)
+    }
     // A tilted phone line's upright box is much taller than its letters (10°: 2-3 times):
     // the translation's size comes from the line's own height (its corners), not from that box.
     val sizedUnits = if (phoneArea && coverUnits != null && region != null)
         withTrueLineHeights(coverUnits, textBlocks, pixels.width, pixels.height, region) else coverUnits
+    val coverTraces = if (screenArea && coverUnits != null && region != null && !pixels.isRecycled)
+        CoverTraces.measure(coverUnits.map { it.box } + screenTracker?.current().orEmpty().map { it.box }, pixels, region)
+    else null
     return EvaluatedRead(result, rawText, rawConfidence, selected, memory,
-        elapsedRealtime() - lookupStartedAt, sizedUnits, icons, coverSender)
+        elapsedRealtime() - lookupStartedAt, sizedUnits, icons, coverSender, coverTraces)
 }
+
+/** This share of the screen's covers still in place: the page is the same (a menu stays up). */
+private const val STILL_PAGE_SHARE = 0.5f

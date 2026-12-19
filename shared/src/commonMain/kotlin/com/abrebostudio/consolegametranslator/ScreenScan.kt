@@ -1,5 +1,6 @@
 package com.abrebostudio.consolegametranslator
 
+import kotlin.concurrent.Volatile
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -21,12 +22,25 @@ import kotlin.math.min
  * Boxes are frame shares [left, top, width, height].
  */
 class ScreenScan {
-    /** One look at the frame. */
+    /**
+     * One look at the frame. [calmShare]: the share of the tiles without text whose brightness hardly varies
+     * (deviation under [CALM_DEVIATION]); [textGroups]: how many separate groups the text tiles form.
+     */
     class Look(
         val textLike: BooleanArray,
         val means: FloatArray,
         val signatures: LongArray,
-    )
+        val calmShare: Float = 0f,
+        val textGroups: Int = 0,
+    ) {
+        /**
+         * The look of a game menu from CouchSubs' rule (ScreenTextDetector.isMenu, AGPL; see
+         * docs/couchsubs-alinanlar.md): several groups of text, and most of the frame around them blurred or
+         * dimmed (the scene behind the menu). A dark game scene looks the same, so this alone is no menu:
+         * [menuCommandHits] and [menuLayoutHits] also need the menu's words or its layout.
+         */
+        val menuBackdrop get() = textGroups >= MENU_GROUPS && calmShare >= MENU_CALM_SHARE
+    }
 
     sealed class Plan {
         /** Nothing like text outside the user's areas: no OCR, the screen's covers go. */
@@ -49,6 +63,10 @@ class ScreenScan {
     private var sticky: FloatArray? = null
     private var smallerLooks = 0
 
+    /** The last look showed a menu's backdrop ([Look.menuBackdrop]); read by the menu watch of the same read. */
+    @Volatile var menuBackdrop = false
+        private set
+
     // Counters for SCREEN_SCAN_STATS.
     var looks = 0; private set
     var reused = 0; private set
@@ -64,6 +82,7 @@ class ScreenScan {
         lastOcr = null; lastOcrText = null; lastOcrRegion = null
         lastOcrAt = Long.MIN_VALUE / 2
         sticky = null; smallerLooks = 0
+        menuBackdrop = false
     }
 
     @Synchronized
@@ -79,6 +98,7 @@ class ScreenScan {
     @Synchronized
     fun plan(look: Look, owned: BooleanArray?, now: Long): Plan {
         looks++
+        menuBackdrop = look.menuBackdrop
         val before = previous
         val beforeText = previousText
         val text = BooleanArray(TILES) { tile ->
@@ -213,16 +233,25 @@ class ScreenScan {
         const val SHRINK_LOOKS = 6
         private const val EPSILON = 0.001f
 
+        /** A tile is calm (blurred or dimmed) when its brightness deviation is under this (CouchSubs: 18). */
+        const val CALM_DEVIATION = 18f
+        /** A menu's backdrop: at least this share of the tiles without text is calm (CouchSubs: 60 %)… */
+        const val MENU_CALM_SHARE = 0.6f
+        /** …around at least this many groups of text tiles (CouchSubs: 3). */
+        const val MENU_GROUPS = 3
+
         /** Looks at [luma] (brightness 0-255, [WIDTH]×[HEIGHT], row by row). */
         fun look(luma: IntArray): Look {
             val textLike = BooleanArray(TILES)
             val means = FloatArray(TILES)
             val signatures = LongArray(TILES)
+            val deviations = FloatArray(TILES)
             for (row in 0 until ROWS) for (column in 0 until COLUMNS) {
                 val tile = row * COLUMNS + column
                 val x0 = column * TILE_W
                 val y0 = row * TILE_H
                 var sum = 0L
+                var squares = 0L
                 var edges = 0
                 var bright = 0
                 var dark = 0
@@ -231,6 +260,7 @@ class ScreenScan {
                     for (x in x0 until x0 + TILE_W) {
                         val value = luma[y * WIDTH + x]
                         sum += value
+                        squares += value.toLong() * value
                         if (value >= BRIGHT) bright++ else if (value <= DARK) dark++
                         if (x > x0 && abs(value - left) >= EDGE) edges++
                         left = value
@@ -238,6 +268,7 @@ class ScreenScan {
                 }
                 val mean = sum.toFloat() / (TILE_W * TILE_H)
                 means[tile] = mean
+                deviations[tile] = kotlin.math.sqrt(max(0f, squares.toFloat() / (TILE_W * TILE_H) - mean * mean))
                 textLike[tile] = edges >= MIN_EDGES && bright >= MIN_INK && dark >= MIN_INK
                 // 8×8 points: brighter than the tile's mean or not.
                 var bits = 0L
@@ -248,7 +279,39 @@ class ScreenScan {
                 }
                 signatures[tile] = bits
             }
-            return Look(textLike, means, signatures)
+            val quiet = (0 until TILES).filter { !textLike[it] }
+            val calm = if (quiet.isEmpty()) 0f else quiet.count { deviations[it] < CALM_DEVIATION }.toFloat() / quiet.size
+            return Look(textLike, means, signatures, calm, groups(textLike))
+        }
+
+        /**
+         * How many groups [tiles] form: neighbours up, down, left and right, and along a row across one empty tile
+         * (a word gap). CouchSubs' ScreenTextDetector.components, counting only.
+         */
+        fun groups(tiles: BooleanArray): Int {
+            val seen = BooleanArray(TILES)
+            val stack = ArrayList<Int>()
+            var count = 0
+            for (start in 0 until TILES) {
+                if (!tiles[start] || seen[start]) continue
+                count++
+                seen[start] = true
+                stack.add(start)
+                while (stack.isNotEmpty()) {
+                    val index = stack.removeAt(stack.lastIndex)
+                    val column = index % COLUMNS
+                    val row = index / COLUMNS
+                    for (next in intArrayOf(
+                        if (column > 0) index - 1 else -1, if (column < COLUMNS - 1) index + 1 else -1,
+                        if (column > 1) index - 2 else -1, if (column < COLUMNS - 2) index + 2 else -1,
+                        if (row > 0) index - COLUMNS else -1, if (row < ROWS - 1) index + COLUMNS else -1,
+                    )) if (next >= 0 && tiles[next] && !seen[next]) {
+                        seen[next] = true
+                        stack.add(next)
+                    }
+                }
+            }
+            return count
         }
 
         /** Tiles whose centre stands inside one of [areas] (frame shares). */

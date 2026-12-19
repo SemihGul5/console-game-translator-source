@@ -22,6 +22,8 @@ interface OcrHost : OcrReadHost {
     /** Per area: the speaker colours its covers were last sent with. */
     val coverColorVersions: MutableMap<Int, Int>
     fun removeCoverTracker(index: Int): SubtitleCoverTracker?
+    /** The whole screen's last pixel look showed a menu's backdrop ([ScreenScan.menuBackdrop]). */
+    val screenMenuBackdrop: Boolean get() = false
     /** A menu is read faster: the whole screen's area takes [ScreenText.MENU_SETTINGS] while [active]. */
     fun applyScreenMenuSettings(regionIndex: Int, active: Boolean)
 
@@ -58,7 +60,9 @@ interface OcrHost : OcrReadHost {
                     "lineHeight" to item.lineHeight.toDouble(),
                     "area" to wire,
                 ) + (if (item.icons.isEmpty()) emptyMap() else mapOf("icons" to item.icons)) +
-                    speakerColorSpans(item.text, speakerColours::speakerColorFor).let { spans ->
+                    // Speaker names and coloured words (AccentBook) in the game's colours.
+                    mergeColorSpans(speakerColorSpans(item.text, speakerColours::speakerColorFor),
+                        accentColorSpans(item.source, item.text)).let { spans ->
                         if (spans.isEmpty()) emptyMap() else mapOf("speakerColors" to spans) } +
                     // A HUD area's covers (a phone message, a prompt) keep the size of
                     // the English they replace; subtitles use the subtitle font.
@@ -84,11 +88,19 @@ interface OcrHost : OcrReadHost {
         height: Int,
         region: FloatArray,
         now: Long,
+        still: Boolean,
     ): Boolean {
         screenWordBoxes = blocks.flatMap { it.lines }.flatMap { it.elements }
             .mapNotNull { element -> element.boundingBox?.let { frameBox(it, width, height, region) } }
+        // A menu whose page is still in place stays up even when this read missed its interface words.
+        if (still && screenTextOptions.menu) screenMenu.hold(now)
         val active = if (screenTextOptions.menu) {
-            screenMenu.observe(menuCommandHits(blocks.flatMap { block -> block.lines.map { it.text } }), now)
+            val lines = blocks.flatMap { block -> block.lines.map { it.text } }
+            val words = menuCommandHits(lines)
+            // A menu without the known words (Elden Ring's equipment page): its layout over a blurred or dimmed scene.
+            val layout = words < MenuText.MIN_HITS && screenMenuBackdrop && menuLayoutHits(lines)
+            if (layout && !screenMenuLogged && ocrLog.enabled) ocrLog.info("SCREEN_MENU area=${regionIndex + 1} by=layout")
+            screenMenu.observe(if (layout) MenuText.MIN_HITS else words, now)
         } else {
             screenMenu.clear()
             false
@@ -107,13 +119,18 @@ interface OcrHost : OcrReadHost {
     }
 }
 
-/** The game's colours of the screen's covers: measured this read where a cover's English was read, else kept from before. */
+/**
+ * The game's colours of the screen's covers: measured this read where a cover's English was read, else kept from
+ * before. A measurement close to the colours a cover already has ([sameColours]: video noise, the map shimmering
+ * behind a panel) keeps them, so a cover's colour does not flicker; a clear change (a row highlighted) is taken.
+ */
 fun OcrHost.screenCoverColours(items: List<CoverItem>): Map<Int, TextColours> {
     val measured = screenUnitColours
     for (item in items) {
         val best = measured.maxByOrNull { overlapShare(it.first, item.box) }
             ?.takeIf { overlapShare(it.first, item.box) >= 0.5f } ?: continue
-        screenItemColours[item.id] = best.second
+        val kept = screenItemColours[item.id]
+        if (kept == null || !sameColours(kept, best.second)) screenItemColours[item.id] = best.second
     }
     screenItemColours.keys.retainAll(items.mapTo(HashSet()) { it.id })
     return HashMap(screenItemColours)
@@ -181,7 +198,8 @@ fun OcrHost.emitPhoneCovers(items: List<CoverItem>) {
  * A read's result reaches the line and the covers (the tail of SubtitleOcrController's finish): its icons are kept,
  * a user's area takes it as its subtitle line, and the cover units are covered.
  */
-fun OcrHost.deliverRead(regionIndex: Int, current: EvaluatedRead, selected: SubtitleOcrRead) {
+/** [reused]: the read is the last OCR result used again for the same frame (no new evidence). */
+fun OcrHost.deliverRead(regionIndex: Int, current: EvaluatedRead, selected: SubtitleOcrRead, reused: Boolean = false) {
     val text = selected.text
     val confidence = selected.confidence
     iconReads.rememberIcons(regionIndex, text, current.icons)
@@ -192,7 +210,8 @@ fun OcrHost.deliverRead(regionIndex: Int, current: EvaluatedRead, selected: Subt
         onRecognized(regionIndex, text, confidence, selected.memoryMatch)
     // The normal path above runs unchanged; covers only add placement.
     current.coverUnits?.let { units ->
-        updateCovers(regionIndex, units, current.memory, current.icons, selected.memoryMatch, current.coverSender)
+        updateCovers(regionIndex, units, current.memory, current.icons, selected.memoryMatch, current.coverSender,
+            current.coverTraces, fresh = !reused)
     }
 }
 
@@ -216,3 +235,13 @@ private const val OPAQUE = 0xFF000000.toInt()
 private const val BESIDE_MAX_LINES = 1.6f
 /** From the phone's leftmost text to its left edge (bubble padding and bezel). */
 private const val PHONE_BEZEL = 0.03f
+
+/** Two colour pairs no more than [COLOUR_SLACK] apart in every channel (CouchSubs' idea: a steady look per item). */
+fun sameColours(a: TextColours, b: TextColours): Boolean = nearColour(a.background, b.background) && nearColour(a.text, b.text)
+
+private fun nearColour(a: Int, b: Int): Boolean = (0..16 step 8).all { shift ->
+    kotlin.math.abs(((a shr shift) and 0xff) - ((b shr shift) and 0xff)) <= COLOUR_SLACK
+}
+
+/** Per channel (0-255). */
+private const val COLOUR_SLACK = 40

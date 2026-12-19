@@ -38,10 +38,14 @@ fun hudEvidence(
     log: OcrLog,
     menu: Boolean = false,
     phone: Boolean = false,
+    /** The area is a crop that changes (the whole screen's): places are compared in the frame. */
+    inFrame: Boolean = false,
 ): List<OcrTextBlock> {
     val reads = blocks.map { block ->
         val text = block.lines.joinToString(" ") { it.text }
-        Triple(block, text, block.lines.map { it.toSceneTextLine(bitmap.width, bitmap.height) })
+        Triple(block, text, block.lines.map { line ->
+            line.toSceneTextLine(bitmap.width, bitmap.height).let { if (inFrame) it.inFrame(region) else it }
+        })
     }
     // Every block is seen by the tracker, kept or not, so a sign stays unsettled while it moves.
     val settled = reads.map { (_, text, lines) -> settle.settled(text, lines, now) }
@@ -190,7 +194,7 @@ fun screenBlocks(
         keep
     }
     return if (wanted.isEmpty()) wanted else hudEvidence(regionIndex, wanted, bitmap, region, now, gameMemory, settle, logged,
-        ocrLog, menu = menu)
+        ocrLog, menu = menu, inFrame = true)
 }
 
 private const val ICON_AREA_LINES = 1.6f

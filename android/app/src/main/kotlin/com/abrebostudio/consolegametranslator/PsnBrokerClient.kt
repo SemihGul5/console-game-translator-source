@@ -1,6 +1,7 @@
 package com.abrebostudio.consolegametranslator
 
 import org.json.JSONObject
+import java.io.IOException
 import java.net.URI
 import java.net.URL
 import java.security.MessageDigest
@@ -58,6 +59,25 @@ internal class PsnBrokerClient(origin: String) {
         } finally {
             connection.disconnect()
         }
+    }
+
+    /**
+     * Probes with the same TLS stack as [exchange]. WebView may still reach a host over HTTP/3 (QUIC)
+     * when an operator blocks its TCP connections, so a loaded challenge page proves nothing here.
+     */
+    fun isReachable(): Boolean = try {
+        val connection = URL("$origin/health").openConnection() as HttpsURLConnection
+        try {
+            connection.instanceFollowRedirects = false
+            connection.useCaches = false
+            connection.connectTimeout = 5_000
+            connection.readTimeout = 5_000
+            connection.responseCode == 200
+        } finally {
+            connection.disconnect()
+        }
+    } catch (_: IOException) {
+        false
     }
 
     companion object {

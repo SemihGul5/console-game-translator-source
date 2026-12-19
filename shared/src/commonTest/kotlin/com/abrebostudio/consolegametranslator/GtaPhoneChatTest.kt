@@ -135,4 +135,24 @@ class GtaPhoneChatTest {
         for (text in listOf("Not great.", "Lol.", "Hope it's worth it", "FOR SALE", "New messages", "Smart move. Gonna try match", "K", "10:42"))
             assertFalse(GtaPhoneChat.isContactName(text), text)
     }
+
+    @Test fun aCentredSentenceIsAReplyToPickNotANote() {
+        // A chat with two replies under it (GTA 6, X's report to CouchSubs, our own frame shares): the first is a
+        // centred sentence, the second keeps to the player's edge; "New messages" stays a note.
+        val read = GtaPhoneChat.messages(listOf(
+            line("Linda", 0.690f, 0.150f, 0.720f),
+            line("New messages", 0.665f, 0.280f, 0.745f),
+            line("I saw you with our guest from", 0.623f, 0.330f, 0.770f),
+            line("room 10. Just so you understand.", 0.623f, 0.364f, 0.775f),
+            line("Thanks for the heads up.", 0.645f, 0.600f, 0.765f),
+            line("Yeah I don't need your", 0.668f, 0.680f, 0.800f),
+            line("opinion thanks.", 0.668f, 0.714f, 0.745f),
+        ), 0.60f, 0.81f, 0.50f, 0.90f)
+        assertEquals(listOf("note", "in", "out", "out"), sides(read.filterNot { it.unit.text == "Linda" }))
+        assertEquals("Thanks for the heads up.", read.first { it.unit.text.startsWith("Thanks") }.unit.text)
+        assertTrue(GtaPhoneChat.isNoteLabel("Today 9:41 PM"))
+        assertTrue(GtaPhoneChat.isNoteLabel("Delivered"))
+        assertFalse(GtaPhoneChat.isNoteLabel("Thanks for the heads up."))
+        assertFalse(GtaPhoneChat.isNoteLabel("On my way, almost there now"))
+    }
 }

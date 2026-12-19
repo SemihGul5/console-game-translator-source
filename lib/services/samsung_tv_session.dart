@@ -34,6 +34,26 @@ class SamsungTvSession {
     'text': '',
     'texts': <String>[],
   };
+
+  /// Translations drawn over the English lines and the areas' rich text
+  /// (button icons, speaker colours), as the Android TV receiver gets them.
+  /// Sent only to a receiver that lists them in [receiverFeatures]: older
+  /// receivers keep getting exactly the packets they always got.
+  List<Map<String, Object>> _covers = const [];
+  List<Map<String, Object>> _rich = const [];
+  bool _coverMode = false;
+
+  /// What the connected receiver said it can do ("covers", "rich", "hold").
+  Set<String> receiverFeatures = const {};
+
+  /// After a short drop of a receiver that keeps its subtitle ("hold"), the
+  /// latest subtitle is kept until then and sent again when it comes back.
+  DateTime? _heldUntil;
+
+  /// A little longer than the receiver's own 10 s, so both agree.
+  @visibleForTesting
+  Duration holdWindow = const Duration(seconds: 12);
+  bool get _holding => _heldUntil != null && _now().isBefore(_heldUntil!);
   Uint8List? _receiverArchive;
   List<String> addresses = const [];
 
@@ -45,6 +65,7 @@ class SamsungTvSession {
   bool get isConnected => _receiver != null && _ready;
   bool get hasReceiver => _receiver != null;
   String? get pairingCode => _code;
+
   /// Kept at bind time: a listener iOS closed no longer reports its port.
   int get port => _server == null ? 0 : _port;
   int _port = 0;
@@ -256,6 +277,7 @@ class SamsungTvSession {
               authenticated = true;
               timeout.cancel();
               _receiver = socket;
+              receiverFeatures = _features(message['features']);
               _sentFont = null;
               _ready = false;
               _token ??= base64UrlEncode(
@@ -270,16 +292,18 @@ class SamsungTvSession {
                 message['hdmiVisible'] == true) {
               _ready =
                   true; // Sent only after the user's physical HDMI + subtitle check.
+              if (message['features'] != null) {
+                receiverFeatures = _features(message['features']);
+              }
+              // Back too late: the kept subtitle is no longer current.
+              if (_heldUntil != null && !_holding) _clearCurrent();
+              _heldUntil = null;
               _sendCurrent();
               _changes.add(null);
             } else if (message['type'] == 'notReady') {
               _ready = false;
-              _current = {
-                ..._current,
-                'type': 'clear',
-                'text': '',
-                'texts': <String>[],
-              };
+              _heldUntil = null;
+              _clearCurrent();
               _changes.add(null);
             }
           } catch (_) {
@@ -293,9 +317,23 @@ class SamsungTvSession {
           heartbeat.cancel();
           _sockets.remove(socket);
           if (identical(_receiver, socket)) {
+            // A receiver that keeps its subtitle through a short drop gets
+            // the latest one again if it is back within [holdWindow].
+            final hold = _ready && receiverFeatures.contains('hold');
             _receiver = null;
             _ready = false;
-            _current = const {'type': 'clear', 'text': '', 'texts': <String>[]};
+            if (hold) {
+              _heldUntil = _now().add(holdWindow);
+            } else {
+              _heldUntil = null;
+              _current = const {
+                'type': 'clear',
+                'text': '',
+                'texts': <String>[],
+              };
+              _covers = const [];
+              _rich = const [];
+            }
             _changes.add(null);
           }
         },
@@ -308,23 +346,86 @@ class SamsungTvSession {
     }
   }
 
-  void updateSubtitles(List<String> texts, SubtitleSettings settings) {
-    if (!isConnected) texts = const [];
+  void updateSubtitles(
+    List<String> texts,
+    SubtitleSettings settings, {
+    List<Map<String, Object>>? covers,
+    List<Map<String, Object>>? rich,
+  }) {
+    final keep = isConnected || _holding;
+    if (covers != null) _covers = List.unmodifiable(covers);
+    if (rich != null) _rich = List.unmodifiable(rich);
+    if (!keep) {
+      texts = const [];
+      _covers = const [];
+      _rich = const [];
+    }
     final text = texts.where((t) => t.isNotEmpty).join('\n');
     _current = {
       'type': text.isEmpty ? 'clear' : 'subtitle',
       'text': text,
       'texts': texts,
-      'presentation': presentation(settings),
+      'presentation': _presentationFrom(settings),
     };
     if (isConnected) _sendCurrent();
   }
 
+  /// Translations drawn over the English subtitle lines (cover mode).
+  void updateCovers(
+    List<Map<String, Object>> covers,
+    SubtitleSettings settings,
+  ) {
+    _covers = isConnected || _holding ? List.unmodifiable(covers) : const [];
+    _current = {..._current, 'presentation': _presentationFrom(settings)};
+    if (isConnected) _sendCurrent();
+  }
+
   void updateSettings(SubtitleSettings settings) {
-    _current = {..._current, 'presentation': presentation(settings)};
+    _current = {..._current, 'presentation': _presentationFrom(settings)};
     if (isConnected) {
       _sendCurrent(type: 'presentation');
     }
+  }
+
+  Map<String, Object> _presentationFrom(SubtitleSettings settings) {
+    // As the Android TV client: cover mode is on while an area covers the
+    // English or the screen text / GTA 6 phone covers are on.
+    _coverMode =
+        settings.coversAnyEnglish || extraCoverStyles(settings).isNotEmpty;
+    if (!_coverMode) _covers = const [];
+    return presentation(settings);
+  }
+
+  void _clearCurrent() {
+    _current = {..._current, 'type': 'clear', 'text': '', 'texts': <String>[]};
+    _covers = const [];
+    _rich = const [];
+  }
+
+  static Set<String> _features(Object? value) => value is List
+      ? value.whereType<String>().where((f) => f.length <= 32).take(16).toSet()
+      : const {};
+
+  /// The packet for the receiver: today's fields, plus `covers` (while the
+  /// cover mode is on) and `rich` (when any area has some) for a receiver
+  /// that draws them, the same lists the Android TV receiver gets.
+  @visibleForTesting
+  Map<String, Object> message({String? type}) {
+    final covers = receiverFeatures.contains('covers') && _coverMode;
+    final rich =
+        receiverFeatures.contains('rich') && _rich.any((r) => r.isNotEmpty);
+    // As on Android TV, covers alone are a subtitle too.
+    final drawsCovers = covers && _covers.isNotEmpty;
+    return {
+      ..._current,
+      'type':
+          type ??
+          (drawsCovers && _current['type'] == 'clear'
+              ? 'subtitle'
+              : _current['type']!),
+      if (covers) 'covers': _covers,
+      if (rich) 'rich': _rich,
+    };
   }
 
   void _sendCurrent({String? type}) {
@@ -339,7 +440,7 @@ class SamsungTvSession {
       socket.add(jsonEncode(font.packet));
       _sentFont = font.sha256;
     }
-    socket.add(jsonEncode({..._current, 'type': ?type}));
+    socket.add(jsonEncode(message(type: type)));
   }
 
   static Map<String, Object> presentation(SubtitleSettings settings) =>
@@ -356,6 +457,10 @@ class SamsungTvSession {
     addresses = const [];
     _receiverArchive = null;
     _current = const {'type': 'clear', 'text': '', 'texts': <String>[]};
+    _covers = const [];
+    _rich = const [];
+    _heldUntil = null;
+    receiverFeatures = const {};
     for (final socket in _sockets.toList()) {
       await socket.close(WebSocketStatus.goingAway, 'Session ended');
     }

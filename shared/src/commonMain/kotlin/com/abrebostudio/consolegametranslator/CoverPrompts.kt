@@ -76,7 +76,8 @@ private fun promptLabels(row: List<CoverWordLine>, single: Boolean): List<CoverU
         previous = word
     }
     if (current.isNotEmpty()) segments += current
-    val labels = segments.map(::withoutEdgeButtons)
+    // A counter beside a label in the row ("SCORE" "63/ 100"): the label alone, the game's number left visible.
+    val labels = segments.map(::withoutEdgeButtons).map(::withoutEdgeNumberWords)
         .filter { segment -> segment.any { word -> word.text.count(Char::isLetter) >= 2 } }
     if (labels.isEmpty()) return null
     // One short row of a HUD area: the whole row (without button tokens) is one label.
@@ -156,7 +157,13 @@ fun senderHeader(lines: List<CoverLine>): SenderHeader? {
     val name = senderName(first.text) ?: return null
     // The message starts on a later row; a time or icon beside the name is not it.
     val below = rows.drop(1).firstOrNull { it.box.top >= first.box.centerY } ?: return null
-    return if (isMessageUnder(first.box, first.box.height, below.box, below.text, name)) SenderHeader(first, name) else null
+    // The message's own size: the middle height of its rows (one row of small letters, "gooood.", reads short).
+    val message = rows.drop(1).filter { row ->
+        row.box.top >= first.box.centerY && row.box.top - first.box.bottom <= first.box.height * MESSAGE_ROWS_LINES &&
+            row.box.overlapsHorizontally(first.box)
+    }.map { it.box.height }.sorted()
+    val messageHeight = message.getOrNull(message.size / 2) ?: below.box.height
+    return if (isMessageUnder(first.box, first.box.height, below.box, messageHeight, below.text, name)) SenderHeader(first, name) else null
 }
 
 /**
@@ -169,7 +176,7 @@ fun senderUnit(units: List<CoverUnit>): Pair<CoverUnit, String>? {
     val first = sorted.firstOrNull() ?: return null
     val name = senderName(first.text) ?: return null
     val below = sorted.drop(1).firstOrNull { !it.prompt && it.box.top >= first.box.centerY } ?: return null
-    return if (isMessageUnder(first.box, first.lineHeight, below.box, below.text, name)) first to name else null
+    return if (isMessageUnder(first.box, first.lineHeight, below.box, below.lineHeight, below.text, name)) first to name else null
 }
 
 /** [text] reads like a person's or contact's name ("Burned Man", "Donnie"), the way [senderHeader] takes one. */
@@ -195,11 +202,19 @@ private fun senderName(text: String): String? {
  * A message right under a name: close below it, beside it horizontally, and
  * longer, or an amount ("$15,000 Pending" under "Burned Man").
  */
-private fun isMessageUnder(name: CoverBox, lineHeight: Float, message: CoverBox, text: String, shown: String): Boolean =
+private fun isMessageUnder(name: CoverBox, lineHeight: Float, message: CoverBox, messageLineHeight: Float, text: String,
+    shown: String): Boolean =
+    // A box's title is written larger than its text ("High Points" over its tip, AC Valhalla): it is translated.
+    // A sender's name stands as large as the message or smaller (GTA 6's notifications and chats).
+    lineHeight <= messageLineHeight * SENDER_MAX_HEIGHT_RATIO &&
     message.top - name.bottom <= lineHeight * SENDER_GAP_LINES && message.overlapsHorizontally(name) &&
         (text.trim().length >= shown.length * 2 || (text.trim().length >= shown.length && text.any(Char::isDigit)))
 
 private const val SENDER_GAP_LINES = 2.5f
+/** A name taller than its message's rows by more than this is a title, not a sender. */
+private const val SENDER_MAX_HEIGHT_RATIO = 1.2f
+/** The message under a name: its rows within this many of the name's heights. */
+private const val MESSAGE_ROWS_LINES = 4f
 
 /**
  * [text] without [name] at its start ("Donnie, az önce …" -> "Az önce …"), the
@@ -287,3 +302,4 @@ private const val GLUED_BUTTON_START = "\"“”([{<"
 private val PROMPT_SPEAKER_LABEL = Regex("""^\s*[-–—]?\s*\p{Lu}[\p{L}\p{N} .’'&-]{0,24}:\s*\S""")
 private val PROMPT_JOINERS = setOf("to", "and", "or", "for", "the", "a", "of", "with", "then", "while", "into", "onto")
 private val PROMPT_VERBS = setOf("press", "hold", "tap", "use", "push", "pull", "release", "click", "mash", "rotate", "swipe")
+

@@ -18,6 +18,7 @@ import 'package:gametranslate/screens/setup_guide_screen.dart';
 import 'package:gametranslate/services/app_links.dart';
 import 'package:gametranslate/services/game_translation_catalog.dart';
 import 'package:gametranslate/services/tv_subtitle_client.dart';
+import 'package:gametranslate/services/voice_pack_service.dart';
 import 'package:gametranslate/widgets/setup_notice.dart';
 import 'package:gametranslate/widgets/game_cover_card.dart';
 
@@ -31,6 +32,18 @@ const _events = MethodChannel(
 );
 const _previewDirectory = String.fromEnvironment('NAV_PREVIEW_DIR');
 final _previewKey = GlobalKey();
+
+const _turkishVoicePack = VoicePackInfo(
+  game: 'alan-wake-2',
+  lang: 'tr',
+  packId: 'alan-wake-2.tr.voice.0000000000000000',
+  access: 'premium',
+  index: VoicePackFile(path: 'voices/x/index.bin', bytes: 1, sha256: ''),
+  parts: [],
+  totalBytes: 1,
+  lines: 1,
+  seconds: 1,
+);
 
 Future<void> _openApp(
   WidgetTester tester, {
@@ -257,6 +270,8 @@ void main() {
   Map<Object?, Object?>? storedSubtitles;
 
   setUp(() {
+    // The voice catalog has Turkish dubbing: the "Dublaj" tab is offered.
+    VoicePackService.instance.debugPacks = [_turkishVoicePack];
     nativeCalls = [];
     checklist = List.filled(SetupGuideScreen.totalSteps, false);
     consoleSaved = false;
@@ -535,7 +550,10 @@ void main() {
       // The TV app is installed from the phone (TV app 1.0.8): one button.
       expect(find.text('Önce TV uygulamasını kur'), findsOneWidget);
       expect(find.textContaining('Oyun Çevirmeni TV'), findsOneWidget);
-      expect(find.byKey(const ValueKey('tv-app-remote-install')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('tv-app-remote-install')),
+        findsOneWidget,
+      );
       await _capture(tester, 'tv-install-notice');
       tester.view.physicalSize = const Size(320, 640);
       tester.platformDispatcher.textScaleFactorTestValue = 1.6;
@@ -594,13 +612,32 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('TV uygulamam kurulu • Eşleştir'), findsOneWidget);
       expect(find.text('Beta TV desteği'), findsOneWidget);
-      await tester.ensureVisible(find.text('TV uygulamasını indir'));
-      await tester.tap(find.text('TV uygulamasını indir'));
+      // Nothing is installed from the phone: the button says a computer is
+      // needed, and the guide link can be copied to send there.
+      expect(find.text('TV uygulamasını indir'), findsNothing);
+      final guide = find.text('Kurulum rehberi • Windows bilgisayar gerekir');
+      await tester.ensureVisible(guide);
+      await tester.tap(guide);
       await tester.pumpAndSettle();
       expect(
         launched.last.toString(),
         'https://example.com/tv-setup.html?brand=samsung&lang=tr',
       );
+      await tester.ensureVisible(
+        find.text('TV uygulaması henüz kurulu değil mi?'),
+      );
+      await tester.tap(find.text('TV uygulaması henüz kurulu değil mi?'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('12345'), findsOneWidget);
+      expect(find.textContaining('Samsung-TV-Kurulum'), findsOneWidget);
+      await tester.ensureVisible(find.text('Bağlantıyı kopyala'));
+      await tester.tap(find.text('Bağlantıyı kopyala'));
+      await tester.pumpAndSettle();
+      expect(
+        copiedText,
+        'https://example.com/tv-setup.html?brand=samsung&lang=tr',
+      );
+      expect(find.text('Bağlantı kopyalandı'), findsOneWidget);
       expect(find.textContaining('README'), findsNothing);
       expect(find.textContaining('receiver.zip'), findsNothing);
       await tester.ensureVisible(find.text('TV kurulum rehberini aç'));
@@ -719,10 +756,8 @@ void main() {
           await tester.runAsync(() => Future<void>.delayed(Duration.zero));
           await tester.pump();
           expect(savedGameId, isNull);
-          for (final tab in {
-            'Profil': 3,
-            'Ana sayfa': 0,
-          }.entries) {
+          // Debug builds have the "Dublaj" tab before Ayarlar (turkishVoiceAvailable).
+          for (final tab in {'Profil': 4, 'Ana sayfa': 0}.entries) {
             await tester.tap(
               find.widgetWithText(NavigationDestination, tab.key),
             );
@@ -808,9 +843,10 @@ void main() {
       expect(find.byType(AccessScreen), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
+      // Profil is the fifth tab while "Dublaj" is offered (debug builds).
       expect(
         tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        3,
+        4,
       );
       await _selectTab(tester, 'Ayarlar');
       await _capture(tester, 'subtitles');
@@ -830,24 +866,25 @@ void main() {
       await _openApp(tester);
       await _selectTab(tester, 'Ayarlar');
       expect(find.text('Neler çevrilsin?'), findsNothing);
-      expect(find.text('Telefon çevirisi nerede gösterilsin?'), findsOneWidget);
+      // GTA 6 is not downloaded and the user has not chosen: the phone is off.
+      expect(find.text('Telefon çevirisi nerede gösterilsin?'), findsNothing);
       // Meanwhile the stream screen saved a bigger subtitle.
-      storedSubtitles = {
-        ...const SubtitleSettings().toMap(),
-        'fontSize': 31.0,
-      };
+      storedSubtitles = {...const SubtitleSettings().toMap(), 'fontSize': 31.0};
 
       await tester.ensureVisible(find.byKey(const ValueKey('screen-text')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('screen-text')));
       await tester.pumpAndSettle();
       // No page opens: the options show under the switch.
-      expect(find.byKey(const PageStorageKey('settings-scroll')), findsOneWidget);
+      expect(
+        find.byKey(const PageStorageKey('settings-scroll')),
+        findsOneWidget,
+      );
       expect(find.text('Neler çevrilsin?'), findsOneWidget);
       expect(storedSubtitles!['screenText'], isTrue);
       expect(storedSubtitles!['fontSize'], 31.0);
 
-      // A tap on the row flips its switch too, and the options close.
+      // A tap on the row flips its switch too, and the options open.
       // The list builds only what is near the screen: scroll to the row.
       await tester.scrollUntilVisible(
         find.text('GTA 6 telefonu'),
@@ -862,8 +899,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('GTA 6 telefonu'));
       await tester.pumpAndSettle();
-      expect(find.text('Telefon çevirisi nerede gösterilsin?'), findsNothing);
-      expect(storedSubtitles!['gtaPhone'], isFalse);
+      expect(find.text('Telefon çevirisi nerede gösterilsin?'), findsOneWidget);
+      // The user's choice stays from now on.
+      expect(storedSubtitles!['gtaPhone'], isTrue);
+      expect(storedSubtitles!['gtaPhoneChosen'], isTrue);
       expect(storedSubtitles!['screenText'], isTrue);
       expect(storedSubtitles!['fontSize'], 31.0);
       expect(tester.takeException(), isNull);
@@ -921,6 +960,37 @@ void main() {
   );
 
   testWidgets(
+    'no "Dublaj" tab when the catalog has no dubbing in the user\'s language',
+    (tester) async {
+      // Only Arabic dubbing; the games here are translated into Turkish.
+      VoicePackService.instance.debugPacks = [
+        const VoicePackInfo(
+          game: 'alan-wake-2',
+          lang: 'ar',
+          packId: 'alan-wake-2.ar.voice.0000000000000000',
+          access: 'premium',
+          index: VoicePackFile(path: 'voices/x/index.bin', bytes: 1, sha256: ''),
+          parts: [],
+          totalBytes: 1,
+          lines: 1,
+          seconds: 1,
+        ),
+      ];
+      await _openApp(tester);
+      final navigation = tester.widget<NavigationBar>(
+        find.byType(NavigationBar),
+      );
+      expect(
+        navigation.destinations.cast<NavigationDestination>().map(
+          (destination) => destination.label,
+        ),
+        ['Ana sayfa', 'Oyunlar', 'Ayarlar', 'Profil'],
+      );
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
+  testWidgets(
     'leftmost subtitle tab keeps game selection and native translation memory',
     (tester) async {
       await _openApp(tester);
@@ -931,7 +1001,8 @@ void main() {
         navigation.destinations.cast<NavigationDestination>().map(
           (destination) => destination.label,
         ),
-        ['Ana sayfa', 'Oyunlar', 'Ayarlar', 'Profil'],
+        // "Dublaj" is offered in debug builds (turkishVoiceAvailable).
+        ['Ana sayfa', 'Oyunlar', 'Dublaj', 'Ayarlar', 'Profil'],
       );
       expect(navigation.selectedIndex, 0);
       expect(find.text('Oyun Kütüphanesi'), findsNothing);

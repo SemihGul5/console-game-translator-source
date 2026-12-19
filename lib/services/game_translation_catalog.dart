@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../models/game_catalog_entry.dart';
+import 'app_links.dart';
 import 'game_catalog_access.dart';
 import 'game_catalog_cache.dart';
 import 'game_translation_pack.dart';
@@ -23,11 +24,13 @@ class GameTranslationCatalog {
     required Future<String> Function() token,
     required GameCatalogCache cache,
     DateTime Function()? now,
+    Future<String> Function()? appBuild,
     this.allowLoopbackHttp = false,
   }) : _bundle = bundle,
        _token = token,
        _cache = cache,
-       _now = now ?? DateTime.now;
+       _now = now ?? DateTime.now,
+       _appBuild = appBuild;
 
   @visibleForTesting
   factory GameTranslationCatalog.testing({
@@ -36,11 +39,13 @@ class GameTranslationCatalog {
     AssetBundle? bundle,
     Future<String> Function()? token,
     DateTime Function()? now,
+    Future<String> Function()? appBuild,
   }) => GameTranslationCatalog._(
     catalogUri: catalogUri,
     bundle: bundle ?? rootBundle,
     token: token ?? () async => 'test-app-check-token',
     now: now,
+    appBuild: appBuild,
     cache: GameCatalogCache(catalogUri.toString(), directory: cacheDirectory),
     allowLoopbackHttp: true,
   );
@@ -52,6 +57,10 @@ class GameTranslationCatalog {
   );
   static const maxManifestBytes = 512 * 1024;
   static const catalogFreshness = Duration(hours: 6);
+
+  /// An automatic check that failed is tried again after this (opening the
+  /// app or coming back to it), not on every return.
+  static const automaticRetry = Duration(minutes: 30);
   static const manualRefreshCooldown = Duration(seconds: 30);
   static const maxPackBytes = 25 * 1024 * 1024;
   static const maxExpandedPackBytes = 64 * 1024 * 1024;
@@ -59,6 +68,7 @@ class GameTranslationCatalog {
   static const maxFontBytes = 2 * 1024 * 1024;
   static const _catalogAsset = 'assets/games/catalog.json';
   static final _shared = GameTranslationCatalog._(
+    appBuild: () async => (await AppInformation.load()).build,
     catalogUri: Uri.parse(catalogUrl),
     bundle: rootBundle,
     token: GameCatalogAccess.token,
@@ -135,8 +145,14 @@ class GameTranslationCatalog {
   Future<List<GameCatalogEntry>>? _manualRefreshing;
   List<GameCatalogEntry> _bundled = const [];
   List<GameCatalogEntry>? _catalog;
-  bool _refreshAttempted = false;
+  DateTime? _lastAutomaticAttempt;
   DateTime? _lastCatalogCheck;
+
+  /// The app build that made the last check: a new build checks at once, so a
+  /// game translation updated together with the app reaches its users the day
+  /// they update, not up to [catalogFreshness] later (Semih, 18 Dec).
+  final Future<String> Function()? _appBuild;
+  String? _checkedBuild;
   DateTime? _lastManualRefresh;
 
   Duration get manualRefreshRemaining {
@@ -146,6 +162,21 @@ class GameTranslationCatalog {
       return Duration.zero;
     }
     return manualRefreshCooldown - elapsed;
+  }
+
+  String? _build;
+
+  /// This app's build number; null when unknown (tests, a platform error).
+  Future<String?> _currentBuild() async {
+    if (_build != null) return _build;
+    final read = _appBuild;
+    if (read == null) return null;
+    try {
+      final build = (await read()).trim();
+      return build.isEmpty ? null : _build = build;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<List<GameCatalogEntry>> loadCatalog() =>
@@ -176,6 +207,10 @@ class GameTranslationCatalog {
             utf8.decode(check, allowMalformed: true),
           );
         }
+        final build = await _cache.read('catalog-checked-build.txt', 64);
+        if (build != null) {
+          _checkedBuild = utf8.decode(build, allowMalformed: true);
+        }
         return _catalog = entries;
       }
     } on FormatException {
@@ -192,7 +227,13 @@ class GameTranslationCatalog {
     final age = _lastCatalogCheck == null
         ? null
         : _now().difference(_lastCatalogCheck!);
-    if (!force && age != null && !age.isNegative && age < catalogFreshness) {
+    final build = await _currentBuild();
+    final newBuild = build != null && build != _checkedBuild;
+    if (!force &&
+        !newBuild &&
+        age != null &&
+        !age.isNegative &&
+        age < catalogFreshness) {
       return _catalog!;
     }
     // Restarting after a failed manual request must not bypass its cooldown
@@ -200,9 +241,17 @@ class GameTranslationCatalog {
     if (!force && manualRefreshRemaining > Duration.zero) {
       throw GameCatalogRefreshCooldown(manualRefreshRemaining);
     }
-    // At most one automatic attempt per process. Only explicit retries bypass it.
-    if (!force && _refreshAttempted) return _catalog!;
-    _refreshAttempted = true;
+    // Automatic attempts (opening the app, coming back to it) are spaced; only
+    // explicit retries bypass it. The app may live in the background for days:
+    // one attempt per process left it on an old catalog.
+    final last = _lastAutomaticAttempt;
+    if (!force &&
+        last != null &&
+        _now().difference(last) < automaticRetry &&
+        !_now().isBefore(last)) {
+      return _catalog!;
+    }
+    _lastAutomaticAttempt = _now();
     final operation = _fetchCatalog();
     _refreshing = operation;
     try {
@@ -272,6 +321,14 @@ class GameTranslationCatalog {
       'catalog-checked-at.txt',
       Uint8List.fromList(utf8.encode(_lastCatalogCheck!.toIso8601String())),
     );
+    final build = await _currentBuild();
+    if (build != null) {
+      _checkedBuild = build;
+      await _cache.write(
+        'catalog-checked-build.txt',
+        Uint8List.fromList(utf8.encode(build)),
+      );
+    }
     return _catalog = entries;
   }
 

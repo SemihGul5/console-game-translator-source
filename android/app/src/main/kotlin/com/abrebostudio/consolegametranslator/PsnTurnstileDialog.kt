@@ -23,6 +23,8 @@ internal class PsnTurnstileDialog(
     private val activity: Activity,
     private val origin: String,
     private val digest: String,
+    // 0 when another broker origin can be tried: switching is faster than retrying a blocked host.
+    private val maxRetries: Int = PsnTurnstileRetry.MAX_RETRIES,
     private val onComplete: (Result<String>) -> Unit,
 ) {
     private val handler = Handler(Looper.getMainLooper())
@@ -31,7 +33,7 @@ internal class PsnTurnstileDialog(
     private var finished = false
     private val page = "$origin/turnstile?cdata=$digest"
     private val policy = PsnTurnstilePolicy(page)
-    private var pageLoadRetried = false
+    private var pageLoadRetries = 0
     private val retryPage = Runnable { if (!finished) webView?.loadUrl(page) }
     private val timeout = Runnable { fail("Güvenlik doğrulaması zaman aşımına uğradı. Tekrar dene.") }
 
@@ -73,7 +75,9 @@ internal class PsnTurnstileDialog(
 
             override fun onReceivedSslError(view: WebView, sslHandler: SslErrorHandler, error: SslError) {
                 sslHandler.cancel()
-                handler.post { fail("Güvenlik doğrulaması için güvenli bağlantı kurulamadı.") }
+                // SSL 4 (date invalid) usually means the phone's clock is wrong.
+                val sslCode = error.primaryError
+                handler.post { unreachable("Güvenlik doğrulaması için güvenli bağlantı kurulamadı. (SSL $sslCode)") }
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
@@ -83,18 +87,21 @@ internal class PsnTurnstileDialog(
                 Log.w("PsnTurnstile", "Challenge page load failed (WebView code $errorCode)")
                 handler.post {
                     if (finished) return@post
-                    if (!pageLoadRetried && request.url.toString() == page &&
-                        errorCode in listOf(ERROR_HOST_LOOKUP, ERROR_CONNECT, ERROR_IO, ERROR_TIMEOUT)) {
-                        pageLoadRetried = true
-                        handler.postDelayed(retryPage, 1_000)
+                    if (request.url.toString() == page &&
+                        PsnTurnstileRetry.shouldRetry(errorCode, pageLoadRetries, maxRetries)) {
+                        handler.postDelayed(retryPage, PsnTurnstileRetry.delayMillis(pageLoadRetries))
+                        pageLoadRetries++
                     } else {
-                        fail("Güvenlik doğrulama sayfası açılamadı. Tekrar dene.")
+                        // The code tells support whether DNS, TLS or a blocker stopped the page.
+                        unreachable("Güvenlik doğrulama sayfası açılamadı. Tekrar dene. (WebView $errorCode)")
                     }
                 }
             }
 
             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
-                if (request.isForMainFrame) handler.post { fail("PSN hesap doğrulama hizmetine ulaşılamadı. Tekrar dene.") }
+                if (!request.isForMainFrame) return
+                val status = response.statusCode
+                handler.post { fail("PSN hesap doğrulama hizmetine ulaşılamadı. Tekrar dene. (HTTP $status)") }
             }
 
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
@@ -130,6 +137,8 @@ internal class PsnTurnstileDialog(
 
     private fun fail(message: String) = finish(Result.failure(IllegalStateException(message)))
 
+    private fun unreachable(message: String) = finish(Result.failure(PsnPageUnreachableException(message)))
+
     private fun finish(result: Result<String>) {
         if (finished) return
         finished = true
@@ -148,3 +157,6 @@ internal class PsnTurnstileDialog(
         onComplete(result)
     }
 }
+
+/** The broker page never loaded (network, DNS or TLS), so another origin of the same broker may work. */
+internal class PsnPageUnreachableException(message: String) : IllegalStateException(message)

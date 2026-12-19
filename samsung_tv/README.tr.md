@@ -52,8 +52,17 @@ yapılır; uygulama veya telefon oturumu kapatılırsa yeni kod gerekir.
 
 TV'de PS5'in bağlı HDMI girişini seç, "HDMI + örnek altyazı testi"ne bas.
 **Oyunu ve örnek yazıyı aynı anda görüyorsan** onayla. Telefonda bağlantı
-tamamlanmadan çeviri başlatılamaz. Alıcı TV'de açık kalmalı; Home veya başka
-girişe geçilirse yazılar silinir ve yeniden test gerekir. Geri tuşu ayarları açar.
+tamamlanmadan çeviri başlatılamaz. Alıcı TV'de açık kalmalı. Home'a ya da başka
+uygulamaya geçince bağlantı bırakılır ve ekran boşalır; geri dönünce son altyazı
+hemen çizilir, aynı HDMI girişi yeniden açılır ve telefon oturumu sürüyorsa yeni
+test gerekmeden devam edilir. Kısa bir Wi-Fi kopmasında yazı 10 saniyeye kadar
+ekranda kalır; daha uzun kopmada silinir ve yeniden test istenir. Geri tuşu
+ayarları açar. Altyazı açıkken TV'nin ekran koruyucusu kapatılır.
+
+Telefonda bir alan "İngilizcenin üstüne yaz" (cover) modundaysa çeviri, Android TV
+alıcısındaki kurallarla İngilizce satırın tam üstüne, opak bir kutuyla çizilir
+(alıcı 1.1.0 ve sonrası). Eski telefon sürümleri cover göndermez; o zaman sabit
+altyazı alanı eskisi gibi kullanılır.
 
 Bağlantı yalnızca güvenilir ev ağı için tasarlanmıştır ve şifresizdir. TV'ye
 yalnızca çevrilmiş metin ve görünüm bilgisi gönderilir; PSN/Google bilgileri veya
@@ -66,7 +75,11 @@ oyun görüntüsü gönderilmez. Yerel ağa port yönlendirme yapma.
 - HDMI sesi, oyun modu, HDR, VRR, 4K/120Hz ve gecikme aynı oyunla karşılaştırılmalı.
   TVWindow'un kullanılabilmesi bu özelliklerin korunacağını garanti etmez.
 - Wi-Fi kesilip gelmeli; TV Home/geri, telefon ekran kapama, en az 30 dakika
-  çalışma, telefon/TV yeniden başlatma denenmeli. Kesintide eski yazı kalmamalı.
+  çalışma, telefon/TV yeniden başlatma denenmeli. 10 saniyeden uzun kesintide
+  eski yazı kalmamalı; Home'dan dönüşte yazı hemen gelmeli.
+- Cover modunda çeviri İngilizce satırı tamamen örtmeli; Farsça/Arapça sağdan sola,
+  konuşmacı adları renkli, tuş simgeleri yerinde görünmeli.
+- 30 dakika kumandaya dokunmadan oynarken ekran koruyucu açılmamalı.
 - Siyah görüntü veya TVWindow izni/desteği hatasında bu mod uyumlu kabul edilmez.
 
 Telefon PS5 Remote Play görüntüsünü OCR için kullanır. TV'den ekran yakalanmaz.

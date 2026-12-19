@@ -154,6 +154,16 @@ class SceneTextFilterTest {
         assertFalse(SceneWordMemory().isSceneEcho("SUIT", 0))
     }
 
+    @Test fun aWholeLineReadStraightAfterOneTiltedReadIsNoSign() {
+        // GTA 6: the objective over the speedometer, read tilted once (the needles beside it).
+        val memory = SceneWordMemory()
+        memory.remember("Drive to the office", 1_000)
+        assertFalse(memory.isSceneEcho("Drive to the office", 1_100))
+        assertFalse(memory.isSceneEcho("Drive to the office•", 1_200))
+        // A straight piece of it is still the sign's.
+        assertTrue(memory.isSceneEcho("office", 1_300))
+    }
+
     @Test fun speakerLinesAndCertainSubtitlesAreExempt() {
         assertTrue(isSceneExempt(listOf(line("Jason: Good suit.")), null))
         val centred = ScenePlacement(.5f, .85f, .04f)

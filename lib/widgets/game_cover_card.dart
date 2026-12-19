@@ -65,6 +65,7 @@ class GameCoverCard extends StatefulWidget {
     required this.onTap,
     required this.loadCover,
     this.downloaded = false,
+    this.dubbing = false,
     this.showCover = true,
     this.onLongPress,
   });
@@ -74,6 +75,9 @@ class GameCoverCard extends StatefulWidget {
   final bool downloading;
   final bool downloaded;
   final bool preparing;
+
+  /// The game has a Dublaj voice pack: a small badge on the cover.
+  final bool dubbing;
 
   /// False: the cover is never requested; the app's own plain tile is shown.
   final bool showCover;
@@ -308,6 +312,44 @@ class _GameCoverCardState extends State<GameCoverCard> {
                             minHeight: 3,
                             semanticsLabel: context.tr(
                               'Çeviri dosyası indiriliyor…',
+                            ),
+                          ),
+                        ),
+                      if (widget.dubbing)
+                        Positioned(
+                          top: 6,
+                          left: 6,
+                          child: Container(
+                            key: ValueKey('game-dubbing-${widget.game.id}'),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xE6101729),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: const Color(0xFFFFAB91),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.record_voice_over_rounded,
+                                  color: Color(0xFFFFAB91),
+                                  size: 12,
+                                ),
+                                const SizedBox(width: 3),
+                                Text(
+                                  context.tr('Dublaj'),
+                                  style: const TextStyle(
+                                    color: Color(0xFFFFAB91),
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),

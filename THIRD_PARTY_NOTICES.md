@@ -25,7 +25,6 @@ v3.0 only, `AGPL-3.0-only`, the same license family as the Chiaki code above):
 | `ios/scripts/build-chiaki-ios.sh` | `scripts/build-chiaki-ios.sh`, `scripts/make-cchiaki-xcframework.sh` | iOS cross-compilation method, adapted |
 | `ios/ThirdParty/chiaki-nanopb-prefix.h` | `third-party/patches/chiaki-nanopb-prefix.h` | copied |
 | `ios/Runner/VideoOutput.swift` (`AnnexB`, `H264Decoder`) | `remoteplay/Sources/RemotePlay/H264FrameDecoder.swift` | based on, modified |
-| `android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/TurkishDubbing.kt` | `couchsubs-android/.../core/Dubbing.kt` | voice rules and name list, adapted |
 
 Copyright in that material remains with the CouchSubs authors. Comments elsewhere
 that mention CouchSubs describe ideas only; no code was taken there.

@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gametranslate/screens/profile_tab.dart';
+import 'package:gametranslate/widgets/app_settings_entries.dart';
 import 'package:gametranslate/screens/translation_cache_screen.dart';
 
 import 'support/turkish_test_app.dart';
@@ -328,10 +328,10 @@ void main() {
   );
 
   testWidgets(
-    'cache management is reachable from the profile tab',
+    'cache management is reachable from its settings entry',
     (tester) async {
-      // The profile tab reads the access status on opening; answer it like
-      // the navigation tests do, so its progress bar stops.
+      // Answered like the navigation tests do, in case a screen reads the
+      // access status on opening.
       const access = MethodChannel('com.abrebostudio.consolegametranslator/access');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -344,12 +344,7 @@ void main() {
       await tester.pumpWidget(
         TurkishTestApp(
           home: Scaffold(
-            body: ProfileTab(
-              onOpenSubscription: () {},
-              setupCompleted: false,
-              onOpenSetup: () {},
-              onOpenFaq: () {},
-            ),
+            body: TranslationCacheEntry(),
           ),
         ),
       );

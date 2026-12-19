@@ -69,3 +69,35 @@ class PsnTurnstilePolicyTest {
         }
     }
 }
+
+class PsnTurnstileRetryTest {
+    @Test fun retriesTransientAndTlsErrorsTwice() {
+        listOf(
+            android.webkit.WebViewClient.ERROR_HOST_LOOKUP,
+            android.webkit.WebViewClient.ERROR_CONNECT,
+            android.webkit.WebViewClient.ERROR_FAILED_SSL_HANDSHAKE,
+            android.webkit.WebViewClient.ERROR_UNKNOWN,
+            android.webkit.WebViewClient.ERROR_TIMEOUT,
+        ).forEach { code ->
+            assertTrue("$code", PsnTurnstileRetry.shouldRetry(code, 0))
+            assertTrue("$code", PsnTurnstileRetry.shouldRetry(code, 1))
+            assertFalse("$code", PsnTurnstileRetry.shouldRetry(code, 2))
+        }
+    }
+
+    @Test fun doesNotRetryPermanentErrors() {
+        listOf(
+            android.webkit.WebViewClient.ERROR_BAD_URL,
+            android.webkit.WebViewClient.ERROR_UNSAFE_RESOURCE,
+        ).forEach { code -> assertFalse("$code", PsnTurnstileRetry.shouldRetry(code, 0)) }
+    }
+
+    @Test fun switchesOriginWithoutRetryingWhenAFallbackExists() {
+        assertFalse(PsnTurnstileRetry.shouldRetry(android.webkit.WebViewClient.ERROR_CONNECT, 0, maxRetries = 0))
+    }
+
+    @Test fun backsOffBetweenRetries() {
+        org.junit.Assert.assertEquals(1_000L, PsnTurnstileRetry.delayMillis(0))
+        org.junit.Assert.assertEquals(2_000L, PsnTurnstileRetry.delayMillis(1))
+    }
+}

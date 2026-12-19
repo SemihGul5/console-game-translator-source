@@ -329,7 +329,9 @@ final class BackgroundPiP: NSObject, FlutterStreamHandler {
     let area = (event["regionIndex"] as? NSNumber)?.intValue
     switch type {
     case "subtitleText":
-      let text = (event["text"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+      // A line spoken in "Dublaj" mode is not shown (VoicePackPlayer.decide).
+      let hidden = event["voiceOnly"] as? Bool == true
+      let text = hidden ? "" : (event["text"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
       subtitles[area ?? 0] = text.isEmpty ? nil : text
     case "subtitleCleared":
       if let area { subtitles[area] = nil } else { subtitles = [:] }

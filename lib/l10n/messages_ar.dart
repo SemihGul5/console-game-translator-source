@@ -278,7 +278,8 @@ const arabicMessages = <String, String>{
   "Beta TV desteği": "دعم تجريبي للتلفزيونات",
   "LG webOS ve Samsung Tizen desteği beta aşamasındadır. TV modeline göre bağlantı veya altyazı hataları yaşanabilir.":
       "دعم LG webOS وSamsung Tizen في المرحلة التجريبية. قد تحدث مشاكل في الاتصال أو الترجمة بحسب طراز التلفزيون.",
-  "TV uygulamasını indir": "تنزيل تطبيق التلفزيون",
+  "Kurulum rehberi • Windows bilgisayar gerekir":
+      "دليل الإعداد • يلزم كمبيوتر بنظام Windows",
   "TV kurulum rehberini aç": "فتح دليل إعداد التلفزيون",
   "TV bağlantısı için destek al": "الحصول على مساعدة لاتصال التلفزيون",
   "{0} TV bağlantı desteği": "مساعدة في اتصال تلفزيون {0}",
@@ -312,8 +313,24 @@ const arabicMessages = <String, String>{
   "Samsung TV’de “Console Game Translator TV” uygulamamızın açık olması gerekiyor. Telefonda oluşturduğun kodu bu TV uygulamasına girerek eşleştireceksin.":
       "يجب فتح تطبيقنا «Console Game Translator TV» على تلفزيون Samsung. ستُقرن الجهازين بإدخال الرمز الذي تنشئه على الهاتف في تطبيق التلفزيون.",
   "TV uygulaması henüz kurulu değil mi?": "لم تثبّت تطبيق التلفزيون بعد؟",
-  "Samsung TV uygulamamız henüz Samsung mağazasında bulunmuyor. İlk kurulum için sitemizdeki Windows kurulum yardımcısını kullan. Samsung hesabınla TV’ye kurulum iznini bir kez hazırlaman gerekir. Adımlar için TV kurulum rehberini aç.":
-      "تطبيقنا لتلفزيون Samsung غير متاح بعد في متجر Samsung. استخدم مساعد التثبيت على Windows من موقعنا للإعداد الأول. يلزم إعداد إذن التثبيت على التلفزيون بحسابك في Samsung مرة واحدة. افتح دليل إعداد التلفزيون لمعرفة الخطوات.",
+  "Samsung TV uygulamamız henüz Samsung mağazasında yok. Bu yüzden TV’ye bir kez Windows bilgisayardan kurulur; telefondan veya TV’den kurulamaz. İlk kurulum yaklaşık 30–45 dakika sürer:":
+      "تطبيقنا لتلفزيون Samsung غير متاح بعد في متجر Samsung، لذلك يُثبَّت على التلفزيون مرة واحدة من كمبيوتر بنظام Windows، ولا يمكن تثبيته من الهاتف أو من التلفزيون. يستغرق الإعداد الأول نحو 30–45 دقيقة:",
+  "1. Bilgisayara Samsung’un ücretsiz Tizen Studio programını kur.":
+      "1. ثبّت برنامج Tizen Studio المجاني من Samsung على الكمبيوتر.",
+  "2. TV’de Apps ekranında kumandayla 12345 gir, Developer Mode’u aç ve bilgisayarın IP adresini yaz.":
+      "2. في شاشة Apps على التلفزيون، أدخل 12345 بجهاز التحكم، وفعّل Developer Mode، واكتب عنوان IP للكمبيوتر.",
+  "3. Tizen Studio’da Samsung hesabınla bu TV için sertifika profili oluştur.":
+      "3. في Tizen Studio، سجّل الدخول بحساب Samsung وأنشئ ملف شهادة لهذا التلفزيون.",
+  "4. Sitemizden indirdiğin Samsung-TV-Kurulum yardımcısıyla uygulamayı TV’ye kur.":
+      "4. ثبّت التطبيق على التلفزيون باستخدام مساعد Samsung-TV-Kurulum الذي نزّلته من موقعنا.",
+  "Menü adlarıyla ayrıntılı adımlar sitemizdeki rehberde. Bağlantıyı kopyalayıp bilgisayarına gönderebilirsin.":
+      "الخطوات المفصّلة مع أسماء القوائم موجودة في الدليل على موقعنا. انسخ الرابط وأرسله إلى الكمبيوتر.",
+  "Bağlantıyı kopyala":
+      "نسخ الرابط",
+  "Bağlantı kopyalandı":
+      "تم نسخ الرابط",
+  "Güncelleme: TV uygulamasının başlığında sürüm yazmıyorsa eski sürüm kuruludur. Yeni paketi indirip yardımcıyı aynı sertifika profiliyle yeniden çalıştır.":
+      "التحديث: إذا لم يظهر رقم الإصدار في عنوان تطبيق التلفزيون، فالإصدار المثبّت قديم. نزّل الحزمة الجديدة وشغّل المساعد مجددًا بملف الشهادة نفسه.",
   "Yeni eşleştirme kodu oluştur": "إنشاء رمز اقتران جديد",
   "TV uygulamam kurulu • Eşleştir": "تطبيق التلفزيون مثبّت • اقتران",
   "Telefonun adresi": "عنوان الهاتف",
@@ -1578,8 +1595,8 @@ const arabicMessages = <String, String>{
   "OCR {0} ile birlikte taşı": "التحرك مع OCR {0}",
   "OCR {0} tarama sıklığı": "معدل مسح OCR {0}",
   "Oyundaki yazıların okunduğu yerler": "أماكن قراءة نصوص اللعبة",
-  "Konuşmacı adları": "أسماء المتحدثين",
-  "Adlar oyundaki renkleriyle": "الأسماء بألوانها في اللعبة",
+  "Oyundaki renkler": "ألوان اللعبة",
+  "Adlar ve renkli kelimeler oyundaki gibi": "الأسماء والكلمات الملوّنة كما في اللعبة",
   "Ekran": "الشاشة",
   "Ekran yazıları": "نصوص الشاشة",
   "Menüler, harita, görev ve yardım yazıları": "القوائم والخريطة والمهام ونصوص المساعدة",
@@ -1663,4 +1680,99 @@ const arabicMessages = <String, String>{
       "في الشاشة الرئيسية اختر نموذج الترجمة: محلي - سريع، أو ترجمة Apple ‏(iOS 26 والإصدارات الأحدث)، أو DeepL، أو Gemini.",
   "Dilleri görüntüle ve indir’i aç. Kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
       "افتح عرض اللغات وتنزيلها. نزّل حزمتي اللغة المصدر والهدف. ثم اختر اللغات، مثل English → Turkish. لكل نموذج حزمه الخاصة.",
+  "DeepL {0} dilini desteklemiyor. Bu dile DeepL ile çeviri yapılmaz; başka bir model seç ya da hedef dili değiştir.":
+      "لا يدعم DeepL اللغة {0}. لن يترجم DeepL إلى هذه اللغة؛ اختر نموذجًا آخر أو غيّر اللغة الهدف.",
+  "DeepL seçilen hedef dile çeviri yapmıyor. Çeviri yapılmadı; başka bir model ya da hedef dil seç.":
+      "لا يترجم DeepL إلى اللغة الهدف المختارة. لم تتم أي ترجمة؛ اختر نموذجًا آخر أو لغة هدف أخرى.",
+  "LG TV'de gösterilmez.":
+      "لا تظهر على تلفزيونات LG.",
+  "Samsung TV'de çalışması için TV uygulaması en az {0} sürümü olmalı.":
+      "يتطلب تطبيق تلفاز سامسونج بالإصدار {0} أو أحدث.",
+  // Dublaj (voice packs).
+  "Dublaj":
+      "الدبلجة",
+  "Altyazı + Dublaj":
+      "ترجمة + دبلجة",
+  "Dublaj indiriliyor: %{0}. Bitene kadar altyazı çalışır, sonra ses kendiliğinden başlar.":
+      "جارٍ تنزيل الدبلجة: {0}٪. تعمل الترجمة حتى ينتهي التنزيل، ثم يبدأ الصوت تلقائيًا.",
+  "Dublajı güncelle ({0} MB)":
+      "تحديث الدبلجة ({0} ميغابايت)",
+  "Dublajı indir ({0} MB)":
+      "تنزيل الدبلجة ({0} ميغابايت)",
+  "Karakterlere özel seslendirme; aylık, yıllık ve süresiz Premium’a dahil.":
+      "صوت خاص لكل شخصية، مضمّن في Premium الشهري والسنوي ومدى الحياة.",
+  "Aylık plana geç":
+      "انتقل إلى الخطة الشهرية",
+  "Dublaj aylık, yıllık ve süresiz planlarda. Haftalık planda altyazı çevirisi aynen devam eder.":
+      "الدبلجة متاحة في الخطط الشهرية والسنوية ومدى الحياة. في الخطة الأسبوعية تستمر ترجمة الترجمة النصية كما هي.",
+  "Dublaj için planını yükselt":
+      "رقِّ خطتك للحصول على الدبلجة",
+  "Süresiz planı alırsan haftalık aboneliğini mağazadan iptal etmeyi unutma.":
+      "إذا اشتريت خطة مدى الحياة فلا تنسَ إلغاء اشتراكك الأسبوعي من المتجر.",
+  "Dublaj hariç":
+      "بدون دبلجة",
+  "Dublaj dahil":
+      "يشمل الدبلجة",
+  "Dublaj dili":
+      "لغة الدبلجة",
+  "Arapça":
+      "العربية",
+  "{0} dublaj":
+      "دبلجة {0}",
+  "Bu dil için henüz dublaj yok.":
+      "لا توجد دبلجة لهذه اللغة بعد.",
+  "{0} dk":
+      "{0} د",
+  "{0} sa {1} dk":
+      "{0} س {1} د",
+  "Premium ile aç":
+      "افتحه مع Premium",
+  "İndiriliyor %{0}":
+      "جارٍ التنزيل {0}٪",
+  "Dublajı indirmek için hesabınla giriş yap.":
+      "سجّل الدخول إلى حسابك لتنزيل الدبلجة.",
+  "Çok fazla deneme oldu. Biraz sonra tekrar dene.":
+      "محاولات كثيرة جدًا. حاول مرة أخرى بعد قليل.",
+  "Dublaj indirilemedi. Bağlantını kontrol edip tekrar dene.":
+      "تعذّر تنزيل الدبلجة. تحقّق من الاتصال وحاول مرة أخرى.",
+  "Premium’un doğrulanamadı. Biraz sonra tekrar dene; sürerse bize yaz.":
+      "تعذّر التحقق من اشتراكك في Premium. حاول مرة أخرى بعد قليل، وإذا استمر ذلك فراسلنا.",
+  "Parlak kenarlı arka plan":
+      "خلفية بحافة لامعة",
+  "Seslendirilen satırları boş kutuyla kapat":
+      "غطِّ السطور المدبلجة بمربع فارغ",
+  "Dublaj sesi TV'den gelsin":
+      "تشغيل الدبلجة على التلفاز",
+  "Android TV uygulamasıyla; kapalıysa ses bu cihazdan gelir":
+      "مع تطبيق Android TV؛ عند الإيقاف يُشغَّل الصوت على هذا الجهاز",
+  "Dublaj ses seviyesi: %{0}":
+      "مستوى صوت الدبلجة: {0}٪",
+  "Oyunun sesi değişmez; dublaj öne çıkıyorsa kıs.":
+      "لا يتغير صوت اللعبة نفسه؛ اخفض هذا إذا كانت الدبلجة مرتفعة.",
+  "Çeviri":
+      "الترجمة",
+  "Dublaj + Çeviri":
+      "الدبلجة + الترجمة",
+  "Çeviriyi gösterme":
+      "إخفاء الترجمة",
+  "Seslendirilen satırın yalnız sesi gelir.":
+      "السطور المدبلجة تُسمع فقط.",
+  "Varsayılana döndür (%{0})":
+      "إعادة إلى الافتراضي ({0}٪)",
+  "Arka plan stili":
+      "نمط الخلفية",
+  "Düz":
+      "عادي",
+  "Parlak kenarlı":
+      "حافة لامعة",
+  "İpucu: oyunun ses ayarlarından yalnız diyalog (konuşma) sesini kıs. Müzik ve efektler aynı kalır, Türkçe dublaj öne çıkar.":
+      "نصيحة: من إعدادات الصوت في اللعبة اخفض صوت الحوار (الكلام) فقط. تبقى الموسيقى والمؤثرات كما هي وتبرز الدبلجة التركية.",
+  "%100 kaydın kendi sesi, üstü sesi yükseltir. Oyunun sesi değişmez.":
+      "100٪ هو صوت التسجيل كما هو، وما فوقه يرفع الصوت. لا يتغير صوت اللعبة نفسه.",
+  "Dublaj için hesabınla giriş yap. Satın aldığın plan hesabına aktarılır, yeniden ödemezsin.":
+      "سجّل الدخول إلى حسابك لاستخدام الدبلجة. تنتقل الخطة التي اشتريتها إلى حسابك ولن تدفع مرة أخرى.",
+  "Giriş yap":
+      "تسجيل الدخول",
+  "Uygulama":
+      "التطبيق",
 };

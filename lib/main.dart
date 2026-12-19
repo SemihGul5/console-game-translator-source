@@ -35,13 +35,18 @@ import 'screens/profile_tab.dart';
 import 'widgets/settings_section.dart';
 import 'widgets/live_subtitle_settings.dart';
 import 'widgets/subtitle_option_cards.dart';
+import 'widgets/app_settings_entries.dart';
 import 'services/subtitle_settings_hub.dart';
 import 'widgets/setup_notice.dart';
 import 'widgets/premium_status_button.dart';
+import 'services/deepl_language_support.dart';
 import 'services/deepl_languages.dart';
 import 'widgets/deepl_settings_panel.dart';
 import 'widgets/gemini_settings_panel.dart';
 import 'widgets/subscription_offer_card.dart';
+import 'widgets/dubbing_mode_card.dart';
+import 'screens/dubbing_tab.dart';
+import 'services/voice_pack_service.dart';
 
 void main() {
   runApp(const GameTranslateApp());
@@ -325,7 +330,17 @@ class _LocalLanguageOption {
   final bool downloaded;
 }
 
-enum _AppTab { home, games, settings, profile }
+enum _AppTab { home, games, dubbing, settings, profile }
+
+/// The bottom bar's tabs: "Dublaj" only while Dublaj is offered in one of
+/// the user's languages ([_HomeScreenState._dubbingOffered]).
+List<_AppTab> _tabsFor({required bool dubbing}) => [
+  _AppTab.home,
+  _AppTab.games,
+  if (dubbing) _AppTab.dubbing,
+  _AppTab.settings,
+  _AppTab.profile,
+];
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   static const _ps5Channel = MethodChannel(
@@ -414,6 +429,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     AccessService.instance.addListener(_accessChanged);
+    VoicePackService.instance.addListener(_voicePacksChanged);
     unawaited(_refreshAccessStatus());
     _translationRunning = widget.translationRunningOnOpen;
     if (widget.translationRunningOnOpen) {
@@ -433,6 +449,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
     _refreshTranslationState();
     _gameMemoryLoadFuture = _loadGamesAndSelectedGame();
+    if (turkishVoiceAvailable) {
+      // The voice catalog decides whether the Dublaj tab shows: read it at
+      // once, alongside the games (which may wait for the server's list).
+      unawaited(
+        Future.wait([
+              _gameMemoryLoadFuture,
+              VoicePackService.instance.refresh(),
+            ])
+            .then((_) => _syncDubbing())
+            .catchError((Object _) {}),
+      );
+    }
     _loadSavedPs5();
     _initializeTranslationPreferences();
     _loadTranslationModels();
@@ -658,6 +686,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         unawaited(_refreshAccessStatus());
       }
       unawaited(TvOutputService.instance.retrySavedPairing());
+      // Days in the background must not keep an old game translation or voice
+      // catalog: both check again when their last check is old.
+      if (_gamesRefreshStarted) unawaited(_refreshGames(resumed: true));
+      if (turkishVoiceAvailable) {
+        unawaited(
+          VoicePackService.instance
+              .refresh()
+              .then((_) => _syncDubbing())
+              .catchError((Object _) {}),
+        );
+      }
     }
   }
 
@@ -877,18 +916,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ? settings.sourceLanguageCode
               : 'en');
       var target = selectedGame?.targetLanguage ?? settings.targetLanguageCode;
-      if (selectedGame == null && !targets.any((row) => row.code == target)) {
-        target = switch (target) {
-          'en' => 'en-us',
-          'pt' => 'pt-pt',
-          'zh' => 'zh-hans',
-          _ => 'tr',
-        };
-      }
-      if (selectedGame == null &&
-          (!targets.any((row) => row.code == target) ||
-              source == target.split('-').first)) {
-        target = source == 'tr' ? 'en-us' : 'tr';
+      if (selectedGame == null) {
+        // Any language: its own code or DeepL's regional form of it. A
+        // language DeepL does not have stays chosen, with a warning under the
+        // DeepL settings (never a quiet switch to another language).
+        target = deepLTargetFor(target, targets).code;
+        if (target.isEmpty || source == target.split('-').first) {
+          target = source == 'tr' ? 'en-us' : 'tr';
+        }
       }
       final updated = settings.copyWith(
         sourceLanguageCode: source,
@@ -976,6 +1011,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     AccessService.instance.removeListener(_accessChanged);
+    VoicePackService.instance.removeListener(_voicePacksChanged);
     _translationStateTimer?.cancel();
     _gameRefreshCooldownTimer?.cancel();
     _tvStatusSubscription?.cancel();
@@ -1102,7 +1138,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> _openAccess() async {
     await Navigator.of(
       context,
-    ).push<bool>(MaterialPageRoute(builder: (_) => const AccessScreen()));
+    ).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => AccessScreen(offersDubbing: _dubbingOffered),
+      ),
+    );
     if (mounted) setState(() {});
   }
 
@@ -1119,7 +1159,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (!mounted) return false;
     return await Navigator.of(context).push<bool>(
           MaterialPageRoute(
-            builder: (_) => const AccessScreen(forTranslation: true),
+            builder: (_) => AccessScreen(
+              forTranslation: true,
+              offersDubbing: _dubbingOffered,
+            ),
           ),
         ) ==
         true;
@@ -1751,6 +1794,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  /// DeepL is chosen but has no such target language (any language; the
+  /// list is DeepL's own when its API answered).
+  bool get _deepLTargetUnsupported =>
+      _translationEngine == 'deepl' &&
+      targetLanguageCode.isNotEmpty &&
+      !deepLTargetFor(targetLanguageCode, _deepLTargetLanguages).supported;
+
   String get sourceLanguage => _languageName(sourceLanguageCode);
   String get targetLanguage => _languageName(targetLanguageCode);
 
@@ -1925,6 +1975,262 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     await operation;
   }
 
+  /// The voice pack the native player uses: the selected game's, while its
+  /// mode speaks and the pack is on this phone (lines are otherwise shown and
+  /// silent). Called when the game, the mode or a download changes and before
+  /// a translation starts.
+  Future<void> _syncDubbing() async {
+    if (!turkishVoiceAvailable) return;
+    final game = _games.where((game) => game.id == _selectedGameId).firstOrNull;
+    try {
+      await VoicePackService.instance.activate(
+        game?.gameId,
+        game?.targetLanguage ?? _translationSettings.targetLanguageCode,
+        _dubbingModeFor(game?.gameId, game?.targetLanguage),
+        save: _translationSettings.dubbingMode != null,
+      );
+    } catch (error) {
+      debugPrint('Dublaj paketi açılamadı: ${error.runtimeType}');
+    }
+  }
+
+  /// The mode in use for [game]: the user's choice, else "Altyazı + Dublaj"
+  /// once its pack is on the phone ("Altyazı" before).
+  DubbingMode _dubbingModeFor(String? game, String? lang) {
+    final status = game == null || lang == null
+        ? null
+        : VoicePackService.instance.statusFor(game, lang);
+    return _translationSettings.effectiveDubbingMode(
+      packReady: status?.installed ?? false,
+    );
+  }
+
+  /// The selected game's voice pack in its language; null: no Dublaj for it
+  /// (the mode choice is hidden and subtitles are used).
+  VoicePackInfo? _selectedGameVoicePack() {
+    if (!turkishVoiceAvailable) return null;
+    final game = _games.where((game) => game.id == _selectedGameId).firstOrNull;
+    if (game == null) return null;
+    return VoicePackService.instance.packFor(game.gameId, game.targetLanguage);
+  }
+
+  /// Dublaj needs Premium on a monthly or longer plan. Until the store says
+  /// which plan, Premium is enough here: the key server checks the plan.
+  bool _dubbingAllowed() {
+    final access = AccessService.instance;
+    return access.status.premium &&
+        (!access.dubbingPlanKnown || access.dubbingPlan);
+  }
+
+  /// [_dubbingAllowed], asking the store again first when Premium is there
+  /// but the dubbing plan is not: the phone keeps the store's answer for a
+  /// while, so a plan just bought elsewhere or granted is not read yet.
+  Future<bool> _dubbingAllowedNow() async {
+    final access = AccessService.instance;
+    if (_dubbingAllowed() || !access.status.premium) return _dubbingAllowed();
+    try {
+      await access.refresh(force: true);
+    } catch (_) {
+      // Offline: what was read stays.
+    }
+    return mounted && _dubbingAllowed();
+  }
+
+  /// The home screen's choice. A speaking mode needs [_dubbingAllowed]:
+  /// without it the Premium screen opens (on the weekly plan, to upgrade), and
+  /// "Altyazı" stays when nothing is bought.
+  Future<void> _setDubbingMode(DubbingMode mode) async {
+    if (mode.speaks && !await _dubbingAllowedNow()) {
+      if (!mounted) return;
+      await _openAccess();
+      if (!mounted || !_dubbingAllowed()) return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _translationSettings = _translationSettings.copyWith(dubbingMode: mode);
+      _dubbingMessage = null;
+    });
+    // Saved by the native side with the pack (not with the other settings,
+    // whose older copies used to put back a previous mode).
+    await _syncDubbing();
+  }
+
+  String? _dubbingMessage;
+
+  /// Downloads [pack]; subtitles keep working meanwhile and the voice starts
+  /// by itself when it is done.
+  Future<void> _downloadDubbing(VoicePackInfo pack) async {
+    if (!await _dubbingAllowedNow()) {
+      if (!mounted) return;
+      await _openAccess();
+      if (!mounted || !_dubbingAllowed()) return;
+    }
+    setState(() => _dubbingMessage = null);
+    final result = await VoicePackService.instance.download(pack);
+    if (!mounted) return;
+    switch (result) {
+      case VoicePackResult.ok:
+        await _syncDubbing();
+      case VoicePackResult.premiumRequired:
+        // The app sees Premium but the server refused it: buying again is no
+        // answer, the account's Premium could not be checked.
+        if (AccessService.instance.status.premium) {
+          setState(
+            () => _dubbingMessage = context.tr(
+              'Premium’un doğrulanamadı. Biraz sonra tekrar dene; sürerse bize yaz.',
+            ),
+          );
+          return;
+        }
+        await _openAccess();
+        if (mounted && !AccessService.instance.status.premium) {
+          await _setDubbingMode(DubbingMode.subtitle);
+        }
+      case VoicePackResult.dubbingPlanRequired:
+        // Premium on the weekly plan: Dublaj comes with the longer plans.
+        await AccessService.instance.refresh(force: true).catchError(
+          (Object _) => AccessService.instance.status,
+        );
+        if (!mounted) return;
+        setState(
+          () => _dubbingMessage = context.tr(
+            'Dublaj aylık, yıllık ve süresiz planlarda. Haftalık planda altyazı çevirisi aynen devam eder.',
+          ),
+        );
+        await _openAccess();
+        if (mounted && !_dubbingAllowed()) {
+          await _setDubbingMode(DubbingMode.subtitle);
+        }
+      case VoicePackResult.signInRequired:
+        // The key server checks the plan by account. A plan bought before
+        // signing in is not lost: signing in moves it to the account
+        // (RevenueCat logIn from the anonymous customer), so the profile tab,
+        // where signing in is, opens.
+        final message = context.tr(
+          'Dublaj için hesabınla giriş yap. Satın aldığın plan hesabına aktarılır, yeniden ödemezsin.',
+        );
+        setState(() => _dubbingMessage = message);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(message),
+            duration: const Duration(seconds: 8),
+            action: SnackBarAction(
+              label: context.tr('Giriş yap'),
+              onPressed: () {
+                if (mounted) setState(() => _selectedTab = _AppTab.profile);
+              },
+            ),
+          ),
+        );
+      case VoicePackResult.rateLimited:
+        setState(
+          () => _dubbingMessage = context.tr(
+            'Çok fazla deneme oldu. Biraz sonra tekrar dene.',
+          ),
+        );
+      case VoicePackResult.failed:
+        setState(
+          () => _dubbingMessage = context.tr(
+            'Dublaj indirilemedi. Bağlantını kontrol edip tekrar dene.',
+          ),
+        );
+    }
+  }
+
+  Future<void> _deleteDubbing(VoicePackInfo pack) async {
+    await VoicePackService.instance.delete(pack.game, pack.lang);
+    await _syncDubbing();
+  }
+
+  /// GTA 6 is in the library (its translation downloaded, or selected).
+  bool get _gta6Downloaded {
+    final downloaded = _gameCatalog.downloadedPacks.value;
+    return _games.any(
+      (game) =>
+          isGta6GameId(game.gameId) &&
+          (downloaded.contains(game.contentKey) ||
+              game.id == _selectedGameId),
+    );
+  }
+
+  /// The app's language for the dubbing default (the library's: the system
+  /// language while the app follows it).
+  String get _appLanguageCode {
+    final scope = AppLanguageScope.maybeOf(context);
+    return (scope?.libraryLocale ?? Localizations.localeOf(context))
+        .languageCode;
+  }
+
+  /// Dublaj is shown (its tab, its settings, the plans' notes) when the
+  /// catalog has a pack in a language of the user's: the dubbing language
+  /// picked or downloaded, the app's language or the translation's target.
+  /// Someone translating into Persian or Hungarian, where there is no
+  /// dubbing, is not told about it. In English it is always shown: the Dublaj
+  /// tab has the language choice ([DubbingTab], Turkish by default).
+  bool get _dubbingOffered {
+    if (!turkishVoiceAvailable) return false;
+    final service = VoicePackService.instance;
+    if (service.packs.isEmpty) return false;
+    final app = _appLanguageCode;
+    if (app == 'en') return true;
+    return [
+      service.savedLanguage,
+      targetLanguageCode.split('-').first,
+      app,
+    ].any((code) => code != null && service.offersLanguage(code));
+  }
+
+  List<_AppTab> get _appTabs => _tabsFor(dubbing: _dubbingOffered);
+
+  /// The selected tab's place; home if it is no longer shown.
+  int get _tabIndex => _appTabs.indexOf(_selectedTab).clamp(0, 99);
+
+  void _voicePacksChanged() {
+    if (!mounted) return;
+    setState(() {
+      // The language lost its dubbing (or the catalog has none yet).
+      if (_selectedTab == _AppTab.dubbing && !_dubbingOffered) {
+        _selectedTab = _AppTab.home;
+      }
+    });
+  }
+
+  Widget _buildDubbingPage() => ListenableBuilder(
+    listenable: AccessService.instance,
+    builder: (context, _) => DubbingTab(
+      targetLanguage: targetLanguageCode,
+      appLanguage: _appLanguageCode,
+      games: _games,
+      premium: _dubbingAllowed(),
+      upgrade: AccessService.instance.needsDubbingUpgrade,
+      loadCover: _gameCatalog.loadCover,
+      showCovers: GameTranslationCatalog.coversEnabled,
+      onOpenPremium: () => unawaited(_openAccess()),
+      onDownload: _downloadDubbing,
+      onDelete: _deleteDubbing,
+    ),
+  );
+
+  Widget _buildDubbingModeCard() => ListenableBuilder(
+    listenable: VoicePackService.instance,
+    builder: (context, _) {
+      final pack = _selectedGameVoicePack();
+      if (pack == null) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: DubbingModeCard(
+          mode: _dubbingModeFor(pack.game, pack.lang),
+          pack: pack,
+          status: VoicePackService.instance.statusFor(pack.game, pack.lang),
+          enabled: !_openingPs5 && !_loadingPs5,
+          message: _dubbingMessage,
+          onModeChanged: (mode) => unawaited(_setDubbingMode(mode)),
+          onDownload: () => unawaited(_downloadDubbing(pack)),
+        ),
+      );
+    },
+  );
+
   Future<void> _finishGameSelection(
     GameCatalogEntry? game,
     int generation, {
@@ -1983,6 +2289,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       } else {
         _selectingGame = false;
       }
+      if (generation == _gameSelectionGeneration) unawaited(_syncDubbing());
     }
   }
 
@@ -2327,24 +2634,33 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return 'Oyun çeviri verisi okunamadı.';
   }
 
-  Future<void> _refreshGames({bool manual = false}) async {
+  /// [resumed]: the app came back from the background; the catalog checks
+  /// again only when its last check is old ([GameTranslationCatalog.refresh]),
+  /// and a failure there shows no error.
+  Future<void> _refreshGames({bool manual = false, bool resumed = false}) async {
     if (_refreshingGames ||
         !mounted ||
-        (_gamesRefreshStarted && !manual) ||
+        (_gamesRefreshStarted && !manual && !resumed) ||
         (manual && _gameCatalog.manualRefreshRemaining > Duration.zero)) {
       return;
     }
-    setState(() {
-      _gamesRefreshStarted = true;
-      _refreshingGames = true;
-      _gamesRefreshFailed = false;
-    });
+    // Coming back to the app checks quietly: no spinner, and a failure shown
+    // with its retry button stays until the catalog really arrives.
+    if (!resumed) {
+      setState(() {
+        _gamesRefreshStarted = true;
+        _refreshingGames = true;
+        _gamesRefreshFailed = false;
+      });
+    }
     unawaited(_gameCatalog.refreshDownloadedPacks(_games));
     try {
       final catalog = await (manual
           ? _gameCatalog.refreshManually()
           : _gameCatalog.refresh());
       if (!mounted) return;
+      if (resumed && catalog.isEmpty) return;
+      if (resumed) _gamesRefreshFailed = false;
       final selected = _games
           .where((game) => game.id == _selectedGameId)
           .firstOrNull;
@@ -2375,7 +2691,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       unawaited(_gameCatalog.refreshDownloadedPacks(_games));
     } catch (_) {
       // Keep local games usable and offer an explicit retry instead of polling.
-      if (mounted) setState(() => _gamesRefreshFailed = true);
+      if (mounted && !resumed) setState(() => _gamesRefreshFailed = true);
     } finally {
       if (mounted) {
         setState(() => _refreshingGames = false);
@@ -2898,6 +3214,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Future<void> _startOrStopTranslation() async {
     if (_openingPs5 || _loadingPs5) return;
+    // Dublaj: the selected game's pack (if any) is ready before lines come.
+    if (!_translationRunning) await _syncDubbing();
     if (!_translationRunning &&
         _translationEngine == 'deepl' &&
         !_deepLConfigured) {
@@ -3516,7 +3834,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           child: SafeArea(
             bottom: false,
             child: IndexedStack(
-              index: _selectedTab.index,
+              index: _tabIndex,
               sizing: StackFit.expand,
               children: [
                 _buildHomePage(),
@@ -3524,6 +3842,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   _buildGamesPage()
                 else
                   const SizedBox.shrink(),
+                if (_dubbingOffered)
+                  if (_visitedTabs.contains(_AppTab.dubbing))
+                    _buildDubbingPage()
+                  else
+                    const SizedBox.shrink(),
                 if (_visitedTabs.contains(_AppTab.settings))
                   _buildSettingsPage()
                 else
@@ -3532,10 +3855,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   TickerMode(
                     enabled: _selectedTab == _AppTab.profile,
                     child: ProfileTab(
-                      onChangeLanguage:
-                          _changingAppLanguage || !_translationPreferencesReady
-                          ? null
-                          : _changeAppLanguage,
                       onOpenSubscription: _openAccess,
                       setupCompleted:
                           _setupGuideCompletedCount >=
@@ -3596,8 +3915,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ),
       ),
       child: NavigationBar(
-        selectedIndex: _selectedTab.index,
-        onDestinationSelected: (index) => _selectTab(_AppTab.values[index]),
+        selectedIndex: _tabIndex,
+        onDestinationSelected: (index) => _selectTab(_appTabs[index]),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         destinations: [
           NavigationDestination(
@@ -3610,6 +3929,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             selectedIcon: Icon(Icons.sports_esports_rounded),
             label: context.tr("Oyunlar"),
           ),
+          if (_dubbingOffered)
+            NavigationDestination(
+              icon: const Icon(Icons.record_voice_over_outlined),
+              selectedIcon: const Icon(Icons.record_voice_over_rounded),
+              label: context.tr("Dublaj"),
+            ),
           NavigationDestination(
             icon: Icon(Icons.settings_outlined),
             selectedIcon: Icon(Icons.settings_rounded),
@@ -3683,13 +4008,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         switchKey: const ValueKey('speaker-colors'),
                         icon: Icons.palette_outlined,
                         color: const Color(0xFFCE93D8),
-                        title: context.tr("Konuşmacı adları"),
-                        subtitle: context.tr("Adlar oyundaki renkleriyle"),
+                        title: context.tr("Oyundaki renkler"),
+                        subtitle: context.tr(
+                          "Adlar ve renkli kelimeler oyundaki gibi",
+                        ),
                         value: settings.speakerColors,
                         onChanged: toggle(
                           (value) => settings.copyWith(speakerColors: value),
                         ),
-                        footer: const TvVersionNote(speakerColorsMinTvVersion),
+                        footer: const TvFeatureNotes(
+                          speakerColorsMinTvVersion,
+                          'rich',
+                        ),
                         options: SpeakerColorOptions(
                           settings: settings,
                           onChanged: onChanged,
@@ -3712,30 +4042,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       onChanged: toggle(
                         (value) => settings.copyWith(screenText: value),
                       ),
-                      footer: const TvVersionNote(screenTextMinTvVersion),
+                      footer: const TvFeatureNotes(
+                        screenTextMinTvVersion,
+                        'covers',
+                      ),
                       options: ScreenTextOptions(
                         settings: settings,
                         onChanged: onChanged,
                       ),
                     ),
-                    if (turkishVoiceAvailable)
-                      SettingsToggleEntry(
-                        switchKey: const ValueKey('turkish-voice'),
-                        icon: Icons.record_voice_over_outlined,
-                        color: const Color(0xFFFFAB91),
-                        title: context.tr("Türkçe seslendirme"),
-                        subtitle: context.tr(
-                          "Çeviriler telefonun sesiyle okunur",
-                        ),
-                        value: settings.turkishVoice,
-                        onChanged: toggle(
-                          (value) => settings.copyWith(turkishVoice: value),
-                        ),
-                        options: TurkishVoiceOptions(
-                          settings: settings,
-                          onChanged: onChanged,
-                        ),
-                      ),
                   ],
                 ),
                 SettingsSection(
@@ -3747,16 +4062,71 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       color: const Color(0xFFA5D6A7),
                       title: context.tr("GTA 6 telefonu"),
                       subtitle: context.tr("Yalnız GTA 6 seçiliyken çalışır"),
-                      value: settings.gtaPhone,
-                      onChanged: toggle(
-                        (value) => settings.copyWith(gtaPhone: value),
+                      // Untouched: on once GTA 6 is downloaded; the user's
+                      // own choice stays.
+                      value: settings.gtaPhoneShown(
+                        gta6Downloaded: _gta6Downloaded,
                       ),
-                      footer: const TvVersionNote(gtaPhoneMinTvVersion),
+                      onChanged: toggle(
+                        (value) => settings.copyWith(
+                          gtaPhone: value,
+                          gtaPhoneChosen: true,
+                        ),
+                      ),
+                      footer: const TvFeatureNotes(
+                        gtaPhoneMinTvVersion,
+                        'covers',
+                      ),
                       options: GtaPhoneOptions(
                         settings: settings,
                         onChanged: onChanged,
                       ),
                     ),
+                  ],
+                ),
+                if (_dubbingOffered)
+                  SettingsSection(
+                    title: context.tr("Dublaj"),
+                    children: [
+                      // Only the Android TV app plays the voice (1.0.10+);
+                      // with Samsung or LG it comes from this device.
+                      if (TvOutputService.instance.kind == TvOutputKind.android)
+                        SettingsToggleEntry(
+                          switchKey: const ValueKey('dubbing-audio-on-tv'),
+                          icon: Icons.tv_rounded,
+                          color: const Color(0xFFFFAB91),
+                          title: context.tr("Dublaj sesi TV'den gelsin"),
+                          subtitle: context.tr(
+                            "Android TV uygulamasıyla; kapalıysa ses bu cihazdan gelir",
+                          ),
+                          value: settings.dubbingAudioOnTv,
+                          onChanged: toggle(
+                            (value) =>
+                                settings.copyWith(dubbingAudioOnTv: value),
+                          ),
+                          footer: const TvVersionNote(dubbingMinTvVersion),
+                        ),
+                      DubbingVolumeEntry(
+                        value: settings.dubbingVolume,
+                        onChanged: (value) => onChanged(
+                          settings.copyWith(dubbingVolume: value),
+                        ),
+                      ),
+                      const DubbingDialogueTip(),
+                    ],
+                  ),
+                // The interface language and the translation cache are
+                // settings: here, not on the profile tab (Semih, 18 Dec).
+                SettingsSection(
+                  title: context.tr("Uygulama"),
+                  children: [
+                    AppLanguageEntry(
+                      onChangeLanguage:
+                          _changingAppLanguage || !_translationPreferencesReady
+                          ? null
+                          : _changeAppLanguage,
+                    ),
+                    const TranslationCacheEntry(),
                   ],
                 ),
               ],
@@ -3794,6 +4164,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ),
                 const SizedBox(height: 12),
               ],
+              _buildDubbingModeCard(),
               _buildTranslateButton(),
               // iPhone has no foreground service: Picture in Picture keeps
               // translation running in the background (stage 4).
@@ -4659,10 +5030,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           listenable: Listenable.merge([
                             _gameCatalog.downloadingPacks,
                             _gameCatalog.downloadedPacks,
+                            VoicePackService.instance,
                           ]),
                           builder: (context, _) => GameCoverCard(
                             game: game,
                             selected: _selectedGameId == game.id,
+                            dubbing:
+                                turkishVoiceAvailable &&
+                                VoicePackService.instance.hasPack(
+                                  game.gameId,
+                                  game.targetLanguage,
+                                ),
                             downloaded: _gameCatalog.downloadedPacks.value
                                 .contains(game.contentKey),
                             downloading: _gameCatalog.downloadingPacks.value
@@ -4860,6 +5238,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               Text(
                 context.trMessage(_deepLLanguagesError!),
                 style: const TextStyle(color: Color(0xFFFFC56D), fontSize: 12),
+              ),
+            if (_deepLTargetUnsupported)
+              Text(
+                context.tr(
+                  'DeepL {0} dilini desteklemiyor. Bu dile DeepL ile çeviri yapılmaz; başka bir model seç ya da hedef dili değiştir.',
+                  [targetLanguage],
+                ),
+                key: const ValueKey('deepl-unsupported-target'),
+                style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 12),
               ),
           ],
           if (geminiEngine)

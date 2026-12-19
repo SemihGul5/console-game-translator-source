@@ -31,6 +31,14 @@ class ScreenColoursTest {
         assertNull(ScreenColours.read(200, 100, box, panel(0x404040, 0x585858)))
     }
 
+    @Test fun aWhiteLineWithColouredWordsIsWhite() {
+        // GTA V: "Get on Beverly's motorcycle." with the name in blue. The mean of both was a pale blue.
+        val mixed = { x: Int, y: Int ->
+            if (x in box[0]..box[2] && y in box[1]..box[3] && x % 5 == 0) (if (x < 120) 0xE0E2E4 else 0x66A1C4) else 0x19273A
+        }
+        assertEquals(0xE0E2E4, ScreenColours.read(200, 100, box, mixed)!!.text)
+    }
+
     @Test fun aBoxAtTheImagesEdgeStillReadsItsPanel() {
         val edge = intArrayOf(0, 0, 120, 20)
         val colours = ScreenColours.read(200, 100, edge) { x, y ->

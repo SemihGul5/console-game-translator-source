@@ -171,15 +171,61 @@ class GtaPhoneTest {
         assertTrue(GtaPhone.isPhoneText(GtaPhone.measureQuads(600, 300, listOf(flatQuad), flat)))
     }
 
-    /** The capture area shrunk to 168×90: dark scene, a light phone screen with text from frame x [from] to [to]. */
-    private fun captureWithPhone(from: Float?, to: Float?): IntArray {
+    @Test fun aDimmedPhoneInTheDarkIsStillFound() {
+        val capture = GtaPhone.CAPTURE
+        // Night street (measured: screen about 105, text 40, street 40-60), the phone held in the middle.
+        val night = GtaPhone.locate(captureWithPhone(0.39f, 0.59f, screen = 105, ink = 40, scene = 50), 168, 90, capture)!!
+        assertTrue(night[0] <= 0.39f && night[0] + night[2] >= 0.59f, night.toList().toString())
+        // A lit phone is found by the lit screen as before, even in a lighter scene.
+        val day = GtaPhone.locate(captureWithPhone(0.60f, 0.81f, scene = 110), 168, 90, capture)!!
+        assertTrue(day[0] <= 0.60f && day[0] + day[2] >= 0.81f)
+        // A dark scene without a phone has no screen.
+        assertNull(GtaPhone.locate(captureWithPhone(null, null, scene = 50), 168, 90, capture))
+    }
+
+    @Test fun theDimPanelAndTheSelectedReplyAreThePhonesToo() {
+        // Night street frame, measured: bubbles 81-116, spread 3-17, text 43-79 darker.
+        assertTrue(GtaPhone.isDimPhoneText(PhoneInk(ground = 109, spread = 3, dark = 72))) // Couple mins!
+        assertTrue(GtaPhone.isDimPhoneText(PhoneInk(ground = 105, spread = 17, dark = 43))) // something. Let's split up.
+        assertTrue(GtaPhone.isDimPhoneText(PhoneInk(ground = 86, spread = 7, dark = 53))) // a little weight out here.
+        assertFalse(GtaPhone.isPhoneText(PhoneInk(ground = 109, spread = 3, dark = 72)))
+        // The lit panel is not the dim one; subtitles, prompts and a busy scene are neither.
+        assertFalse(GtaPhone.isDimPhoneText(PhoneInk(ground = 187, spread = 5, dark = 73)))
+        assertFalse(GtaPhone.isDimPhoneText(PhoneInk(ground = 15, spread = 1, dark = 10))) // SCROLL prompt
+        assertFalse(GtaPhone.isDimPhoneText(PhoneInk(ground = 22, spread = 43, dark = 2))) // street
+        assertFalse(GtaPhone.isDimPhoneText(PhoneInk(ground = 100, spread = 40, dark = 60))) // busy wall
+        // The selected reply: saturated blue, white text.
+        val option = PhoneInk(ground = 90, spread = 2, dark = 5, light = 150)
+        assertTrue(GtaPhone.isReplyOption(option, 0x3058D0))
+        assertFalse(GtaPhone.isPhoneText(option))
+        // The player's light blue bubble, a dark grey box, dark text on blue, no colour: no reply option.
+        assertFalse(GtaPhone.isReplyOption(PhoneInk(ground = 218, spread = 2, dark = 100, light = 3), 0xD3DCF4))
+        assertFalse(GtaPhone.isReplyOption(PhoneInk(ground = 40, spread = 2, dark = 5, light = 180), 0x282828))
+        assertFalse(GtaPhone.isReplyOption(PhoneInk(ground = 90, spread = 2, dark = 60, light = 10), 0x3058D0))
+        assertFalse(GtaPhone.isReplyOption(option, null))
+    }
+
+    @Test fun measureFindsWhiteTextOnABlueReply() {
+        val text = intArrayOf(40, 30, 160, 50)
+        val ink = GtaPhone.measure(200, 80, listOf(text)) { x, y ->
+            if (x in text[0]..text[2] && y in text[1]..text[3] && (x + y) % 3 == 0) 250 else 90
+        }!!
+        assertEquals(90, ink.ground)
+        assertEquals(160, ink.light)
+    }
+
+    /**
+     * The capture area shrunk to 168×90: a [scene], a phone screen of brightness [screen] with [ink] text from frame x
+     * [from] to [to].
+     */
+    private fun captureWithPhone(from: Float?, to: Float?, screen: Int = 225, ink: Int = 40, scene: Int = 60): IntArray {
         val capture = GtaPhone.CAPTURE
         return IntArray(168 * 90) { i ->
             val x = i % 168; val y = i / 168
             val frameX = capture[0] + capture[2] * (x + 0.5f) / 168
             if (from != null && to != null && frameX in from..to && y in 15..80) {
-                if (y % 6 == 0 && x % 3 != 0) 40 else 225
-            } else 60
+                if (y % 6 == 0 && x % 3 != 0) ink else screen
+            } else scene
         }
     }
 

@@ -283,7 +283,8 @@ const hungarianMessages = <String, String>{
   "Beta TV desteği": "Béta tévétámogatás",
   "LG webOS ve Samsung Tizen desteği beta aşamasındadır. TV modeline göre bağlantı veya altyazı hataları yaşanabilir.":
       "Az LG webOS és a Samsung Tizen támogatása béta állapotú. A tévé típusától függően kapcsolódási vagy felirathibák fordulhatnak elő.",
-  "TV uygulamasını indir": "Tévés alkalmazás letöltése",
+  "Kurulum rehberi • Windows bilgisayar gerekir":
+      "Telepítési útmutató • Windows-számítógép kell",
   "TV kurulum rehberini aç": "Tévés beállítási útmutató megnyitása",
   "TV bağlantısı için destek al": "Segítség a tévé csatlakoztatásához",
   "{0} TV bağlantı desteği": "{0} tévé csatlakoztatási támogatása",
@@ -319,8 +320,24 @@ const hungarianMessages = <String, String>{
       "Nyisd meg a „Console Game Translator TV” alkalmazásunkat a Samsung tévén. A párosításhoz írd be a telefonon létrehozott kódot a tévés alkalmazásba.",
   "TV uygulaması henüz kurulu değil mi?":
       "Még nincs telepítve a tévés alkalmazás?",
-  "Samsung TV uygulamamız henüz Samsung mağazasında bulunmuyor. İlk kurulum için sitemizdeki Windows kurulum yardımcısını kullan. Samsung hesabınla TV’ye kurulum iznini bir kez hazırlaman gerekir. Adımlar için TV kurulum rehberini aç.":
-      "A Samsung tévés alkalmazásunk még nem érhető el a Samsung áruházban. Az első telepítéshez használd a webhelyünk Windows-telepítősegédjét. A Samsung-fiókoddal egyszer engedélyezned kell a telepítést a tévén. A lépéseket a tévés beállítási útmutatóban találod.",
+  "Samsung TV uygulamamız henüz Samsung mağazasında yok. Bu yüzden TV’ye bir kez Windows bilgisayardan kurulur; telefondan veya TV’den kurulamaz. İlk kurulum yaklaşık 30–45 dakika sürer:":
+      "A Samsung tévés alkalmazásunk még nincs a Samsung áruházban, ezért egyszer, Windows-számítógépről kell a tévére telepíteni; telefonról vagy a tévéről nem telepíthető. Az első telepítés kb. 30–45 percig tart:",
+  "1. Bilgisayara Samsung’un ücretsiz Tizen Studio programını kur.":
+      "1. Telepítsd a számítógépre a Samsung ingyenes Tizen Studio programját.",
+  "2. TV’de Apps ekranında kumandayla 12345 gir, Developer Mode’u aç ve bilgisayarın IP adresini yaz.":
+      "2. A tévé Apps képernyőjén írd be a távirányítóval: 12345, kapcsold be a Developer Mode-ot, és add meg a számítógép IP-címét.",
+  "3. Tizen Studio’da Samsung hesabınla bu TV için sertifika profili oluştur.":
+      "3. A Tizen Studióban jelentkezz be a Samsung-fiókoddal, és hozz létre tanúsítványprofilt ehhez a tévéhez.",
+  "4. Sitemizden indirdiğin Samsung-TV-Kurulum yardımcısıyla uygulamayı TV’ye kur.":
+      "4. Telepítsd az alkalmazást a tévére a webhelyünkről letöltött Samsung-TV-Kurulum segéddel.",
+  "Menü adlarıyla ayrıntılı adımlar sitemizdeki rehberde. Bağlantıyı kopyalayıp bilgisayarına gönderebilirsin.":
+      "A részletes lépések a menük nevével a webhelyünk útmutatójában vannak. Másold ki a linket, és küldd el a számítógépedre.",
+  "Bağlantıyı kopyala":
+      "Link másolása",
+  "Bağlantı kopyalandı":
+      "Link kimásolva",
+  "Güncelleme: TV uygulamasının başlığında sürüm yazmıyorsa eski sürüm kuruludur. Yeni paketi indirip yardımcıyı aynı sertifika profiliyle yeniden çalıştır.":
+      "Frissítés: ha a tévés alkalmazás címében nincs verziószám, régi verzió van telepítve. Töltsd le az új csomagot, és futtasd újra a segédet ugyanazzal a tanúsítványprofillal.",
   "Yeni eşleştirme kodu oluştur": "Új párosítási kód létrehozása",
   "TV uygulamam kurulu • Eşleştir": "A tévés alkalmazás telepítve • Párosítás",
   "Telefonun adresi": "Telefon címe",
@@ -1649,8 +1666,8 @@ const hungarianMessages = <String, String>{
   "OCR {0} ile birlikte taşı": "Mozgatás az OCR {0} területtel",
   "OCR {0} tarama sıklığı": "OCR {0} olvasási gyakoriság",
   "Oyundaki yazıların okunduğu yerler": "Ahol a játék szövegét olvassa",
-  "Konuşmacı adları": "Beszélőnevek",
-  "Adlar oyundaki renkleriyle": "Nevek a játékbeli színükkel",
+  "Oyundaki renkler": "Játékbeli színek",
+  "Adlar ve renkli kelimeler oyundaki gibi": "Nevek és színes szavak, mint a játékban",
   "Ekran": "Képernyő",
   "Ekran yazıları": "Képernyőszövegek",
   "Menüler, harita, görev ve yardım yazıları": "Menük, térkép, célok és súgószövegek",
@@ -1734,4 +1751,99 @@ const hungarianMessages = <String, String>{
       "A kezdőképernyőn válassz fordítási modellt: Helyi – gyors, Apple Fordító (iOS 26 vagy újabb), DeepL vagy Gemini.",
   "Dilleri görüntüle ve indir’i aç. Kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
       "Nyisd meg a Nyelvek megtekintése és letöltése részt. Töltsd le a forrás- és célnyelvi csomagokat. Ezután válaszd ki a nyelveket, például English → Turkish. Minden modell külön csomagokat használ.",
+  "DeepL {0} dilini desteklemiyor. Bu dile DeepL ile çeviri yapılmaz; başka bir model seç ya da hedef dili değiştir.":
+      "A DeepL nem támogatja ezt a nyelvet: {0}. A DeepL nem fordít erre a nyelvre; válassz másik modellt, vagy módosítsd a célnyelvet.",
+  "DeepL seçilen hedef dile çeviri yapmıyor. Çeviri yapılmadı; başka bir model ya da hedef dil seç.":
+      "A DeepL nem fordít a kiválasztott célnyelvre. Nem történt fordítás; válassz másik modellt vagy célnyelvet.",
+  "LG TV'de gösterilmez.":
+      "LG tévén nem jelenik meg.",
+  "Samsung TV'de çalışması için TV uygulaması en az {0} sürümü olmalı.":
+      "Samsung tévén legalább {0} verziójú TV-alkalmazás kell.",
+  // Dublaj (voice packs).
+  "Dublaj":
+      "Szinkron",
+  "Altyazı + Dublaj":
+      "Felirat + szinkron",
+  "Dublaj indiriliyor: %{0}. Bitene kadar altyazı çalışır, sonra ses kendiliğinden başlar.":
+      "Szinkron letöltése: {0}%. Addig a felirat működik, utána a hang magától indul.",
+  "Dublajı güncelle ({0} MB)":
+      "Szinkron frissítése ({0} MB)",
+  "Dublajı indir ({0} MB)":
+      "Szinkron letöltése ({0} MB)",
+  "Karakterlere özel seslendirme; aylık, yıllık ve süresiz Premium’a dahil.":
+      "Minden szereplőnek saját hang, a havi, éves és örökös Premium része.",
+  "Aylık plana geç":
+      "Váltás havi csomagra",
+  "Dublaj aylık, yıllık ve süresiz planlarda. Haftalık planda altyazı çevirisi aynen devam eder.":
+      "A szinkron a havi, éves és örökös csomagokban érhető el. A heti csomagban a felirat fordítása ugyanúgy működik.",
+  "Dublaj için planını yükselt":
+      "Csomagváltás a szinkronhoz",
+  "Süresiz planı alırsan haftalık aboneliğini mağazadan iptal etmeyi unutma.":
+      "Ha az örökös csomagot veszed meg, ne felejtsd el lemondani a heti előfizetést az áruházban.",
+  "Dublaj hariç":
+      "Szinkron nélkül",
+  "Dublaj dahil":
+      "Szinkronnal",
+  "Dublaj dili":
+      "Szinkron nyelve",
+  "Arapça":
+      "Arab",
+  "{0} dublaj":
+      "{0} szinkron",
+  "Bu dil için henüz dublaj yok.":
+      "Ehhez a nyelvhez még nincs szinkron.",
+  "{0} dk":
+      "{0} perc",
+  "{0} sa {1} dk":
+      "{0} óra {1} perc",
+  "Premium ile aç":
+      "Feloldás Premiummal",
+  "İndiriliyor %{0}":
+      "Letöltés: {0}%",
+  "Dublajı indirmek için hesabınla giriş yap.":
+      "A szinkron letöltéséhez jelentkezz be a fiókodba.",
+  "Çok fazla deneme oldu. Biraz sonra tekrar dene.":
+      "Túl sok próbálkozás. Próbáld újra kicsit később.",
+  "Dublaj indirilemedi. Bağlantını kontrol edip tekrar dene.":
+      "A szinkront nem sikerült letölteni. Ellenőrizd a kapcsolatot, és próbáld újra.",
+  "Premium’un doğrulanamadı. Biraz sonra tekrar dene; sürerse bize yaz.":
+      "A Premiumodat nem sikerült ellenőrizni. Próbáld újra kicsit később; ha továbbra is így marad, írj nekünk.",
+  "Parlak kenarlı arka plan":
+      "Fényes szélű háttér",
+  "Seslendirilen satırları boş kutuyla kapat":
+      "Szinkronizált sorok eltakarása üres dobozzal",
+  "Dublaj sesi TV'den gelsin":
+      "A szinkron hangja a tévéből szóljon",
+  "Android TV uygulamasıyla; kapalıysa ses bu cihazdan gelir":
+      "Az Android TV-alkalmazással; kikapcsolva a hang ezen az eszközön szól",
+  "Dublaj ses seviyesi: %{0}":
+      "Szinkron hangereje: {0}%",
+  "Oyunun sesi değişmez; dublaj öne çıkıyorsa kıs.":
+      "A játék saját hangja nem változik; halkítsd, ha a szinkron túl hangos.",
+  "Çeviri":
+      "Fordítás",
+  "Dublaj + Çeviri":
+      "Szinkron + fordítás",
+  "Çeviriyi gösterme":
+      "Fordítás elrejtése",
+  "Seslendirilen satırın yalnız sesi gelir.":
+      "A szinkronizált sorokat csak hallod.",
+  "Varsayılana döndür (%{0})":
+      "Alapértelmezés visszaállítása ({0}%)",
+  "Arka plan stili":
+      "Háttér stílusa",
+  "Düz":
+      "Egyszerű",
+  "Parlak kenarlı":
+      "Fényes szegély",
+  "İpucu: oyunun ses ayarlarından yalnız diyalog (konuşma) sesini kıs. Müzik ve efektler aynı kalır, Türkçe dublaj öne çıkar.":
+      "Tipp: a játék hangbeállításaiban csak a párbeszéd (beszéd) hangerejét vedd lejjebb. A zene és az effektek maradnak, a török szinkron pedig jobban hallatszik.",
+  "%100 kaydın kendi sesi, üstü sesi yükseltir. Oyunun sesi değişmez.":
+      "A 100% a felvétel eredeti hangereje, felette hangosabb lesz. A játék saját hangja nem változik.",
+  "Dublaj için hesabınla giriş yap. Satın aldığın plan hesabına aktarılır, yeniden ödemezsin.":
+      "A szinkronhoz jelentkezz be a fiókodba. A megvásárolt csomag átkerül a fiókodba, nem fizetsz újra.",
+  "Giriş yap":
+      "Bejelentkezés",
+  "Uygulama":
+      "Alkalmazás",
 };

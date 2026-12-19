@@ -684,6 +684,39 @@ void main() {
   );
 
   test(
+    'a new app build checks at once; an app left open checks again later',
+    () async {
+      var build = '33';
+      GameTranslationCatalog withBuild() => GameTranslationCatalog.testing(
+        catalogUri: catalogUri,
+        cacheDirectory: () async => directory,
+        bundle: _Assets(),
+        now: () => now,
+        appBuild: () async => build,
+      );
+      final running = withBuild();
+      await running.refresh();
+      expect(requests, hasLength(1));
+      manifest['games'] = [game(), game(id: 'new-game')];
+      // The same build, a fresh check: no request.
+      expect(await withBuild().refresh(), hasLength(1));
+      expect(requests, hasLength(1));
+      // The app was updated: its first launch checks at once (Mafia and GTA 6
+      // translations updated with the app reach users that day).
+      build = '34';
+      expect(await withBuild().refresh(), hasLength(2));
+      expect(requests, hasLength(2));
+      // The first process, still open in the background: once its check is
+      // old it checks again on its own (it used to try once per process).
+      manifest['games'] = [game(), game(id: 'new-game'), game(id: 'third')];
+      expect(await running.refresh(), hasLength(1));
+      now = now.add(GameTranslationCatalog.catalogFreshness);
+      expect(await running.refresh(), hasLength(3));
+      expect(requests, hasLength(3));
+    },
+  );
+
+  test(
     'manual refresh bypasses freshness but throttles spam and app restarts',
     () async {
       final service = catalog();

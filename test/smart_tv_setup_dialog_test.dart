@@ -83,7 +83,11 @@ void main() {
       );
       expect(find.text('Beta TV support'), findsOneWidget);
       expect(find.textContaining('errors may occur'), findsOneWidget);
-      expect(find.text('Download the TV app'), findsOneWidget);
+      expect(
+        find.text('Setup guide • Windows computer needed'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Download the TV app'), findsNothing);
       expect(find.text('Get TV connection support'), findsOneWidget);
       expect(find.textContaining('Experimental'), findsNothing);
       expect(
@@ -96,9 +100,19 @@ void main() {
       await tester.tap(find.text('TV app not installed yet?'));
       await tester.pumpAndSettle();
       expect(
-        find.textContaining('Windows setup assistant on our website'),
+        find.textContaining('installed on the TV once from a Windows computer'),
         findsOneWidget,
       );
+      for (final step in [
+        '1. Install Samsung’s free Tizen Studio',
+        '2. On the TV Apps screen, enter 12345',
+        '3. In Tizen Studio, sign in to Samsung',
+        '4. Install the app on the TV with the Samsung-TV-Kurulum',
+      ]) {
+        expect(find.textContaining(step), findsOneWidget, reason: step);
+      }
+      expect(find.text('Copy link'), findsOneWidget);
+      expect(find.textContaining('Updating: if the TV app'), findsOneWidget);
       expect(find.textContaining('unencrypted LAN'), findsOneWidget);
       expect(
         tester

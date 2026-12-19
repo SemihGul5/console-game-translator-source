@@ -55,6 +55,7 @@ final class SettingsChannel {
 
   private func handle(_ call: FlutterMethodCall, _ result: @escaping FlutterResult) {
     if RemotePlayController.shared.handle(call, result) { return }
+    if VoicePackPlayer.shared.handle(call, result) { return }
     if BackgroundPiP.shared.handle(call, result) { return }
     if TranslationCacheChannel.shared.handle(call, result) { return }
     if TvAppInstallChannel.shared.handle(call, result) { return }
@@ -474,11 +475,17 @@ final class SettingsChannel {
       "centered": bool("centered", true),
       "bold": bool("bold", false),
       "backgroundFitToText": bool("background_fit_text", true),
+      "backgroundGlass": bool("background_glass", false),
+      "coverVoicedLines": bool("cover_voiced_lines", false),
+      "dubbingAudioOnTv": bool("dubbing_audio_on_tv", true),
+      "dubbingVolume": double("dubbing_volume", 1),
       "speakerColors": bool("speaker_colors", false),
       "speakerFixedColor": Int64(truncating: prefs.object(forKey: "speaker_fixed_color") as? NSNumber ?? 0),
+      // The old "Türkçe seslendirme" switch is read only to move it (Dart: Altyazı + Dublaj).
       "turkishVoice": bool("turkish_voice", false),
-      "turkishVoiceUnknownFemale": bool("turkish_voice_unknown_female", false),
+      "dubbingMode": prefs.string(forKey: VoicePackPlayer.modeDefaultsKey),
       "gtaPhone": bool("gta_phone", true),
+      "gtaPhoneChosen": bool("gta_phone_chosen", false),
       "gtaPhoneBeside": bool("gta_phone_beside", false),
       "screenText": bool("screen_text", false),
       "screenTextMission": bool("screen_text_mission", true),
@@ -566,16 +573,26 @@ final class SettingsChannel {
       prefs.set(Self.clamp(opacity, 0, 1), forKey: "background_opacity")
     }
     if let size = Self.finite(settings["fontSize"]) { prefs.set(Self.clamp(size, 4, 64), forKey: "font_size") }
+    if let volume = Self.finite(settings["dubbingVolume"]) {
+      prefs.set(Self.clamp(volume, 0, 2), forKey: "dubbing_volume")
+    }
     for (field, key) in [("useGameFont", "use_game_font"), ("centered", "centered"), ("bold", "bold"),
                          ("backgroundFitToText", "background_fit_text"), ("speakerColors", "speaker_colors"),
-                         ("turkishVoice", "turkish_voice"),
-                         ("turkishVoiceUnknownFemale", "turkish_voice_unknown_female"),
-                         ("gtaPhone", "gta_phone"), ("gtaPhoneBeside", "gta_phone_beside"),
+                         ("backgroundGlass", "background_glass"), ("coverVoicedLines", "cover_voiced_lines"),
+                         ("dubbingAudioOnTv", "dubbing_audio_on_tv"),
+                         ("gtaPhone", "gta_phone"), ("gtaPhoneChosen", "gta_phone_chosen"),
+                         ("gtaPhoneBeside", "gta_phone_beside"),
                          ("screenText", "screen_text"), ("screenTextMission", "screen_text_mission"),
                          ("screenTextHelp", "screen_text_help"), ("screenTextOther", "screen_text_other"),
                          ("screenTextMenu", "screen_text_menu"),
                          ("screenTextMenuBeside", "screen_text_menu_beside")] {
       if let value = settings[field] as? Bool { prefs.set(value, forKey: key) }
+    }
+    if let mode = settings["dubbingMode"] as? String {
+      prefs.set(DubbingMode.companion.fromId(id: mode).id, forKey: VoicePackPlayer.modeDefaultsKey)
+      // Moved: the old voice switches are no longer read.
+      prefs.removeObject(forKey: "turkish_voice")
+      prefs.removeObject(forKey: "turkish_voice_unknown_female")
     }
   }
 

@@ -57,7 +57,14 @@ class DeepLClient(apiKey: String, private val transport: DeepLTransport) {
             "split_sentences" to "nonewlines",
             "show_billed_characters" to true)
         if (!context.isNullOrBlank()) body["context"] = context
-        val response = parseJsonObject(request("/v2/translate", androidJsonText(body)))
+        val response = try {
+            parseJsonObject(request("/v2/translate", androidJsonText(body)))
+        } catch (error: DeepLException) {
+            // A 400 answer to a translation is DeepL refusing the language pair, for any language:
+            // said plainly, never retried and never replaced by another engine's text.
+            if (error.code == "DEEPL_LANGUAGE") throw unsupportedLanguage()
+            throw error
+        }
         val row = AndroidJson.getObject(AndroidJson.getArray(response, "translations"), 0)
         val translated = AndroidJson.getString(row, "text")
         if (translated.isBlank()) throw DeepLException("DEEPL_RESPONSE", "DeepL çeviri yanıtı geçersiz.")
@@ -92,6 +99,9 @@ class DeepLClient(apiKey: String, private val transport: DeepLTransport) {
             }
             return key
         }
+
+        fun unsupportedLanguage() = DeepLException("DEEPL_LANGUAGE",
+            "DeepL seçilen hedef dile çeviri yapmıyor. Çeviri yapılmadı; başka bir model ya da hedef dil seç.", Long.MAX_VALUE)
 
         fun networkError() =
             DeepLException("DEEPL_NETWORK", "DeepL bağlantısı kurulamadı. İnternet bağlantını kontrol et.", 5_000)

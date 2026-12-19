@@ -111,6 +111,104 @@ class GameTranslationMemoryTest {
         }
     }
 
+    @Test fun aSpeakerLabelReadWithoutItsColonFindsThatSpeakersLine() {
+        val json = """{"game":"test-game","source":"en","target":"tr",
+          "speakers":{"Alan":"Alan","Saga":"Saga","Logan":"Logan","Mr Door":"Bay Kapı"},
+          "entries":[
+            {"id":"1","english":"We should head back to the lake.","turkish":"Göle dönmeliyiz.","speaker":"Alan"},
+            {"id":"2","english":"Keep the light on the door.","turkish":"Işığı kapıda tut.","speaker":"Saga"},
+            {"id":"3","english":"Everyone waits for the morning.","turkish":"Herkes sabahı bekler."},
+            {"id":"4","english":"Welcome back to the show.","turkish":"Programa tekrar hoş geldiniz.","speaker":"Mr Door"},
+            {"id":"5","english":"Right.","turkish":"Doğru."},
+            {"id":"6","english":"Wake","turkish":"Uyan"}
+          ]}"""
+        val memory = GameTranslationMemory.parse("test-game", "en", "tr", json)
+        val alan = requireNotNull(memory.findExact("Alan We should head back to the lake."))
+        assertEquals("Göle dönmeliyiz.", alan.target)
+        assertEquals("Alan", alan.speaker)
+        assertEquals("exact", alan.matchType)
+        assertEquals("Bay Kapı", memory.find("Mr Door Welcome back to the show.")?.speaker)
+        // A row without a speaker (the Alan Wake 2 pack has none), one word that ends a sentence.
+        val saga = requireNotNull(memory.findExact("Saga Everyone waits for the morning."))
+        assertEquals("Herkes sabahı bekler.", saga.target)
+        assertEquals("Saga", saga.speaker)
+        assertEquals("Logan", memory.findExact("Logan Right.")?.speaker)
+        // The full search too, as for "Saga: …": a misread letter in the line.
+        val misread = requireNotNull(memory.find("Saga Everyone waits for the mornlng."))
+        assertEquals("Herkes sabahı bekler.", misread.target)
+        assertEquals("Saga", misread.speaker)
+        // Another speaker's line, a lower-case line or name, one word that ends no sentence: left as read.
+        assertNull(memory.findExact("Alan Keep the light on the door."))
+        assertNull(memory.findExact("Alan we should head back to the lake."))
+        assertNull(memory.findExact("alan We should head back to the lake."))
+        assertNull(memory.findExact("Alan Wake"))
+        // The colon still works, and a line without any name is unchanged.
+        assertEquals("Alan", memory.findExact("Alan: We should head back to the lake.")?.speaker)
+        assertEquals("Herkes sabahı bekler.", memory.findExact("Everyone waits for the morning.")?.target)
+    }
+
+    @Test fun aLaterSpeakerReadWithoutTheColonStartsATurn() {
+        val json = """{"game":"test-game","source":"en","target":"tr",
+          "speakers":{"Alan":"Alan","Saga":"Saga"},
+          "entries":[
+            {"id":"1","english":"Hey, kid.","turkish":"Selam, ufaklık.","speaker":"Saga"},
+            {"id":"2","english":"We should head back to the lake.","turkish":"Göle dönmeliyiz.","speaker":"Alan"}
+          ]}"""
+        val memory = GameTranslationMemory.parse("test-game", "en", "tr", json)
+        assertEquals(listOf("Hey, kid.", "Alan: We should head back to the lake."),
+            memory.colonlessSpeakerTurns("Hey, kid. Alan We should head back to the lake."))
+        assertEquals(listOf("Saga: Hey, kid.", "Alan: Go.", "Saga: Wait!"),
+            memory.colonlessSpeakerTurns("Saga: Hey, kid. Alan Go. Saga Wait!"))
+        // A sentence that only starts with a name, a colon already there, or no name: no turns.
+        assertEquals(emptyList(), memory.colonlessSpeakerTurns("I'm sorry. Alan is late."))
+        assertEquals(emptyList(), memory.colonlessSpeakerTurns("Hey, kid. Alan: Go."))
+        assertEquals(emptyList(), memory.colonlessSpeakerTurns("Hey, kid. We should go."))
+        // Both lines found: shown one under the other, each speaker's match kept for the voice pack.
+        val raw = "Saga Hey, kid. Alan We should head back to the lake."
+        val read = selectSubtitleSource(raw, 0.9f, memory) { SubtitleOcrRead(raw, 0.9f) }
+        val match = requireNotNull(read.memoryMatch)
+        assertEquals("Saga: Selam, ufaklık.\nAlan: Göle dönmeliyiz.", match.target)
+        assertEquals("exact 1\nexact 2", match.turns)
+    }
+
+    @Test fun theShownSpeakersOwnRowWinsOverRowsWithoutASpeaker() {
+        val json = """{"game":"test-game","source":"en","target":"tr",
+          "speakers":{"Tammy":"Tammy","Saga":"Saga"},
+          "entries":[
+            {"id":"1","english":"Get out now!","turkish":"Hemen çık!"},
+            {"id":"2","english":"Get out now!","turkish":"Hemen çık!"},
+            {"id":"3","english":"Get out now!","turkish":"Hemen çık!","speaker":"Tammy"},
+            {"id":"4","english":"Get out now!","turkish":"Çık dışarı!","speaker":"Tammy"}
+          ]}"""
+        val memory = GameTranslationMemory.parse("test-game", "en", "tr", json)
+        // The translation is chosen as before (most rows); the row is Tammy's own, with her recording.
+        val tammy = requireNotNull(memory.find("Tammy: Get out now!"))
+        assertEquals("Hemen çık!", tammy.target)
+        assertEquals("3", tammy.entryId)
+        // A speaker with no row of their own, or none shown: the same translation from a row without a speaker.
+        val saga = requireNotNull(memory.find("Saga: Get out now!"))
+        assertEquals("Hemen çık!", saga.target)
+        assertTrue(saga.entryId in setOf("1", "2"))
+        assertEquals("Hemen çık!", memory.find("Get out now!")?.target)
+    }
+
+    @Test fun theShownSpeakersOwnTranslationWinsOverTheCommonOne() {
+        // "Luca: Andiamo." (16 Dec Mafia log): most rows say "Hadi gidelim.", Luca's own row "Andiamo." —
+        // and his recording says his own.
+        val json = """{"game":"test-game","source":"en","target":"tr",
+          "entries":[
+            {"id":"1","english":"Andiamo.","turkish":"Hadi gidelim.","speaker":"Enzo"},
+            {"id":"2","english":"Andiamo.","turkish":"Hadi gidelim.","speaker":"Tino"},
+            {"id":"3","english":"Andiamo.","turkish":"Andiamo.","speaker":"Luca"}
+          ]}"""
+        val memory = GameTranslationMemory.parse("test-game", "en", "tr", json)
+        val luca = requireNotNull(memory.find("Luca: Andiamo."))
+        assertEquals("3", luca.entryId)
+        assertEquals("Andiamo.", luca.target)
+        assertEquals("exact", luca.matchType)
+        assertEquals("Hadi gidelim.", memory.find("Andiamo.")?.target)
+    }
+
     @Test fun shortCompleteJsonLinesAreImmediateButShortFuzzyGuessesRemainForbidden() {
         val memory = memory("Go!" to "Git!", "Come on!" to "Hadi!", "Yes." to "Evet.")
         assertEquals("Git!", memory.find("Go!")?.target)
@@ -204,6 +302,26 @@ class GameTranslationMemoryTest {
         val match = requireNotNull(memory.find("Open the heavy northern gate. Wait for me"))
         assertEquals("Kuzeydeki ağır kapıyı aç.", match.target)
         assertFalse(match.target.contains("bekle"))
+    }
+
+    @Test fun aShownPartCarriesItsShareOfTheRowsTranslation() {
+        // "Kuzeydeki ağır kapıyı aç." is 25 of the 43 characters of the two sentences.
+        val memory = memory("Open the heavy northern gate. Wait for me at the tower." to
+            "Kuzeydeki ağır kapıyı aç. Kulede beni bekle.")
+        val first = requireNotNull(memory.find("Open the heavy northern gate."))
+        assertEquals(0, first.segmentIndex)
+        assertEquals(0.0, first.segmentFrom)
+        assertEquals(25.0 / 43.0, first.segmentTo!!, 1e-9)
+        val second = requireNotNull(memory.find("Wait for me at the tower."))
+        assertEquals(25.0 / 43.0, second.segmentFrom!!, 1e-9)
+        assertEquals(1.0, second.segmentTo)
+        // The whole row read at once is the whole recording: no share.
+        val whole = requireNotNull(memory.find("Open the heavy northern gate. Wait for me at the tower."))
+        assertNull(whole.segmentFrom)
+        // A row that cannot be split has none either.
+        val unsplit = memory("Open the heavy northern gate. Wait for me at the tower." to
+            "Kuzey kapısını açıp kulede beni bekle.")
+        assertNull(unsplit.find("Open the heavy northern gate.")?.segmentFrom)
     }
 
     @Test fun aRowThatCannotBeSplitShowsItsWholeTranslationForAShownPart() {

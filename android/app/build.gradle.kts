@@ -50,13 +50,19 @@ tasks.configureEach { if (name == "preReleaseBuild") dependsOn(validateAccessRel
 val psnBrokerOrigin = providers.gradleProperty("psnBrokerUrl")
     .orElse(providers.environmentVariable("PSN_BROKER_URL"))
     .getOrElse("").trim().removeSuffix("/")
-val psnBrokerOriginValid = runCatching {
-    val uri = URI(psnBrokerOrigin)
+fun isPublicHttpsOrigin(value: String) = runCatching {
+    val uri = URI(value)
     uri.scheme == "https" && !uri.host.isNullOrEmpty() && uri.rawUserInfo == null &&
         uri.port in listOf(-1, 443) && uri.rawPath.isNullOrEmpty() &&
         uri.rawQuery == null && uri.rawFragment == null &&
         !uri.host.lowercase().contains("replace-me")
 }.getOrDefault(false)
+val psnBrokerOriginValid = isPublicHttpsOrigin(psnBrokerOrigin)
+// Optional second origin of the same broker, used when an operator blocks the first one.
+val psnBrokerFallbackOrigin = providers.gradleProperty("psnBrokerFallbackUrl")
+    .orElse(providers.environmentVariable("PSN_BROKER_FALLBACK_URL"))
+    .getOrElse("").trim().removeSuffix("/")
+    .takeIf { isPublicHttpsOrigin(it) && it != psnBrokerOrigin } ?: ""
 
 val validatePsnBrokerRelease = tasks.register("validatePsnBrokerRelease") {
     doLast {
@@ -99,6 +105,7 @@ android {
         versionName = flutter.versionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "PSN_BROKER_URL", "\"${if (psnBrokerOriginValid) psnBrokerOrigin else ""}\"")
+        buildConfigField("String", "PSN_BROKER_FALLBACK_URL", "\"$psnBrokerFallbackOrigin\"")
         buildConfigField("String", "REVENUECAT_PUBLIC_KEY", quoted(revenueCatPublicKey))
         buildConfigField("String", "PRIVACY_POLICY_URL", quoted(privacyUrl))
         buildConfigField("String", "TERMS_OF_USE_URL", quoted(termsUrl))

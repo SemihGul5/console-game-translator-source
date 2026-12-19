@@ -20,3 +20,22 @@ internal class PsnTurnstilePolicy(private val page: String) {
             host == "dnstest.dev"
     }
 }
+
+internal object PsnTurnstileRetry {
+    const val MAX_RETRIES = 2
+
+    /** Errors that repeat on every attempt; retrying them only delays the message. */
+    private val permanentErrors = setOf(
+        android.webkit.WebViewClient.ERROR_BAD_URL,
+        android.webkit.WebViewClient.ERROR_UNSUPPORTED_SCHEME,
+        android.webkit.WebViewClient.ERROR_UNSAFE_RESOURCE,
+        android.webkit.WebViewClient.ERROR_FILE,
+        android.webkit.WebViewClient.ERROR_FILE_NOT_FOUND,
+    )
+
+    /** Mobile networks often drop the first DNS or TLS attempt; retry everything else. */
+    fun shouldRetry(errorCode: Int, retriesDone: Int, maxRetries: Int = MAX_RETRIES): Boolean =
+        retriesDone < maxRetries && errorCode !in permanentErrors
+
+    fun delayMillis(retriesDone: Int): Long = 1_000L shl retriesDone
+}

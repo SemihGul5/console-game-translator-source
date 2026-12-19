@@ -19,6 +19,8 @@
 		5161DC64C2BD5176D05C9B04 /* OcrReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81A3ED1C344DF8607EA377D9 /* OcrReader.swift */; };
 		4F3C0E2A1B6D47A9C8E5D104 /* AppleTranslation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3C0E2A1B6D47A9C8E5D103 /* AppleTranslation.swift */; };
 		4F3C0E2A1B6D47A9C8E5D106 /* BackgroundPiP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3C0E2A1B6D47A9C8E5D105 /* BackgroundPiP.swift */; };
+		4F3C0E2A1B6D47A9C8E5D2A2 /* VoicePackPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3C0E2A1B6D47A9C8E5D2A1 /* VoicePackPlayer.swift */; };
+		4F3C0E2A1B6D47A9C8E5D2B2 /* SecureVoiceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3C0E2A1B6D47A9C8E5D2B1 /* SecureVoiceStore.swift */; };
 		4F3C0E2A1B6D47A9C8E5D108 /* TranslationCacheChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3C0E2A1B6D47A9C8E5D107 /* TranslationCacheChannel.swift */; };
 		4F3C0E2A1B6D47A9C8E5D10A /* TvAppInstallChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3C0E2A1B6D47A9C8E5D109 /* TvAppInstallChannel.swift */; };
 		4F3C0E2A1B6D47A9C8E5D102 /* ocr_corrections.v1.json in Resources */ = {isa = PBXBuildFile; fileRef = 4F3C0E2A1B6D47A9C8E5D101 /* ocr_corrections.v1.json */; };
@@ -109,6 +111,8 @@
 		81A3ED1C344DF8607EA377D9 /* OcrReader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OcrReader.swift; sourceTree = "<group>"; };
 		4F3C0E2A1B6D47A9C8E5D103 /* AppleTranslation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppleTranslation.swift; sourceTree = "<group>"; };
 		4F3C0E2A1B6D47A9C8E5D105 /* BackgroundPiP.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BackgroundPiP.swift; sourceTree = "<group>"; };
+		4F3C0E2A1B6D47A9C8E5D2A1 /* VoicePackPlayer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VoicePackPlayer.swift; sourceTree = "<group>"; };
+		4F3C0E2A1B6D47A9C8E5D2B1 /* SecureVoiceStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SecureVoiceStore.swift; sourceTree = "<group>"; };
 		4F3C0E2A1B6D47A9C8E5D107 /* TranslationCacheChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TranslationCacheChannel.swift; sourceTree = "<group>"; };
 		4F3C0E2A1B6D47A9C8E5D109 /* TvAppInstallChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TvAppInstallChannel.swift; sourceTree = "<group>"; };
 		4F3C0E2A1B6D47A9C8E5D10B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -229,6 +233,8 @@
 				81A3ED1C344DF8607EA377D9 /* OcrReader.swift */,
 				4F3C0E2A1B6D47A9C8E5D103 /* AppleTranslation.swift */,
 				4F3C0E2A1B6D47A9C8E5D105 /* BackgroundPiP.swift */,
+				4F3C0E2A1B6D47A9C8E5D2A1 /* VoicePackPlayer.swift */,
+				4F3C0E2A1B6D47A9C8E5D2B1 /* SecureVoiceStore.swift */,
 				4F3C0E2A1B6D47A9C8E5D107 /* TranslationCacheChannel.swift */,
 				4F3C0E2A1B6D47A9C8E5D109 /* TvAppInstallChannel.swift */,
 				4F3C0E2A1B6D47A9C8E5D10B /* PrivacyInfo.xcprivacy */,
@@ -544,6 +550,8 @@
 				5161DC64C2BD5176D05C9B04 /* OcrReader.swift in Sources */,
 				4F3C0E2A1B6D47A9C8E5D104 /* AppleTranslation.swift in Sources */,
 				4F3C0E2A1B6D47A9C8E5D106 /* BackgroundPiP.swift in Sources */,
+				4F3C0E2A1B6D47A9C8E5D2A2 /* VoicePackPlayer.swift in Sources */,
+				4F3C0E2A1B6D47A9C8E5D2B2 /* SecureVoiceStore.swift in Sources */,
 				4F3C0E2A1B6D47A9C8E5D108 /* TranslationCacheChannel.swift in Sources */,
 				4F3C0E2A1B6D47A9C8E5D10A /* TvAppInstallChannel.swift in Sources */,
 			);

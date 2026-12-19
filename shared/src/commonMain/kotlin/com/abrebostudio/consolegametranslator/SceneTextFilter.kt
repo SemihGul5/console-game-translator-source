@@ -393,6 +393,12 @@ class SceneWordMemory(
     private val capacity: Int = SCENE_WORD_CAPACITY,
 ) {
     private val words = LinkedHashMap<String, Long>()
+    /**
+     * Whole tilted blocks (their words, sorted): read straight again in full, they were
+     * no sign. GTA 6's "Drive to the office" over the speedometer was read tilted once
+     * (the needles beside it) and then rejected as seen for seconds (16 Dec 2026).
+     */
+    private val tiltedBlocks = LinkedHashMap<String, Long>()
     /** Words learned from a plate ("DID", "LRR"): short ones are everyday words too, never an echo alone. */
     private val plateWords = HashSet<String>()
 
@@ -405,13 +411,25 @@ class SceneWordMemory(
         }
         while (words.size > capacity) words.remove(words.keys.first())
         plateWords.retainAll(words.keys)
+        if (!plate) blockKey(text)?.let { key ->
+            tiltedBlocks.remove(key)
+            tiltedBlocks[key] = now
+            while (tiltedBlocks.size > capacity) tiltedBlocks.remove(tiltedBlocks.keys.first())
+        }
     }
+
+    /** A block's words (two or more), sorted: the same text whatever OCR made of its spacing and order. */
+    private fun blockKey(text: String): String? =
+        sceneTokens(text).filterNot { it in SCENE_STOP_WORDS }.takeIf { it.size >= 2 }?.sorted()?.joinToString(" ")
 
     /** True when every (or, from four words, three in four) word of [text] was just seen on a rejected sign. */
     @Synchronized fun isSceneEcho(text: String, now: Long): Boolean {
         words.entries.removeAll { now - it.value > holdMillis }
+        tiltedBlocks.entries.removeAll { now - it.value > holdMillis }
         plateWords.retainAll(words.keys)
         if (words.isEmpty()) return false
+        // The whole tilted block read straight: the tilt was a misread, not a sign seen from the side.
+        if (blockKey(text)?.let { it in tiltedBlocks } == true) return false
         val tokens = sceneTokens(text).filterNot { it in SCENE_STOP_WORDS }
         // One short word that only a plate had ("Did it." after "D1D LRR") is speech.
         if (tokens.size == 1 && tokens[0].length < 4 && tokens[0] in plateWords) return false
@@ -438,6 +456,7 @@ class SceneWordMemory(
 
     @Synchronized fun clear() {
         words.clear()
+        tiltedBlocks.clear()
         plateWords.clear()
     }
 }

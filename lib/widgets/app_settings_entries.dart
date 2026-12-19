@@ -1,0 +1,88 @@
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
+import 'package:flutter/material.dart';
+
+import '../l10n/app_language.dart';
+import '../l10n/app_localizations.dart';
+import '../screens/translation_cache_screen.dart';
+import 'settings_section.dart';
+
+/// Ayarlar → Uygulama: the interface language, chosen in a dialog. Moved here
+/// from the profile tab (Semih, 18 Dec: it is a setting).
+class AppLanguageEntry extends StatelessWidget {
+  const AppLanguageEntry({super.key, required this.onChangeLanguage});
+
+  /// Null while a change runs or the preferences load: the row is disabled.
+  final Future<void> Function(String)? onChangeLanguage;
+
+  @override
+  Widget build(BuildContext context) {
+    final language = AppLanguageScope.maybeOf(context);
+    if (language == null) return const SizedBox.shrink();
+    return SettingsEntry(
+      icon: Icons.language_rounded,
+      title: context.tr('Uygulama dili'),
+      subtitle: language.preference == 'system'
+          ? context.tr('Sistem dili')
+          : AppLanguage.nativeName(language.preference),
+      onTap: language.changing || !language.ready || onChangeLanguage == null
+          ? null
+          : () => _select(context),
+    );
+  }
+
+  Future<void> _select(BuildContext context) async {
+    final scope = AppLanguageScope.maybeOf(context);
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(context.tr('Uygulama dili')),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+            child: Text(
+              context.tr(
+                defaultTargetPlatform == TargetPlatform.iOS
+                    ? 'Uygulama dili Yerel - Hızlı’nın hedef dilini otomatik ayarlar.'
+                    : 'Uygulama dili Model B’nin hedef dilini otomatik ayarlar.',
+              ),
+            ),
+          ),
+          for (final preference in AppLanguage.preferences)
+            ListTile(
+              key: ValueKey('app-language-choice-$preference'),
+              title: Text(
+                preference == 'system'
+                    ? context.tr('Sistem dili')
+                    : AppLanguage.nativeName(preference),
+              ),
+              selected: (scope?.preference ?? 'system') == preference,
+              trailing: (scope?.preference ?? 'system') == preference
+                  ? const Icon(Icons.check_rounded)
+                  : null,
+              onTap: () => Navigator.pop(context, preference),
+            ),
+        ],
+      ),
+    );
+    final change = onChangeLanguage;
+    if (selected != null && context.mounted && change != null) {
+      await change(selected);
+    }
+  }
+}
+
+/// Ayarlar → Uygulama: the translation cache's limits, backup and clearing.
+class TranslationCacheEntry extends StatelessWidget {
+  const TranslationCacheEntry({super.key});
+
+  @override
+  Widget build(BuildContext context) => SettingsEntry(
+    icon: Icons.storage_rounded,
+    title: context.tr('Çeviri önbelleği'),
+    subtitle: context.tr('Saklama sınırları, yedekleme ve temizleme'),
+    onTap: () => Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const TranslationCacheScreen()),
+    ),
+  );
+}

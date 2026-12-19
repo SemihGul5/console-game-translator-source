@@ -477,10 +477,16 @@ void main() {
       );
       await service.purchase(_package);
       expect(service.status.premium, isTrue);
-      expect(purchaseCalls.where((call) => call != 'isConfigured'), [
-        'purchasePackage',
-        'restorePurchases',
-      ]);
+      // getCustomerInfo only reads the plan (Dublaj); no second purchase.
+      expect(
+        purchaseCalls.where(
+          (call) => call != 'isConfigured' && call != 'getCustomerInfo',
+        ),
+        [
+          'purchasePackage',
+          'restorePurchases',
+        ],
+      );
       expect(accessCalls.last.arguments, {'force': true});
     },
   );

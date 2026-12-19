@@ -6,9 +6,9 @@ Kapsanan yazılım GNU AGPL sürüm 3 ve beraberindeki OpenSSL ek izniyle sunulu
 Lisans uyarınca kopyalama, değiştirme ve yeniden dağıtma haklarınız vardır.
 Yazılım lisansında belirtilen kapsamda garantisizdir; kanuni tüketici hakları saklıdır.
 
-Bu sürüm: 1.2.9+33
+Bu sürüm: 1.3.0+33
 Google Play: https://play.google.com/store/apps/details?id=com.abrebostudio.consolegametranslator
-Bu sürümün ücretsiz kaynakları: MATCHING_SOURCE_RELEASE_URL
+Bu sürümün ücretsiz kaynakları: https://github.com/SemihGul5/console-game-translator-source/releases/tag/source-v1.3.0-build33
 Tam lisans ve üçüncü taraf bildirimleri: PUBLIC_LEGAL_PAGE_URL
 Chiaki-ng: https://github.com/chiaki-ng/chiaki-ng
 
@@ -23,8 +23,8 @@ permission. You have rights to copy, modify and redistribute it under that licen
 The software is without warranty to the extent stated in the license; statutory
 consumer rights are unaffected.
 
-This version: 1.2.9+33
-Free source for this version: MATCHING_SOURCE_RELEASE_URL
+This version: 1.3.0+33
+Free source for this version: https://github.com/SemihGul5/console-game-translator-source/releases/tag/source-v1.3.0-build33
 Full license and third-party notices: PUBLIC_LEGAL_PAGE_URL
 Chiaki-ng: https://github.com/chiaki-ng/chiaki-ng
 

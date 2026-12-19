@@ -105,30 +105,38 @@ final class VisionTextReader {
     return [regions[source] ?? source]
   }
 
-  func read(_ crop: OcrCrop, source: String) throws -> OcrText {
+  /// [padBelow]: a user's area down to the frame's bottom edge (OcrFrameGeometry.kt ocrPadsBelow).
+  func read(_ crop: OcrCrop, source: String, padBelow: Bool = false) throws -> OcrText {
     do {
-      return try read(crop, languages: Self.languages(for: source))
+      return try read(crop, languages: Self.languages(for: source), padBelow: padBelow)
     } catch {
       // A language Vision does not read: English, as the source default.
-      return try read(crop, languages: ["en-US"])
+      return try read(crop, languages: ["en-US"], padBelow: padBelow)
     }
   }
 
-  private func read(_ crop: OcrCrop, languages: [String]) throws -> OcrText {
+  private func read(_ crop: OcrCrop, languages: [String], padBelow: Bool) throws -> OcrText {
     let request = VNRecognizeTextRequest()
     request.recognitionLevel = .accurate
     request.usesLanguageCorrection = false
     request.recognitionLanguages = languages
-    try VNImageRequestHandler(cgImage: crop.image, options: [:]).perform([request])
+    // A few rows below the crop (OcrFrameGeometry.kt ocrBottomPadding): letters touching the bottom edge were
+    // misread (GTA V's objective line on the frame's last rows: "Beverlv's motorcvcle"). Added below, so the
+    // boxes, measured from the top, are the crop's own; the shares are of the padded height.
+    let padded = padBelow ? Self.paddedBelow(crop) : nil
+    try VNImageRequestHandler(cgImage: padded?.image ?? crop.image, options: [:]).perform([request])
     let width = Double(crop.width)
-    let height = Double(crop.height)
+    let height = Double(padded?.height ?? crop.height)
     // Vision's coordinates are shares of the image from the bottom left; the model's are pixels from the top left.
+    // A box reaching into the added rows ends at the crop's last row.
+    let lastRow = Double(crop.height)
+    func y(_ share: CGFloat) -> Int32 { Int32(min(((1 - share) * height).rounded(), lastRow)) }
     func point(_ p: CGPoint) -> OcrPoint {
-      OcrPoint(x: Int32((p.x * width).rounded()), y: Int32(((1 - p.y) * height).rounded()))
+      OcrPoint(x: Int32((p.x * width).rounded()), y: y(p.y))
     }
     func rect(_ r: CGRect) -> OcrRect {
-      OcrRect(left: Int32((r.minX * width).rounded()), top: Int32(((1 - r.maxY) * height).rounded()),
-              right: Int32((r.maxX * width).rounded()), bottom: Int32(((1 - r.minY) * height).rounded()))
+      OcrRect(left: Int32((r.minX * width).rounded()), top: y(r.maxY),
+              right: Int32((r.maxX * width).rounded()), bottom: y(r.minY))
     }
     var lines: [OcrLine] = []
     for observation in request.results ?? [] {
@@ -152,6 +160,24 @@ final class VisionTextReader {
                                                    confidence: confidence))
     }
     return IosOcrFrame_iosKt.visionOcrText(lines: lines)
+  }
+
+  /// [crop]'s image with `ocrBottomPadding` rows of `ocrPaddingColor` below it, or nil (then the crop as it is).
+  private static func paddedBelow(_ crop: OcrCrop) -> (image: CGImage, height: Int)? {
+    let pad = Int(OcrFrameGeometryKt.ocrBottomPadding(height: Int32(crop.height)))
+    let height = crop.height + pad
+    guard let context = CGContext(data: nil, width: crop.width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGBitmapInfo.byteOrder32Little.rawValue
+                                    | CGImageAlphaInfo.noneSkipFirst.rawValue) else { return nil }
+    let argb = UInt32(bitPattern: OcrFrameGeometryKt.ocrPaddingColor(pixels: crop.pixels))
+    context.setFillColor(red: CGFloat((argb >> 16) & 0xff) / 255, green: CGFloat((argb >> 8) & 0xff) / 255,
+                         blue: CGFloat(argb & 0xff) / 255, alpha: 1)
+    context.fill(CGRect(x: 0, y: 0, width: crop.width, height: height))
+    // Core Graphics counts from the bottom: the picture sits on top of the added rows.
+    context.draw(crop.image, in: CGRect(x: 0, y: pad, width: crop.width, height: crop.height))
+    guard let image = context.makeImage() else { return nil }
+    return (image, height)
   }
 }
 
@@ -230,6 +256,12 @@ final class OcrService: NSObject, IosOcrPlatform {
                          gameId: gameId)
   }
 
+  /// Whether Türkçe seslendirme reads this area: Turkish target, not a HUD/cover-only area
+  /// (Android SubtitleOcrController.isDubbingArea). Main thread (VoicePackPlayer).
+  func isDubbingArea(_ index: Int) -> Bool {
+    controllerMade && controller.isDubbingArea(index: Int32(index))
+  }
+
   /// A Dart listener attached to `ps5_events`: the shown subtitles again (RemotePlayController.kt onListen →
   /// resendCurrentCachedSubtitles). Main thread.
   func listenerAttached() {
@@ -256,9 +288,9 @@ final class OcrService: NSObject, IosOcrPlatform {
     OcrFrameReader.image(pixels)
   }
 
-  func recognize(crop: IosOcrCropHandle, sourceLanguage: String) -> OcrText? {
+  func recognize(crop: IosOcrCropHandle, sourceLanguage: String, padBelow: Bool) -> OcrText? {
     guard let crop = crop as? OcrCrop else { return nil }
-    return try? reader.read(crop, source: sourceLanguage)
+    return try? reader.read(crop, source: sourceLanguage, padBelow: padBelow)
   }
 
   /// The OCR correction table Android ships in its assets (`ocr/ocr_corrections.v1.json`), bundled from the same

@@ -6,6 +6,8 @@ Map<String, Object> subtitlePresentation(SubtitleSettings settings) => {
   'enabled': true,
   'targetLanguage': settings.targetLanguageCode,
   'textDirection': settings.subtitleTextDirection.name,
+  // "Buzlu cam" (TV app 1.0.10); older receivers ignore it.
+  if (settings.backgroundGlass) 'backgroundGlass': true,
   ..._appearance(settings.settingsForSubtitle(0)),
   'subtitleBounds': settings.effectiveSubtitleRegions.first.toMap(),
   'subtitleRegions': settings.effectiveSubtitleRegions

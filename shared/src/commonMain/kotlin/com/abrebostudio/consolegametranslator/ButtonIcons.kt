@@ -44,7 +44,17 @@ fun buttonIconGaps(words: List<IconWord>, width: Int, height: Int): List<IconAre
         }
         if (row != null) row.add(word) else rows.add(mutableListOf(word))
     }
-    return rows.sortedBy { row -> row.minOf { it.top } }.flatMap { row ->
+    val ordered = rows.sortedBy { row -> row.minOf { it.top } }
+    // Only a hint's rows: one naming a button action, or the row right under one ("Press and hold" / "[X] to
+    // sprint"). A menu's tab bar elsewhere on screen has wide gaps too; searched, it took every icon slot
+    // (AC Valhalla's skill card: "press ⓡ to stomp" lost its icon to the tabs above).
+    fun hint(row: List<IconWord>) = CONTROL_HINT.containsMatchIn(row.sortedBy { it.left }.joinToString(" ") { it.text })
+    return ordered.withIndex().flatMap { (rowIndex, row) ->
+        val above = ordered.getOrNull(rowIndex - 1)
+        val lineHeight0 = row.map { it.height }.sorted()[row.size / 2]
+        val underHint = above != null && hint(above) &&
+            row.minOf { it.top } - above.maxOf { it.bottom } <= lineHeight0 * HINT_ROW_GAP_LINES
+        if (!hint(row) && !underHint) return@flatMap emptyList()
         val sorted = row.sortedBy { it.left }
         if (ICON_GAP_SPEAKER.matches(sorted.first().text)) return@flatMap emptyList()
         val lineHeight = sorted.map { it.height }.sorted()[sorted.size / 2].toFloat()
@@ -63,8 +73,8 @@ fun buttonIconGaps(words: List<IconWord>, width: Int, height: Int): List<IconAre
                 (after.left - pad).coerceIn(0, width),
                 (centerY + half).toInt().coerceIn(0, height),
             ).takeIf { it.width > 2 && it.height > 2 }
-        }
-    }.take(MAX_ICONS)
+        }.take(MAX_ICONS)
+    }
 }
 
 /**
@@ -134,6 +144,8 @@ fun insertButtonIcons(text: String, count: Int, turkish: Boolean): String {
 
 private val TURKISH = localeForTag("tr")
 private const val MAX_ICONS = 4
+/** A hint's next row starts at most this far below it, in line heights. */
+private const val HINT_ROW_GAP_LINES = 1f
 private const val ROW_TOLERANCE = 0.5f
 private const val MIN_ICON_GAP_LINES = 1.0f
 private const val MAX_ICON_GAP_LINES = 3.5f
@@ -146,6 +158,18 @@ private const val MAX_INK_RATIO = 0.75f
 private const val MIN_ICON_HEIGHT_LINES = 0.6f
 private const val MIN_ICON_ASPECT = 0.5f
 private const val MAX_ICON_ASPECT = 2.2f
+/** [text] tells which button to use ("press", "hold", "tap" …): a control hint, where button icons stand. */
+fun namesAButton(text: String): Boolean = CONTROL_HINT.containsMatchIn(text)
+
+/**
+ * [text] ends with the word, in a sentence's lower case, that a button icon follows ("…, press" [ⓡ] "to stomp");
+ * a label in capitals ("SELECT") is no sentence.
+ */
+fun endsWithButtonVerb(text: String): Boolean {
+    val last = text.trim().substringAfterLast(' ').trim(',', '.', ':', ';', '!', '?')
+    return last.isNotEmpty() && last.all(Char::isLowerCase) && CONTROL_HINT.matches(last)
+}
+
 // The words a game uses to tell which button to use.
 private val CONTROL_HINT = Regex(
     """(?<![\p{L}])(?:press|hold|tap|release|use|toggle|select|switch|click|push|pull|mash|rotate|swipe)(?![\p{L}])""",
@@ -158,3 +182,4 @@ private val BUTTON_VERB = Regex(
     """(?<![\p{L}])(?:basılı tut|bas|tut|dokun|tıkla|kaydır|çevir|kullan|sürükle|it|çek)\p{L}*""",
     RegexOption.IGNORE_CASE,
 )
+

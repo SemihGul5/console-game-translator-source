@@ -122,10 +122,14 @@ internal class SubtitleOcrController(
     @Volatile private var marianTargetLanguageCode = "tr"
     @Volatile private var translationModelDownloadInFlight = false
     private var translationModelRetryAfter = 0L
-    override val translationCache: MutableMap<String, String> = object : LinkedHashMap<String, String>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) =
-            size > if (isCloudEngine()) 1024 else 128
-    }
+    // One engine's and one language pair's translations only (ScopedTranslationCache).
+    override val translationCache: MutableMap<String, String> = ScopedTranslationCache(
+        { translationCacheScope(translationEngine, sourceLanguageCode, targetLanguageCode) },
+        object : LinkedHashMap<String, String>(16, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) =
+                size > if (isCloudEngine()) 1024 else 128
+        },
+    )
     private val compareResults = LinkedHashMap<String, MutableMap<String, String>>(64, 0.75f, true)
     private val compareInFlight = mutableSetOf<Pair<String, String>>()
 
@@ -392,6 +396,7 @@ internal class SubtitleOcrController(
     }
 
     /** A menu is up and the user wants menus translated: the user's areas wait, the screen's area reads it all. */
+    override val screenMenuBackdrop get() = screenScan.menuBackdrop
     override fun screenMenuHolds(now: Long) = screenIndex >= 0 && screenTextOptions.menu && screenMenu.active(now)
     override val screenMenuHoldsAt: (Long) -> Boolean = { now -> screenMenuHolds(now) }
     override val hasGameCheck: () -> Boolean = { selectedGame || gameTranslationMemory != null }
@@ -954,6 +959,12 @@ internal class SubtitleOcrController(
         fun evaluate(result: OcrText) = evaluateRead(result, pixels, regionIndex, cropRegion, debugOnly, ocrStartedAt,
             preprocessingMode, dialogueFilter)
         fun release() { owned.forEach { if (!it.isRecycled) it.recycle() } }
+        // An area down to the frame's bottom edge (GTA V's objective line on the last rows) is read with a few rows
+        // added below it: letters touching the edge were misread ("Beverlv's motorcvcle"). Boxes stay [bitmap]'s.
+        val padBelow = ocrPadsBelow(regionIndex, screenIndex, phoneIndex, regions.getOrNull(regionIndex))
+        fun ocrInput(source: Bitmap): InputImage =
+            InputImage.fromBitmap(if (!padBelow) source
+                else runCatching { paddedBelow(source) }.getOrNull()?.also { owned.add(it) } ?: source, 0)
         fun currentFrameContext() = !closed && enabled &&
             recoveryRevision.get() == recoveryEpoch && deepLRevision.get() == frameRevision
         fun currentRecoveryAllowed(value: EvaluatedRead) = currentFrameContext() && canPrepareUnmatchedOcr(
@@ -1006,7 +1017,8 @@ internal class SubtitleOcrController(
                 completion?.invoke(text.ifEmpty { "Seçili alanda metin bulunamadı" }, details)
                 return
             }
-            if (!closed && enabled && deepLRevision.get() == frameRevision) deliverRead(regionIndex, current, selected)
+            if (!closed && enabled && deepLRevision.get() == frameRevision)
+                deliverRead(regionIndex, current, selected, reused = visualReuse)
             completion?.invoke(text, details)
         }
         fun recognized(result: OcrText, visualReuse: Boolean) {
@@ -1037,7 +1049,7 @@ internal class SubtitleOcrController(
                 catch (_: Exception) { next(index + 1); return }
                 totalPreprocessMillis += SystemClock.elapsedRealtime() - started
                 attempts++
-                val task = try { turn.recognizer.process(InputImage.fromBitmap(alternative, 0)) }
+                val task = try { turn.recognizer.process(ocrInput(alternative)) }
                     catch (_: Exception) { next(index + 1); return }
                 task
                     .addOnSuccessListener(recognitionExecutor) {
@@ -1057,7 +1069,7 @@ internal class SubtitleOcrController(
             recognitionExecutor.execute { recognized(cached, true) }
             return
         }
-        turn.recognizer.process(InputImage.fromBitmap(bitmap, 0))
+        turn.recognizer.process(ocrInput(bitmap))
             .addOnSuccessListener(recognitionExecutor) { recognized(it.toOcrText(), false) }
             .addOnFailureListener(recognitionExecutor) { error ->
                 release()

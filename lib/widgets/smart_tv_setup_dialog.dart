@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/app_links.dart';
@@ -34,6 +35,7 @@ class _SmartTvSetupDialogState extends State<SmartTvSetupDialog> {
   bool _tested = false;
   bool _accepted = false;
   bool _startedSamsung = false;
+  bool _guideCopied = false;
   String? _error;
   String? _errorCode;
 
@@ -99,6 +101,17 @@ class _SmartTvSetupDialogState extends State<SmartTvSetupDialog> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// The Samsung setup runs on a computer, so the guide link is copied for
+  /// the user to send there rather than only opened on the phone.
+  Future<void> _copySamsungGuide() async {
+    final language = AppLocalizations.of(context).locale.languageCode;
+    final info = await AppInformation.load();
+    final uri = AppLinks.tvSetupUri(info, 'samsung', language);
+    if (uri == null || !mounted) return;
+    await Clipboard.setData(ClipboardData(text: uri.toString()));
+    if (mounted) setState(() => _guideCopied = true);
   }
 
   Future<void> _startSamsung() async {
@@ -248,23 +261,65 @@ class _SmartTvSetupDialogState extends State<SmartTvSetupDialog> {
                     'Samsung TV’de “Console Game Translator TV” uygulamamızın açık olması gerekiyor. Telefonda oluşturduğun kodu bu TV uygulamasına girerek eşleştireceksin.',
                   ),
                 ),
-                // TODO: Remove the website download action after store release.
+                // TODO: Remove the website setup action after store release.
+                // The app cannot be installed from the phone, so the button
+                // says a computer is needed instead of promising a download.
                 OutlinedButton.icon(
                   onPressed: () => AppLinks.openTvSetup(context, 'samsung'),
-                  icon: const Icon(Icons.download_rounded),
-                  label: Text(context.tr('TV uygulamasını indir')),
+                  icon: const Icon(Icons.computer_rounded),
+                  label: Text(
+                    context.tr('Kurulum rehberi • Windows bilgisayar gerekir'),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 ExpansionTile(
                   tilePadding: EdgeInsets.zero,
                   childrenPadding: const EdgeInsets.only(bottom: 12),
+                  expandedCrossAxisAlignment: CrossAxisAlignment.start,
                   title: Text(
                     context.tr('TV uygulaması henüz kurulu değil mi?'),
                   ),
                   children: [
                     Text(
                       context.tr(
-                        'Samsung TV uygulamamız henüz Samsung mağazasında bulunmuyor. İlk kurulum için sitemizdeki Windows kurulum yardımcısını kullan. Samsung hesabınla TV’ye kurulum iznini bir kez hazırlaman gerekir. Adımlar için TV kurulum rehberini aç.',
+                        'Samsung TV uygulamamız henüz Samsung mağazasında yok. Bu yüzden TV’ye bir kez Windows bilgisayardan kurulur; telefondan veya TV’den kurulamaz. İlk kurulum yaklaşık 30–45 dakika sürer:',
+                      ),
+                    ),
+                    for (final step in const [
+                      '1. Bilgisayara Samsung’un ücretsiz Tizen Studio programını kur.',
+                      '2. TV’de Apps ekranında kumandayla 12345 gir, Developer Mode’u aç ve bilgisayarın IP adresini yaz.',
+                      '3. Tizen Studio’da Samsung hesabınla bu TV için sertifika profili oluştur.',
+                      '4. Sitemizden indirdiğin Samsung-TV-Kurulum yardımcısıyla uygulamayı TV’ye kur.',
+                    ])
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          start: 8,
+                          top: 6,
+                        ),
+                        child: Text(context.tr(step)),
+                      ),
+                    const SizedBox(height: 10),
+                    Text(
+                      context.tr(
+                        'Menü adlarıyla ayrıntılı adımlar sitemizdeki rehberde. Bağlantıyı kopyalayıp bilgisayarına gönderebilirsin.',
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: _copySamsungGuide,
+                      icon: Icon(
+                        _guideCopied ? Icons.check_rounded : Icons.link_rounded,
+                      ),
+                      label: Text(
+                        context.tr(
+                          _guideCopied
+                              ? 'Bağlantı kopyalandı'
+                              : 'Bağlantıyı kopyala',
+                        ),
+                      ),
+                    ),
+                    Text(
+                      context.tr(
+                        'Güncelleme: TV uygulamasının başlığında sürüm yazmıyorsa eski sürüm kuruludur. Yeni paketi indirip yardımcıyı aynı sertifika profiliyle yeniden çalıştır.',
                       ),
                     ),
                   ],

@@ -32,6 +32,8 @@ class GtaPhoneReads(
     /** The phone's text area in the frame and when it was last seen. */
     @Volatile var phoneScreen: CoverBox? = null
     @Volatile var phoneScreenAt = 0L
+    /** When the phone was last read dimmed (a dark room, the night): its next dim bubble needs no company. */
+    @Volatile var phoneDimAt = Long.MIN_VALUE / 2
 
     /**
      * The steady screen's edges, else the text read last, when seen within [PHONE_FOLLOW_MILLIS]: a read of only the
@@ -50,7 +52,7 @@ class GtaPhoneReads(
      */
     fun phoneBlocks(
         regionIndex: Int,
-        blocks: List<OcrTextBlock>,
+        read: List<OcrTextBlock>,
         bitmap: OcrPixels,
         region: FloatArray,
         now: Long,
@@ -70,19 +72,98 @@ class GtaPhoneReads(
         fun quadsOf(block: OcrTextBlock) = block.lines.mapNotNull { line ->
             line.cornerPoints?.takeIf { it.size == 4 }?.let { points -> IntArray(8) { i -> if (i % 2 == 0) points[i / 2].x else points[i / 2].y } }
         }.takeIf { it.size == block.lines.size }
-        val onPanel = blocks.filter { block ->
+        // A block's look: the lit panel; the same panel dimmed (dark room, night); the selected reply (blue, white text).
+        // [others]: lines kept out of the ring (the rest of the block, when one line is measured on its own).
+        fun lookOf(lines: List<OcrLine>, others: List<OcrLine>): Pair<PanelLook?, PhoneInk?> {
+            val block = OcrTextBlock("", null, lines)
             val quads = quadsOf(block)
-            val ink = (if (quads != null) GtaPhone.measureQuads(bitmap.width, bitmap.height, quads) { x, y -> luma(x, y) } else null)
-                ?: GtaPhone.measure(bitmap.width, bitmap.height, boxesOf(block)) { x, y -> luma(x, y) }
-            val keep = GtaPhone.isPhoneText(ink)
-            val text = block.lines.joinToString(" ") { it.text }
-            if (log.enabled && logged.add("${if (keep) "panel" else "not_phone"}|${canonicalTranslationKey(text)}")) {
+            val otherQuads = quadsOf(OcrTextBlock("", null, others)) ?: emptyList()
+            val otherBoxes = boxesOf(OcrTextBlock("", null, others))
+            val ink = (if (quads != null) GtaPhone.measureQuads(bitmap.width, bitmap.height, quads, otherQuads) { x, y -> luma(x, y) } else null)
+                ?: GtaPhone.measure(bitmap.width, bitmap.height, boxesOf(block), otherBoxes) { x, y -> luma(x, y) }
+            val look = when {
+                GtaPhone.isPhoneText(ink) -> PanelLook.LIT
+                GtaPhone.isDimPhoneText(ink) -> PanelLook.DIM
+                GtaPhone.isReplyOption(ink, quads?.let { q ->
+                    GtaPhone.groundColorQuads(bitmap.width, bitmap.height, q) { x, y -> bitmap.getPixel(x, y) and 0xffffff }
+                } ?: GtaPhone.groundColor(bitmap.width, bitmap.height, boxesOf(block)) { x, y -> bitmap.getPixel(x, y) and 0xffffff }) ->
+                    PanelLook.OPTION
+                else -> null
+            }
+            return look to ink
+        }
+        // The recognizer sometimes reads several bubbles as one block ("Dropped a little more into our / Smart move.
+        // Gonna try match / Check In", iPad 14 Dec): measured whole, its ring runs over two bubbles and the blue reply
+        // and it was dropped, so one line read alone ("savings.") was translated in its place. A block that fails as a
+        // whole is measured line by line; each run of lines of one look becomes a block of its own.
+        val blocks = ArrayList<OcrTextBlock>()
+        val looks = ArrayList<Pair<PanelLook?, PhoneInk?>>()
+        for (block in read) {
+            val whole = lookOf(block.lines, emptyList())
+            if (whole.first != null || block.lines.size < 2) {
+                blocks.add(block)
+                looks.add(whole)
+                continue
+            }
+            val each = block.lines.map { line -> lookOf(listOf(line), block.lines.filter { it !== line }) }
+            if (each.all { it.first == null }) {
+                blocks.add(block)
+                looks.add(whole)
+                continue
+            }
+            var start = 0
+            for (end in 1..block.lines.size) {
+                if (end < block.lines.size && each[end].first == each[start].first) continue
+                val lines = block.lines.subList(start, end)
+                val boxes = lines.mapNotNull { it.boundingBox }
+                val box = if (boxes.isEmpty()) null else OcrRect(boxes.minOf { it.left }, boxes.minOf { it.top },
+                    boxes.maxOf { it.right }, boxes.maxOf { it.bottom })
+                blocks.add(OcrTextBlock(lines.joinToString("\n") { it.text }, box, lines))
+                // A run of more than one line is measured again as a whole (its own ring), as any block is.
+                looks.add(if (lines.size == 1) each[start] else lookOf(lines, block.lines.filter { line -> lines.none { it === line } })
+                    .let { if (it.first == each[start].first) it else each[start] })
+                start = end
+            }
+            if (log.enabled && logged.add("split|${canonicalTranslationKey(block.text)}")) {
                 if (logged.size > 64) logged.remove(logged.first())
-                log.info("GTA_PHONE area=${regionIndex + 1} verdict=${if (keep) "panel" else "not_phone"} " +
-                    "ground=${ink?.ground ?: -1} spread=${ink?.spread ?: -1} dark=${ink?.dark ?: 0} text=${logText(text)}")
+                log.info("GTA_PHONE_SPLIT area=${regionIndex + 1} lines=${block.lines.size} " +
+                    "looks=${each.joinToString(",") { it.first?.name?.lowercase() ?: "-" }} text=${logText(block.text)}")
+            }
+        }
+        val lit = looks.any { it.first == PanelLook.LIT }
+        val dims = blocks.indices.filter { looks[it].first == PanelLook.DIM }
+        // A dimmed screen is light at a lower level than a lit one (the chat's ground, a little under the bubbles').
+        val dimGrounds = dims.mapNotNull { looks[it].second?.ground }.sorted()
+        val dimLight = dimGrounds.getOrNull(dimGrounds.size / 2)?.let { minOf(GtaPhone.SPAN_LIGHT, it * DIM_SPAN_SHARE / 100) }
+        // A dim block is the phone when the phone was read dim a moment ago, or when several of them stand on a
+        // screen as wide as the phone's: a grey wall or sign is one block, or its grey runs far wider than a phone.
+        val dimPhone = !lit && dims.isNotEmpty() && (
+            (phoneScreen != null && now - phoneDimAt <= PHONE_FOLLOW_MILLIS) ||
+                (dims.size >= MIN_DIM_BLOCKS && dimLight != null && GtaPhone.screenSpan(bitmap.width, bitmap.height,
+                    dims.flatMap { boxesOf(blocks[it]) }, dimLight) { x, y -> luma(x, y) }
+                    ?.let { (it[1] - it[0]).toFloat() / bitmap.width * region[2] }
+                    ?.let { it in GtaPhone.SCREEN_WIDTH * SPAN_MIN_SHARE..GtaPhone.SCREEN_WIDTH * SPAN_MAX_SHARE } == true))
+        // The reply option stands under the chat: only with the chat in the same read.
+        val chatShown = lit || dimPhone
+        val onPanel = blocks.filterIndexed { index, block ->
+            val (look, ink) = looks[index]
+            val keep = when (look) {
+                PanelLook.LIT -> true
+                PanelLook.DIM -> dimPhone
+                PanelLook.OPTION -> chatShown
+                null -> false
+            }
+            val text = block.lines.joinToString(" ") { it.text }
+            val verdict = if (!keep) "not_phone" else when (look) { PanelLook.DIM -> "dim_panel"; PanelLook.OPTION -> "reply_option"; else -> "panel" }
+            if (log.enabled && logged.add("$verdict|${canonicalTranslationKey(text)}")) {
+                if (logged.size > 64) logged.remove(logged.first())
+                log.info("GTA_PHONE area=${regionIndex + 1} verdict=$verdict " +
+                    "ground=${ink?.ground ?: -1} spread=${ink?.spread ?: -1} dark=${ink?.dark ?: 0} " +
+                    (if (look == PanelLook.OPTION) "light=${ink?.light ?: 0} " else "") + "text=${logText(text)}")
             }
             keep
         }
+        val spanLight = if (dimPhone && dimLight != null) dimLight else GtaPhone.SPAN_LIGHT
         // The bottom-right notification card ("Burned Man / I sent you the cut…")
         // is also a light panel with dark text and pokes into this area. It is
         // read by the user's own notice area; here only the phone held up
@@ -113,7 +194,7 @@ class GtaPhoneReads(
         phoneBlockColours = frames.mapNotNull { (frame, ground, _) -> ground?.let { frame to GtaPhone.blueness(it) } }
         // The screen's edges, measured on this read; a width far from the phone's (a photo, the gallery) is no measure.
         val span = if (bitmap.isRecycled) null else GtaPhone.screenSpan(bitmap.width, bitmap.height,
-            kept.flatMap(::boxesOf)) { x, y -> luma(x, y) }
+            kept.flatMap(::boxesOf), spanLight) { x, y -> luma(x, y) }
         val measuredSpan = span?.let { floatArrayOf(region[0] + it[0].toFloat() / bitmap.width * region[2],
             region[0] + it[1].toFloat() / bitmap.width * region[2]) }
             ?.takeIf { it[1] - it[0] in GtaPhone.SCREEN_WIDTH * SPAN_MIN_SHARE..GtaPhone.SCREEN_WIDTH * SPAN_MAX_SHARE }
@@ -127,6 +208,7 @@ class GtaPhoneReads(
             phoneSpanAt = now
         }
         frames.map { it.first }.reduceOrNull(CoverBox::union)?.let { phoneScreen = it; phoneScreenAt = now }
+        if (dimPhone && frames.isNotEmpty()) phoneDimAt = now
         return kept
     }
 
@@ -279,6 +361,14 @@ fun overlapShare(a: CoverBox, b: CoverBox): Float {
     val smaller = minOf(a.width * a.height, b.width * b.height)
     return if (smaller <= 0f) 0f else width * height / smaller
 }
+
+/** How a block of the phone's area looks ([GtaPhoneReads.phoneBlocks]). */
+private enum class PanelLook { LIT, DIM, OPTION }
+
+/** Dim panel blocks in one read that show the phone without a recent sighting. */
+private const val MIN_DIM_BLOCKS = 2
+/** A dimmed screen's chat counts as light from this share (percent) of its bubbles' ground. */
+private const val DIM_SPAN_SHARE = 80
 
 /** Frame width / height (Remote Play is 16:9). */
 private const val FRAME_ASPECT = 16f / 9f

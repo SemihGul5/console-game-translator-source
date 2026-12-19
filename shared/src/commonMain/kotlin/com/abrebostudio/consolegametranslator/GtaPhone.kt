@@ -48,6 +48,13 @@ object GtaPhone {
     const val SCREEN_LIGHT = 150
     const val MIN_SCREEN_SHARE = 0.55f
 
+    /**
+     * The screen in a dark room or at night (measured on a night street frame:
+     * bubbles 81-116, the street around them 40-60). Only looked for when no
+     * screen is light enough for [SCREEN_LIGHT].
+     */
+    const val SCREEN_LIGHT_DIM = 80
+
     /** …with some dark ink (text) among them. */
     const val INK_DARK = 100
     const val MIN_INK_SHARE = 0.02f
@@ -61,6 +68,11 @@ object GtaPhone {
      */
     fun locate(luma: IntArray, width: Int, height: Int, capture: FloatArray): FloatArray? {
         if (width <= 0 || height <= 0 || luma.size < width * height) return null
+        // A dark room or a night street dims the screen (bubbles about 80-120): looked for again more loosely.
+        return locateAt(luma, width, height, capture, SCREEN_LIGHT) ?: locateAt(luma, width, height, capture, SCREEN_LIGHT_DIM)
+    }
+
+    private fun locateAt(luma: IntArray, width: Int, height: Int, capture: FloatArray, lightLevel: Int): FloatArray? {
         val top = height * 12 / 100
         val bottom = height * 92 / 100
         val rows = (bottom - top).coerceAtLeast(1)
@@ -68,7 +80,7 @@ object GtaPhone {
         val dark = IntArray(width)
         for (x in 0 until width) for (y in top until bottom) {
             val value = luma[y * width + x]
-            if (value >= SCREEN_LIGHT) light[x]++ else if (value <= INK_DARK) dark[x]++
+            if (value >= lightLevel) light[x]++ else if (value <= INK_DARK) dark[x]++
         }
         val window = ((SCREEN_WIDTH / capture[2]) * width).toInt().coerceIn(1, width)
         var best = -1
@@ -150,6 +162,31 @@ object GtaPhone {
         ink != null && ink.ground >= MIN_GROUND && ink.dark >= MIN_INK && ink.spread <= MAX_SPREAD
 
     /**
+     * The phone's screen dimmed by a dark room or the night (the character in
+     * bed, a night street): the same flat panel with dark text, only darker.
+     * Measured on a night street frame: ground 81-116, spread 3-17, the text
+     * 43-79 darker. A grey wall or sign looks the same, so the caller keeps
+     * these only when the phone shows more than one such block or was just read.
+     */
+    fun isDimPhoneText(ink: PhoneInk?): Boolean =
+        ink != null && ink.ground in MIN_DIM_GROUND until MIN_GROUND && ink.dark >= MIN_DIM_INK && ink.spread <= MAX_SPREAD
+
+    /**
+     * The reply the player picks at the bottom of a chat: the selected option
+     * is a saturated blue bubble with white text (about #3058D0; seen on GTA 6
+     * frames, CouchSubs samples the same colour), which [isPhoneText] never
+     * passes. [ground] is the ring's colour (0xRRGGBB, [groundColor]). The
+     * caller keeps it only beside other text of the phone.
+     */
+    fun isReplyOption(ink: PhoneInk?, ground: Int?): Boolean {
+        // The selected reply's blue runs a little lighter to one side: its ring spreads more than a flat bubble's
+        // (measured 16-35 on the iPad, 14 Dec); the blue and the chat beside it keep a busy scene out.
+        if (ink == null || ground == null || ink.spread > OPTION_MAX_SPREAD || ink.light < MIN_INK) return false
+        val blue = ground and 0xff
+        return blue >= OPTION_MIN_BLUE && blueness(ground) >= OPTION_BLUENESS
+    }
+
+    /**
      * The player's own bubbles are light blue, the other side's and the chat's
      * background cream. The scene's light tints the whole phone (a sunset
      * makes white pink), so each bubble is compared with the least blue one
@@ -188,12 +225,17 @@ object GtaPhone {
      * text). Boxes are pixels (left, top, right, bottom) of a [width] x
      * [height] image; [luma] is a pixel's brightness 0-255.
      */
-    fun measure(width: Int, height: Int, boxes: List<IntArray>, luma: (Int, Int) -> Int): PhoneInk? {
+    fun measure(width: Int, height: Int, boxes: List<IntArray>, luma: (Int, Int) -> Int): PhoneInk? =
+        measure(width, height, boxes, emptyList(), luma)
+
+    /** [measure] whose ring keeps off [others] too (the block's other lines, measured one line at a time). */
+    fun measure(width: Int, height: Int, boxes: List<IntArray>, others: List<IntArray>, luma: (Int, Int) -> Int): PhoneInk? {
         if (boxes.isEmpty() || width <= 0 || height <= 0) return null
         val ground = ArrayList<Int>()
         val inside = ArrayList<Int>()
+        val all = boxes + others
         fun outside(x: Int, y: Int) {
-            if (x in 0 until width && y in 0 until height && boxes.none { x in it[0]..it[2] && y in it[1]..it[3] }) ground += luma(x, y)
+            if (x in 0 until width && y in 0 until height && all.none { x in it[0]..it[2] && y in it[1]..it[3] }) ground += luma(x, y)
         }
         for (box in boxes) {
             val boxHeight = (box[3] - box[1]).coerceAtLeast(1)
@@ -218,7 +260,8 @@ object GtaPhone {
         ground.sort()
         inside.sort()
         val median = ground[ground.size / 2]
-        return PhoneInk(median, ground[ground.size * 3 / 4] - ground[ground.size / 4], median - inside[inside.size / 10])
+        return PhoneInk(median, ground[ground.size * 3 / 4] - ground[ground.size / 4], median - inside[inside.size / 10],
+            inside[inside.size * 9 / 10] - median)
     }
 
     /**
@@ -260,17 +303,23 @@ object GtaPhone {
      * (with axis boxes the ring of a tilted line reached past the bubble).
      * CouchSubs flattens the phone's screen for the same reason (idea; no code).
      */
-    fun measureQuads(width: Int, height: Int, quads: List<IntArray>, luma: (Int, Int) -> Int): PhoneInk? {
+    fun measureQuads(width: Int, height: Int, quads: List<IntArray>, luma: (Int, Int) -> Int): PhoneInk? =
+        measureQuads(width, height, quads, emptyList(), luma)
+
+    /** [measureQuads] whose ring keeps off [others] too. */
+    fun measureQuads(width: Int, height: Int, quads: List<IntArray>, others: List<IntArray>, luma: (Int, Int) -> Int): PhoneInk? {
         if (quads.isEmpty() || width <= 0 || height <= 0) return null
         val ground = ArrayList<Int>()
         val inside = ArrayList<Int>()
-        for (quad in quads) eachSample(quad, width, height, quads,
+        val all = quads + others
+        for (quad in quads) eachSample(quad, width, height, all,
             ring = { x, y -> ground += luma(x, y) }, ink = { x, y -> inside += luma(x, y) })
         if (ground.size < MIN_INK_POINTS || inside.size < MIN_INK_POINTS) return null
         ground.sort()
         inside.sort()
         val median = ground[ground.size / 2]
-        return PhoneInk(median, ground[ground.size * 3 / 4] - ground[ground.size / 4], median - inside[inside.size / 10])
+        return PhoneInk(median, ground[ground.size * 3 / 4] - ground[ground.size / 4], median - inside[inside.size / 10],
+            inside[inside.size * 9 / 10] - median)
     }
 
     /** [groundColor] along the lines' own edges (see [measureQuads]). */
@@ -337,14 +386,18 @@ object GtaPhone {
      * The phone screen's left and right edge (pixels) around the text [boxes]:
      * the run of columns that are light (the chat behind the bubbles) through
      * the rows of the chat, from the text's middle outwards; a few dark columns
-     * (letters) do not end it. Null when it cannot be told.
+     * (letters) do not end it. A dimmed screen is light at a lower [lightLevel].
+     * Null when it cannot be told.
      */
-    fun screenSpan(width: Int, height: Int, boxes: List<IntArray>, luma: (Int, Int) -> Int): IntArray? {
+    fun screenSpan(width: Int, height: Int, boxes: List<IntArray>, luma: (Int, Int) -> Int): IntArray? =
+        screenSpan(width, height, boxes, SPAN_LIGHT, luma)
+
+    fun screenSpan(width: Int, height: Int, boxes: List<IntArray>, lightLevel: Int, luma: (Int, Int) -> Int): IntArray? {
         if (boxes.isEmpty() || width <= 2 || height <= 2) return null
         val top = boxes.minOf { it[1] }.coerceIn(0, height - 1)
         val bottom = boxes.maxOf { it[3] }.coerceIn(top, height - 1)
         val rows = IntArray(SPAN_ROWS) { top + (bottom - top) * it / (SPAN_ROWS - 1) }
-        val share = FloatArray(width) { x -> rows.count { y -> luma(x, y) >= SPAN_LIGHT }.toFloat() / rows.size }
+        val share = FloatArray(width) { x -> rows.count { y -> luma(x, y) >= lightLevel }.toFloat() / rows.size }
         val center = boxes.map { (it[0] + it[2]) / 2 }.sorted()[boxes.size / 2].coerceIn(0, width - 1)
         fun edge(step: Int): Int {
             var x = center
@@ -381,7 +434,7 @@ object GtaPhone {
     }
 
     private const val SPAN_ROWS = 24
-    private const val SPAN_LIGHT = 140
+    const val SPAN_LIGHT = 140
     private const val SPAN_SHARE = 0.55f
     private const val SPAN_GAP = 3
     /** A bubble this close to both edges (share of the screen width) fills the screen. */
@@ -394,6 +447,11 @@ object GtaPhone {
     private const val MIN_GROUND = 150
     private const val MIN_INK = 45
     private const val MAX_SPREAD = 24
+    private const val MIN_DIM_GROUND = 75
+    private const val MIN_DIM_INK = 32
+    private const val OPTION_MIN_BLUE = 140
+    private const val OPTION_BLUENESS = 70
+    private const val OPTION_MAX_SPREAD = 40
     const val OUTGOING_BLUE = 15
     private const val INK_SAMPLES = 24
     private const val MIN_INK_POINTS = 12
@@ -401,8 +459,8 @@ object GtaPhone {
     private const val MIN_RING_POINTS = 8
 }
 
-/** See [GtaPhone.measure]. */
-data class PhoneInk(val ground: Int, val spread: Int, val dark: Int)
+/** See [GtaPhone.measure]; [light]: how much lighter than the ground the lightest tenth inside is (white text). */
+data class PhoneInk(val ground: Int, val spread: Int, val dark: Int, val light: Int = 0)
 
 /** One translated phone bubble: [box] is the English text's place in the frame (0..1). */
 data class PhoneBubble(

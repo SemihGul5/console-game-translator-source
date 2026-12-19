@@ -271,7 +271,8 @@ const thaiMessages = <String, String>{
   "Beta TV desteği": "การรองรับทีวีรุ่นเบต้า",
   "LG webOS ve Samsung Tizen desteği beta aşamasındadır. TV modeline göre bağlantı veya altyazı hataları yaşanabilir.":
       "การรองรับ LG webOS และ Samsung Tizen ยังอยู่ในช่วงเบต้า อาจพบปัญหาการเชื่อมต่อหรือคำบรรยายขึ้นอยู่กับรุ่นทีวี",
-  "TV uygulamasını indir": "ดาวน์โหลดแอปทีวี",
+  "Kurulum rehberi • Windows bilgisayar gerekir":
+      "คู่มือติดตั้ง • ต้องใช้คอมพิวเตอร์ Windows",
   "TV kurulum rehberini aç": "เปิดคู่มือตั้งค่าทีวี",
   "TV bağlantısı için destek al": "ขอความช่วยเหลือเรื่องการเชื่อมต่อทีวี",
   "{0} TV bağlantı desteği": "ความช่วยเหลือการเชื่อมต่อทีวี {0}",
@@ -305,8 +306,24 @@ const thaiMessages = <String, String>{
   "Samsung TV’de “Console Game Translator TV” uygulamamızın açık olması gerekiyor. Telefonda oluşturduğun kodu bu TV uygulamasına girerek eşleştireceksin.":
       "เปิดแอป “Console Game Translator TV” บนทีวี Samsung แล้วป้อนรหัสที่สร้างจากโทรศัพท์ในแอปทีวีเพื่อจับคู่",
   "TV uygulaması henüz kurulu değil mi?": "ยังไม่ได้ติดตั้งแอปทีวีใช่ไหม?",
-  "Samsung TV uygulamamız henüz Samsung mağazasında bulunmuyor. İlk kurulum için sitemizdeki Windows kurulum yardımcısını kullan. Samsung hesabınla TV’ye kurulum iznini bir kez hazırlaman gerekir. Adımlar için TV kurulum rehberini aç.":
-      "แอปทีวี Samsung ของเรายังไม่มีในร้านค้า Samsung ใช้ตัวช่วยติดตั้งสำหรับ Windows จากเว็บไซต์ของเราในการติดตั้งครั้งแรก คุณต้องเตรียมสิทธิ์ติดตั้งบนทีวีด้วยบัญชี Samsung หนึ่งครั้ง เปิดคู่มือตั้งค่าทีวีเพื่อดูขั้นตอน",
+  "Samsung TV uygulamamız henüz Samsung mağazasında yok. Bu yüzden TV’ye bir kez Windows bilgisayardan kurulur; telefondan veya TV’den kurulamaz. İlk kurulum yaklaşık 30–45 dakika sürer:":
+      "แอปทีวี Samsung ของเรายังไม่มีในร้านค้า Samsung จึงต้องติดตั้งลงทีวีหนึ่งครั้งจากคอมพิวเตอร์ Windows และไม่สามารถติดตั้งจากโทรศัพท์หรือจากทีวีได้ การติดตั้งครั้งแรกใช้เวลาประมาณ 30–45 นาที:",
+  "1. Bilgisayara Samsung’un ücretsiz Tizen Studio programını kur.":
+      "1. ติดตั้งโปรแกรม Tizen Studio ของ Samsung (ฟรี) บนคอมพิวเตอร์",
+  "2. TV’de Apps ekranında kumandayla 12345 gir, Developer Mode’u aç ve bilgisayarın IP adresini yaz.":
+      "2. ที่หน้าจอ Apps ของทีวี กด 12345 ด้วยรีโมต เปิด Developer Mode แล้วใส่ที่อยู่ IP ของคอมพิวเตอร์",
+  "3. Tizen Studio’da Samsung hesabınla bu TV için sertifika profili oluştur.":
+      "3. ใน Tizen Studio ลงชื่อเข้าใช้บัญชี Samsung แล้วสร้างโปรไฟล์ใบรับรองสำหรับทีวีเครื่องนี้",
+  "4. Sitemizden indirdiğin Samsung-TV-Kurulum yardımcısıyla uygulamayı TV’ye kur.":
+      "4. ติดตั้งแอปลงทีวีด้วยตัวช่วย Samsung-TV-Kurulum ที่ดาวน์โหลดจากเว็บไซต์ของเรา",
+  "Menü adlarıyla ayrıntılı adımlar sitemizdeki rehberde. Bağlantıyı kopyalayıp bilgisayarına gönderebilirsin.":
+      "ขั้นตอนโดยละเอียดพร้อมชื่อเมนูอยู่ในคู่มือบนเว็บไซต์ของเรา คัดลอกลิงก์แล้วส่งไปยังคอมพิวเตอร์ของคุณ",
+  "Bağlantıyı kopyala":
+      "คัดลอกลิงก์",
+  "Bağlantı kopyalandı":
+      "คัดลอกลิงก์แล้ว",
+  "Güncelleme: TV uygulamasının başlığında sürüm yazmıyorsa eski sürüm kuruludur. Yeni paketi indirip yardımcıyı aynı sertifika profiliyle yeniden çalıştır.":
+      "การอัปเดต: หากชื่อแอปทีวีไม่แสดงหมายเลขเวอร์ชัน แสดงว่าติดตั้งเวอร์ชันเก่าอยู่ ดาวน์โหลดแพ็กเกจใหม่แล้วเรียกใช้ตัวช่วยอีกครั้งด้วยโปรไฟล์ใบรับรองเดิม",
   "Yeni eşleştirme kodu oluştur": "สร้างรหัสจับคู่ใหม่",
   "TV uygulamam kurulu • Eşleştir": "ติดตั้งแอปทีวีแล้ว • จับคู่",
   "Telefonun adresi": "ที่อยู่โทรศัพท์",
@@ -1557,8 +1574,8 @@ const thaiMessages = <String, String>{
   "OCR {0} ile birlikte taşı": "เลื่อนตาม OCR {0}",
   "OCR {0} tarama sıklığı": "อัตราการสแกน OCR {0}",
   "Oyundaki yazıların okunduğu yerler": "ตำแหน่งที่อ่านข้อความในเกม",
-  "Konuşmacı adları": "ชื่อผู้พูด",
-  "Adlar oyundaki renkleriyle": "ชื่อตามสีในเกม",
+  "Oyundaki renkler": "สีในเกม",
+  "Adlar ve renkli kelimeler oyundaki gibi": "ชื่อและคำที่มีสีเหมือนในเกม",
   "Ekran": "หน้าจอ",
   "Ekran yazıları": "ข้อความบนหน้าจอ",
   "Menüler, harita, görev ve yardım yazıları": "เมนู แผนที่ ภารกิจ และข้อความช่วยเหลือ",
@@ -1642,4 +1659,99 @@ const thaiMessages = <String, String>{
       "ที่หน้าหลัก เลือกโมเดลการแปล: ในเครื่อง - รวดเร็ว, Apple แปล (iOS 26 ขึ้นไป), DeepL หรือ Gemini",
   "Dilleri görüntüle ve indir’i aç. Kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
       "เปิด ดูและดาวน์โหลดภาษา ดาวน์โหลดชุดภาษาต้นทางและปลายทาง จากนั้นเลือกภาษา เช่น English → Turkish แต่ละโมเดลใช้แพ็กแยกกัน",
+  "DeepL {0} dilini desteklemiyor. Bu dile DeepL ile çeviri yapılmaz; başka bir model seç ya da hedef dili değiştir.":
+      "DeepL ไม่รองรับภาษา {0} DeepL จะไม่แปลเป็นภาษานี้ เลือกโมเดลอื่นหรือเปลี่ยนภาษาปลายทาง",
+  "DeepL seçilen hedef dile çeviri yapmıyor. Çeviri yapılmadı; başka bir model ya da hedef dil seç.":
+      "DeepL ไม่แปลเป็นภาษาปลายทางที่เลือก ยังไม่ได้แปลอะไร เลือกโมเดลอื่นหรือภาษาปลายทางอื่น",
+  "LG TV'de gösterilmez.":
+      "ไม่แสดงบนทีวี LG",
+  "Samsung TV'de çalışması için TV uygulaması en az {0} sürümü olmalı.":
+      "ต้องใช้แอปทีวี Samsung เวอร์ชัน {0} ขึ้นไป",
+  // Dublaj (voice packs).
+  "Dublaj":
+      "พากย์เสียง",
+  "Altyazı + Dublaj":
+      "คำบรรยาย + พากย์",
+  "Dublaj indiriliyor: %{0}. Bitene kadar altyazı çalışır, sonra ses kendiliğinden başlar.":
+      "กำลังดาวน์โหลดเสียงพากย์: {0}% ระหว่างนี้ยังใช้คำบรรยายได้ เมื่อเสร็จแล้วเสียงจะเริ่มเอง",
+  "Dublajı güncelle ({0} MB)":
+      "อัปเดตเสียงพากย์ ({0} MB)",
+  "Dublajı indir ({0} MB)":
+      "ดาวน์โหลดเสียงพากย์ ({0} MB)",
+  "Karakterlere özel seslendirme; aylık, yıllık ve süresiz Premium’a dahil.":
+      "เสียงพากย์เฉพาะของแต่ละตัวละคร รวมอยู่ใน Premium รายเดือน รายปี และตลอดชีพ",
+  "Aylık plana geç":
+      "เปลี่ยนเป็นแผนรายเดือน",
+  "Dublaj aylık, yıllık ve süresiz planlarda. Haftalık planda altyazı çevirisi aynen devam eder.":
+      "เสียงพากย์มีในแผนรายเดือน รายปี และตลอดชีพ ในแผนรายสัปดาห์ การแปลซับไตเติลยังใช้งานได้ตามเดิม",
+  "Dublaj için planını yükselt":
+      "อัปเกรดแผนเพื่อใช้เสียงพากย์",
+  "Süresiz planı alırsan haftalık aboneliğini mağazadan iptal etmeyi unutma.":
+      "หากซื้อแผนตลอดชีพ อย่าลืมยกเลิกการสมัครรายสัปดาห์ในสโตร์",
+  "Dublaj hariç":
+      "ไม่รวมเสียงพากย์",
+  "Dublaj dahil":
+      "รวมเสียงพากย์",
+  "Dublaj dili":
+      "ภาษาเสียงพากย์",
+  "Arapça":
+      "ภาษาอาหรับ",
+  "{0} dublaj":
+      "เสียงพากย์ {0}",
+  "Bu dil için henüz dublaj yok.":
+      "ยังไม่มีเสียงพากย์สำหรับภาษานี้",
+  "{0} dk":
+      "{0} นาที",
+  "{0} sa {1} dk":
+      "{0} ชม. {1} นาที",
+  "Premium ile aç":
+      "ปลดล็อกด้วย Premium",
+  "İndiriliyor %{0}":
+      "กำลังดาวน์โหลด {0}%",
+  "Dublajı indirmek için hesabınla giriş yap.":
+      "ลงชื่อเข้าใช้บัญชีของคุณเพื่อดาวน์โหลดเสียงพากย์",
+  "Çok fazla deneme oldu. Biraz sonra tekrar dene.":
+      "ลองหลายครั้งเกินไป โปรดลองอีกครั้งในอีกสักครู่",
+  "Dublaj indirilemedi. Bağlantını kontrol edip tekrar dene.":
+      "ดาวน์โหลดเสียงพากย์ไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+  "Premium’un doğrulanamadı. Biraz sonra tekrar dene; sürerse bize yaz.":
+      "ไม่สามารถยืนยัน Premium ของคุณได้ โปรดลองอีกครั้งในอีกสักครู่ หากยังเป็นอยู่โปรดติดต่อเรา",
+  "Parlak kenarlı arka plan":
+      "พื้นหลังขอบเงา",
+  "Seslendirilen satırları boş kutuyla kapat":
+      "ปิดบรรทัดที่พากย์ด้วยกล่องว่าง",
+  "Dublaj sesi TV'den gelsin":
+      "เล่นเสียงพากย์จากทีวี",
+  "Android TV uygulamasıyla; kapalıysa ses bu cihazdan gelir":
+      "ใช้กับแอป Android TV; เมื่อปิด เสียงจะเล่นจากอุปกรณ์นี้",
+  "Dublaj ses seviyesi: %{0}":
+      "ระดับเสียงพากย์: {0}%",
+  "Oyunun sesi değişmez; dublaj öne çıkıyorsa kıs.":
+      "เสียงของเกมจะไม่เปลี่ยน หากเสียงพากย์ดังเกินไปให้ลดลง",
+  "Çeviri":
+      "คำแปล",
+  "Dublaj + Çeviri":
+      "พากย์เสียง + คำแปล",
+  "Çeviriyi gösterme":
+      "ซ่อนคำแปล",
+  "Seslendirilen satırın yalnız sesi gelir.":
+      "บรรทัดที่พากย์จะได้ยินเฉพาะเสียง",
+  "Varsayılana döndür (%{0})":
+      "คืนค่าเริ่มต้น ({0}%)",
+  "Arka plan stili":
+      "รูปแบบพื้นหลัง",
+  "Düz":
+      "เรียบ",
+  "Parlak kenarlı":
+      "ขอบมันวาว",
+  "İpucu: oyunun ses ayarlarından yalnız diyalog (konuşma) sesini kıs. Müzik ve efektler aynı kalır, Türkçe dublaj öne çıkar.":
+      "เคล็ดลับ: ในการตั้งค่าเสียงของเกม ให้ลดเฉพาะเสียงบทสนทนา (เสียงพูด) เพลงและเอฟเฟกต์จะยังเหมือนเดิม และเสียงพากย์ภาษาตุรกีจะเด่นขึ้น",
+  "%100 kaydın kendi sesi, üstü sesi yükseltir. Oyunun sesi değişmez.":
+      "100% คือเสียงของการบันทึกตามจริง สูงกว่านั้นจะดังขึ้น เสียงของเกมจะไม่เปลี่ยน",
+  "Dublaj için hesabınla giriş yap. Satın aldığın plan hesabına aktarılır, yeniden ödemezsin.":
+      "ลงชื่อเข้าใช้บัญชีของคุณเพื่อใช้เสียงพากย์ แพ็กเกจที่ซื้อไว้จะย้ายไปยังบัญชีของคุณ ไม่ต้องจ่ายซ้ำ",
+  "Giriş yap":
+      "ลงชื่อเข้าใช้",
+  "Uygulama":
+      "แอป",
 };

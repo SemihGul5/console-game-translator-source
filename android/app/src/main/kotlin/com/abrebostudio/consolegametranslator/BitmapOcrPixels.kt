@@ -1,6 +1,7 @@
 package com.abrebostudio.consolegametranslator
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.util.Base64
 import java.io.ByteArrayOutputStream
 
@@ -25,4 +26,18 @@ internal class BitmapOcrPixels(private val bitmap: Bitmap) : OcrPixels {
             if (crop !== bitmap) crop.recycle()
         }
     }
+}
+
+/**
+ * [bitmap] with [ocrBottomPadding] rows of [ocrPaddingColor] below it, for the
+ * recognizer only: letters touching the bottom edge are misread. The caller
+ * recycles the copy; the word boxes are those of [bitmap] (rows added below).
+ */
+internal fun paddedBelow(bitmap: Bitmap): Bitmap {
+    val pad = ocrBottomPadding(bitmap.height)
+    val padded = Bitmap.createBitmap(bitmap.width, bitmap.height + pad, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(padded)
+    canvas.drawColor(ocrPaddingColor(BitmapOcrPixels(bitmap)))
+    canvas.drawBitmap(bitmap, 0f, 0f, null)
+    return padded
 }

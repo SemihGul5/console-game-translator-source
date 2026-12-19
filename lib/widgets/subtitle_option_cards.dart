@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/subtitle_settings.dart';
@@ -16,11 +15,6 @@ import '../services/tv_output_service.dart';
 
 const _accent = Color(0xFF36D6BE);
 const _muted = Color(0xFF929DB4);
-const _warning = Color(0xFFFFB74D);
-
-const _channel = MethodChannel(
-  'com.abrebostudio.consolegametranslator/ps5_registration',
-);
 
 Widget _label(String text) => Padding(
   padding: const EdgeInsets.fromLTRB(4, 6, 4, 6),
@@ -85,6 +79,85 @@ class TvVersionNote extends StatelessWidget {
         ),
       );
     },
+  );
+}
+
+/// The Samsung TV app version that draws covers and rich text (receiver.js
+/// FEATURES: "covers", "rich").
+const samsungCoversMinTvVersion = '1.1.0';
+
+/// What a TV shows of a setting the phone, Android TV and Samsung TV app
+/// [samsungCoversMinTvVersion] draw: [feature] is the Samsung receiver's
+/// feature it needs ("covers" or "rich"). Null when nothing needs saying:
+/// Android TV (see [TvVersionNote]), a Samsung receiver not connected yet
+/// (its features are unknown) or one that draws it.
+String? smartTvFeatureNote({
+  required TvOutputKind kind,
+  required bool connected,
+  required Set<String> receiverFeatures,
+  required String feature,
+}) => switch (kind) {
+  TvOutputKind.android => null,
+  TvOutputKind.lg => "LG TV'de gösterilmez.",
+  TvOutputKind.samsung =>
+    connected && !receiverFeatures.contains(feature)
+        ? "Samsung TV'de çalışması için TV uygulaması en az {0} sürümü olmalı."
+        : null,
+};
+
+/// A small note under a setting LG TVs and older Samsung TV apps do not
+/// draw, so it is not taken for broken there ([smartTvFeatureNote]).
+class SmartTvFeatureNote extends StatelessWidget {
+  const SmartTvFeatureNote(this.feature, {super.key});
+
+  /// The Samsung receiver feature the setting needs: "covers" or "rich".
+  final String feature;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: TvAppUpdates.instance,
+    builder: (context, _) {
+      final tv = TvOutputService.instance;
+      final note = smartTvFeatureNote(
+        kind: tv.kind,
+        connected: tv.isConnected,
+        receiverFeatures: tv.samsung.receiverFeatures,
+        feature: feature,
+      );
+      if (note == null) return const SizedBox.shrink();
+      return Padding(
+        key: ValueKey('smart-tv-note-$feature'),
+        padding: const EdgeInsets.fromLTRB(4, 2, 4, 4),
+        child: Row(
+          children: [
+            const Icon(Icons.tv_rounded, size: 14, color: _muted),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                context.tr(note, [samsungCoversMinTvVersion]),
+                style: const TextStyle(color: _muted, fontSize: 11),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+/// [TvVersionNote] (Android TV) and [SmartTvFeatureNote] (LG, Samsung) of
+/// one setting, one under the other; at most one shows, for the chosen TV.
+class TvFeatureNotes extends StatelessWidget {
+  const TvFeatureNotes(this.minVersion, this.feature, {super.key});
+
+  final ({String name, int code}) minVersion;
+  final String feature;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [TvVersionNote(minVersion), SmartTvFeatureNote(feature)],
   );
 }
 
@@ -248,7 +321,7 @@ class GtaPhoneOptions extends StatelessWidget {
 }
 
 /// A fixed colour for names the game writes without one. Shown while
-/// "Konuşmacı adları" is on.
+/// "Oyundaki renkler" is on.
 class SpeakerColorOptions extends StatelessWidget {
   const SpeakerColorOptions({
     super.key,
@@ -341,120 +414,6 @@ class SpeakerColorOptions extends StatelessWidget {
             color: fixed == 0 ? Colors.white54 : Color(fixed),
           ),
           label: Text(context.tr("Özel ad rengi seç")),
-        ),
-      ],
-    );
-  }
-}
-
-/// Turkish dubbing (first stage, debug builds only): the voice for unknown
-/// characters, a sample, and a note when the phone has no Turkish voice.
-/// Shown while "Türkçe seslendirme" is on; the voice is checked on opening.
-class TurkishVoiceOptions extends StatefulWidget {
-  const TurkishVoiceOptions({
-    super.key,
-    required this.settings,
-    required this.onChanged,
-  });
-
-  final SubtitleSettings settings;
-  final ValueChanged<SubtitleSettings> onChanged;
-
-  @override
-  State<TurkishVoiceOptions> createState() => _TurkishVoiceOptionsState();
-}
-
-class _TurkishVoiceOptionsState extends State<TurkishVoiceOptions> {
-  /// Whether the last check found no Turkish voice on this phone.
-  bool _voiceMissing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(_checkVoice());
-  }
-
-  Future<void> _checkVoice() async {
-    try {
-      final status = await _channel.invokeMapMethod<String, Object?>(
-        'getTurkishVoiceStatus',
-      );
-      if (!mounted || status == null) return;
-      setState(() => _voiceMissing = status['turkish'] != true);
-    } on PlatformException {
-      // A phone without a speech engine shows the same note.
-      if (mounted) setState(() => _voiceMissing = true);
-    } on MissingPluginException {
-      // Nothing to check outside the Android app.
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final settings = widget.settings;
-    final female = settings.turkishVoiceUnknownFemale;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (!settings.targetLanguageCode.startsWith('tr'))
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 4, 4, 2),
-            child: Text(
-              context.tr("Seslendirme yalnız çeviri dili Türkçeyken çalışır."),
-              style: const TextStyle(color: _warning, fontSize: 12),
-            ),
-          ),
-        if (_voiceMissing)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.tr(
-                    "Telefonda Türkçe ses bulunamadı. Metin okuma ayarlarından Türkçe ses paketini indir.",
-                  ),
-                  style: const TextStyle(color: _warning, fontSize: 12),
-                ),
-                TextButton.icon(
-                  onPressed: () => _channel
-                      .invokeMethod<bool>('openTurkishVoiceSettings')
-                      .catchError((Object _) => false),
-                  icon: const Icon(Icons.download_outlined),
-                  label: Text(context.tr("Türkçe ses paketini aç")),
-                ),
-              ],
-            ),
-          ),
-        _label(context.tr("Adı tanınmayan karakterlerin sesi")),
-        SizedBox(
-          width: double.infinity,
-          child: SegmentedButton<bool>(
-            segments: [
-              ButtonSegment(
-                value: false,
-                icon: const Icon(Icons.man_outlined),
-                label: Text(context.tr("Erkek")),
-              ),
-              ButtonSegment(
-                value: true,
-                icon: const Icon(Icons.woman_outlined),
-                label: Text(context.tr("Kadın")),
-              ),
-            ],
-            selected: {female},
-            showSelectedIcon: false,
-            onSelectionChanged: (selection) => widget.onChanged(
-              settings.copyWith(turkishVoiceUnknownFemale: selection.first),
-            ),
-          ),
-        ),
-        TextButton.icon(
-          onPressed: () => _channel
-              .invokeMethod<void>('previewTurkishVoice', {'female': female})
-              .catchError((Object _) {}),
-          icon: const Icon(Icons.volume_up_outlined),
-          label: Text(context.tr("Dinle")),
         ),
       ],
     );

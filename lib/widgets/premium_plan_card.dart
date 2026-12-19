@@ -13,10 +13,14 @@ class PremiumPlanCard extends StatelessWidget {
     required this.availablePackages,
     this.selected = false,
     this.onSelect,
+    this.showDubbing = false,
   });
 
   final Package package;
   final List<Package> availablePackages;
+
+  /// Says whether the plan includes Dublaj (not the weekly one).
+  final bool showDubbing;
   final bool selected;
   final VoidCallback? onSelect;
 
@@ -268,6 +272,23 @@ class PremiumPlanCard extends StatelessWidget {
                               fontWeight: savings != null
                                   ? FontWeight.w600
                                   : FontWeight.w400,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
+                        if (showDubbing) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            context.tr(
+                              package.packageType == PackageType.weekly
+                                  ? 'Dublaj hariç'
+                                  : 'Dublaj dahil',
+                            ),
+                            style: TextStyle(
+                              color: package.packageType == PackageType.weekly
+                                  ? muted
+                                  : accent,
+                              fontSize: 12,
                               height: 1.35,
                             ),
                           ),

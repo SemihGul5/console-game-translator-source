@@ -29,6 +29,8 @@ actual fun Char.titlecaseIn(locale: PlatformLocale): String = titlecase(locale)
 
 actual fun normalizeNfd(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFD)
 
+actual fun normalizeNfc(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFC)
+
 actual fun normalizeNfkc(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFKC)
 
 actual fun systemNanoTime(): Long = System.nanoTime()

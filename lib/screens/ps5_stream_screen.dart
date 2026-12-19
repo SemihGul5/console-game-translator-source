@@ -2,6 +2,7 @@ import '../l10n/app_localizations.dart';
 import 'dart:async';
 import '../services/access_service.dart';
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter, TileMode;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
@@ -77,6 +78,83 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
   Map<int, List<SubtitleCover>> _coversByArea = <int, List<SubtitleCover>>{};
   // Areas whose translation carries controller button icons, by area index.
   Map<int, SubtitleRichText> _subtitleRich = <int, SubtitleRichText>{};
+
+  /// Dublaj with "Seslendirilen satırın İngilizcesini kapat": the spoken line
+  /// of an area, drawn invisible inside an empty frosted box of its size.
+  Map<int, String> _coverOnlyTexts = <int, String>{};
+
+  /// Areas whose covers (the cover mode) belong to a spoken line: drawn as
+  /// empty frosted boxes over the English, or not at all without the option.
+  Set<int> _glassCoverAreas = <int>{};
+
+  /// The covers the TV gets: not those of a spoken line (no glass on the TV yet).
+  List<Map<String, Object>> _tvCovers() => [
+    for (final cover in _subtitleCovers)
+      if (!_glassCoverAreas.contains(cover.area))
+        cover.toMap()
+      // A TV app that draws glass (1.0.10) gets the empty box too.
+      else if (_tvSubtitleClient.dubbingOnTv)
+        {...cover.toMap(), 'glass': true},
+  ];
+
+  /// The subtitles the TV gets: a spoken line covered by glass goes as its
+  /// text with its area in `glassAreas`, so a TV app that draws glass sizes an
+  /// empty box by it; other TVs get nothing for it.
+  void _sendSubtitlesToTv({List<Map<String, Object>>? covers}) {
+    final glass = _tvSubtitleClient.dubbingOnTv
+        ? _coverOnlyTexts.keys.toList()
+        : const <int>[];
+    final texts = [
+      for (var index = 0; index < _subtitleTexts.length; index++)
+        glass.contains(index)
+            ? _coverOnlyTexts[index] ?? ''
+            : _subtitleTexts[index],
+    ];
+    _tvSubtitleClient.updateSubtitles(
+      texts,
+      _subtitleSettings,
+      covers: covers,
+      rich: _richForTv(),
+      glassAreas: glass,
+    );
+  }
+
+  /// The dubbing voice plays on the TV while it can and the user wants it
+  /// ("Dublaj sesi TV'den gelsin"); otherwise on this device. With its volume.
+  bool? _voiceOnTv;
+  bool? _voiceEvents;
+  bool? _voicePcm;
+  double? _voiceVolume;
+
+  void _syncVoiceOutput() {
+    final onTv =
+        turkishVoiceAvailable &&
+        _subtitleSettings.dubbingAudioOnTv &&
+        _tvSubtitleClient.dubbingOnTv;
+    final volume = _subtitleSettings.dubbingVolume;
+    final events = onTv && _tvSubtitleClient.dubbingEventsOnTv;
+    final pcm = onTv && _tvSubtitleClient.dubbingPcmOnTv;
+    if (onTv == _voiceOnTv &&
+        volume == _voiceVolume &&
+        events == _voiceEvents &&
+        pcm == _voicePcm) {
+      return;
+    }
+    _voiceOnTv = onTv;
+    _voiceVolume = volume;
+    _voiceEvents = events;
+    _voicePcm = pcm;
+    unawaited(
+      _ps5Channel
+          .invokeMethod<void>('setVoiceOutput', {
+            'tv': onTv,
+            'tvEvents': events,
+            'tvPcm': pcm,
+            'volume': volume,
+          })
+          .catchError((Object _) {}),
+    );
+  }
   List<Map<String, Object>> _richForTv() => [
     for (var index = 0; index < _subtitleTexts.length; index++)
       _subtitleRich[index]?.toMap() ?? const <String, Object>{},
@@ -144,6 +222,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
   int _reconnectAttempt = 0;
   bool _manualDisconnectRequested = false;
   bool _hasConnectedThisScreen = false;
+  StreamSubscription<Object?>? _tvStateSubscription;
 
   @override
   void initState() {
@@ -162,6 +241,10 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       _handleEvent,
       onError: (Object error) => setState(() => _error = error.toString()),
     );
+    // The TV connecting, dropping or reporting its app version moves the voice.
+    _tvStateSubscription = _tvSubtitleClient.connectionStateChanges.listen(
+      (_) => _syncVoiceOutput(),
+    );
     unawaited(_refreshSessionState());
     unawaited(_refreshSelectedGame());
     const SubtitleSettingsStore().load().then((settings) async {
@@ -171,6 +254,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         _settingsLoaded = true;
       });
       SubtitleSettingsHub.instance.live = settings;
+      _syncVoiceOutput();
       if (widget.activateSubtitlesOnStart) {
         _tvSubtitleClient.updateSettings(settings);
         await _ps5Channel.invokeMethod<void>(
@@ -368,25 +452,42 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         unawaited(AccessService.instance.readNativeStatus());
         break;
       case 'subtitleText':
-        final text = event['text']?.toString() ?? '';
+        // "Dublaj": the line is spoken from the voice pack instead of shown,
+        // here and on the TV (the native side decided before sending it).
+        final voiceOnly = event['voiceOnly'] == true;
+        if (voiceOnly && turkishVoiceAvailable) {
+          debugPrint(
+            'GameTranslateDubbing: Dart hides area ${(event['regionIndex'] as num?) ?? 0}',
+          );
+        }
+        // "Seslendirilen satırları boş kutuyla kapat": a line spoken whole, in either
+        // dubbing mode, is an empty glass box instead of its translation.
+        final glass =
+            (voiceOnly || event['voiced'] == true) &&
+            _subtitleSettings.coverVoicedLines;
+        final text = voiceOnly || glass ? '' : event['text']?.toString() ?? '';
         final index = (event['regionIndex'] as num?)?.toInt() ?? 0;
-        final rich = SubtitleRichText.fromEvent(event);
+        final rich = voiceOnly || glass
+            ? null
+            : SubtitleRichText.fromEvent(event);
+        final coverText = glass ? event['text']?.toString() ?? '' : '';
         setState(() {
           while (_subtitleTexts.length <= index) {
             _subtitleTexts.add('');
           }
           _subtitleTexts[index] = text;
+          if (coverText.isEmpty) {
+            _coverOnlyTexts.remove(index);
+          } else {
+            _coverOnlyTexts[index] = coverText;
+          }
           if (rich == null) {
             _subtitleRich.remove(index);
           } else {
             _subtitleRich[index] = rich;
           }
         });
-        _tvSubtitleClient.updateSubtitles(
-          _subtitleTexts,
-          _subtitleSettings,
-          rich: _richForTv(),
-        );
+        _sendSubtitlesToTv();
         if (event['diagnostics'] == true) {
           final memory = event['translationMemory'];
           final id = memory is Map ? memory['id'] : null;
@@ -426,17 +527,42 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             _subtitleTexts = <String>[];
             _clearCovers();
             _subtitleRich = <int, SubtitleRichText>{};
+            _coverOnlyTexts = <int, String>{};
+            _glassCoverAreas = <int>{};
           } else if (rawIndex >= 0 && rawIndex < _subtitleTexts.length) {
             _subtitleTexts[rawIndex] = '';
             _subtitleRich.remove(rawIndex);
+            _coverOnlyTexts.remove(rawIndex);
+            _glassCoverAreas.remove(rawIndex);
           }
         });
-        _tvSubtitleClient.updateSubtitles(
-          _subtitleTexts,
-          _subtitleSettings,
-          covers: rawIndex == null ? const [] : null,
-          rich: _richForTv(),
+        _sendSubtitlesToTv(covers: rawIndex == null ? const [] : null);
+        break;
+      // Dublaj from the TV: the native player sends each recording as it starts.
+      case 'voiceClip':
+        final data = event['data'];
+        if (data is Uint8List) {
+          _tvSubtitleClient.sendVoice(
+            'play',
+            id: (event['id'] as num?)?.toInt(),
+            data: data,
+            rate: (event['rate'] as num?)?.toDouble(),
+            volume: (event['volume'] as num?)?.toDouble(),
+            format: event['format'] as String?,
+            sampleRate: (event['sampleRate'] as num?)?.toInt(),
+            channels: (event['channels'] as num?)?.toInt(),
+          );
+        }
+        break;
+      case 'voiceRate':
+        _tvSubtitleClient.sendVoice(
+          'rate',
+          id: (event['id'] as num?)?.toInt(),
+          rate: (event['rate'] as num?)?.toDouble(),
         );
+        break;
+      case 'voiceStop':
+        _tvSubtitleClient.sendVoice('stop');
         break;
       case 'subtitleCovers':
         final index = (event['regionIndex'] as num?)?.toInt() ?? 0;
@@ -448,11 +574,24 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
                   .whereType<SubtitleCover>()
                   .toList(growable: false)
             : const <SubtitleCover>[];
-        setState(() => _setAreaCovers(index, covers));
-        _tvSubtitleClient.updateCovers(
-          _subtitleCovers.map((cover) => cover.toMap()).toList(growable: false),
-          _subtitleSettings,
-        );
+        // A spoken line (either dubbing mode): its covers become empty glass over
+        // the English, or go away when that option is off.
+        final voiceOnly = event['voiceOnly'] == true;
+        final glass =
+            (voiceOnly || event['voiced'] == true) &&
+            _subtitleSettings.coverVoicedLines;
+        setState(() {
+          _setAreaCovers(
+            index,
+            voiceOnly && !glass ? const <SubtitleCover>[] : covers,
+          );
+          if (glass) {
+            _glassCoverAreas.add(index);
+          } else {
+            _glassCoverAreas.remove(index);
+          }
+        });
+        _tvSubtitleClient.updateCovers(_tvCovers(), _subtitleSettings);
         break;
     }
   }
@@ -499,6 +638,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       _subtitleSettings = settings;
     });
     SubtitleSettingsHub.instance.live = settings;
+    _syncVoiceOutput();
     _subtitleSettingsDirty = true;
     _subtitleSettingsSaveTimer?.cancel();
     _subtitleSettingsSaveTimer = Timer(const Duration(milliseconds: 300), () {
@@ -548,6 +688,8 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     _subtitleSettingsDirty = false;
     setState(() => _subtitleSettings = settings);
     _tvSubtitleClient.updateSettings(settings);
+    // "Dublaj sesi TV'den gelsin" and the volume live on the Ayarlar tab.
+    _syncVoiceOutput();
     _runtimeSettingsTimer?.cancel();
     unawaited(
       _ps5Channel.invokeMethod<void>(
@@ -1428,6 +1570,37 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       ),
     );
     final background = Color(settings.effectiveBackgroundColor);
+    final glassOnly = _glassCoverAreas.contains(cover.area);
+    final coverText = GameSubtitleText(
+      text: cover.text,
+      settings: settings,
+      fontSize: fontSize,
+      icons: cover.icons,
+      speakerColors: cover.speakerColors,
+    );
+    Widget coverBox(Widget child) {
+      if (glassOnly || _subtitleSettings.backgroundGlass) {
+        // Over the English: dark enough that it never shows through, and
+        // opaque when the user asks for it.
+        return FrostedSubtitleBox(
+          color: background.withValues(alpha: 1),
+          opacity: math.max(
+            FrostedSubtitleBox.coverOpacity,
+            settings.backgroundOpacity,
+          ),
+          child: child,
+        );
+      }
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          // Always fully opaque: the English text must not show through.
+          color: background.withValues(alpha: 1),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: child,
+      );
+    }
+
     return Positioned.fromRect(
       key: ValueKey('subtitle-cover-${cover.id}'),
       rect: rect,
@@ -1438,24 +1611,18 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
               minWidth: math.min(minWidth, maxWidth),
               minHeight: math.min(minHeight, maxHeight),
             ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                // Always fully opaque: the English text must not show through.
-                color: background.withValues(alpha: 1),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Padding(
+            child: coverBox(
+              Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                 child: Center(
                   widthFactor: 1,
                   heightFactor: 1,
-                  child: GameSubtitleText(
-                    text: cover.text,
-                    settings: settings,
-                    fontSize: fontSize,
-                    icons: cover.icons,
-                    speakerColors: cover.speakerColors,
-                  ),
+                  // A spoken line's glass is empty: its text only sizes it.
+                  child: glassOnly
+                      ? ExcludeSemantics(
+                          child: Opacity(opacity: 0, child: coverText),
+                        )
+                      : coverText,
                 ),
               ),
             ),
@@ -1634,47 +1801,59 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         ? _subtitleTexts[regionIndex]
         : '';
     final rich = liveText.isNotEmpty ? _subtitleRich[regionIndex] : null;
-    final text = GameSubtitleText(
-      text: rich != null
-          ? rich.text
-          : liveText.isNotEmpty
-          ? liveText
-          : _subtitleSettingsVisible
-          ? context.tr("Altyazı önizlemesi")
-          : '',
+    // A spoken line covered by an empty frosted box (Dublaj): its text only
+    // gives the box its size.
+    final coverText = liveText.isEmpty ? _coverOnlyTexts[regionIndex] : null;
+    final shownText = GameSubtitleText(
+      text:
+          coverText ??
+          (rich != null
+              ? rich.text
+              : liveText.isNotEmpty
+              ? liveText
+              : _subtitleSettingsVisible
+              ? context.tr("Altyazı önizlemesi")
+              : ''),
       settings: settings,
       fontSize: settings.fontSize * previewScale,
       icons: rich?.icons ?? const <String>[],
       speakerColors: rich?.speakerColors ?? const <SpeakerColorSpan>[],
     );
-    final decoration = BoxDecoration(
-      color: Color(settings.effectiveBackgroundColor),
-      borderRadius: BorderRadius.circular(8),
-    );
+    final Widget text = coverText == null
+        ? shownText
+        : ExcludeSemantics(child: Opacity(opacity: 0, child: shownText));
     final alignment = settings.centered
         ? Alignment.center
         : Alignment.centerLeft;
-    if (!settings.backgroundFitToText) {
+    Widget box(Widget child) {
+      final padded = Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+        child: child,
+      );
+      if (coverText != null || settings.backgroundGlass) {
+        return FrostedSubtitleBox(
+          key: ValueKey('subtitle-background-$regionIndex'),
+          color: Color(settings.backgroundColor),
+          opacity: coverText != null
+              ? FrostedSubtitleBox.coverOpacity
+              : settings.backgroundOpacity,
+          child: padded,
+        );
+      }
       return DecoratedBox(
         key: ValueKey('subtitle-background-$regionIndex'),
-        decoration: decoration,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
-          child: Align(alignment: alignment, child: text),
+        decoration: BoxDecoration(
+          color: Color(settings.effectiveBackgroundColor),
+          borderRadius: BorderRadius.circular(8),
         ),
+        child: padded,
       );
     }
-    return Align(
-      alignment: alignment,
-      child: DecoratedBox(
-        key: ValueKey('subtitle-background-$regionIndex'),
-        decoration: decoration,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
-          child: text,
-        ),
-      ),
-    );
+
+    if (!settings.backgroundFitToText) {
+      return box(Align(alignment: alignment, child: text));
+    }
+    return Align(alignment: alignment, child: box(text));
   }
 
   String _samplingRateLabel(double rate) {
@@ -1922,6 +2101,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         onChanged: (enabled) =>
             _setCoverEnglishSubtitle(_selectedOcrIndex, enabled),
       ),
+      const SmartTvFeatureNote('covers'),
     ]),
     InkWell(
       key: const ValueKey('ocr-advanced'),
@@ -2264,6 +2444,20 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             ),
           ),
       ],
+      // "Parlak kenarlı" is a look of the box, chosen like the colours below,
+      // with a preview of each in the chosen colour (Semih, 14 Dec).
+      _panelLabel(context.tr("Arka plan stili")),
+      Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        children: [
+          _backgroundStyleChoice(glass: false, label: context.tr("Düz")),
+          _backgroundStyleChoice(
+            glass: true,
+            label: context.tr("Parlak kenarlı"),
+          ),
+        ],
+      ),
       _panelLabel(context.tr("Arka plan rengi")),
       Wrap(
         spacing: 10,
@@ -2579,6 +2773,81 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     ),
   );
 
+  /// A small preview of the subtitle box, flat or with the glossy edge
+  /// ([SubtitleSettings.backgroundGlass]), in the chosen colours.
+  Widget _backgroundStyleChoice({required bool glass, required String label}) {
+    final selected = _subtitleSettings.backgroundGlass == glass;
+    final settings = _selectedSubtitleSettings;
+    final color = Color(settings.effectiveBackgroundColor);
+    final sample = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: Text(
+        'Aa',
+        style: TextStyle(
+          color: Color(settings.textColor),
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+    return InkWell(
+      key: ValueKey('subtitle-background-${glass ? 'glass' : 'flat'}'),
+      onTap: () => _updateSubtitleSettings(
+        _subtitleSettings.copyWith(backgroundGlass: glass),
+      ),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        width: 112,
+        padding: const EdgeInsets.fromLTRB(8, 10, 8, 6),
+        decoration: BoxDecoration(
+          // A scene-like backdrop, so the glossy edge shows as it would.
+          gradient: const LinearGradient(
+            colors: [Color(0xFF3C5A78), Color(0xFF7A5A3C)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? Colors.white : Colors.white24,
+            width: selected ? 3 : 1,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Center(
+              child: glass
+                  ? FrostedSubtitleBox(
+                      color: color,
+                      opacity: settings.backgroundOpacity,
+                      child: sample,
+                    )
+                  : DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: color.withValues(
+                          alpha: settings.backgroundOpacity,
+                        ),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: sample,
+                    ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _settingInfoButton(String title, String message) => IconButton(
     tooltip: 'Bilgi: $title',
     visualDensity: VisualDensity.compact,
@@ -2759,6 +3028,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       _subtitleTexts = <String>[];
       _clearCovers();
       _subtitleRich = <int, SubtitleRichText>{};
+      _coverOnlyTexts = <int, String>{};
     });
     _allowExitAfterTranslationStop = true;
     Navigator.of(context).pop(true);
@@ -2797,6 +3067,16 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     // Flush before leaving even if the slider's debounce has not elapsed.
     unawaited(_persistSubtitleSettings());
     _eventsSubscription?.cancel();
+    _tvStateSubscription?.cancel();
+    // Leaving the stream: the voice is the device's again.
+    unawaited(
+      _ps5Channel
+          .invokeMethod<void>('setVoiceOutput', {
+            'tv': false,
+            'volume': _subtitleSettings.dubbingVolume,
+          })
+          .catchError((Object _) {}),
+    );
     super.dispose();
   }
 
@@ -3118,4 +3398,184 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       ],
     ),
   );
+}
+
+/// "Buzlu cam", in the style of Apple's glass: a strong blur that lifts the
+/// colours behind it, a light translucent surface tinted by the subtitle
+/// background colour, a bright rim lit from the top left and a soft shadow.
+/// The subtitle background opacity sets the tint over its full range, as the
+/// flat box: "Arka plan saydamlığı" 0 % is an opaque box with the glossy rim,
+/// 100 % the lightest glass (Semih, 14 Dec). Where a platform cannot blur the
+/// video behind it, the lightest glass is darker ([_lightest]).
+class FrostedSubtitleBox extends StatelessWidget {
+  const FrostedSubtitleBox({
+    super.key,
+    required this.color,
+    required this.opacity,
+    required this.child,
+  });
+
+  /// Covering the game's English text: at least this strong, so it never
+  /// shows through.
+  static const coverOpacity = 0.8;
+
+  final Color color;
+
+  /// The subtitle background opacity (0..1): 1 is opaque.
+  final double opacity;
+  final Widget child;
+
+  /// iOS blurs the video behind the box; elsewhere the tint must hide more.
+  static bool get _blursVideo => defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// The tint at full transparency: light and see-through where the blur
+  /// works, darker where it may not.
+  static double get _lightest => _blursVideo ? 0.16 : 0.3;
+
+  static final _lift = ColorFilter.matrix(<double>[
+    // Saturation 1.5 and a little brightness: the glass "glows" with the scene.
+    1.31, -0.25, -0.03, 0, 6, //
+    -0.08, 1.48, -0.03, 0, 6, //
+    -0.08, -0.25, 1.70, 0, 6, //
+    0, 0, 0, 1, 0, //
+  ]);
+
+  @override
+  Widget build(BuildContext context) {
+    final strength = opacity.clamp(0.0, 1.0).toDouble();
+    final tint = _lightest + (1 - _lightest) * strength;
+    final base = Color.alphaBlend(
+      color.withValues(alpha: tint),
+      Colors.white.withValues(alpha: _blursVideo ? 0.06 : 0.02),
+    );
+    final radius = BorderRadius.circular(18);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.22),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ImageFilter.compose(
+            outer: ImageFilter.blur(
+              sigmaX: 26,
+              sigmaY: 26,
+              tileMode: TileMode.mirror,
+            ),
+            inner: _lift,
+          ),
+          child: CustomPaint(
+            foregroundPainter: _GlassRimPainter(radius: 18),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color.alphaBlend(
+                      Colors.white.withValues(alpha: 0.18),
+                      base,
+                    ),
+                    base,
+                    Color.alphaBlend(
+                      Colors.white.withValues(alpha: 0.07),
+                      base,
+                    ),
+                  ],
+                  stops: const [0, 0.55, 1],
+                ),
+              ),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The glass edge: a thin rim, bright where the light falls (top left), faint
+/// at the sides, a soft glow again at the bottom right; and a sheen along the
+/// top inside.
+class _GlassRimPainter extends CustomPainter {
+  const _GlassRimPainter({required this.radius});
+
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final rect = Offset.zero & size;
+    final r = math.min(radius, size.height / 2);
+    final rrect = RRect.fromRectAndRadius(rect.deflate(0.75), Radius.circular(r));
+    // A thin rim all around.
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = Colors.white.withValues(alpha: 0.16),
+    );
+    // The specular edge: crisp and bright along the top, fading at the ends.
+    canvas.save();
+    canvas.clipRect(Rect.fromLTWH(0, 0, size.width, size.height * 0.42));
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..shader = LinearGradient(
+          colors: [
+            Colors.white.withValues(alpha: 0.25),
+            Colors.white.withValues(alpha: 0.88),
+            Colors.white.withValues(alpha: 0.6),
+            Colors.white.withValues(alpha: 0.15),
+          ],
+          stops: const [0, 0.3, 0.7, 1],
+        ).createShader(rect),
+    );
+    canvas.restore();
+    // Bounce light along the bottom edge.
+    canvas.save();
+    canvas.clipRect(
+      Rect.fromLTWH(0, size.height * 0.7, size.width, size.height * 0.3),
+    );
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = Colors.white.withValues(alpha: 0.2),
+    );
+    canvas.restore();
+    // A sheen along the top inside.
+    final sheenHeight = math.min(size.height * 0.45, 22.0);
+    canvas.save();
+    canvas.clipRRect(RRect.fromRectAndRadius(rect, Radius.circular(r)));
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, size.width, sheenHeight),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.16),
+            Colors.white.withValues(alpha: 0),
+          ],
+        ).createShader(Rect.fromLTWH(0, 0, size.width, sheenHeight)),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_GlassRimPainter oldDelegate) =>
+      oldDelegate.radius != radius;
 }

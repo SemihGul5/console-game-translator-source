@@ -41,6 +41,9 @@ expect fun Char.titlecaseIn(locale: PlatformLocale): String
 /** `java.text.Normalizer.normalize(text, Form.NFD)` on Android. */
 expect fun normalizeNfd(text: String): String
 
+/** `java.text.Normalizer.normalize(text, Form.NFC)` on Android (voice pack keys, VoicePack.kt). */
+expect fun normalizeNfc(text: String): String
+
 /** `java.text.Normalizer.normalize(text, Form.NFKC)` on Android. */
 expect fun normalizeNfkc(text: String): String
 

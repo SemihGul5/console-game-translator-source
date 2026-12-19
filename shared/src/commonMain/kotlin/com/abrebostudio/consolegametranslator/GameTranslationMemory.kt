@@ -19,6 +19,18 @@ data class GameTranslationMatch(
     val matchType: String,
     val segmentIndex: Int? = null,
     val segmentCount: Int? = null,
+    /**
+     * A part of a multi-sentence row: where its translated sentences start and end in the row's whole
+     * translation, as shares of its length (0..1). The voice pack plays only that stretch of the row's
+     * recording. Null for a whole row, or a row whose translation could not be split into sentences.
+     */
+    val segmentFrom: Double? = null,
+    val segmentTo: Double? = null,
+    /**
+     * Several speakers' lines shown together ([combineSpeakerTurns]): one line per speaker, "<matchType>
+     * <entryId>", in [target]'s order, so the voice pack decides for each speaker on its own. Null otherwise.
+     */
+    val turns: String? = null,
 )
 
 /**
@@ -92,6 +104,30 @@ class GameTranslationMemory private constructor(
             WHOLE_SINGLE -> 1
             WHOLE_PARENT -> -1
             else -> if (sentenceTargetStart[sentence] < 0) -1 else recordSentenceCount[entryRecord[entry]]
+        }
+
+        /**
+         * Sentences [start]..[end] (inclusive, of the row's [recordSentenceCount]) of [record] as shares of its
+         * translated length: where they start and end in the row's recording. Null for one sentence, or when the
+         * translation is not split.
+         */
+        fun segmentShare(record: Int, start: Int, end: Int): Pair<Double, Double>? {
+            val first = recordSentenceFirst[record]
+            val count = recordSentenceCount[record]
+            if (first < 0 || count < 2 || start < 0 || end >= count || start > end) return null
+            var total = 0
+            var before = 0
+            var through = 0
+            for (k in 0 until count) {
+                val sentence = first + k
+                if (sentenceTargetStart[sentence] < 0) return null
+                val length = (sentenceTargetEnd[sentence] - sentenceTargetStart[sentence]).coerceAtLeast(0)
+                total += length
+                if (k < start) before += length
+                if (k <= end) through += length
+            }
+            if (total == 0) return null
+            return before.toDouble() / total to through.toDouble() / total
         }
 
         /**
@@ -170,6 +206,8 @@ class GameTranslationMemory private constructor(
         val words: List<String> by lazy(LazyThreadSafetyMode.NONE) { normalizedSource.split(' ').filter(String::isNotBlank) }
         val segmentIndex: Int? get() = store.segmentIndex(index).takeIf { it >= 0 }
         val segmentCount: Int? get() = store.segmentCount(index).takeIf { it >= 0 }
+        val segmentShare: Pair<Double, Double>?
+            get() = segmentIndex?.let { store.segmentShare(record, it, it) }
         val meaning: MeaningTokens by lazy(LazyThreadSafetyMode.NONE) { meaningTokens(normalizedSource) }
         val normalizedSpeaker: String get() = speakerKey(store.recordSpeaker[record])
     }
@@ -319,9 +357,82 @@ class GameTranslationMemory private constructor(
                 ?: findExactNormalized(normalize(query.body), null)?.let { withLabel(it, query.label) }
         } else findExactNormalized(normalize(query.body), query.speaker)
             ?: query.speaker?.let { findExactNormalized(normalize("$it: ${query.body}"), null) }
-        remembered(withDisplaySpeaker(match?.takeUnless { isCaseMismatchedScrap(query.body, it) }, query.speaker)).also {
+        // "Alan Go back to the start.": the name read without its colon (Alan Wake 2, 9 Dec log).
+        val colonless = if (match == null && query.label == null && query.speaker == null) colonlessSpeaker(ocrText) else null
+        val speaker = colonless?.first ?: query.speaker
+        val body = colonless?.let { ocrText } ?: query.body
+        val found = colonless?.second ?: match
+        remembered(withDisplaySpeaker(found?.takeUnless { isCaseMismatchedScrap(body, it) }, speaker)).also {
             if (it != null && it.matchType !in UNSETTLED_EXACT) lookupCache[ocrText] = it
             else if (it != null || unresolvedLines != unresolved) keepUnsettled("e\u0000$ocrText", it)
+        }
+    }
+
+    /**
+     * A subtitle whose "Name:" label was read without the colon ("Saga Hey,
+     * kid."; Alan Wake 2, 9 Dec log): one of the pack's speakers at the start,
+     * then a whole pack row found exactly (a row of that speaker or of none; the
+     * Alan Wake 2 pack gives its rows no speaker). The line must open as a
+     * subtitle does, with a capital ("Alan is late." stays as read), and one word
+     * alone must end a sentence ("Logan Right.", not "Alan Wake"). The speaker's
+     * key and the match.
+     */
+    private fun colonlessSpeaker(ocrText: String): Pair<String, GameTranslationMatch>? {
+        for ((speaker, body) in colonlessLabels(ocrText)) {
+            findExactNormalized(normalize(body), speaker)?.let { return speaker to it }
+        }
+        return null
+    }
+
+    /**
+     * Several speakers read together, a later name without its colon ("Hey, kid. Alan Let's go."): the turns,
+     * each such name given its colon back ("Hey, kid.", "Alan: Let's go."), for [speakerTurns]' path. A turn
+     * starts after a sentence's end, at one of the pack's speakers followed by a capital ("… gone. Alan is
+     * late." stays one turn). Empty when there is no such name.
+     */
+    fun colonlessSpeakerTurns(text: String): List<String> {
+        if (speakerTranslations.isEmpty()) return emptyList()
+        val turns = ArrayList<String>()
+        var turnStart = 0
+        var nameEnd = -1
+        for (gap in SENTENCE_GAP.findAll(text)) {
+            val start = gap.range.last + 1
+            if (start <= turnStart) continue
+            val words = text.substring(start).split(' ').take(MAX_COLONLESS_NAME_WORDS + 1)
+            for (count in minOf(MAX_COLONLESS_NAME_WORDS, words.size - 1) downTo 1) {
+                val name = words.take(count).joinToString(" ")
+                val next = words[count].firstOrNull(Char::isLetterOrDigit)
+                if (name.endsWith(':') || next == null || !next.isUpperCase() ||
+                    !speakerTranslations.containsKey(normalize(name))) continue
+                turns += withColon(text.substring(turnStart, gap.range.first), nameEnd - turnStart)
+                turnStart = start
+                nameEnd = start + name.length
+                break
+            }
+        }
+        if (turns.isEmpty()) return emptyList()
+        turns += withColon(text.substring(turnStart), nameEnd - turnStart)
+        return turns.map(String::trim).filter(String::isNotEmpty).takeIf { it.size > 1 } ?: emptyList()
+    }
+
+    /** [turn] with ":" after its first [nameLength] characters (a name read without it); as is when negative. */
+    private fun withColon(turn: String, nameLength: Int) =
+        if (nameLength <= 0 || nameLength > turn.length) turn else turn.substring(0, nameLength) + ":" + turn.substring(nameLength)
+
+    /** Ways to read [ocrText] as "Name line" without the colon, longest name first: speaker key and line. */
+    private fun colonlessLabels(ocrText: String): List<Pair<String, String>> {
+        if (speakerTranslations.isEmpty() || SPEAKER_PREFIX.containsMatchIn(ocrText)) return emptyList()
+        val words = ocrText.trim().split(' ').filter(String::isNotEmpty)
+        if (words.firstOrNull()?.first()?.isUpperCase() != true) return emptyList()
+        return (minOf(MAX_COLONLESS_NAME_WORDS, words.size - 1) downTo 1).mapNotNull { count ->
+            val speaker = normalize(words.take(count).joinToString(" "))
+            val rest = words.drop(count)
+            val opening = rest.first().firstOrNull(Char::isLetterOrDigit)
+            when {
+                !speakerTranslations.containsKey(speaker) || opening == null || opening.isLowerCase() -> null
+                rest.size == 1 && rest.first().last() !in SENTENCE_END -> null
+                else -> speaker to rest.joinToString(" ")
+            }
         }
     }
 
@@ -400,6 +511,8 @@ class GameTranslationMemory private constructor(
             matchType = "sentence_exact",
             segmentIndex = if (oneEntry) first.segmentIndex else null,
             segmentCount = if (oneEntry) first.segmentCount else null,
+            segmentFrom = if (oneEntry) joinedShare(matches)?.first else null,
+            segmentTo = if (oneEntry) joinedShare(matches)?.second else null,
         ))
     }
 
@@ -573,7 +686,12 @@ class GameTranslationMemory private constructor(
                 ?: findBody(query.body, null)?.let { withLabel(it, query.label) }
             val match = findBody(query.body, query.speaker)
                 ?: query.speaker?.let { findBody("$it: ${query.body}", null) }
-            return withDisplaySpeaker(match, query.speaker)
+            if (match != null || query.speaker != null) return withDisplaySpeaker(match, query.speaker)
+            // Nothing found for the whole read: a name read without its colon is searched as "Name: line" is.
+            for ((speaker, body) in colonlessLabels(ocrText)) {
+                findBody(body, speaker)?.let { return withDisplaySpeaker(it, speaker) }
+            }
+            return null
         } finally { searches.clear() }
     }
 
@@ -665,6 +783,8 @@ class GameTranslationMemory private constructor(
             matchType = matchType,
             segmentIndex = store.spanStart[span],
             segmentCount = store.recordSentenceCount[record],
+            segmentFrom = store.segmentShare(record, store.spanStart[span], store.spanEnd[span])?.first,
+            segmentTo = store.segmentShare(record, store.spanStart[span], store.spanEnd[span])?.second,
         )
     }
 
@@ -700,9 +820,15 @@ class GameTranslationMemory private constructor(
         expectedSpeaker: String?,
     ): GameTranslationMatch? {
         if (query.length < 2 || query.none(Char::isLetterOrDigit)) return null
-        val exact = exactEntries(query).filter { entry ->
+        val matching = exactEntries(query).filter { entry ->
             speakerMatches(entry, expectedSpeaker)
         }
+        // A name on screen whose own rows agree on one translation: those rows, so their translation is shown and
+        // their recording speaks it. "Luca: Andiamo." took the translation most rows give, which Luca's
+        // recording does not say, and stayed silent (16 Dec Mafia log). Own rows that disagree are decided with
+        // the rest, as before ([ownRow] then keeps the speaker's row).
+        val own = expectedSpeaker?.let { speaker -> matching.filter { it.normalizedSpeaker == speaker } }.orEmpty()
+        val exact = if (own.isNotEmpty() && equivalentOutput(own) != null) own else matching
         if (exact.isNotEmpty()) {
             // Localisation IDs and aligned sentences can share the same output, and
             // rows that differ only in punctuation ("Oh, shit!" / "Oh shit...") are
@@ -710,10 +836,11 @@ class GameTranslationMemory private constructor(
             // translations go by the conversation being read (the row next to the
             // last line found), else by the translation most rows give.
             val entry = equivalentOutput(exact)
-                ?: return inConversation(exact, query)?.toMatch(1.0, CONTEXT_EXACT)
-                    ?: mostCommon(exact).also { if (it == null) unresolvedLines++ }
+                ?: return ownRow(inConversation(exact, query)?.toMatch(1.0, CONTEXT_EXACT)
+                    ?: sceneSpeaker(exact, expectedSpeaker)
+                    ?: mostCommon(exact).also { if (it == null) unresolvedLines++ }, exact, expectedSpeaker)
             foundRecord = store.entryRecord[entry.index]
-            return entry.toMatch(1.0, "exact")
+            return ownRow(entry.toMatch(1.0, "exact"), exact, expectedSpeaker)
         }
         // Resolve OCR word joins in O(1), but only for the complete character
         // sequence of one unique source/aligned sentence, never a parent prefix.
@@ -727,10 +854,23 @@ class GameTranslationMemory private constructor(
                     entry.meaning == meaning && store.entryWordCount[entry.index] >= wordCount - MAX_OCR_SPLIT_WORDS &&
                         (speakerMatches(entry, expectedSpeaker))
                 }
-                equivalentOutput(compatible)?.let { return it.toMatch(1.0, "spacing_exact") }
+                equivalentOutput(compatible)?.let { return ownRow(it.toMatch(1.0, "spacing_exact"), compatible, expectedSpeaker) }
             }
         }
         return null
+    }
+
+    /**
+     * [match] as the shown speaker's own row when one of [entries] is that speaker's with the same translation:
+     * "Tammy: Run!" picked "Koş!" from a row without a speaker, and Tammy's own recorded "Koş!" stayed silent
+     * (Alan Wake 2, 9 Dec log). The translation shown is the same; only the row (and so its recording) is the
+     * speaker's.
+     */
+    private fun ownRow(match: GameTranslationMatch?, entries: List<Entry>, speaker: String?): GameTranslationMatch? {
+        if (match == null || speaker == null || match.speaker?.let(::normalize) == speaker) return match
+        val own = entries.firstOrNull { it.normalizedSpeaker == speaker && it.target.trim() == match.target.trim() }
+            ?: return match
+        return own.toMatch(match.score, match.matchType)
     }
 
     /**
@@ -781,11 +921,20 @@ class GameTranslationMemory private constructor(
         // Same text first (cheap), then each distinct text normalised once.
         val groups = candidates.groupBy { it.target }.entries.groupBy({ normalize(it.key) }, { it.value })
             .values.map { it.flatten() }.sortedByDescending { it.size }
-        val match = if (groups.size < 2 || groups[0].size < 2 || groups[0].size <= groups[1].size) null else {
-            val group = groups[0]
-            val speakers = group.map { it.normalizedSpeaker }.distinct()
-            punctuatedAsRead(group).toMatch(COMMON_EXACT_SCORE, COMMON_EXACT)
-                .let { if (speakers.size > 1) it.copy(speaker = null) else it }
+        val match = when {
+            // One translation, several characters, no scene to place it: the text is known. Its recording is
+            // the voice of the character who says it most (the name is not shown).
+            groups.size == 1 && groups[0].map { it.normalizedSpeaker }.distinct().size > 1 -> {
+                val bySpeaker = groups[0].groupBy { it.normalizedSpeaker }.values.maxByOrNull { it.size }!!
+                punctuatedAsRead(bySpeaker).toMatch(COMMON_EXACT_SCORE, COMMON_EXACT).copy(speaker = null)
+            }
+            groups.size < 2 || groups[0].size < 2 || groups[0].size <= groups[1].size -> null
+            else -> {
+                val group = groups[0]
+                val speakers = group.map { it.normalizedSpeaker }.distinct()
+                punctuatedAsRead(group).toMatch(COMMON_EXACT_SCORE, COMMON_EXACT)
+                    .let { if (speakers.size > 1) it.copy(speaker = null) else it }
+            }
         }
         commonCache[key] = match
         return match
@@ -824,6 +973,30 @@ class GameTranslationMemory private constructor(
             val shown = normalize(nearest.target)
             if (candidates.any { kotlin.math.abs(store.entryRecord[it.index] - last) == distance && normalize(it.target) != shown }) return null
             return nearest
+        }
+        return null
+    }
+
+    /**
+     * One line several characters say, translated alike ("Come on." is "Hadi." for Torrisi and for Leo), read
+     * with no name on screen: the row of the scene being read, the one nearest the last lines found in the
+     * script (the pack runs from the game's first scene to its last), however short the line. The text is the
+     * same either way; the row only decides whose recording speaks it, so the guessed name is not shown.
+     * Null with a name on screen, other translations among the rows, no row close by, or two characters
+     * equally close.
+     */
+    private fun sceneSpeaker(candidates: List<Entry>, expectedSpeaker: String?): GameTranslationMatch? {
+        if (expectedSpeaker != null) return null
+        val shown = normalize(candidates.firstOrNull()?.target ?: return null)
+        if (shown.isEmpty() || candidates.any { normalize(it.target) != shown }) return null
+        for (last in recentRecords) {
+            if (last < 0) break
+            fun distance(entry: Entry) = kotlin.math.abs(store.entryRecord[entry.index] - last)
+            val nearest = candidates.minByOrNull(::distance) ?: return null
+            val away = distance(nearest)
+            if (away > MAX_CONTEXT_RECORDS) continue
+            if (candidates.any { distance(it) == away && it.normalizedSpeaker != nearest.normalizedSpeaker }) return null
+            return nearest.toMatch(1.0, CONTEXT_EXACT).copy(speaker = null)
         }
         return null
     }
@@ -1099,6 +1272,8 @@ class GameTranslationMemory private constructor(
             source = matches.joinToString(" ") { it.source.trim() },
             target = matches.joinToString(" ") { it.target.trim() },
             score = matches.minOf(GameTranslationMatch::score),
+            segmentFrom = joinedShare(matches)?.first,
+            segmentTo = joinedShare(matches)?.second,
             matchType = when {
                 partialTailMatched -> "sentence_partial_tail"
                 matches.any { it.matchType == "partial" } -> "sentence_partial"
@@ -1120,7 +1295,27 @@ class GameTranslationMemory private constructor(
         matchType = matchType,
         segmentIndex = segmentIndex,
         segmentCount = segmentCount,
+        segmentFrom = segmentShare?.first,
+        segmentTo = segmentShare?.second,
     )
+
+    /**
+     * Consecutive parts of one row read together: the stretch from the first part's start to the last one's
+     * end. Null unless every part has its share and each follows the previous one.
+     */
+    private fun joinedShare(parts: List<GameTranslationMatch>): Pair<Double, Double>? {
+        var previous: GameTranslationMatch? = null
+        for (part in parts) {
+            val from = part.segmentFrom ?: return null
+            if (part.segmentTo == null) return null
+            if (previous != null && (part.entryId != previous.entryId ||
+                    kotlin.math.abs(from - previous.segmentTo!!) > 1e-9)) return null
+            previous = part
+        }
+        val from = parts.firstOrNull()?.segmentFrom ?: return null
+        val to = parts.last().segmentTo ?: return null
+        return from to to
+    }
 
     /**
      * Writes the prepared blocks and arrays as they are. Reading it back skips JSON
@@ -2747,6 +2942,11 @@ class GameTranslationMemory private constructor(
         private const val MAX_CONTEXT_RECORDS = 64
         private const val RECENT_RECORDS = 8
         private const val MAX_SCRAP_LETTERS = 3
+        /** A colonless speaker label: a name of up to three words. */
+        private const val MAX_COLONLESS_NAME_WORDS = 3
+        private const val SENTENCE_END = ".!?…"
+        /** The space after a sentence's end (and a closing quote), where another speaker's turn may start. */
+        private val SENTENCE_GAP = Regex("""(?<=[.!?…]["'’”)]?)\s+(?=\p{Lu})""")
         // A mark or two read before the name ("|Lucia:", 25 Nov log) is the edge of the subtitle box.
         private val SPEAKER_PREFIX = Regex("""^\s*(?:[^\p{L}\p{N}\s]{1,2}\s*)?([\p{L}\p{N}][\p{L}\p{N} .’'&-]{0,23}):\s*""")
         private const val MAX_ALIGN_JOIN = 3

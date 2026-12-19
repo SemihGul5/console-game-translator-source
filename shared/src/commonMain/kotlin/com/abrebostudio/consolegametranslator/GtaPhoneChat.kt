@@ -105,9 +105,14 @@ object GtaPhoneChat {
         val tolerance0 = tolerance
         fun offEdges(box: CoverBox) = column == null ||
             (box.left - column.first > tolerance0 && column.second - box.right > tolerance0)
+        // A centred sentence is no note: it is a reply the player can pick under the chat ("Thanks for the heads
+        // up."; CouchSubs reads them the same way, idea only). Only a short label stays a note.
+        val replies = HashSet<Bubble>()
         val labelled = bubbles.map { bubble ->
             val single = bubble.lines.size == 1 && !bubble.named
-            val note = noteKey(bubble.text) in NOTE_WORDS || (single && centred(bubble.space) && offEdges(bubble.space))
+            val middle = !bubble.named && centred(bubble.space) && offEdges(bubble.space)
+            val note = noteKey(bubble.text) in NOTE_WORDS || (single && middle && isNoteLabel(bubble.text))
+            if (!note && middle) replies.add(bubble)
             bubble to note
         }
         val kept = labelled.filterIndexed { index, (bubble, note) ->
@@ -128,6 +133,8 @@ object GtaPhoneChat {
             if (note) return@map PhoneMessage(unit, null, sure = false, note = true)
             // A list row with its sender's name is someone else's message.
             if (bubble.named) return@map PhoneMessage(unit, false, sure = true, note = false)
+            // A reply option is the player's.
+            if (bubble in replies) return@map PhoneMessage(unit, true, sure = true, note = false)
             val byLine = if (!aligned) null else {
                 val toLeft = bubble.space.left - left!!
                 val toRight = right!! - bubble.space.right
@@ -218,6 +225,13 @@ object GtaPhoneChat {
         return if (abs(median) < MIN_TILT) 0.0 else median
     }
 
+    /** A note's short label ("Today 9:41 PM", "Delivered"): at most [NOTE_LABEL_WORDS] words, no sentence end. */
+    fun isNoteLabel(text: String): Boolean {
+        val trimmed = text.trim()
+        val words = trimmed.split(' ').count { it.isNotBlank() }
+        return words in 1..NOTE_LABEL_WORDS && trimmed.last() !in ".!?…"
+    }
+
     private fun noteKey(text: String) = text.lowercase().filter { it.isLetter() || it == ' ' }.trim().replace(Regex(" +"), " ")
 
     /** The phone's own labels: no bubble beside the phone, no one's message. */
@@ -250,6 +264,7 @@ object GtaPhoneChat {
     private const val NOTE_MARGIN = 0.15f
     private const val NOTE_CENTRE = 0.1f
     private const val MAX_NAME_WORDS = 4
+    private const val NOTE_LABEL_WORDS = 4
     /** Sure reads of the other side in a row before a shown bubble changes sides. */
     const val FLIP_READS = 2
 }

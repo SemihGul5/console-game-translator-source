@@ -49,21 +49,51 @@ object ScreenColours {
         // The letters: of a grid of points inside the box, the share farthest from the panel.
         val stepX = max(1, (right - left) / INSIDE_SAMPLES)
         val stepY = max(1, (bottom - top) / INSIDE_ROWS)
-        val inside = ArrayList<Int>()
+        // Each point with its column, for telling words of two colours apart from mixed specks.
+        val inside = ArrayList<Pair<Int, Int>>()
         var y = top
         while (y <= bottom) {
             var x = left
             while (x <= right) {
-                inside += rgb(x, y) and 0xffffff
+                inside += x to (rgb(x, y) and 0xffffff)
                 x += stepX
             }
             y += stepY
         }
         if (inside.size < MIN_INSIDE_POINTS) return null
-        val farthest = inside.sortedByDescending { distance(it, ground) }.take(max(1, inside.size * INK_SHARE_PERCENT / 100))
-        val ink = mean(farthest)
+        val farthest = inside.sortedByDescending { distance(it.second, ground) }
+            .take(max(1, inside.size * INK_SHARE_PERCENT / 100))
+        val ink = lineInk(farthest)
         if (abs(luma(ink) - luma(ground)) < MIN_CONTRAST) return null
         return TextColours(ground, ink)
+    }
+
+    /**
+     * The letters' colour. A white line with coloured words in it ("Get on
+     * Beverly's motorcycle." with the name in blue) is white: the mean of both
+     * was a pale blue that is neither (16 Dec 2026); the coloured words get
+     * their own colour (AccentBook); the edges where red letters meet white
+     * ones tinted it pink. Only when a good share of the letters is white and
+     * the two colours stand in a few stretches side by side (words): coloured
+     * letters with white specks among them (a picture behind) keep the mean.
+     */
+    private fun lineInk(letters: List<Pair<Int, Int>>): Int {
+        val colours = letters.map { it.second }
+        val plain = colours.filter { chroma(it) < PLAIN_CHROMA }
+        val coloured = colours.size - plain.size
+        if (plain.size * 100 < colours.size * PLAIN_SHARE_PERCENT || coloured == 0) return mean(colours)
+        // Column by column (its points' majority), left to right: how often white turns coloured or back.
+        val columns = letters.groupBy({ it.first }, { chroma(it.second) < PLAIN_CHROMA }).entries.sortedBy { it.key }
+            .map { (_, column) -> column.count { it } * 2 >= column.size }
+        val changes = columns.zipWithNext().count { (a, b) -> a != b }
+        return if (changes <= MAX_COLOUR_CHANGES) mean(plain) else mean(colours)
+    }
+
+    private fun chroma(color: Int): Int {
+        val r = (color shr 16) and 0xff
+        val g = (color shr 8) and 0xff
+        val b = color and 0xff
+        return maxOf(r, g, b) - minOf(r, g, b)
     }
 
     private fun luma(color: Int) =
@@ -98,4 +128,10 @@ object ScreenColours {
     private const val INK_SHARE_PERCENT = 12
     /** Letters must differ this much in brightness from their panel. */
     private const val MIN_CONTRAST = 70
+    /** A letter point below this is white or grey… */
+    private const val PLAIN_CHROMA = 40
+    /** …and a line with this share of white points (and coloured ones beside them) is a white line. */
+    private const val PLAIN_SHARE_PERCENT = 30
+    /** Words of two colours: "white, blue, white, red" is three changes; specks change at every other column. */
+    private const val MAX_COLOUR_CHANGES = 6
 }

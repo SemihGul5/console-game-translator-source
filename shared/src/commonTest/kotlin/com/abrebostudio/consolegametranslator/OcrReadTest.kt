@@ -68,7 +68,8 @@ class OcrReadTest {
         var gameSelected = true
         override val hasGameCheck: () -> Boolean = { gameSelected }
         override fun matchingGameMemory() = memory
-        override fun observeScreenMenu(regionIndex: Int, blocks: List<OcrTextBlock>, width: Int, height: Int, region: FloatArray, now: Long): Boolean {
+        override fun observeScreenMenu(regionIndex: Int, blocks: List<OcrTextBlock>, width: Int, height: Int, region: FloatArray,
+            now: Long, still: Boolean): Boolean {
             menuCalls += "menu:$regionIndex:${blocks.size}:$width:$height"
             return menu
         }

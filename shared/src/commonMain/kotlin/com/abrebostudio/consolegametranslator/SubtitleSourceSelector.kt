@@ -26,8 +26,9 @@ fun selectSubtitleSource(
     if (memory != null) {
         memory.findExact(rawText)?.let { return SubtitleOcrRead(rawText, rawConfidence, it) }
         // Two speakers on screen together ("Cal: … Jason: …") are two pack lines:
-        // both are shown, one under the other, instead of only the longer one.
-        val turns = speakerTurns(rawText)
+        // both are shown, one under the other, instead of only the longer one. A later
+        // name read without its colon ("… lake. Alan Let's go.") starts a turn too.
+        val turns = speakerTurns(rawText).takeIf { it.size > 1 } ?: memory.colonlessSpeakerTurns(rawText)
         fun bothSpeakers(lookup: (String) -> GameTranslationMatch?): SubtitleOcrRead? {
             if (turns.size < 2) return null
             val matches = turns.map(lookup)
@@ -103,6 +104,7 @@ fun combineSpeakerTurns(turns: List<String>, matches: List<GameTranslationMatch>
         matchType = matches.firstOrNull { it.matchType != "exact" }?.matchType ?: "exact",
         segmentIndex = null,
         segmentCount = null,
+        turns = matches.joinToString("\n") { "${it.matchType} ${it.entryId}" },
     )
 }
 

@@ -1955,8 +1955,8 @@ const persianMessages = <String, String>{
       "پشتیبانی بتای تلویزیون",
   "LG webOS ve Samsung Tizen desteği beta aşamasındadır. TV modeline göre bağlantı veya altyazı hataları yaşanabilir.":
       "پشتیبانی از LG webOS و Samsung Tizen در مرحله بتا است. بسته به مدل تلویزیون ممکن است خطای اتصال یا زیرنویس رخ دهد.",
-  "TV uygulamasını indir":
-      "دانلود برنامه تلویزیون",
+  "Kurulum rehberi • Windows bilgisayar gerekir":
+      "راهنمای نصب • به رایانه Windows نیاز است",
   "TV kurulum rehberini aç":
       "باز کردن راهنمای راه‌اندازی تلویزیون",
   "TV bağlantısı için destek al":
@@ -2003,8 +2003,24 @@ const persianMessages = <String, String>{
       "برنامه «Console Game Translator TV» ما را روی تلویزیون Samsung خود باز کنید. برای جفت کردن، کدی را که روی گوشی ساخته شده در برنامه تلویزیون وارد کنید.",
   "TV uygulaması henüz kurulu değil mi?":
       "برنامه تلویزیون هنوز نصب نشده؟",
-  "Samsung TV uygulamamız henüz Samsung mağazasında bulunmuyor. İlk kurulum için sitemizdeki Windows kurulum yardımcısını kullan. Samsung hesabınla TV’ye kurulum iznini bir kez hazırlaman gerekir. Adımlar için TV kurulum rehberini aç.":
-      "برنامه تلویزیون Samsung ما هنوز در فروشگاه Samsung موجود نیست. برای نصب اولیه از دستیار راه‌اندازی Windows در وب‌سایت ما استفاده کنید. باید یک بار تلویزیون خود را با حساب Samsung مجاز کنید. برای دیدن مراحل، راهنمای راه‌اندازی تلویزیون را باز کنید.",
+  "Samsung TV uygulamamız henüz Samsung mağazasında yok. Bu yüzden TV’ye bir kez Windows bilgisayardan kurulur; telefondan veya TV’den kurulamaz. İlk kurulum yaklaşık 30–45 dakika sürer:":
+      "برنامه تلویزیون Samsung ما هنوز در فروشگاه Samsung نیست؛ برای همین یک بار از یک رایانه Windows روی تلویزیون نصب می‌شود و از گوشی یا خود تلویزیون نصب نمی‌شود. نصب اول حدود 30 تا 45 دقیقه طول می‌کشد:",
+  "1. Bilgisayara Samsung’un ücretsiz Tizen Studio programını kur.":
+      "1. برنامه رایگان Tizen Studio از Samsung را روی رایانه نصب کنید.",
+  "2. TV’de Apps ekranında kumandayla 12345 gir, Developer Mode’u aç ve bilgisayarın IP adresini yaz.":
+      "2. در صفحه Apps تلویزیون با کنترل 12345 را وارد کنید، Developer Mode را روشن کنید و نشانی IP رایانه را بنویسید.",
+  "3. Tizen Studio’da Samsung hesabınla bu TV için sertifika profili oluştur.":
+      "3. در Tizen Studio با حساب Samsung وارد شوید و برای این تلویزیون یک نمایه گواهی بسازید.",
+  "4. Sitemizden indirdiğin Samsung-TV-Kurulum yardımcısıyla uygulamayı TV’ye kur.":
+      "4. برنامه را با دستیار Samsung-TV-Kurulum که از وب‌سایت ما دانلود کرده‌اید روی تلویزیون نصب کنید.",
+  "Menü adlarıyla ayrıntılı adımlar sitemizdeki rehberde. Bağlantıyı kopyalayıp bilgisayarına gönderebilirsin.":
+      "مراحل کامل همراه با نام منوها در راهنمای وب‌سایت ما آمده است. پیوند را کپی کنید و به رایانه‌تان بفرستید.",
+  "Bağlantıyı kopyala":
+      "کپی پیوند",
+  "Bağlantı kopyalandı":
+      "پیوند کپی شد",
+  "Güncelleme: TV uygulamasının başlığında sürüm yazmıyorsa eski sürüm kuruludur. Yeni paketi indirip yardımcıyı aynı sertifika profiliyle yeniden çalıştır.":
+      "به‌روزرسانی: اگر در عنوان برنامه تلویزیون شماره نسخه دیده نمی‌شود، نسخه قدیمی نصب است. بسته جدید را دانلود کنید و دستیار را با همان نمایه گواهی دوباره اجرا کنید.",
   "Yeni eşleştirme kodu oluştur":
       "ساخت کد جفت‌سازی جدید",
   "TV uygulamam kurulu • Eşleştir":
@@ -2207,8 +2223,8 @@ const persianMessages = <String, String>{
   "OCR {0} ile birlikte taşı": "جابه‌جایی همراه با OCR {0}",
   "OCR {0} tarama sıklığı": "سرعت اسکن OCR {0}",
   "Oyundaki yazıların okunduğu yerler": "جاهایی که متن بازی خوانده می‌شود",
-  "Konuşmacı adları": "نام گویندگان",
-  "Adlar oyundaki renkleriyle": "نام‌ها با رنگ‌های بازی",
+  "Oyundaki renkler": "رنگ‌های بازی",
+  "Adlar ve renkli kelimeler oyundaki gibi": "نام‌ها و واژه‌های رنگی مانند بازی",
   "Ekran": "صفحه",
   "Ekran yazıları": "متن‌های صفحه",
   "Menüler, harita, görev ve yardım yazıları": "منوها، نقشه، مأموریت‌ها و متن‌های راهنما",
@@ -2292,4 +2308,99 @@ const persianMessages = <String, String>{
       "در صفحه اصلی مدل ترجمه را انتخاب کن: محلی - سریع، ترجمه Apple (iOS 26 و بالاتر)، DeepL یا Gemini.",
   "Dilleri görüntüle ve indir’i aç. Kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
       "مشاهده و دانلود زبان‌ها را باز کن. بسته‌های زبان مبدأ و مقصد را دانلود کن. سپس زبان‌ها را انتخاب کن؛ مثلاً English → Turkish. هر مدل بسته‌های جداگانه دارد.",
+  "DeepL {0} dilini desteklemiyor. Bu dile DeepL ile çeviri yapılmaz; başka bir model seç ya da hedef dili değiştir.":
+      "DeepL از زبان {0} پشتیبانی نمی‌کند. DeepL به این زبان ترجمه نمی‌کند؛ مدل دیگری انتخاب کن یا زبان مقصد را تغییر بده.",
+  "DeepL seçilen hedef dile çeviri yapmıyor. Çeviri yapılmadı; başka bir model ya da hedef dil seç.":
+      "DeepL به زبان مقصد انتخاب‌شده ترجمه نمی‌کند. چیزی ترجمه نشد؛ مدل یا زبان مقصد دیگری انتخاب کن.",
+  "LG TV'de gösterilmez.":
+      "در تلویزیون‌های LG نمایش داده نمی‌شود.",
+  "Samsung TV'de çalışması için TV uygulaması en az {0} sürümü olmalı.":
+      "برای تلویزیون سامسونگ، نسخهٔ {0} یا جدیدتر برنامهٔ تلویزیون لازم است.",
+  // Dublaj (voice packs).
+  "Dublaj":
+      "دوبله",
+  "Altyazı + Dublaj":
+      "زیرنویس + دوبله",
+  "Dublaj indiriliyor: %{0}. Bitene kadar altyazı çalışır, sonra ses kendiliğinden başlar.":
+      "در حال دانلود دوبله: {0}٪. تا پایان دانلود زیرنویس کار می‌کند و سپس صدا خودکار شروع می‌شود.",
+  "Dublajı güncelle ({0} MB)":
+      "به‌روزرسانی دوبله ({0} مگابایت)",
+  "Dublajı indir ({0} MB)":
+      "دانلود دوبله ({0} مگابایت)",
+  "Karakterlere özel seslendirme; aylık, yıllık ve süresiz Premium’a dahil.":
+      "صدای ویژهٔ هر شخصیت، همراه با Premium ماهانه، سالانه و مادام‌العمر.",
+  "Aylık plana geç":
+      "رفتن به طرح ماهانه",
+  "Dublaj aylık, yıllık ve süresiz planlarda. Haftalık planda altyazı çevirisi aynen devam eder.":
+      "دوبله در طرح‌های ماهانه، سالانه و مادام‌العمر است. در طرح هفتگی، ترجمهٔ زیرنویس مثل قبل کار می‌کند.",
+  "Dublaj için planını yükselt":
+      "برای دوبله طرحت را ارتقا بده",
+  "Süresiz planı alırsan haftalık aboneliğini mağazadan iptal etmeyi unutma.":
+      "اگر طرح مادام‌العمر را بخری، لغو اشتراک هفتگی را در فروشگاه فراموش نکن.",
+  "Dublaj hariç":
+      "بدون دوبله",
+  "Dublaj dahil":
+      "شامل دوبله",
+  "Dublaj dili":
+      "زبان دوبله",
+  "Arapça":
+      "عربی",
+  "{0} dublaj":
+      "دوبله {0}",
+  "Bu dil için henüz dublaj yok.":
+      "هنوز دوبله‌ای برای این زبان نیست.",
+  "{0} dk":
+      "{0} دقیقه",
+  "{0} sa {1} dk":
+      "{0} ساعت {1} دقیقه",
+  "Premium ile aç":
+      "باز کردن با Premium",
+  "İndiriliyor %{0}":
+      "در حال دانلود {0}٪",
+  "Dublajı indirmek için hesabınla giriş yap.":
+      "برای دانلود دوبله وارد حساب خود شو.",
+  "Çok fazla deneme oldu. Biraz sonra tekrar dene.":
+      "تلاش‌ها خیلی زیاد شد. کمی بعد دوباره امتحان کن.",
+  "Dublaj indirilemedi. Bağlantını kontrol edip tekrar dene.":
+      "دوبله دانلود نشد. اتصال را بررسی کن و دوباره امتحان کن.",
+  "Premium’un doğrulanamadı. Biraz sonra tekrar dene; sürerse bize yaz.":
+      "Premium تو تأیید نشد. کمی بعد دوباره امتحان کن؛ اگر ادامه داشت به ما پیام بده.",
+  "Parlak kenarlı arka plan":
+      "پس‌زمینه با لبهٔ براق",
+  "Seslendirilen satırları boş kutuyla kapat":
+      "سطرهای دوبله‌شده را با کادر خالی بپوشان",
+  "Dublaj sesi TV'den gelsin":
+      "صدای دوبله از تلویزیون پخش شود",
+  "Android TV uygulamasıyla; kapalıysa ses bu cihazdan gelir":
+      "با برنامهٔ Android TV؛ اگر خاموش باشد صدا از همین دستگاه پخش می‌شود",
+  "Dublaj ses seviyesi: %{0}":
+      "بلندی صدای دوبله: {0}٪",
+  "Oyunun sesi değişmez; dublaj öne çıkıyorsa kıs.":
+      "صدای خود بازی تغییر نمی‌کند؛ اگر دوبله بلند است آن را کم کن.",
+  "Çeviri":
+      "ترجمه",
+  "Dublaj + Çeviri":
+      "دوبله + ترجمه",
+  "Çeviriyi gösterme":
+      "ترجمه را نشان نده",
+  "Seslendirilen satırın yalnız sesi gelir.":
+      "از خط‌های دوبله‌شده فقط صدا پخش می‌شود.",
+  "Varsayılana döndür (%{0})":
+      "بازگشت به پیش‌فرض ({0}٪)",
+  "Arka plan stili":
+      "سبک پس‌زمینه",
+  "Düz":
+      "ساده",
+  "Parlak kenarlı":
+      "لبه براق",
+  "İpucu: oyunun ses ayarlarından yalnız diyalog (konuşma) sesini kıs. Müzik ve efektler aynı kalır, Türkçe dublaj öne çıkar.":
+      "نکته: در تنظیمات صدای بازی فقط صدای دیالوگ (گفتگو) را کم کن. موسیقی و افکت‌ها همان می‌مانند و دوبله ترکی برجسته می‌شود.",
+  "%100 kaydın kendi sesi, üstü sesi yükseltir. Oyunun sesi değişmez.":
+      "100٪ صدای خود ضبط است و بالاتر از آن صدا را بلندتر می‌کند. صدای خود بازی تغییر نمی‌کند.",
+  "Dublaj için hesabınla giriş yap. Satın aldığın plan hesabına aktarılır, yeniden ödemezsin.":
+      "برای دوبله وارد حسابت شو. طرحی که خریدی به حسابت منتقل می‌شود و دوباره پرداخت نمی‌کنی.",
+  "Giriş yap":
+      "ورود",
+  "Uygulama":
+      "برنامه",
 };

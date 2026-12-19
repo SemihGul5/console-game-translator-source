@@ -51,13 +51,29 @@ Future<void> _revealProfile(WidgetTester tester, String title) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _revealSettings(WidgetTester tester, String title) async {
+  final target = find.text(title);
+  await tester.scrollUntilVisible(
+    target,
+    150,
+    scrollable: find
+        .descendant(
+          of: find.byKey(const PageStorageKey('settings-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await Scrollable.ensureVisible(tester.element(target), alignment: 0.4);
+  await tester.pumpAndSettle();
+}
+
 String _text(WidgetTester tester, String source) =>
     AppLocalizations.of(tester.element(find.byType(HomeScreen))).text(source);
 
 Future<void> _pickLanguage(WidgetTester tester, String preference) async {
-  await _tab(tester, _text(tester, 'Profil'));
+  await _tab(tester, _text(tester, 'Ayarlar'));
   final title = _text(tester, 'Uygulama dili');
-  await _revealProfile(tester, title);
+  await _revealSettings(tester, title);
   await tester.tap(find.text(title));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(ValueKey('app-language-choice-$preference')));
@@ -259,8 +275,8 @@ void main() {
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
       await _open(tester, const Locale('tr'));
       final home = tester.state(find.byType(HomeScreen));
-      await _tab(tester, 'Profil');
-      await _revealProfile(tester, 'Uygulama dili');
+      await _tab(tester, 'Ayarlar');
+      await _revealSettings(tester, 'Uygulama dili');
       expect(find.text('Uygulama dili'), findsOneWidget);
 
       for (final code in ['en', 'de', 'ar', 'tr']) {
@@ -541,8 +557,8 @@ void main() {
       );
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      await _tab(tester, 'Profile');
-      await _revealProfile(tester, 'App language');
+      await _tab(tester, 'Settings');
+      await _revealSettings(tester, 'App language');
       expect(
         find.widgetWithText(SettingsEntry, 'App language'),
         findsOneWidget,

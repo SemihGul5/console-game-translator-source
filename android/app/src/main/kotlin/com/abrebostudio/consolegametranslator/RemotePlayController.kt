@@ -152,12 +152,19 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         }
     }
     private val subtitleOcr by subtitleOcrDelegate
-    /** Türkçe seslendirme (ilk aşama, yayında gizli): ayardan açılır, çeviriler bu telefondan okunur. */
-    @Volatile private var turkishVoiceEnabled = false
-    @Volatile private var turkishVoiceUnknownFemale = false
-    /** Ana iş parçacığında: seslendirme açılınca kurulur, kapanınca bırakılır. */
-    private var phoneDubber: PhoneDubber? = null
-    private val dubbingLines = DubbingLineTracker({ android.os.SystemClock.elapsedRealtime() })
+    /**
+     * Dublaj (yalnız debug, [TURKISH_VOICE_AVAILABLE]): çeviriyi başlatırken seçilen mod ve oyunun şifreli ses
+     * paketi (SecureVoiceStore). Satır başına karar altyazı gönderilmeden verilir. Ana iş parçacığında.
+     */
+    private val dubbing = DubbingDirector { android.os.SystemClock.elapsedRealtime() }
+    private val voicePlayer = VoicePackPlayer().also {
+        // Her oyunun öğrenilen konuşma hızı (DubbingPace), sonraki oturum oradan başlar.
+        it.rates = getSharedPreferences("dubbing_pace", MODE_PRIVATE)
+    }
+    /** Dart'ın etkinleştirdiği paket; açılana kadar satırlar sessiz ve görünür. */
+    private var voicePackId: String? = null
+    /** Dart'ın şu an kullandığı mod (setVoicePack): kullanıcının seçimi ya da indirilmiş paketin varsayılanı. */
+    @Volatile private var dubbingModeFromDart: DubbingMode? = null
     private var normalizedOcrRegions = listOf(floatArrayOf(0.21f, 0.78f, 0.58f, 0.22f))
     private var multicastLock: WifiManager.MulticastLock? = null
     private var registrationHost: String = ""
@@ -285,9 +292,34 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                     "getSavedConsole" -> getSavedConsole(result)
                     "getSubtitleSettings" -> getSubtitleSettings(result)
                     "saveSubtitleSettings" -> saveSubtitleSettings(call, result)
-                    "getTurkishVoiceStatus" -> turkishVoiceStatus(result)
-                    "previewTurkishVoice" -> previewTurkishVoice(call, result)
-                    "openTurkishVoiceSettings" -> openTurkishVoiceSettings(result)
+                    "voiceStorageDirectory" -> result.success(SecureVoiceStore.root(applicationContext).absolutePath)
+                    "storeVoiceKey" -> storeVoiceKey(call, result)
+                    "hasVoiceKey" -> result.success(
+                        (call.argument<String>("packId"))?.takeIf(SecureVoiceStore::isValidPackId)
+                            ?.let { SecureVoiceStore.hasKey(applicationContext, it) } ?: false,
+                    )
+                    "deleteVoiceKey" -> deleteVoiceKey(call, result)
+                    "setVoicePack" -> setVoicePack(call, result)
+                    "voiceRemoteEvent" -> {
+                        val event = call.argument<String>("event").orEmpty()
+                        val id = call.argument<Number>("id")?.toInt()
+                        if (id != null) runOnUiThread { voicePlayer.remoteEvent(event, id) }
+                        result.success(null)
+                    }
+                    "setVoiceOutput" -> {
+                        // Dublaj from the TV: recordings go to Dart, which sends them to the TV app.
+                        val onTv = call.argument<Boolean>("tv") == true
+                        val volume = call.argument<Number>("volume")?.toFloat()
+                        val events = call.argument<Boolean>("tvEvents") == true
+                        val pcm = call.argument<Boolean>("tvPcm") == true
+                        runOnUiThread {
+                            volume?.let { voicePlayer.volume = it }
+                            voicePlayer.remoteEvents = onTv && events
+                            voicePlayer.remotePcm = onTv && events && pcm
+                            voicePlayer.remote = if (onTv) { event -> eventSink?.success(event) } else null
+                        }
+                        result.success(null)
+                    }
                     "getSelectedGameId" -> result.success(
                         subtitleSettingsPrefs.getString("selected_game_id", null),
                     )
@@ -928,11 +960,17 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                 "centered" to prefs.getBoolean("centered", true),
                 "bold" to prefs.getBoolean("bold", false),
                 "backgroundFitToText" to prefs.getBoolean("background_fit_text", true),
+                "backgroundGlass" to prefs.getBoolean("background_glass", false),
+                "coverVoicedLines" to prefs.getBoolean("cover_voiced_lines", false),
+                "dubbingAudioOnTv" to prefs.getBoolean("dubbing_audio_on_tv", true),
+                "dubbingVolume" to prefs.getFloat("dubbing_volume", 1f).toDouble(),
                 "speakerColors" to prefs.getBoolean("speaker_colors", false),
                 "speakerFixedColor" to prefs.getLong("speaker_fixed_color", 0L),
+                // Eski "Türkçe seslendirme" anahtarı yalnız taşıma için okunur (Dart: Altyazı + Dublaj).
                 "turkishVoice" to prefs.getBoolean("turkish_voice", false),
-                "turkishVoiceUnknownFemale" to prefs.getBoolean("turkish_voice_unknown_female", false),
+                "dubbingMode" to prefs.getString("dubbing_mode", null),
                 "gtaPhone" to prefs.getBoolean("gta_phone", true),
+                "gtaPhoneChosen" to prefs.getBoolean("gta_phone_chosen", false),
                 "gtaPhoneBeside" to prefs.getBoolean("gta_phone_beside", false),
                 "screenText" to prefs.getBoolean("screen_text", false),
                 "screenTextMission" to prefs.getBoolean("screen_text_mission", true),
@@ -1159,14 +1197,22 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             editor.putBoolean("background_fit_text", it)
         }
         (settings["speakerColors"] as? Boolean)?.let { editor.putBoolean("speaker_colors", it) }
-        (settings["turkishVoice"] as? Boolean)?.let { editor.putBoolean("turkish_voice", it) }
-        (settings["turkishVoiceUnknownFemale"] as? Boolean)?.let {
-            editor.putBoolean("turkish_voice_unknown_female", it)
+        (settings["backgroundGlass"] as? Boolean)?.let { editor.putBoolean("background_glass", it) }
+        (settings["coverVoicedLines"] as? Boolean)?.let { editor.putBoolean("cover_voiced_lines", it) }
+        (settings["dubbingAudioOnTv"] as? Boolean)?.let { editor.putBoolean("dubbing_audio_on_tv", it) }
+        (settings["dubbingVolume"] as? Number)?.let {
+            editor.putFloat("dubbing_volume", it.toFloat().coerceIn(0f, 2f))
+        }
+        (settings["dubbingMode"] as? String)?.let {
+            editor.putString("dubbing_mode", DubbingMode.fromId(it).id)
+            // Taşındı: eski seslendirme anahtarları artık okunmaz.
+            editor.remove("turkish_voice").remove("turkish_voice_unknown_female").remove("turkish_voice_cast_json")
         }
         (settings["speakerFixedColor"] as? Number)?.let {
             editor.putLong("speaker_fixed_color", it.toLong() and 0xFFFFFFFFL)
         }
         (settings["gtaPhone"] as? Boolean)?.let { editor.putBoolean("gta_phone", it) }
+        (settings["gtaPhoneChosen"] as? Boolean)?.let { editor.putBoolean("gta_phone_chosen", it) }
         (settings["gtaPhoneBeside"] as? Boolean)?.let { editor.putBoolean("gta_phone_beside", it) }
         (settings["screenText"] as? Boolean)?.let { editor.putBoolean("screen_text", it) }
         (settings["screenTextMission"] as? Boolean)?.let { editor.putBoolean("screen_text_mission", it) }
@@ -1485,10 +1531,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
 
     private fun configureSubtitleOcr() {
         val prefs = subtitleSettingsPrefs
-        applyTurkishVoice(
-            prefs.getBoolean("turkish_voice", false),
-            prefs.getBoolean("turkish_voice_unknown_female", false),
-        )
+        applyDubbingMode(dubbingModeFromDart ?: savedDubbingMode(prefs))
         if (!sessionConnected && !subtitleOcrDelegate.isInitialized()) return
         applyGtaPhone(prefs.getBoolean("gta_phone", true), prefs.getBoolean("gta_phone_beside", false))
         applyScreenText(null)
@@ -1575,7 +1618,8 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             settings["speakerColors"] == true,
             (settings["speakerFixedColor"] as? Number)?.toLong()?.takeIf { it != 0L }?.toInt(),
         )
-        applyTurkishVoice(settings["turkishVoice"] == true, settings["turkishVoiceUnknownFemale"] == true)
+        // Mod genel ayarlarla gelmez (Dart'ın eski kopyaları seçimi geri alıyordu); kayıtlısı uygulanır.
+        applyDubbingMode(dubbingModeFromDart ?: savedDubbingMode(subtitleSettingsPrefs))
     }
 
     /** Starts a TV app update; Dart then polls getTvAppInstallStatus. */
@@ -1995,8 +2039,10 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             result.error("PSN_AUTH_BUSY", "PSN hesabı zaten doğrulanıyor.", null)
             return
         }
-        val client = try {
-            PsnBrokerClient(BuildConfig.PSN_BROKER_URL)
+        val clients = try {
+            // The fallback is the same broker on another Cloudflare domain; some operators block one of them.
+            listOf(PsnBrokerClient(BuildConfig.PSN_BROKER_URL)) +
+                listOfNotNull(runCatching { PsnBrokerClient(BuildConfig.PSN_BROKER_FALLBACK_URL) }.getOrNull())
         } catch (_: Exception) {
             result.error("PSN_BROKER_NOT_CONFIGURED", "PSN hesap doğrulama sunucusu yapılandırılmamış.", null)
             return
@@ -2008,11 +2054,45 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         }
         psnExchangeInFlight = true
         emit(mapOf("type" to "psnProgress", "stage" to "securityCheck"))
+        if (clients.size == 1) {
+            startPsnChallenge(activity, clients, 0, code, result)
+            return
+        }
+        psnAuthWorker.execute {
+            // Start from the first origin the exchange request can reach; if none answers, try them in order.
+            val first = clients.indexOfFirst { it.isReachable() }.coerceAtLeast(0)
+            runOnUiThread {
+                if (activity.isFinishing || activity.isDestroyed) {
+                    psnExchangeInFlight = false
+                    result.error("ACTIVITY_UNAVAILABLE", "Doğrulama için uygulamayı yeniden aç.", null)
+                } else {
+                    startPsnChallenge(activity, clients, first, code, result)
+                }
+            }
+        }
+    }
+
+    private fun startPsnChallenge(
+        activity: MainActivity,
+        clients: List<PsnBrokerClient>,
+        index: Int,
+        code: String,
+        result: MethodChannel.Result,
+    ) {
+        val client = clients[index]
+        val hasFallback = index + 1 < clients.size
         try {
-            val challenge = PsnTurnstileDialog(activity, client.origin, PsnBrokerClient.codeDigest(code)) { proof ->
+            val challenge = PsnTurnstileDialog(
+                activity, client.origin, PsnBrokerClient.codeDigest(code),
+                maxRetries = if (hasFallback) 0 else PsnTurnstileRetry.MAX_RETRIES,
+            ) { proof ->
                 psnTurnstileDialog = null
                 val token = proof.getOrNull()
-                if (token == null) {
+                if (token == null && hasFallback && proof.exceptionOrNull() is PsnPageUnreachableException &&
+                    !activity.isFinishing && !activity.isDestroyed) {
+                    // The proof is bound to the page's host, so the exchange below uses the same client.
+                    startPsnChallenge(activity, clients, index + 1, code, result)
+                } else if (token == null) {
                     psnExchangeInFlight = false
                     result.error("PSN_SECURITY_CHECK_FAILED", proof.exceptionOrNull()?.message, null)
                 } else {
@@ -2035,7 +2115,8 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                                     is IllegalStateException -> error.message ?: "PSN hesabı doğrulanamadı."
                                     is SocketTimeoutException -> "Hesap doğrulama sunucusundan yanıt alınamadı. Tekrar dene."
                                     is SSLException -> "Hesap doğrulama sunucusunun TLS sertifikası doğrulanamadı."
-                                    else -> "PSN hesabı doğrulanamadı. Giriş akışını yeniden başlatıp tekrar dene."
+                                    // The class name (no message, which may hold a URL) tells support what failed.
+                                    else -> "PSN hesabı doğrulanamadı. Giriş akışını yeniden başlatıp tekrar dene. (${error.javaClass.simpleName})"
                                 }
                                 result.error("PSN_AUTH_FAILED", message, null)
                             }
@@ -2323,82 +2404,157 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             val subtitle = event["type"] == "subtitleText" || event["type"] == "subtitleCovers"
             val diagnostics = subtitle && BuildConfig.DEBUG
             val access = !subtitle || translationAccess.hasAccess()
+            // Dublaj: whether the line has a pack recording is decided before it is shown, so a line spoken in
+            // "Dublaj" mode never flashes on screen or on the TV.
+            val decision = if (access) dubbingDecision(event) else DubbingDecision.NONE
+            val shown = DubbingDirector.annotate(event, decision)
             val sink = eventSink
             if (diagnostics) Log.i("GameTranslateOCR", "SUBTITLE_DELIVERY area=${(event["regionIndex"] as? Int ?: 0) + 1} " +
                 "result=${if (!access) "access_denied" else if (sink == null) "no_listener" else "sent"} " +
                 "id=${(event["translationMemory"] as? Map<*, *>)?.get("id") ?: "-"}")
-            if (access) sink?.success(if (diagnostics) event + ("diagnostics" to true) else event)
-            if (access) dubSubtitle(event)
+            if (access) sink?.success(if (diagnostics) shown + ("diagnostics" to true) else shown)
+            if (access) dub(event, decision)
         }
     }
 
-    private fun dubber(): PhoneDubber = phoneDubber
-        ?: PhoneDubber(applicationContext, subtitleSettingsPrefs, turkishVoiceUnknownFemale).also { phoneDubber = it }
+    /** Ana iş parçacığında: altyazı olayının dublaj kararı (DubbingDirector). */
+    private fun dubbingDecision(event: Map<String, Any?>): DubbingDecision {
+        if (event["type"] == "subtitleCovers") {
+            // Kaplama kipinde çeviri İngilizcenin üstüne de çizilir: gizlenen satırın kaplaması da gizlenir.
+            val region = event["regionIndex"] as? Int ?: return DubbingDecision.NONE
+            if (!dubbing.voicesRegion(region)) return DubbingDecision.NONE
+            return DubbingDecision(true, dubbing.hidesRegion(region), emptyList())
+        }
+        if (event["type"] != "subtitleText" || !dubbing.active) return DubbingDecision.NONE
+        val index = event["regionIndex"] as? Int ?: return DubbingDecision.NONE
+        val area = subtitleOcrDelegate.isInitialized() && subtitleOcr.isDubbingArea(index)
+        return dubbing.decide(event, index, area).also { decision ->
+            if (BuildConfig.DEBUG && area && !decision.voiced) logSilent("no recording", event)
+            if (BuildConfig.DEBUG && decision.voiced) Log.i("GameTranslateDubbing", "DECIDED area=${index + 1} " +
+                "mode=${dubbing.mode.id} hidden=${if (decision.hideSubtitle) "yes" else "no"} " +
+                "text=\"${(event["text"] as? String).orEmpty().take(80)}\"")
+        }
+    }
 
-    /** Ana iş parçacığında: gösterilen altyazının yeni cümlelerini Türkçe seslendirir. */
-    private fun dubSubtitle(event: Map<String, Any?>) {
+    /** Ana iş parçacığında: kararın kayıtlarını çalar; silinen altyazı ve biten oturum kuyruğu ayarlar. */
+    private fun dub(event: Map<String, Any?>, decision: DubbingDecision) {
         when (event["type"]) {
             "subtitleCleared", "stopped", "disconnected" -> {
-                dubbingLines.reset()
-                phoneDubber?.stop()
+                voicePlayer.pace.cleared()
+                if (event["type"] == "subtitleCleared") {
+                    dubbing.cleared(event["regionIndex"] as? Int)
+                    voicePlayer.clear()
+                } else {
+                    dubbing.reset()
+                    voicePlayer.stop()
+                    voicePlayer.pace.reset()
+                }
             }
             "subtitleText" -> {
-                if (!turkishVoiceEnabled) return
-                val index = event["regionIndex"] as? Int ?: return
-                if (!subtitleOcrDelegate.isInitialized() || !subtitleOcr.isDubbingArea(index)) return
-                val text = event["text"] as? String ?: return
-                val lines = dubbingLines.newLines(index, text, event["speaker"] as? String)
-                if (lines.isNotEmpty()) dubber().say(lines)
+                if (!dubbing.active || !decision.voiced && decision.clips.isEmpty()) return
+                // Ekranda kalma süresi oyunun konuşma hızını öğretir. Satırın parçası, yeri biliniyorsa
+                // (segmentFrom) kendi cümlesiyle ölçülür; bilinmiyorsa kaynağı tüm satır olabilir, ölçülmez.
+                val memory = event["translationMemory"] as? Map<*, *>
+                val parts = (memory?.get("segmentCount") as? Number)?.toInt() ?: 1
+                val ownSource = parts <= 1 || memory?.get("segmentFrom") is Number
+                if (decision.clips.isNotEmpty()) voicePlayer.pace.shown(if (ownSource) sourceChars(event) else 0)
+                voicePlayer.play(decision.clips, sourceChars(event))
             }
         }
     }
 
-    private fun applyTurkishVoice(enabled: Boolean, unknownFemale: Boolean) {
-        turkishVoiceEnabled = enabled && TURKISH_VOICE_AVAILABLE
-        turkishVoiceUnknownFemale = unknownFemale
+    /** Olayın çeviri hafızası eşleşmesinin İngilizce kaynak uzunluğu; yoksa 0. */
+    private fun sourceChars(event: Map<String, Any?>): Int =
+        ((event["translationMemory"] as? Map<*, *>)?.get("source") as? String)?.trim()?.length ?: 0
+
+    /** Satırın neden sessiz geçtiği: çeviri hafızası eşleşmesi (id, matchType, score, speaker) ve metin. */
+    private fun logSilent(reason: String, event: Map<String, Any?>) {
+        if (!BuildConfig.DEBUG) return
+        val memory = event["translationMemory"] as? Map<*, *>
+        fun field(key: String) = memory?.get(key)?.toString() ?: "-"
+        Log.i("GameTranslateDubbing", "SILENT reason=$reason id=${field("id")} matchType=${field("matchType")} " +
+            "score=${field("score")} speaker=${field("speaker")} text=\"${(event["text"] as? String).orEmpty().take(200)}\"")
+    }
+
+    /**
+     * Kayıtlı mod; Dart henüz kaydetmediyse eski "Türkçe seslendirme" anahtarı (açık: Altyazı + Dublaj), Dart'ın
+     * SubtitleSettings.fromMap'i gibi. Bu olmadan Dart taşınan modu gösterirken yerel taraf sessiz kalıyordu (10 Ara).
+     */
+    private fun savedDubbingMode(prefs: android.content.SharedPreferences): DubbingMode =
+        prefs.getString("dubbing_mode", null)?.let(DubbingMode::fromId)
+            ?: if (prefs.getBoolean("turkish_voice", false)) DubbingMode.SUBTITLE_AND_DUB else DubbingMode.SUBTITLE
+
+    private fun applyDubbingMode(mode: DubbingMode) {
+        val effective = if (TURKISH_VOICE_AVAILABLE) mode else DubbingMode.SUBTITLE
         runOnUiThread {
-            if (!turkishVoiceEnabled) {
-                phoneDubber?.release()
-                phoneDubber = null
-                dubbingLines.reset()
-            } else phoneDubber?.setUnknownFemale(turkishVoiceUnknownFemale)
+            dubbing.setMode(effective)
+            if (!effective.speaks) voicePlayer.stop()
         }
     }
 
-    /** Ayarlardaki durum: telefonda Türkçe ses var mı (null: TTS açılamadı / zaman aşımı). */
-    private fun turkishVoiceStatus(result: MethodChannel.Result) {
-        val dubber = dubber()
-        Thread {
-            val status = dubber.turkishVoiceStatus()
-            runOnUiThread {
-                if (!turkishVoiceEnabled && phoneDubber === dubber) { dubber.release(); phoneDubber = null }
-                result.success(mapOf("ready" to (status != null), "turkish" to (status == true)))
+    /** Dart: [packId] (null: none) is the selected game's downloaded pack; it opens in the background. */
+    private fun setVoicePack(call: MethodCall, result: MethodChannel.Result) {
+        // Dart'ın kullandığı mod paketle gelir; yalnız kullanıcı seçtiyse saklanır.
+        call.argument<String>("mode")?.let { id ->
+            val mode = DubbingMode.fromId(id)
+            dubbingModeFromDart = mode
+            if (call.argument<Boolean>("save") == true) {
+                subtitleSettingsPrefs.edit().putString("dubbing_mode", mode.id)
+                    // Taşındı: eski seslendirme anahtarları artık okunmaz.
+                    .remove("turkish_voice").remove("turkish_voice_unknown_female").remove("turkish_voice_cast_json")
+                    .apply()
             }
-        }.apply { isDaemon = true; name = "turkish-voice-status" }.start()
-    }
-
-    private fun previewTurkishVoice(call: MethodCall, result: MethodChannel.Result) {
-        val female = (call.arguments as? Map<*, *>)?.get("female") == true
-        dubber().preview(female)
-        result.success(null)
-    }
-
-    /** Telefonun Türkçe ses paketi ekranı; yoksa metin okuma ayarları. */
-    private fun openTurkishVoiceSettings(result: MethodChannel.Result) {
-        val intents = listOf(
-            Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA),
-            Intent("com.android.settings.TTS_SETTINGS"),
-            Intent(Settings.ACTION_SETTINGS),
-        )
-        val activity = activityReference.get()
-        for (intent in intents) {
-            val opened = runCatching {
-                if (activity != null) activity.startActivity(intent)
-                else startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }.isSuccess
-            if (opened) { result.success(true); return }
+            applyDubbingMode(mode)
         }
-        result.success(false)
+        val packId = call.argument<String>("packId")?.takeIf(SecureVoiceStore::isValidPackId)
+        voicePackId = packId
+        if (packId == null || !TURKISH_VOICE_AVAILABLE) {
+            dubbing.setPack(null)
+            voicePlayer.pack = null
+            result.success(false)
+            return
+        }
+        if (dubbing.selector?.pack?.packId == packId) { result.success(true); return }
+        Thread {
+            val opened = SecureVoiceStore.open(applicationContext, packId)
+            runOnUiThread {
+                if (voicePackId != packId) { result.success(false); return@runOnUiThread }
+                dubbing.setPack(opened?.pack)
+                voicePlayer.pack = opened
+                if (BuildConfig.DEBUG) Log.i("GameTranslateDubbing", if (opened == null) "voice pack $packId did not open"
+                    else "voice pack $packId lines=${opened.pack.lineCount} entries=${opened.pack.entryCount}")
+                result.success(opened != null)
+            }
+        }.apply { isDaemon = true; name = "voice-pack-open" }.start()
+    }
+
+    private fun storeVoiceKey(call: MethodCall, result: MethodChannel.Result) {
+        val packId = call.argument<String>("packId")
+        val key = runCatching { android.util.Base64.decode(call.argument<String>("key").orEmpty(), android.util.Base64.NO_WRAP) }
+            .getOrNull()
+        if (!SecureVoiceStore.isValidPackId(packId) || key == null || key.size != 32) {
+            result.error("VOICE_KEY_INVALID", "Dublaj anahtarı geçersiz.", null)
+            return
+        }
+        Thread {
+            val saved = runCatching { SecureVoiceStore.storeKey(applicationContext, packId!!, key) }.isSuccess
+            key.fill(0)
+            runOnUiThread {
+                if (saved) result.success(true) else result.error("VOICE_KEY_STORE", "Dublaj anahtarı saklanamadı.", null)
+            }
+        }.apply { isDaemon = true; name = "voice-key-store" }.start()
+    }
+
+    /** Dart: [packId]'s key, or every key (Premium ended); a pack in use stops. */
+    private fun deleteVoiceKey(call: MethodCall, result: MethodChannel.Result) {
+        val packId = call.argument<String>("packId")?.takeIf(SecureVoiceStore::isValidPackId)
+        SecureVoiceStore.deleteKey(applicationContext, packId)
+        if (packId == null || packId == voicePackId) {
+            voicePackId = null
+            dubbing.setPack(null)
+            voicePlayer.pack = null
+        }
+        result.success(true)
     }
 
     private fun isValidIpv4(value: String): Boolean {

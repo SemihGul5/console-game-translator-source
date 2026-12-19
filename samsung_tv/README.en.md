@@ -40,9 +40,14 @@ and lock after five failures. A successful pairing consumes the PIN. Reconnectio
 uses a random token stored in memory only; closing either app requires new pairing.
 
 Choose the PS5 HDMI input, test HDMI + sample subtitles and confirm **only when
-gameplay and text are both visible**. Keep the receiver open. Home or changing
-input interrupts subtitles; another test is required after reconnecting. Back
-opens settings. No TV screen capture occurs: OCR uses PS5 Remote Play on the phone.
+gameplay and text are both visible**. Keep the receiver open. Home or another
+app lets the connection go and empties the screen; back in front, the last
+subtitle is drawn at once, the same HDMI input is shown again and, while the phone
+session runs, no new test is needed. A short Wi-Fi drop keeps the text for up to
+10 seconds; a longer one clears it and asks for a new test. Back opens settings.
+The TV screensaver is off while subtitles are on. In cover mode (receiver 1.1.0+)
+translations are drawn over the English line by the Android TV receiver's rules;
+older phones send no covers and the fixed subtitle area is used as before. No TV screen capture occurs: OCR uses PS5 Remote Play on the phone.
 
 Use a trusted home LAN. This mode sends subtitle text and styling without
 encryption; PSN/Google credentials and video are never sent. Do not forward ports.

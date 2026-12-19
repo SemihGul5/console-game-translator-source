@@ -2,7 +2,8 @@ const tvEnglishMessages = <String, String>{
   'Beta TV desteği': 'Beta TV support',
   'LG webOS ve Samsung Tizen desteği beta aşamasındadır. TV modeline göre bağlantı veya altyazı hataları yaşanabilir.':
       'LG webOS and Samsung Tizen support is in beta. Connection or subtitle errors may occur depending on your TV model.',
-  'TV uygulamasını indir': 'Download the TV app',
+  'Kurulum rehberi • Windows bilgisayar gerekir':
+      'Setup guide • Windows computer needed',
   'TV kurulum rehberini aç': 'Open TV setup guide',
   'TV bağlantısı için destek al': 'Get TV connection support',
   '{0} TV bağlantı desteği': '{0} TV connection support',
@@ -37,8 +38,24 @@ const tvEnglishMessages = <String, String>{
   'Samsung TV’de “Console Game Translator TV” uygulamamızın açık olması gerekiyor. Telefonda oluşturduğun kodu bu TV uygulamasına girerek eşleştireceksin.':
       'Open our “Console Game Translator TV” app on your Samsung TV. Enter the code generated on your phone into the TV app to pair them.',
   'TV uygulaması henüz kurulu değil mi?': 'TV app not installed yet?',
-  'Samsung TV uygulamamız henüz Samsung mağazasında bulunmuyor. İlk kurulum için sitemizdeki Windows kurulum yardımcısını kullan. Samsung hesabınla TV’ye kurulum iznini bir kez hazırlaman gerekir. Adımlar için TV kurulum rehberini aç.':
-      'Our Samsung TV app is not yet available in the Samsung store. Use the Windows setup assistant on our website for the first installation. You need to authorize your TV with your Samsung account once. Open the TV setup guide for the steps.',
+  'Samsung TV uygulamamız henüz Samsung mağazasında yok. Bu yüzden TV’ye bir kez Windows bilgisayardan kurulur; telefondan veya TV’den kurulamaz. İlk kurulum yaklaşık 30–45 dakika sürer:':
+      'Our Samsung TV app is not in the Samsung store yet, so it is installed on the TV once from a Windows computer; it cannot be installed from the phone or the TV. The first setup takes about 30–45 minutes:',
+  '1. Bilgisayara Samsung’un ücretsiz Tizen Studio programını kur.':
+      '1. Install Samsung’s free Tizen Studio on the computer.',
+  '2. TV’de Apps ekranında kumandayla 12345 gir, Developer Mode’u aç ve bilgisayarın IP adresini yaz.':
+      '2. On the TV Apps screen, enter 12345 with the remote, enable Developer Mode and enter the computer’s IP address.',
+  '3. Tizen Studio’da Samsung hesabınla bu TV için sertifika profili oluştur.':
+      '3. In Tizen Studio, sign in to Samsung and create a certificate profile for this TV.',
+  '4. Sitemizden indirdiğin Samsung-TV-Kurulum yardımcısıyla uygulamayı TV’ye kur.':
+      '4. Install the app on the TV with the Samsung-TV-Kurulum assistant from our website.',
+  'Menü adlarıyla ayrıntılı adımlar sitemizdeki rehberde. Bağlantıyı kopyalayıp bilgisayarına gönderebilirsin.':
+      'The guide on our website has detailed steps with menu names. Copy the link and send it to your computer.',
+  'Bağlantıyı kopyala':
+      'Copy link',
+  'Bağlantı kopyalandı':
+      'Link copied',
+  'Güncelleme: TV uygulamasının başlığında sürüm yazmıyorsa eski sürüm kuruludur. Yeni paketi indirip yardımcıyı aynı sertifika profiliyle yeniden çalıştır.':
+      'Updating: if the TV app shows no version in its title, an old version is installed. Download the new package and run the assistant again with the same certificate profile.',
   'Yeni eşleştirme kodu oluştur': 'Create a new pairing code',
   'TV uygulamam kurulu • Eşleştir': 'TV app installed • Pair',
   'Telefonun adresi': 'Phone address',

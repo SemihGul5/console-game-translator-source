@@ -57,10 +57,11 @@ class OcrSubtitleEventTest {
     }
 
     /** A line "Name: text" whose name is inked [nameInk] and whose words are white, on a dark ground. */
-    private fun label(pixels: Pixels, text: String, top: Int, nameInk: Int): OcrLine {
+    private fun label(pixels: Pixels, text: String, top: Int, nameInk: Int, nameWords: Int = 0): OcrLine {
         var x = 10
         val words = text.split(' ')
-        val colon = words.indexOfFirst { it.endsWith(":") }
+        // A name read without its colon: its first [nameWords] words are inked.
+        val colon = words.indexOfFirst { it.endsWith(":") }.takeIf { it >= 0 } ?: (nameWords - 1)
         val elements = words.mapIndexed { index, word ->
             val box = OcrRect(x, top, x + word.length * 10, top + 20)
             for (y in box.top + 3 until box.bottom - 3) for (px in box.left until box.right)
@@ -81,6 +82,27 @@ class OcrSubtitleEventTest {
         assertNotNull(colours.speakerColorFor("Lucia"))
         colours.setSpeakerColorOptions(false, null)
         assertNull(colours.speakerColorFor("Lucia"))
+    }
+
+    @Test fun aNameReadWithoutItsColonIsColouredWhenThePackFoundIt() {
+        val colours = SpeakerColours()
+        colours.setSpeakerColorOptions(true, null)
+        repeat(3) {
+            val pixels = Pixels(400, 60).also { it.data.fill(0xff101010.toInt()) }
+            val line = label(pixels, "Saga Come here now.", 20, 0xffe8c040.toInt(), nameWords = 1)
+            colours.recordSpeakerColours(0, listOf(line), pixels, "Saga", Log())
+        }
+        assertNotNull(colours.speakerColorFor("Saga"))
+        // Without the pack's speaker, or with another one, nothing is sampled.
+        val other = SpeakerColours().also { it.setSpeakerColorOptions(true, null) }
+        repeat(3) {
+            val pixels = Pixels(400, 60).also { it.data.fill(0xff101010.toInt()) }
+            val line = label(pixels, "Saga Come here now.", 20, 0xffe8c040.toInt(), nameWords = 1)
+            other.recordSpeakerColours(0, listOf(line), pixels, null, Log())
+            other.recordSpeakerColours(0, listOf(line), pixels, "Logan", Log())
+        }
+        assertNull(other.speakerColorFor("Saga"))
+        assertNull(other.speakerColorFor("Logan"))
     }
 
     @Test fun aRereadSpeltSlightlyDifferentlyFindsItsIcons() {

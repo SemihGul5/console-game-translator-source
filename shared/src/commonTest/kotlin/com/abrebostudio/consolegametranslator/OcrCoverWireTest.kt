@@ -76,7 +76,9 @@ class OcrCoverWireTest {
         override fun targetIsTurkish() = true
         override fun isCloudEngine() = false
         override fun coverTracker(index: Int) = trackers.getOrPut(index) { SubtitleCoverTracker() }
-        override fun coverLabelTranslation(key: String, text: String, request: Boolean, hudContext: Boolean): String? = null
+        /** Live label translations by key (none in the golden steps). */
+        val labels = HashMap<String, String>()
+        override fun coverLabelTranslation(key: String, text: String, request: Boolean, hudContext: Boolean): String? = labels[key]
         override fun screenMenuHolds(now: Long) = menuHolds
         override fun elapsedRealtime() = now
         override fun showsPackLine(index: Int) = false
@@ -96,6 +98,24 @@ class OcrCoverWireTest {
 
     private fun item(id: Int, text: String, left: Float, top: Float, lines: Float = 1f, icons: List<String> = emptyList()) =
         CoverItem(id, text, CoverBox(left, top, left + 0.2f, top + 0.03f * lines), 0.03f, icons)
+
+    @Test fun anObjectivesColouredWordKeepsItsColourOnThePackTranslation() {
+        // GTA 6 on the iPad: "Inspect the chemicals" (pink) from the pack stayed white (16 Dec 2026).
+        val host = Host()
+        host.speakerColours.setSpeakerColorOptions(true, null)
+        val memory = GameTranslationMemory.parse("gta6", "en", "tr", """{"game":"gta6","source":"en","target":"tr",
+            "entries":[{"id":"4f9d","english":"Inspect the chemicals","turkish":"Kimyasalları inceleyin"}]}""")!!
+        val unit = CoverUnit("Inspect the chemicals", CoverBox(.45f, .945f, .58f, .97f), .025f)
+        val match = memory.findExact(unit.text)
+        host.updateCovers(0, listOf(unit), memory, emptyList(), match)
+        host.speakerColours.accents.offer(unit.text, listOf(AccentRun("chemicals", 0xe6a4b9)))
+        host.speakerColours.accents.offer(unit.text, listOf(AccentRun("chemicals", 0xe6a8b9)))
+        host.labels["accent:chemicals"] = "Kimyasallar"
+        host.now += 100
+        host.events.clear()
+        host.updateCovers(0, listOf(unit), memory, emptyList(), match)
+        assertTrue(host.events.any { "speakerColors" in it && "color=15116473" in it }, host.events.toString())
+    }
 
     @Test fun aSubtitleCoverIsSentWithItsAreaAndTheScreensMenuLabelsGoBesideTheirEnglish() {
         val host = Host()

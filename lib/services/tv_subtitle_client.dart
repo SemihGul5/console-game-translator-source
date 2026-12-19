@@ -42,6 +42,10 @@ class TvSubtitleClient {
   Map<String, Object> _presentation = const {};
   List<Map<String, Object>> _covers = const [];
   List<Map<String, Object>> _rich = const [];
+
+  /// Areas whose line is spoken (Dublaj): the TV draws them as an empty glass
+  /// box. Only for TV apps that can ([supportsDubbing]).
+  List<int> _glassAreas = const [];
   bool _coverMode = false;
   double? _tvDisplayHeightDp;
   int? _tvAppVersionCode;
@@ -78,6 +82,18 @@ class TvSubtitleClient {
   /// The TV app's version code, as the TV reported it when it paired. Null
   /// until then, and for TV apps before 1.0.8, which did not report it.
   int? get tvAppVersionCode => _tvAppVersionCode;
+
+  /// The TV app plays the dubbing voice and draws the glass box (1.0.10).
+  bool get supportsDubbing =>
+      (_tvAppVersionCode ?? 0) >= dubbingMinTvVersion.code;
+
+  /// The TV app reports when each dubbing line starts and ends (1.0.10).
+  bool get reportsDubbing =>
+      (_tvAppVersionCode ?? 0) >= dubbingEventsMinTvVersion.code;
+
+  /// The TV app plays raw dubbing sound (1.0.10).
+  bool get playsRawDubbing =>
+      (_tvAppVersionCode ?? 0) >= dubbingPcmMinTvVersion.code;
   String? get tvAppVersionName => _tvAppVersionName;
 
   /// The TV's IP address or host name, without scheme or port.
@@ -359,8 +375,10 @@ class TvSubtitleClient {
     SubtitleSettings settings, {
     List<Map<String, Object>>? covers,
     List<Map<String, Object>>? rich,
+    List<int> glassAreas = const [],
   }) {
     _subtitles = List<String>.of(texts);
+    _glassAreas = supportsDubbing ? List.unmodifiable(glassAreas) : const [];
     _subtitle = _subtitles.where((text) => text.isNotEmpty).join('\n');
     if (covers != null) _covers = List.unmodifiable(covers);
     if (rich != null) _rich = List.unmodifiable(rich);
@@ -401,7 +419,35 @@ class TvSubtitleClient {
     // Translations with button icons, per area; only sent when there are any,
     // so other messages stay exactly as before. Older receivers ignore it.
     if (_hasRich) 'rich': _rich,
+    if (_glassAreas.isNotEmpty) 'glassAreas': _glassAreas,
   };
+
+  /// Dublaj from the TV: [action] "play" (a recording, its [id], Ogg/Opus
+  /// [data], [rate]), "rate" (the playing one's new speed) or "stop". Only to a
+  /// TV app that plays it.
+  void sendVoice(
+    String action, {
+    int? id,
+    Uint8List? data,
+    double? rate,
+    double? volume,
+    String? format,
+    int? sampleRate,
+    int? channels,
+  }) {
+    if (!supportsDubbing) return;
+    _send(<String, Object>{
+      'type': 'voice',
+      'action': action,
+      'id': ?id,
+      if (data != null) 'data': base64Encode(data),
+      'rate': ?rate,
+      'volume': ?volume,
+      'format': ?format,
+      'sampleRate': ?sampleRate,
+      'channels': ?channels,
+    });
+  }
 
   bool get _hasRich => _rich.any((entry) => entry.isNotEmpty);
 
@@ -409,10 +455,13 @@ class TvSubtitleClient {
   /// phone note ("Yeni mesajlar") as a bubble, so they get the chat without it.
   List<Map<String, Object>> get _coversForTv {
     final code = _tvAppVersionCode;
-    if (code != null && code >= gtaPhoneNotesMinTvVersion.code) return _covers;
+    final notes = code != null && code >= gtaPhoneNotesMinTvVersion.code;
     return [
       for (final cover in _covers)
-        if (cover['area'] != gtaPhoneNoteArea) cover,
+        // A spoken line's empty glass box only goes to a TV app that draws it.
+        if ((notes || cover['area'] != gtaPhoneNoteArea) &&
+            (supportsDubbing || cover['glass'] != true))
+          cover,
     ];
   }
 
@@ -478,6 +527,23 @@ class TvSubtitleClient {
   void _handleMessage(dynamic message) {
     try {
       final value = jsonDecode(message.toString());
+      if (value is Map && value['type'] == 'voiceEvent') {
+        // A dubbing line really started or ended on the TV: the native player
+        // paces the next one by it.
+        final id = value['id'];
+        final event = value['event'];
+        if (id is int && (event == 'started' || event == 'ended')) {
+          unawaited(
+            _pairingChannel
+                .invokeMethod<void>('voiceRemoteEvent', {
+                  'event': event,
+                  'id': id,
+                })
+                .catchError((Object _) {}),
+          );
+        }
+        return;
+      }
       if (value is Map && value['type'] == 'paired') {
         final sessionToken = value['sessionToken'];
         if (sessionToken is String && sessionToken.length >= 40) {

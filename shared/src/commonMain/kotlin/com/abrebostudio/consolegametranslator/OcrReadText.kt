@@ -5,7 +5,7 @@ import kotlin.math.max
 // Text rules of SubtitleOcrController, moved unchanged (3d-2, piece 1): which reads are the same line.
 // `Locale.ROOT` case mapping is Kotlin's parameterless one; ML Kit's TranslateLanguage.ENGLISH is "en".
 
-fun canonicalTranslationKey(text: String): String = text
+fun canonicalTranslationKey(text: String): String = withoutOcrDecorations(text)
     .lowercase()
     .replace(Regex(PUNCTUATION_OR_SPACE), " ")
     .trim()
@@ -126,3 +126,41 @@ fun normalizeOcrText(value: String, sourceLanguageCode: String): String {
         }
         .joinToString(" ")
 }
+
+/**
+ * A translation already made for a line that differs from [key] only by OCR's misread letters ("Nameless Puppet" /
+ * "Nameless Pupps" / "lameless Purgpet", "You can become" / "You ean become"), from the last [RECENT_SIMILAR_KEYS]
+ * entries of [cache]; or null. Lies of P on the iPad (15 Dec log): every misreading of a name was translated again
+ * ("Topalsız Purgpet", "İsimsiz Yavrular") and the shown line kept changing.
+ *
+ * Meaning stays: numbers and negations must be the same; in a short line (under [LONG_SIMILAR_KEY] characters)
+ * every word of up to three letters must be the same too ("thank you sir" is no misreading of "thank you son"),
+ * and a line under [MIN_SIMILAR_KEY] characters is never matched.
+ */
+fun similarCachedTranslation(cache: Map<String, String>, key: String): Pair<String, String>? {
+    if (key.length < MIN_SIMILAR_KEY) return null
+    val digits = SIMILAR_DIGITS.findAll(key).map { it.value }.toList()
+    val negations = key.split(' ').filter { it in SIMILAR_NEGATIONS }
+    val shortWords = key.split(' ').filter { it.length <= 3 }
+    val recent = cache.entries.toList().takeLast(RECENT_SIMILAR_KEYS).asReversed()
+    for ((known, translated) in recent) {
+        if (known == key || known.length < MIN_SIMILAR_KEY) continue
+        val longest = max(known.length, key.length)
+        val long = known.length >= LONG_SIMILAR_KEY && key.length >= LONG_SIMILAR_KEY
+        val limit = if (long) longest / 8 else max(2, longest / 5)
+        if (kotlin.math.abs(known.length - key.length) > limit) continue
+        if (SIMILAR_DIGITS.findAll(known).map { it.value }.toList() != digits) continue
+        if (known.split(' ').filter { it in SIMILAR_NEGATIONS } != negations) continue
+        if (!long && known.split(' ').filter { it.length <= 3 } != shortWords) continue
+        if (boundedLevenshteinDistance(known, key, limit) > limit) continue
+        return known to translated
+    }
+    return null
+}
+
+private const val MIN_SIMILAR_KEY = 8
+private const val LONG_SIMILAR_KEY = 24
+private const val RECENT_SIMILAR_KEYS = 200
+private val SIMILAR_DIGITS = Regex("[0-9]+")
+private val SIMILAR_NEGATIONS = setOf("t", "not", "no", "never", "cannot", "cant", "dont", "wont", "isnt", "arent", "didnt", "doesnt",
+    "wasnt", "werent", "shouldnt", "couldnt", "wouldnt", "nothing", "nobody", "none")

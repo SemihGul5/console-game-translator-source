@@ -24,10 +24,6 @@ import platform.ImageIO.CGImageDestinationAddImage
 import platform.ImageIO.CGImageDestinationCreateWithData
 import platform.ImageIO.CGImageDestinationFinalize
 import platform.posix.memcpy
-import kotlin.math.PI
-import kotlin.math.atan2
-import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Android's whole video frame: BackgroundVideoFrameReader reads back 1280×720, so OCR crops have its sizes. */
@@ -190,52 +186,9 @@ fun iosCropShare(width: Int, height: Int, region: FloatArray): IntArray? {
     return intArrayOf(left, top, partWidth, partHeight)
 }
 
-/**
- * The rotation of a line from its corners (top left, top right, …), in degrees, clockwise positive in image
- * coordinates: what ML Kit's `Line.getAngle` gives on Android (iOS reads text with Apple Vision, which has no angle).
- */
-fun ocrLineAngle(corners: List<OcrPoint>?): Float {
-    if (corners == null || corners.size < 2) return 0f
-    val dx = (corners[1].x - corners[0].x).toDouble()
-    val dy = (corners[1].y - corners[0].y).toDouble()
-    if (dx == 0.0 && dy == 0.0) return 0f
-    return (atan2(dy, dx) * 180.0 / PI).toFloat()
-}
-
-/** A line read by Apple Vision as the shared model's [OcrLine] (its angle from the corners: [ocrLineAngle]). */
+/** A line read by Apple Vision as the shared model's [OcrLine] ([visionLine]; Swift calls it by this name). */
 fun visionOcrLine(text: String, box: OcrRect, corners: List<OcrPoint>?, elements: List<OcrElement>,
-    confidence: Float): OcrLine =
-    OcrLine(text, box, corners?.takeIf { it.size == 4 }?.toTypedArray(), elements, confidence, ocrLineAngle(corners))
+    confidence: Float): OcrLine = visionLine(text, box, corners, elements, confidence)
 
-/**
- * Apple Vision's lines grouped into blocks the way ML Kit groups lines into paragraphs: a line joins the block above
- * it when it starts close below that block's last line (within ¾ of the smaller line height), the two lines are of
- * a similar height and they overlap horizontally. Blocks and their lines are in reading order (top, then left).
- */
-fun visionOcrText(lines: List<OcrLine>): OcrText {
-    fun box(line: OcrLine) = line.boundingBox ?: OcrRect(0, 0, 0, 0)
-    val ordered = lines.filter { it.text.isNotBlank() }.sortedWith(compareBy({ box(it).top }, { box(it).left }))
-    val groups = mutableListOf<MutableList<OcrLine>>()
-    for (line in ordered) {
-        val b = box(line)
-        val h = (b.bottom - b.top).coerceAtLeast(1)
-        val group = groups.lastOrNull { group ->
-            val last = box(group.last())
-            val lastHeight = (last.bottom - last.top).coerceAtLeast(1)
-            val left = group.minOf { box(it).left }
-            val right = group.maxOf { box(it).right }
-            val gap = b.top - last.bottom
-            gap <= min(h, lastHeight) * 3 / 4 && gap >= -min(h, lastHeight) / 2 &&
-                max(h, lastHeight) <= min(h, lastHeight) * 8 / 5 &&
-                b.left < right && b.right > left
-        }
-        if (group != null) group.add(line) else groups.add(mutableListOf(line))
-    }
-    val blocks = groups.map { group ->
-        val boxes = group.map(::box)
-        OcrTextBlock(group.joinToString("\n") { it.text },
-            OcrRect(boxes.minOf { it.left }, boxes.minOf { it.top }, boxes.maxOf { it.right }, boxes.maxOf { it.bottom }),
-            group)
-    }.sortedWith(compareBy({ it.boundingBox!!.top }, { it.boundingBox!!.left }))
-    return OcrText(blocks.joinToString("\n") { it.text }, blocks)
-}
+/** Apple Vision's lines grouped into blocks ([groupVisionLines]; Swift calls it by this name). */
+fun visionOcrText(lines: List<OcrLine>): OcrText = groupVisionLines(lines)

@@ -131,9 +131,12 @@ final class RemotePlayController: NSObject, FlutterStreamHandler {
 
   func emit(_ event: [String: Any?]) {
     let send: () -> Void = { [weak self] in
+      // Dublaj (debug only for now): each line is decided before it is shown, so a line spoken in "Dublaj" mode
+      // never flashes on screen, in the PiP window or on the TV (VoicePackPlayer, shared DubbingDirector).
+      let shown = VoicePackPlayer.shared.decide(event)
       // The PiP window draws the same subtitles Dart shows (BackgroundPiP).
-      BackgroundPiP.shared.observe(event)
-      self?.eventSink?(event.mapValues { $0 ?? NSNull() })
+      BackgroundPiP.shared.observe(shown)
+      self?.eventSink?(shown.mapValues { $0 ?? NSNull() })
     }
     if Thread.isMainThread { send() } else { DispatchQueue.main.async(execute: send) }
   }
@@ -254,18 +257,49 @@ final class RemotePlayController: NSObject, FlutterStreamHandler {
       return fail(result, "INVALID_AUTH_CODE", "PSN yönlendirme kodu geçersiz.")
     }
     guard !psnExchangeInFlight else { return fail(result, "PSN_AUTH_BUSY", "PSN hesabı zaten doğrulanıyor.") }
-    let client: PsnBrokerClient
+    let clients: [PsnBrokerClient]
     do {
-      client = try PsnBrokerClient(origin: PsnBrokerClient.configuredOrigin)
+      // The fallback is the same broker on another Cloudflare domain; some operators block one of them.
+      let primary = try PsnBrokerClient(origin: PsnBrokerClient.configuredOrigin)
+      let fallback = try? PsnBrokerClient(origin: PsnBrokerClient.fallbackOrigin)
+      clients = [primary] + (fallback.map { [$0] } ?? [])
     } catch {
       return fail(result, "PSN_BROKER_NOT_CONFIGURED", "PSN hesap doğrulama sunucusu yapılandırılmamış.")
     }
     psnExchangeInFlight = true
     emit(["type": "psnProgress", "stage": "securityCheck"])
-    let challenge = PsnTurnstileViewController(origin: client.origin, digest: PsnBrokerClient.codeDigest(code)) {
+    guard clients.count > 1 else { return startPsnChallenge(clients, index: 0, code: code, result: result) }
+    Task { @MainActor in
+      // Start from the first origin the exchange request can reach; if none answers, try them in order.
+      var first = 0
+      for index in clients.indices {
+        if await clients[index].isReachable() {
+          first = index
+          break
+        }
+      }
+      self.startPsnChallenge(clients, index: first, code: code, result: result)
+    }
+  }
+
+  private func startPsnChallenge(_ clients: [PsnBrokerClient], index: Int, code: String,
+                                 result: @escaping FlutterResult) {
+    let client = clients[index]
+    let hasFallback = index + 1 < clients.count
+    let challenge = PsnTurnstileViewController(origin: client.origin, digest: PsnBrokerClient.codeDigest(code),
+                                               maxRetries: hasFallback ? 0 : 2) {
       [weak self] proof in
       guard let self else { return }
       self.psnTurnstile = nil
+      if hasFallback, case .failure(let error) = proof,
+         case .unreachable? = error as? PsnBrokerClient.Failure {
+        // Let the first sheet finish dismissing before presenting the next one.
+        // The proof is bound to the page's host, so the exchange uses the same client.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+          self?.startPsnChallenge(clients, index: index + 1, code: code, result: result)
+        }
+        return
+      }
       switch proof {
       case .failure(let error):
         self.psnExchangeInFlight = false
@@ -309,7 +343,10 @@ final class RemotePlayController: NSObject, FlutterStreamHandler {
     case .secureConnectionFailed?, .serverCertificateUntrusted?, .serverCertificateHasBadDate?,
          .serverCertificateHasUnknownRoot?, .serverCertificateNotYetValid?:
       return "Hesap doğrulama sunucusunun TLS sertifikası doğrulanamadı."
-    default: return "PSN hesabı doğrulanamadı. Giriş akışını yeniden başlatıp tekrar dene."
+    // The numeric code (never the description, which may hold a URL) tells support what failed.
+    default:
+      let suffix = (error as? URLError).map { " (NSURLError \($0.errorCode))" } ?? ""
+      return "PSN hesabı doğrulanamadı. Giriş akışını yeniden başlatıp tekrar dene.\(suffix)"
     }
   }
 

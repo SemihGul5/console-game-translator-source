@@ -69,6 +69,28 @@ class SubtitleCoverTrackerTest {
         assertEquals(.60f, moved.single().box.top, 1e-4f)
     }
 
+    @Test fun aCoverKeepsTheRecentReadsOfItsEnglishWithoutBeingSentAgain() {
+        // GTA 6: the cover came up with "IInspect the chemicals"; its colour settled on "Inspect the chemicals".
+        val tracker = SubtitleCoverTracker()
+        val match = CoverMatch("gta6:4f9d", "Kimyasalları inceleyin", immediate = true)
+        fun unit(text: String) = CoverUnit(text, CoverBox(.45f, .945f, .58f, .97f), .025f)
+        tracker.observe(listOf(CoverObservation(unit("IInspect the chemicals"), match)), 0)
+        assertNull(tracker.observe(listOf(CoverObservation(unit("Inspect the chemicals"), match)), 100))
+        val sources = tracker.current().single().source!!.lines()
+        assertEquals(listOf("IInspect the chemicals", "Inspect the chemicals"), sources)
+    }
+
+    @Test fun aScrapReadWithTheLineInOneFrameDoesNotMoveTheCover() {
+        // GTA 6 in a car: a speedometer needle read with the objective now and then.
+        val tracker = SubtitleCoverTracker()
+        tracker.observe(listOf(seen(calUnit(), calLong)), 0)
+        assertNull(tracker.observe(listOf(seen(calUnit(top = .775f), calLong)), 100))
+        assertNull(tracker.observe(listOf(seen(calUnit(), calLong)), 200))
+        // Read there twice in a row, it moves.
+        assertNull(tracker.observe(listOf(seen(calUnit(top = .775f), calLong)), 300))
+        assertEquals(.775f, requireNotNull(tracker.observe(listOf(seen(calUnit(top = .775f), calLong)), 400)).single().box.top, 1e-4f)
+    }
+
     @Test fun missedReadsKeepTheCoverUntilTheSubtitleIsReallyGone() {
         val tracker = SubtitleCoverTracker(missMillis = 800)
         tracker.observe(listOf(seen(calUnit(), calLong)), 0)
@@ -227,6 +249,15 @@ class SubtitleCoverTrackerTest {
         // Another row, though close: ML Kit joined a counter above the line.
         assertEquals(1..1, strayNumberEdges(listOf("3", "Drive"), listOf(word(.38f, .39f, top = .89f), word(.40f, .47f))))
         assertNull(strayNumberEdges(listOf("00:14", "00:29"), listOf(word(.1f, .2f), word(.5f, .6f))))
+    }
+
+    @Test fun anObjectiveUnderAFinishedLineIsCoveredOnItsOwn() {
+        // GTA 6 in a car: the speaker's line and the objective close under it.
+        val units = groupCoverUnits(listOf(line("Dr. Bill: Shut the damn dog up, man!", .89f, .03f, .30f, .70f),
+            line("Drive to the office", .935f, .03f, .42f, .58f)))
+        assertEquals(listOf("Dr. Bill: Shut the damn dog up, man!", "Drive to the office"), units.map { it.text })
+        // A sentence going on to the next line stays one subtitle.
+        assertEquals(1, groupCoverUnits(listOf(line("Lucia: We need to", .89f, .03f), line("get in the car", .925f, .03f))).size)
     }
 
     private fun line(text: String, top: Float, height: Float = .04f, left: Float = .20f, right: Float = .80f) =

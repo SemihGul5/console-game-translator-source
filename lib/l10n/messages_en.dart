@@ -1520,8 +1520,8 @@ const englishMessages = <String, String>{
   "OCR {0} ile birlikte taşı": "Move with OCR {0}",
   "OCR {0} tarama sıklığı": "OCR {0} scan rate",
   "Oyundaki yazıların okunduğu yerler": "Where the game's text is read",
-  "Konuşmacı adları": "Speaker names",
-  "Adlar oyundaki renkleriyle": "Names in their game colours",
+  "Oyundaki renkler": "Game colours",
+  "Adlar ve renkli kelimeler oyundaki gibi": "Names and coloured words as in the game",
   "Ekran": "Screen",
   "Ekran yazıları": "Screen text",
   "Menüler, harita, görev ve yardım yazıları": "Menus, map, objectives and help text",
@@ -1605,4 +1605,99 @@ const englishMessages = <String, String>{
       "On the home screen, choose a translation model: Local - Fast, Apple Translate (iOS 26 and later), DeepL or Gemini.",
   "Dilleri görüntüle ve indir’i aç. Kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
       "Open View and download languages. Download the source and target language packs. Then select your languages, for example English → Turkish. Each model uses separate packs.",
+  "DeepL {0} dilini desteklemiyor. Bu dile DeepL ile çeviri yapılmaz; başka bir model seç ya da hedef dili değiştir.":
+      "DeepL does not support {0}. DeepL will not translate into this language; choose another model or change the target language.",
+  "DeepL seçilen hedef dile çeviri yapmıyor. Çeviri yapılmadı; başka bir model ya da hedef dil seç.":
+      "DeepL does not translate into the selected target language. Nothing was translated; choose another model or target language.",
+  "LG TV'de gösterilmez.":
+      "Not shown on LG TVs.",
+  "Samsung TV'de çalışması için TV uygulaması en az {0} sürümü olmalı.":
+      "Needs Samsung TV app {0} or later.",
+  // Dublaj (voice packs).
+  "Dublaj":
+      "Dubbing",
+  "Altyazı + Dublaj":
+      "Subtitles + dubbing",
+  "Dublaj indiriliyor: %{0}. Bitene kadar altyazı çalışır, sonra ses kendiliğinden başlar.":
+      "Downloading dubbing: {0}%. Subtitles work until it finishes, then the voices start on their own.",
+  "Dublajı güncelle ({0} MB)":
+      "Update dubbing ({0} MB)",
+  "Dublajı indir ({0} MB)":
+      "Download dubbing ({0} MB)",
+  "Karakterlere özel seslendirme; aylık, yıllık ve süresiz Premium’a dahil.":
+      "A voice for each character, included with monthly, yearly and lifetime Premium.",
+  "Aylık plana geç":
+      "Switch to a monthly plan",
+  "Dublaj aylık, yıllık ve süresiz planlarda. Haftalık planda altyazı çevirisi aynen devam eder.":
+      "Dubbing comes with the monthly, yearly and lifetime plans. On the weekly plan, subtitle translation works as before.",
+  "Dublaj için planını yükselt":
+      "Upgrade your plan for dubbing",
+  "Süresiz planı alırsan haftalık aboneliğini mağazadan iptal etmeyi unutma.":
+      "If you buy the lifetime plan, remember to cancel your weekly subscription in the store.",
+  "Dublaj hariç":
+      "Dubbing not included",
+  "Dublaj dahil":
+      "Dubbing included",
+  "Dublaj dili":
+      "Dubbing language",
+  "Arapça":
+      "Arabic",
+  "{0} dublaj":
+      "{0} dubbing",
+  "Bu dil için henüz dublaj yok.":
+      "No dubbing for this language yet.",
+  "{0} dk":
+      "{0} min",
+  "{0} sa {1} dk":
+      "{0} h {1} min",
+  "Premium ile aç":
+      "Unlock with Premium",
+  "İndiriliyor %{0}":
+      "Downloading {0}%",
+  "Dublajı indirmek için hesabınla giriş yap.":
+      "Sign in to your account to download dubbing.",
+  "Çok fazla deneme oldu. Biraz sonra tekrar dene.":
+      "Too many attempts. Try again in a little while.",
+  "Dublaj indirilemedi. Bağlantını kontrol edip tekrar dene.":
+      "Dubbing could not be downloaded. Check your connection and try again.",
+  "Premium’un doğrulanamadı. Biraz sonra tekrar dene; sürerse bize yaz.":
+      "Your Premium could not be verified. Try again in a little while; if it keeps happening, contact us.",
+  "Parlak kenarlı arka plan":
+      "Background with a glossy edge",
+  "Seslendirilen satırları boş kutuyla kapat":
+      "Cover voiced lines with an empty box",
+  "Dublaj sesi TV'den gelsin":
+      "Play dubbing on the TV",
+  "Android TV uygulamasıyla; kapalıysa ses bu cihazdan gelir":
+      "With the Android TV app; when off, the voice plays on this device",
+  "Dublaj ses seviyesi: %{0}":
+      "Dubbing volume: {0}%",
+  "Oyunun sesi değişmez; dublaj öne çıkıyorsa kıs.":
+      "The game's own sound is unchanged; turn this down if the dubbing is too loud.",
+  "Çeviri":
+      "Translation",
+  "Dublaj + Çeviri":
+      "Dubbing + Translation",
+  "Çeviriyi gösterme":
+      "Hide translation",
+  "Seslendirilen satırın yalnız sesi gelir.":
+      "Voiced lines are only heard.",
+  "Varsayılana döndür (%{0})":
+      "Reset to default ({0}%)",
+  "Arka plan stili":
+      "Background style",
+  "Düz":
+      "Flat",
+  "Parlak kenarlı":
+      "Glossy edge",
+  "İpucu: oyunun ses ayarlarından yalnız diyalog (konuşma) sesini kıs. Müzik ve efektler aynı kalır, Türkçe dublaj öne çıkar.":
+      "Tip: in the game's audio settings, turn down only the dialogue (voice) volume. Music and effects stay the same and the Turkish dubbing stands out.",
+  "%100 kaydın kendi sesi, üstü sesi yükseltir. Oyunun sesi değişmez.":
+      "100% is the recording as it is; above that makes it louder. The game's own sound is unchanged.",
+  "Dublaj için hesabınla giriş yap. Satın aldığın plan hesabına aktarılır, yeniden ödemezsin.":
+      "Sign in to your account for dubbing. The plan you bought moves to your account; you won't pay again.",
+  "Giriş yap":
+      "Sign in",
+  "Uygulama":
+      "App",
 };
