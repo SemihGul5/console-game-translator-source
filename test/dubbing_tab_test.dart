@@ -123,25 +123,31 @@ void main() {
     expect(downloads.single.lang, 'ar');
   });
 
-  testWidgets('the app language comes first, then the translation target', (
+  testWidgets('an Arabic or Turkish app: its own dubbing only, no choice', (
     tester,
   ) async {
-    // An Arabic app translating into Turkish (the default target): Arabic.
+    // Even with Turkish picked or downloaded before and Turkish as target.
+    VoicePackService.instance.debugSavedLanguage = 'tr';
     await _show(tester, targetLanguage: 'tr', appLanguage: 'ar');
-    expect(find.byKey(const ValueKey('dubbing-language-ar')), findsOneWidget);
-    // A Turkish app translating into Arabic: Turkish.
+    expect(find.byType(DropdownButtonFormField<String>), findsNothing);
+    expect(find.byKey(_card('mafia-old-country', 'ar')), findsOneWidget);
+    expect(find.byKey(_card('mafia-old-country', 'tr')), findsNothing);
+    expect(find.byKey(_card('alan-wake-2', 'tr')), findsNothing);
+    VoicePackService.instance.debugSavedLanguage = 'ar';
     await _show(tester, targetLanguage: 'ar', appLanguage: 'tr');
-    expect(find.byKey(const ValueKey('dubbing-language-tr')), findsOneWidget);
-    // An English app translating into Arabic: Arabic.
-    await _show(tester, targetLanguage: 'ar', appLanguage: 'en');
-    expect(find.byKey(const ValueKey('dubbing-language-ar')), findsOneWidget);
+    expect(find.byType(DropdownButtonFormField<String>), findsNothing);
+    expect(find.byKey(_card('mafia-old-country', 'tr')), findsOneWidget);
+    expect(find.byKey(_card('alan-wake-2', 'tr')), findsOneWidget);
+    expect(find.byKey(_card('mafia-old-country', 'ar')), findsNothing);
   });
 
-  testWidgets('the last downloaded language comes before the others', (
+  testWidgets('English: last pick or download, then the translation target', (
     tester,
   ) async {
+    await _show(tester, targetLanguage: 'ar', appLanguage: 'en');
+    expect(find.byKey(const ValueKey('dubbing-language-ar')), findsOneWidget);
     VoicePackService.instance.debugSavedLanguage = 'tr';
-    await _show(tester, targetLanguage: 'ar', appLanguage: 'ar');
+    await _show(tester, targetLanguage: 'ar', appLanguage: 'en');
     expect(find.byKey(const ValueKey('dubbing-language-tr')), findsOneWidget);
     expect(find.byKey(_card('mafia-old-country', 'tr')), findsOneWidget);
   });

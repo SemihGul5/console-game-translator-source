@@ -92,15 +92,20 @@ void main() {
   late bool redirect;
   late DateTime now;
   Completer<void>? packRequested;
+  (int, String)? Function(HttpRequest request)? packGate;
   Completer<void>? releasePack;
   HttpOverrides? originalOverrides;
 
-  GameTranslationCatalog catalog({Future<String> Function()? token}) =>
+  GameTranslationCatalog catalog({
+    Future<String> Function()? token,
+    GamePackIdentity? packIdentity,
+  }) =>
       GameTranslationCatalog.testing(
         catalogUri: catalogUri,
         cacheDirectory: () async => directory,
         bundle: _Assets(),
         token: token,
+        packIdentity: packIdentity,
         now: () => now,
       );
 
@@ -115,6 +120,7 @@ void main() {
     corruptPack = false;
     redirect = false;
     packRequested = null;
+    packGate = null;
     releasePack = null;
     manifest = {
       'schemaVersion': 1,
@@ -129,7 +135,14 @@ void main() {
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((request) async {
       requests.add(request.uri.path);
-      if (request.headers.value('X-Firebase-AppCheck') !=
+      final refusal = request.uri.path.startsWith('/translations/')
+          ? packGate?.call(request)
+          : null;
+      if (refusal != null) {
+        request.response.statusCode = refusal.$1;
+        request.response.headers.contentType = ContentType.json;
+        request.response.write(jsonEncode({'error': refusal.$2}));
+      } else if (request.headers.value('X-Firebase-AppCheck') !=
           'test-app-check-token') {
         request.response.statusCode = 401;
       } else if (status != 200) {
@@ -857,6 +870,87 @@ void main() {
       expect(plain.isCompressedPack, isFalse);
       expect(await service.downloadPackFile(plain), isNull);
       expect(jsonDecode(await service.loadJson(plain))['entries'], hasLength(1));
+    },
+  );
+
+  test(
+    'a game pack download names the caller; a refusal says why and stores nothing',
+    () async {
+      final compressed = gzip.encode(utf8.encode(secondPack));
+      gzPacks[digest(compressed)] = compressed;
+      manifest = {
+        'schemaVersion': 1,
+        'games': [game(), gzGame(compressed)],
+      };
+      final sent = <String>[];
+      final forced = <bool>[];
+      Future<Map<String, String>?> account({bool force = false}) async {
+        forced.add(force);
+        return {'Authorization': force ? 'Bearer fresh' : 'Bearer old'};
+      }
+
+      // The server takes an account's fresh token or a Premium phone.
+      packGate = (request) {
+        final auth = request.headers.value('Authorization');
+        final customer = request.headers.value('X-RevenueCat-Customer');
+        sent.add(auth ?? customer ?? '-');
+        if (auth == 'Bearer fresh' || customer == 'phone-premium') return null;
+        if (auth == 'Bearer trial-over') return (403, 'access_required');
+        if (customer == 'phone-free') return (403, 'premium_required');
+        if (auth == null && customer == null) return (401, 'sign_in_required');
+        return (401, 'unauthorized');
+      };
+      final service = catalog(packIdentity: account);
+      final games = await service.refresh();
+      // Catalog requests carry no identity.
+      expect(sent, isEmpty);
+      final large = games.last;
+      // An expired sign-in is refreshed once.
+      expect(
+        jsonDecode(await service.loadJson(games.first))['entries'],
+        hasLength(1),
+      );
+      expect(sent, ['Bearer old', 'Bearer fresh']);
+      expect(forced, [false, true]);
+
+      Future<void> refused(GamePackIdentity who, GamePackAccess reason) async {
+        final other = catalog(packIdentity: who);
+        await other.refresh();
+        await expectLater(
+          other.downloadPackFile(large),
+          throwsA(
+            isA<GamePackAccessException>().having(
+              (e) => e.reason,
+              'reason',
+              reason,
+            ),
+          ),
+        );
+        // A refusal stores nothing.
+        expect(await other.cachedJsonFile(large), isNull);
+        expect(other.downloadedPacks.value, isNot(contains(large.contentKey)));
+      }
+
+      await refused(
+        ({bool force = false}) async => {'Authorization': 'Bearer trial-over'},
+        GamePackAccess.accessRequired,
+      );
+      await refused(
+        ({bool force = false}) async => {'X-RevenueCat-Customer': 'phone-free'},
+        GamePackAccess.premiumRequired,
+      );
+      await refused(
+        ({bool force = false}) async => null,
+        GamePackAccess.signInRequired,
+      );
+      final paidPhone = catalog(
+        packIdentity: ({bool force = false}) async => {
+          'X-RevenueCat-Customer': 'phone-premium',
+        },
+      );
+      await paidPhone.refresh();
+      final path = await paidPhone.downloadPackFile(large);
+      expect(await File(path!).readAsBytes(), compressed);
     },
   );
 

@@ -3,14 +3,43 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as crypto;
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../models/game_catalog_entry.dart';
+import 'access_service.dart';
 import 'app_links.dart';
 import 'game_catalog_access.dart';
 import 'game_catalog_cache.dart';
 import 'game_translation_pack.dart';
+
+/// Why the server would not give a game translation pack (see [GamePackAccessException]).
+enum GamePackAccess {
+  /// No account or Premium phone was sent, or the sign-in has expired.
+  signInRequired,
+
+  /// Signed out: only Premium bought on this phone counts (the trial goes by the account).
+  premiumRequired,
+
+  /// The account has neither Premium nor an unused or running trial.
+  accessRequired,
+}
+
+/// The pack server refused the download: the caller is not entitled to game packs.
+class GamePackAccessException implements Exception {
+  const GamePackAccessException(this.reason);
+
+  final GamePackAccess reason;
+
+  @override
+  String toString() => 'GamePackAccessException(${reason.name})';
+}
+
+/// Headers naming who downloads a game pack: the Firebase ID token, or signed
+/// out the anonymous RevenueCat customer a Premium plan was bought with; null
+/// when there is neither. [force] refreshes an expired ID token.
+typedef GamePackIdentity = Future<Map<String, String>?> Function({bool force});
 
 /// Loads the last server catalog immediately, then refreshes it separately.
 /// The production bundle contains no games; test bundles may provide fixtures.
@@ -25,9 +54,11 @@ class GameTranslationCatalog {
     required GameCatalogCache cache,
     DateTime Function()? now,
     Future<String> Function()? appBuild,
+    GamePackIdentity? packIdentity,
     this.allowLoopbackHttp = false,
   }) : _bundle = bundle,
        _token = token,
+       _packIdentity = packIdentity,
        _cache = cache,
        _now = now ?? DateTime.now,
        _appBuild = appBuild;
@@ -40,12 +71,14 @@ class GameTranslationCatalog {
     Future<String> Function()? token,
     DateTime Function()? now,
     Future<String> Function()? appBuild,
+    GamePackIdentity? packIdentity,
   }) => GameTranslationCatalog._(
     catalogUri: catalogUri,
     bundle: bundle ?? rootBundle,
     token: token ?? () async => 'test-app-check-token',
     now: now,
     appBuild: appBuild,
+    packIdentity: packIdentity,
     cache: GameCatalogCache(catalogUri.toString(), directory: cacheDirectory),
     allowLoopbackHttp: true,
   );
@@ -72,8 +105,25 @@ class GameTranslationCatalog {
     catalogUri: Uri.parse(catalogUrl),
     bundle: rootBundle,
     token: GameCatalogAccess.token,
+    packIdentity: _signedInOrPremiumPhone,
     cache: GameCatalogCache(catalogUrl),
   );
+
+  static Future<Map<String, String>?> _signedInOrPremiumPhone({
+    bool force = false,
+  }) async {
+    try {
+      final token = await FirebaseAuth.instance.currentUser?.getIdToken(force);
+      if (token != null && token.isNotEmpty) {
+        return {HttpHeaders.authorizationHeader: 'Bearer $token'};
+      }
+    } catch (_) {
+      // No Firebase on this host, or the token could not be refreshed.
+    }
+    final customer = await AccessService.instance.anonymousCustomerId();
+    return customer == null ? null : {'X-RevenueCat-Customer': customer};
+  }
+
   static final _digest = RegExp(r'^[a-f0-9]{64}$');
 
   /// The first iOS release shows no Game Library covers (they are publishers'
@@ -85,6 +135,7 @@ class GameTranslationCatalog {
   final bool allowLoopbackHttp;
   final AssetBundle _bundle;
   final Future<String> Function() _token;
+  final GamePackIdentity? _packIdentity;
   final GameCatalogCache _cache;
   final DateTime Function() _now;
   final _dataLoads = <String, Future<String>>{};
@@ -538,6 +589,7 @@ class GameTranslationCatalog {
         maxPackBytes,
         const Duration(seconds: 90),
         exactBytes: true,
+        packAccess: true,
       );
     } finally {
       _downloadingPacks.value = {..._downloadingPacks.value}
@@ -626,6 +678,7 @@ class GameTranslationCatalog {
         maxPackBytes,
         const Duration(seconds: 90),
         exactBytes: game.isCompressedPack,
+        packAccess: true,
       );
     } finally {
       _downloadingPacks.value = {..._downloadingPacks.value}
@@ -794,44 +847,104 @@ class GameTranslationCatalog {
     return output.takeBytes();
   }
 
+  /// [packAccess]: a game translation pack, which the server gives only to an
+  /// entitled caller ([GamePackIdentity]); a refusal throws
+  /// [GamePackAccessException].
   Future<Uint8List> _download(
     Uri uri,
     int limit,
     Duration timeout, {
     bool exactBytes = false,
+    bool packAccess = false,
   }) async {
     _resolveUrl(uri.toString());
-    final token = await _token().timeout(const Duration(seconds: 15));
-    if (token.isEmpty) throw StateError('Oyun erişimi doğrulanamadı.');
-    final client = HttpClient()
-      ..connectionTimeout = const Duration(seconds: 10);
+    for (final force in const [false, true]) {
+      final token = await _token().timeout(const Duration(seconds: 15));
+      if (token.isEmpty) throw StateError('Oyun erişimi doğrulanamadı.');
+      final identity = packAccess
+          ? await _packIdentity
+                ?.call(force: force)
+                .timeout(const Duration(seconds: 15))
+          : null;
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 10);
+      try {
+        final request = await client.getUrl(uri).timeout(timeout);
+        // Never forward attestation tokens through a redirect or query string.
+        request.followRedirects = false;
+        request.headers.set('X-Firebase-AppCheck', token);
+        identity?.forEach(request.headers.set);
+        // A .json.gz hash covers its exact bytes: ask proxies not to re-encode it.
+        if (exactBytes) {
+          request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
+        }
+        final response = await request.close().timeout(timeout);
+        if (packAccess &&
+            (response.statusCode == HttpStatus.unauthorized ||
+                response.statusCode == HttpStatus.forbidden)) {
+          final error = await _errorCode(response, timeout);
+          if (response.statusCode == HttpStatus.forbidden) {
+            throw GamePackAccessException(
+              error == 'premium_required'
+                  ? GamePackAccess.premiumRequired
+                  : GamePackAccess.accessRequired,
+            );
+          }
+          final signedIn =
+              identity?.keys.any(
+                (name) => name.toLowerCase() == HttpHeaders.authorizationHeader,
+              ) ==
+              true;
+          // An expired sign-in is refreshed once.
+          if (signedIn && !force) continue;
+          if (error == 'sign_in_required' || identity != null) {
+            throw const GamePackAccessException(GamePackAccess.signInRequired);
+          }
+          // No identity was sent: App Check itself was refused.
+          throw const FormatException('Oyun dosyası indirilemedi.');
+        }
+        if (response.statusCode != HttpStatus.ok ||
+            response.contentLength > limit ||
+            response.headers.contentType?.mimeType == 'text/html') {
+          throw const FormatException('Oyun dosyası indirilemedi.');
+        }
+        final builder = BytesBuilder(copy: false);
+        await response
+            .forEach((chunk) {
+              if (builder.length + chunk.length > limit) {
+                throw const FormatException('Oyun dosyası çok büyük.');
+              }
+              builder.add(chunk);
+            })
+            .timeout(timeout);
+        return builder.takeBytes();
+      } finally {
+        client.close(force: true);
+      }
+    }
+    throw const GamePackAccessException(GamePackAccess.signInRequired);
+  }
+
+  /// The `error` of a small JSON refusal, else null.
+  Future<String?> _errorCode(
+    HttpClientResponse response,
+    Duration timeout,
+  ) async {
     try {
-      final request = await client.getUrl(uri).timeout(timeout);
-      // Never forward attestation tokens through a redirect or query string.
-      request.followRedirects = false;
-      request.headers.set('X-Firebase-AppCheck', token);
-      // A .json.gz hash covers its exact bytes: ask proxies not to re-encode it.
-      if (exactBytes) {
-        request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
-      }
-      final response = await request.close().timeout(timeout);
-      if (response.statusCode != HttpStatus.ok ||
-          response.contentLength > limit ||
-          response.headers.contentType?.mimeType == 'text/html') {
-        throw const FormatException('Oyun dosyası indirilemedi.');
-      }
       final builder = BytesBuilder(copy: false);
       await response
           .forEach((chunk) {
-            if (builder.length + chunk.length > limit) {
-              throw const FormatException('Oyun dosyası çok büyük.');
+            if (builder.length + chunk.length > 4096) {
+              throw const FormatException('Yanıt çok büyük.');
             }
             builder.add(chunk);
           })
           .timeout(timeout);
-      return builder.takeBytes();
-    } finally {
-      client.close(force: true);
+      final decoded = jsonDecode(utf8.decode(builder.takeBytes()));
+      final error = decoded is Map ? decoded['error'] : null;
+      return error is String ? error : null;
+    } catch (_) {
+      return null;
     }
   }
 

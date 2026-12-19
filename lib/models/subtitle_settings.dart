@@ -84,6 +84,10 @@ enum DubbingMode {
 }
 
 const subtitleOcrSamplingRatesHz = <double>[0.25, 0.5, 1, 2, 5, 10, 15, 20];
+
+/// The scan rate of an OCR area added after the first (OCR 2, 3, ...): half of
+/// OCR 1's 10 a second, so several areas do not load the phone as much.
+const addedOcrRegionSampleRateHz = 5.0;
 const subtitleOcrCaptureScales = <double>[1, 1.5, 2];
 
 double normalizeSubtitleOcrCaptureScale(num? value) {

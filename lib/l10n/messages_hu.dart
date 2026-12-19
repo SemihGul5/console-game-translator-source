@@ -501,6 +501,10 @@ const hungarianMessages = <String, String>{
   "{0} seçili": "{0} kiválasztva",
   "Unable to load asset": "Nem sikerült betölteni az erőforrást",
   "Oyun çeviri dosyası bulunamadı.": "A játék fordítási fájlja nem található.",
+  "Oyun çevirileri Premium ya da ücretsiz deneme ile indirilir. Denemeyi başlatmak için hesabınla giriş yap.":
+      "A játékfordítások Premiummal vagy az ingyenes próbaidővel tölthetők le. A próbaidő indításához jelentkezz be a fiókoddal.",
+  "Ücretsiz denemen bitti. Oyun çevirilerini indirmek için Premium al.":
+      "Az ingyenes próbaidőd lejárt. A játékfordítások letöltéséhez válaszd a Premiumot.",
   "Oyun çeviri verisi okunamadı.":
       "Nem sikerült beolvasni a játék fordítási adatait.",
   "Seçili modelin dil paketleri okunamadı.":
@@ -900,6 +904,10 @@ const hungarianMessages = <String, String>{
   "Renk seç · #{0}": "Színválasztás · #{0}",
   "Parlaklık": "Fényerő",
   "Rengi uygula": "Szín alkalmazása",
+  "İpucu: Oyunda altyazı arka planını aç, OCR daha iyi okur.":
+      "Tipp: Kapcsold be a játékban a feliratháttért, így az OCR jobban olvas.",
+  "Altyazı arka planı kapalıyken ve açıkken OCR karşılaştırması":
+      "OCR-összehasonlítás kikapcsolt és bekapcsolt feliratháttérrel",
   "Anladım": "Értem",
   "Görüntü alanı hazırlanıyor…": "Videóterület előkészítése…",
   "Görüntü alanı hazır değil": "A videóterület nem áll készen",

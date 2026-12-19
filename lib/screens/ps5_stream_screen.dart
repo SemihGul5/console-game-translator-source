@@ -17,6 +17,7 @@ import '../services/tv_output_service.dart';
 import '../widgets/normalized_rect_editor.dart';
 import '../widgets/subtitle_option_cards.dart';
 import '../widgets/game_subtitle_text.dart';
+import '../widgets/subtitle_background_tip_image.dart';
 
 const _ps5Channel = MethodChannel(
   'com.abrebostudio.consolegametranslator/ps5_registration',
@@ -1282,7 +1283,10 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     }
     final settings = [
       ..._subtitleSettings.effectiveOcrSettings,
-      OcrRegionSettings(subtitleFollowsOcr: createsSubtitle),
+      OcrRegionSettings(
+        sampleRateHz: addedOcrRegionSampleRateHz,
+        subtitleFollowsOcr: createsSubtitle,
+      ),
     ];
     setState(() => _selectedOcrIndex = index);
     _updateSubtitleSettings(
@@ -1975,15 +1979,8 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ),
-        if (!_editingSubtitleBounds)
-          _settingInfoButton(
-            context.tr("OCR ipucu"),
-            context.tr(
-              'OCR ipucu: Oyun ayarları izin veriyorsa İngilizce altyazının arka planını açıp opaklığını artır. Koyu zemin ve açık renk yazı, metnin daha net okunmasına ve çevirinin iyileşmesine yardımcı olabilir.',
-            ),
-          )
-        else
-          const SizedBox(height: 40),
+        // The OCR tip is the picture card under the chips.
+        const SizedBox(height: 40),
       ],
     ),
     Padding(
@@ -2047,6 +2044,11 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
               ],
       ),
     ),
+    if (!_editingSubtitleBounds)
+      const Padding(
+        padding: EdgeInsetsDirectional.only(end: 8, bottom: 8),
+        child: SubtitleBackgroundTipCard(),
+      ),
   ]);
 
   /// The OCR area mode: how the selected area is read, and the fine-tuning

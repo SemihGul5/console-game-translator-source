@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "kind": "anlaoyna-public-source-mirror",
-  "snapshot": "console-game-translator-source-v1.3.0-build33-20261219T195119996Z",
-  "sourceInventorySha256": "6634763282751dd17382ec577116e66177e61c9188f8118491a410dc4db2d5a0",
+  "snapshot": "console-game-translator-source-v1.3.0-build33-20261219T214641078Z",
+  "sourceInventorySha256": "c94221d592cfdd9881ea38aea7bca95b59ef014aebd25dafc6a25790486bce5b",
   "files": [
     {
       "path": ".gitignore",
@@ -579,6 +579,18 @@
     {
       "path": "assets/licenses/Inter-OFL.txt",
       "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
+    },
+    {
+      "path": "assets/tips/subtitle_background_ar.webp",
+      "sha256": "06794d30b6bc1237d54a860856e52c928d5c0c1c7cd17878907577470d134273"
+    },
+    {
+      "path": "assets/tips/subtitle_background_en.webp",
+      "sha256": "10f8721c5133b5d4dce6404db863d80a78119feef1a282be627cb558c319e190"
+    },
+    {
+      "path": "assets/tips/subtitle_background_tr.webp",
+      "sha256": "e1f28a09ef85a73010dcd7023d134ce35b6200db85d1364195e184238221df62"
     },
     {
       "path": "assets/tv/samsung-receiver.zip",
@@ -21054,23 +21066,23 @@
     },
     {
       "path": "lib/l10n/messages_ar.dart",
-      "sha256": "0c7bbc46083f1b8c7770a78d790070451f4e226866342ea5f5d94d81539f5903"
+      "sha256": "487d1e6d46df03516c426127e9040b9287ec1baf279521b917dfdd0fa158d945"
     },
     {
       "path": "lib/l10n/messages_en.dart",
-      "sha256": "3e53a843f18c18197fa665c1ff15702029ce6da330b09b1ed51843c46a9ac344"
+      "sha256": "28b6b1983d94848ea62060bd824477c3c61dd7ecd95f183cd51acc772be4e5ee"
     },
     {
       "path": "lib/l10n/messages_fa.dart",
-      "sha256": "c759919dfe576d29368985cf11a82e3c06210cc55c5aa5fa4e476b33334e7894"
+      "sha256": "a25546915fe024348402557b29a2f2a60997d0c4064e5fe6fedd73584ceede40"
     },
     {
       "path": "lib/l10n/messages_hu.dart",
-      "sha256": "d6659ff0d947e7a84caa4071883313dd350125cff670cb5db69934746535668e"
+      "sha256": "42791e448f75471c79ca235702196f1d21bebff0690e8e5f1272853f20c37a45"
     },
     {
       "path": "lib/l10n/messages_th.dart",
-      "sha256": "1f5f55572e721272f3e489ff6bfbbbbd8a23c20d2db2c0d701d5debafbd4a82d"
+      "sha256": "a065cfb8d2f15308d55b940ecdc7e848cd71b56bf4e56102bf8d0c31a6b67e97"
     },
     {
       "path": "lib/l10n/messages_tv_en.dart",
@@ -21078,7 +21090,7 @@
     },
     {
       "path": "lib/main.dart",
-      "sha256": "ecc819fb42194e10683b6f4d91cb7fb20ecaa8a8a94ebed2279f93f68e7fe726"
+      "sha256": "daa8fb95b29a25a54263a394a7eaf46b4f0157913839450ac9b460418246a44d"
     },
     {
       "path": "lib/models/game_catalog_entry.dart",
@@ -21094,7 +21106,7 @@
     },
     {
       "path": "lib/models/subtitle_settings.dart",
-      "sha256": "431ad15985a2bcf690eb3316340d3cf6a44d90e4d7e626d54948c5de856ef103"
+      "sha256": "d22268ddeb253f47b4b59d5140035d6083cab1f102127d0de7c3546bfd4af9b0"
     },
     {
       "path": "lib/screens/access_screen.dart",
@@ -21102,11 +21114,11 @@
     },
     {
       "path": "lib/screens/dubbing_tab.dart",
-      "sha256": "08562d5f4f71b3f74a813b8166e77860c7d1b345379881ac8519db7923adf4d2"
+      "sha256": "1a6a6de51525d53e9b96da3b21f588ba10634750f6086222e4ed1d9029724cbb"
     },
     {
       "path": "lib/screens/help_screen.dart",
-      "sha256": "91f30e3aca8853ed64973faee3e6d25e9154453b099305d46cc524f6c41bd0e1"
+      "sha256": "2bfdbf32e947567953b5b4060a1129690a118f00324f2d7387b1d4aec6ffd09e"
     },
     {
       "path": "lib/screens/profile_tab.dart",
@@ -21118,7 +21130,7 @@
     },
     {
       "path": "lib/screens/ps5_stream_screen.dart",
-      "sha256": "0cef6ecd18916a367170b89e754ffe1b286592ba3856a5679b0400529bf4d0be"
+      "sha256": "210b5cae8f22bfc408785cfa9d040f720843a53fb2ea470f1efd3f2a7a51b0c0"
     },
     {
       "path": "lib/screens/psn_login_screen.dart",
@@ -21126,7 +21138,7 @@
     },
     {
       "path": "lib/screens/setup_guide_screen.dart",
-      "sha256": "290fde0d7a4201731f76df4783c85fc7699b9a00dd9f064edbeca9d6471cc6a6"
+      "sha256": "ce98090e581d166139faa43d00c7ccc0188b1bd8597cbbc5f61d7bec055373b2"
     },
     {
       "path": "lib/screens/subtitle_profiles_screen.dart",
@@ -21182,7 +21194,7 @@
     },
     {
       "path": "lib/services/game_translation_catalog.dart",
-      "sha256": "8ed87e48201c169438c8d50a2491a280e14c098b827f958803bd6dee35e58213"
+      "sha256": "974f51346ea2099b332bb5c03f3bd1e3444ae77cc2683b9497a782cb6de95bf8"
     },
     {
       "path": "lib/services/game_translation_pack.dart",
@@ -21333,6 +21345,10 @@
       "sha256": "780b1673eee9bb7a6f34ef80b9f343eb958bb534df1258554f2ed2c90b45eb6c"
     },
     {
+      "path": "lib/widgets/subtitle_background_tip_image.dart",
+      "sha256": "aac1192d60384c535ee91331c8235658f6b13aca83a1c9a6b703ecf1756dd4a5"
+    },
+    {
       "path": "lib/widgets/subtitle_option_cards.dart",
       "sha256": "9a3060c74102b951b16800d28e03b50ad258e046189d3213b7822495c0e38b55"
     },
@@ -21342,7 +21358,7 @@
     },
     {
       "path": "MODIFICATIONS.md",
-      "sha256": "29aa651fa068bc24521aa1eeea737109d2619d1e1eaede08878d9f4a858f52e0"
+      "sha256": "3797ad93f4f91bf7e6daa00f41ab8b5911bb9956733ec07350d890c8ab9a0e6b"
     },
     {
       "path": "publication/legal.html",
@@ -21358,15 +21374,15 @@
     },
     {
       "path": "pubspec.yaml",
-      "sha256": "1b86c2ea145d79cce3fbfed5d702d1a3cbc43dd45edf0e5a05bb21355c683956"
+      "sha256": "e68f156079185d29eee8aa73159caca599029827c38f88115a43b9f50b3f37b9"
     },
     {
       "path": "README.md",
-      "sha256": "bb6b91885468d1cfb077510d001497d1f7c8fe8000193744c012fbd937725300"
+      "sha256": "3a330ef0802e1ba57462dc87de79ce9c8ba3d1c3f538367fdd6503f6561e7301"
     },
     {
       "path": "release/checks.json",
-      "sha256": "bac4fdd11e456fb480e6b7abb7cbdc7ed1763d0e4194f547ab61fd1df94b8974"
+      "sha256": "3f19702f230b69fb8c7943c593c8b15d5f6cad766d95c945924a147b881ccf73"
     },
     {
       "path": "release/cocoapods-dependencies.json",
@@ -21378,7 +21394,7 @@
     },
     {
       "path": "release/manual-sync.json",
-      "sha256": "fb24d3ec3218030cbf29b6c08be994bb04d09d8a2ced18e36783ba7699fd7684"
+      "sha256": "e641780e6138f4cf82159dba1c80c238977c74c9741589897f82166a08b90116"
     },
     {
       "path": "release/maven-dependencies.json",
@@ -21398,11 +21414,11 @@
     },
     {
       "path": "release/public-copy-changes.json",
-      "sha256": "509149b6675ec78005967fdef983634ba971deaef7c9d44bb9a97b13c1b4a117"
+      "sha256": "400181615f9f7711f088a7c142840a69fb77e716de39e90e6ce7b382188108ac"
     },
     {
       "path": "release/publication.json",
-      "sha256": "dd86a9b8ffb3f32b1211996a9e2d405ca5d084929879f3403c173972fcd4edda"
+      "sha256": "98371e96864522105b4999fd9916cf75a958012e91f35122c31d44935ac2c26b"
     },
     {
       "path": "release/receiver-source-check.json",
@@ -21414,23 +21430,23 @@
     },
     {
       "path": "release/SHA256SUMS",
-      "sha256": "6634763282751dd17382ec577116e66177e61c9188f8118491a410dc4db2d5a0"
+      "sha256": "c94221d592cfdd9881ea38aea7bca95b59ef014aebd25dafc6a25790486bce5b"
     },
     {
       "path": "release/snapshot-files.json",
-      "sha256": "22fe6df2c4620a62e8194a2d4af0cd63102d9880ad64e95df019a112a85bd55a"
+      "sha256": "898beafcd0ce9bfc2aa2c97870b795593e6c2dbab7e09cd0b6b3edc970a77680"
     },
     {
       "path": "release/source-sync.json",
-      "sha256": "12b280c870c7e905f5e2a84d54aa234631d1347a864c7bb4e86fb0856d809e87"
+      "sha256": "273ab3c44e227a4616d27199bffc8b8c7c1c267b63f135d061697a9bf2635379"
     },
     {
       "path": "release/validation.json",
-      "sha256": "1dc8e8dcd47d402819fe2a0a217d848ece06097ae6efee7f019c51278e4d59ec"
+      "sha256": "bfeaa94d32224ff1a321c3a2be1df2868bad3b8fa91efb584af36f5bd8ae5cb6"
     },
     {
       "path": "RELEASE-CHECKLIST.tr.md",
-      "sha256": "aad581667f3ade8780c2b088013c10d725c9d41253ed24bffedd7b95141e9300"
+      "sha256": "b741dbfe15321a21e4615a7efcbf96ab98f9da5d008d458dde449f6b0abca491"
     },
     {
       "path": "samsung_tv/app.js",
@@ -22354,7 +22370,7 @@
     },
     {
       "path": "test/dubbing_tab_test.dart",
-      "sha256": "c153afbafed16275a375e1f3880b4bf99f8a09ddaee7e78d6e46fa9df98287f5"
+      "sha256": "0f82eb9ee152d77b10680ea8f0157ae5baa0444acf55947c248b1babbdea64fc"
     },
     {
       "path": "test/fixtures/tv_tls/a-cert.pem",
@@ -22390,7 +22406,7 @@
     },
     {
       "path": "test/game_translation_catalog_test.dart",
-      "sha256": "fc89063e60bdbaded5f6d3d6439e4cb210b93b1b6bcef661eec8026d1c7ee722"
+      "sha256": "569a3a1cb4048fec0cb3db72544caf7a44812537d2a30f9d255823e30745cc4f"
     },
     {
       "path": "test/game_translation_pack_test.dart",
@@ -22477,12 +22493,16 @@
       "sha256": "30b84ba7793749e696df2a991facd416f7c76b1b8065560a12f7faac70f9632f"
     },
     {
+      "path": "test/subtitle_background_tip_image_test.dart",
+      "sha256": "54da1c51251675f89de5e374362f82d3257828b2511c0ce0f317699721e8318b"
+    },
+    {
       "path": "test/subtitle_region_settings_test.dart",
       "sha256": "57fe4906b0b92273f6dce45886ab79a4d91e8ad4b7fb2b84f9f9e6805cb2eee6"
     },
     {
       "path": "test/subtitle_settings_persistence_test.dart",
-      "sha256": "bc51f90b073319d1607aabdff4e9643c58a9ce854731748c84caf56c99f89b42"
+      "sha256": "6c7ec3baa146ad71921b3296891c0e31c7b33859bad696ad18ef140bcb08e562"
     },
     {
       "path": "test/support/fixtures/game-cover.jpg",

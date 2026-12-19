@@ -74,6 +74,7 @@ flutter:
     - assets/branding/app_icon_tr.png
     - assets/games/
     - assets/licenses/Inter-OFL.txt
+    - assets/tips/
     - assets/tv/samsung-receiver.zip
 
   # To add assets to your application, add an assets section, like this:

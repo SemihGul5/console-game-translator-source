@@ -490,6 +490,10 @@ const arabicMessages = <String, String>{
   "{0} seçili": "تم تحديد {0}",
   "Unable to load asset": "تعذّر تحميل المورد",
   "Oyun çeviri dosyası bulunamadı.": "لم يُعثر على ملف ترجمة اللعبة.",
+  "Oyun çevirileri Premium ya da ücretsiz deneme ile indirilir. Denemeyi başlatmak için hesabınla giriş yap.":
+      "تُنزَّل ترجمات الألعاب مع Premium أو الفترة التجريبية المجانية. سجّل الدخول بحسابك لبدء الفترة التجريبية.",
+  "Ücretsiz denemen bitti. Oyun çevirilerini indirmek için Premium al.":
+      "انتهت فترتك التجريبية المجانية. اشترك في Premium لتنزيل ترجمات الألعاب.",
   "Oyun çeviri verisi okunamadı.": "تعذّرت قراءة بيانات ترجمة اللعبة.",
   "Seçili modelin dil paketleri okunamadı.":
       "تعذّرت قراءة حزم اللغات للنموذج المحدّد.",
@@ -869,6 +873,10 @@ const arabicMessages = <String, String>{
   "Renk seç · #{0}": "اختيار لون · #{0}",
   "Parlaklık": "السطوع",
   "Rengi uygula": "تطبيق اللون",
+  "İpucu: Oyunda altyazı arka planını aç, OCR daha iyi okur.":
+      "نصيحة: فعّل خلفية الترجمة داخل اللعبة ليقرأ التعرف البصري (OCR) النص بشكل أفضل.",
+  "Altyazı arka planı kapalıyken ve açıkken OCR karşılaştırması":
+      "مقارنة التعرف البصري على النص (OCR) مع إيقاف خلفية الترجمة وتشغيلها",
   "Anladım": "فهمت",
   "Görüntü alanı hazırlanıyor…": "جارٍ تجهيز مساحة العرض…",
   "Görüntü alanı hazır değil": "مساحة العرض غير جاهزة",

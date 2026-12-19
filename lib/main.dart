@@ -2623,6 +2623,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   String _gameMemoryErrorText(Object error) {
+    if (error is GamePackAccessException) {
+      return error.reason == GamePackAccess.accessRequired
+          ? "Ücretsiz denemen bitti. Oyun çevirilerini indirmek için Premium al."
+          : "Oyun çevirileri Premium ya da ücretsiz deneme ile indirilir. Denemeyi başlatmak için hesabınla giriş yap.";
+    }
     if (error is PlatformException &&
         error.code == 'GAME_TRANSLATION_MEMORY_TOO_LARGE') {
       return 'Bu oyunun çeviri paketi telefonun belleğine sığmadı. Diğer uygulamaları kapatıp tekrar dene.';

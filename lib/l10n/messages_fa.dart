@@ -539,6 +539,10 @@ const persianMessages = <String, String>{
       "بارگیری منبع ممکن نشد",
   "Oyun çeviri dosyası bulunamadı.":
       "فایل ترجمه بازی پیدا نشد.",
+  "Oyun çevirileri Premium ya da ücretsiz deneme ile indirilir. Denemeyi başlatmak için hesabınla giriş yap.":
+      "ترجمه‌های بازی با Premium یا دوره آزمایشی رایگان دانلود می‌شوند. برای شروع دوره آزمایشی با حساب خود وارد شوید.",
+  "Ücretsiz denemen bitti. Oyun çevirilerini indirmek için Premium al.":
+      "دوره آزمایشی رایگان شما تمام شد. برای دانلود ترجمه‌های بازی Premium بگیرید.",
   "Oyun çeviri verisi okunamadı.":
       "داده‌های ترجمه بازی خوانده نشد.",
   "Seçili modelin dil paketleri okunamadı.":
@@ -1151,6 +1155,10 @@ const persianMessages = <String, String>{
       "روشنایی",
   "Rengi uygula":
       "اعمال رنگ",
+  "İpucu: Oyunda altyazı arka planını aç, OCR daha iyi okur.":
+      "نکته: پس‌زمینه زیرنویس را در بازی روشن کن تا OCR بهتر بخواند.",
+  "Altyazı arka planı kapalıyken ve açıkken OCR karşılaştırması":
+      "مقایسه OCR با پس‌زمینه زیرنویس خاموش و روشن",
   "Anladım":
       "متوجه شدم",
   "Görüntü alanı hazırlanıyor…":

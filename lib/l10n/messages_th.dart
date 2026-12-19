@@ -483,6 +483,10 @@ const thaiMessages = <String, String>{
   "{0} seçili": "เลือก {0} แล้ว",
   "Unable to load asset": "โหลดทรัพยากรไม่ได้",
   "Oyun çeviri dosyası bulunamadı.": "ไม่พบไฟล์คำแปลเกม",
+  "Oyun çevirileri Premium ya da ücretsiz deneme ile indirilir. Denemeyi başlatmak için hesabınla giriş yap.":
+      "คำแปลเกมดาวน์โหลดได้ด้วย Premium หรือช่วงทดลองใช้ฟรี ลงชื่อเข้าใช้ด้วยบัญชีของคุณเพื่อเริ่มทดลองใช้",
+  "Ücretsiz denemen bitti. Oyun çevirilerini indirmek için Premium al.":
+      "ช่วงทดลองใช้ฟรีของคุณสิ้นสุดแล้ว รับ Premium เพื่อดาวน์โหลดคำแปลเกม",
   "Oyun çeviri verisi okunamadı.": "อ่านข้อมูลคำแปลเกมไม่ได้",
   "Seçili modelin dil paketleri okunamadı.":
       "อ่านแพ็กภาษาของโมเดลที่เลือกไม่ได้",
@@ -860,6 +864,10 @@ const thaiMessages = <String, String>{
   "Renk seç · #{0}": "เลือกสี · #{0}",
   "Parlaklık": "ความสว่าง",
   "Rengi uygula": "ใช้สีนี้",
+  "İpucu: Oyunda altyazı arka planını aç, OCR daha iyi okur.":
+      "เคล็ดลับ: เปิดพื้นหลังคำบรรยายในเกมเพื่อให้ OCR อ่านได้แม่นยำขึ้น",
+  "Altyazı arka planı kapalıyken ve açıkken OCR karşılaştırması":
+      "การเปรียบเทียบ OCR เมื่อปิดและเปิดพื้นหลังคำบรรยาย",
   "Anladım": "เข้าใจแล้ว",
   "Görüntü alanı hazırlanıyor…": "กำลังเตรียมพื้นที่แสดงภาพ…",
   "Görüntü alanı hazır değil": "พื้นที่แสดงภาพยังไม่พร้อม",

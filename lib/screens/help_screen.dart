@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 
+import '../widgets/subtitle_background_tip_image.dart';
+
 const _background = Color(0xFF090D18);
 const _panel = Color(0xFF131A2B);
 const _cyan = Color(0xFF4DE2D0);
@@ -16,6 +18,10 @@ class HelpScreen extends StatelessWidget {
     "İstediğim dil neden kaynak veya hedef listesinde görünmüyor?":
         "Dil menüleri seçili modelin desteklediği tüm dilleri gösterir; indirilmemiş olanlar “indirilmedi” olarak işaretlenir. Dili seçtikten sonra altındaki İndir’e dokun veya Dilleri görüntüle ve indir’den paketi indir. Kaynak ve hedef dil paketleri ayrı gerekir. Bir modelin listesinde bulunmayan dil için diğer modellerin desteklediği dilleri kontrol et.",
   };
+
+  /// Its answer is followed by the subtitle background picture.
+  static const ocrQuestion =
+      "OCR metni yanlış okuyor veya geç algılıyor. Ne yapabilirim?";
   static const _iosHidden = {"Model A ve Model B arasındaki fark nedir?"};
 
   static Iterable<_HelpQuestion> get _questionsForPlatform {
@@ -68,7 +74,7 @@ class HelpScreen extends StatelessWidget {
       "Telefondaki Android TV kartında Bağlı yazdığını ve çevirinin çalıştığını kontrol et. TV uygulamasında İzin ver ile üstte gösterim iznini ver; izin zaten açıksa Altyazıyı aç / yenile’yi kullan. Altyazılar duraklatılmışsa Altyazıları sürdür’e bas. Oyundaki metin sarı OCR alanında olmalı. TV’yi PS5’in HDMI girişine al; sorun sürerse TV uygulamasını yeniden açıp bağlantı durumuna bak.",
     ),
     _HelpQuestion(
-      "OCR metni yanlış okuyor veya geç algılıyor. Ne yapabilirim?",
+      ocrQuestion,
       "Altyazı → Altyazı görünümü bölümünde sarı OCR alanını yalnızca okunacak metni tam kapsayacak şekilde ayarla. Konuşma altyazılarında diyalog filtresini deneyebilir, görev ve menü yazılarında kapalı tutabilirsin. Ön işleme ve ölçek ayarları her OCR alanı için ayrıdır; küçük yazıda 1,5× veya 2× ölçeği dene. Oyundaki altyazı arka planını açmak ve yazıyı büyütmek de okumayı iyileştirebilir.",
     ),
     _HelpQuestion(
@@ -155,6 +161,10 @@ class HelpScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (question.title == ocrQuestion) ...[
+                      const SizedBox(height: 12),
+                      const SubtitleBackgroundTipImage(),
+                    ],
                   ],
                 ),
               ),

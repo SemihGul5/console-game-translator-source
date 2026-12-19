@@ -388,6 +388,10 @@ const englishMessages = <String, String>{
   "{0} seçili": "{0} selected",
   "Unable to load asset": "Unable to load asset",
   "Oyun çeviri dosyası bulunamadı.": "Game translation file not found.",
+  "Oyun çevirileri Premium ya da ücretsiz deneme ile indirilir. Denemeyi başlatmak için hesabınla giriş yap.":
+      "Game translations are downloaded with Premium or the free trial. Sign in with your account to start the trial.",
+  "Ücretsiz denemen bitti. Oyun çevirilerini indirmek için Premium al.":
+      "Your free trial has ended. Get Premium to download game translations.",
   "Oyun çeviri verisi okunamadı.": "Couldn't read game translation data.",
   "Seçili modelin dil paketleri okunamadı.":
       "Couldn't read the selected model's language packs.",
@@ -775,6 +779,10 @@ const englishMessages = <String, String>{
   "Renk seç · #{0}": "Choose color · #{0}",
   "Parlaklık": "Brightness",
   "Rengi uygula": "Apply color",
+  "İpucu: Oyunda altyazı arka planını aç, OCR daha iyi okur.":
+      "Tip: Turn on the in-game subtitle background so OCR reads more reliably.",
+  "Altyazı arka planı kapalıyken ve açıkken OCR karşılaştırması":
+      "OCR comparison with the subtitle background off and on",
   "Anladım": "Got it",
   "Görüntü alanı hazırlanıyor…": "Preparing video area…",
   "Görüntü alanı hazır değil": "Video area isn't ready",

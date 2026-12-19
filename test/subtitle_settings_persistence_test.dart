@@ -227,7 +227,8 @@ void main() {
 
       await _showOcrSettings(tester);
       await tap('OCR alanı ekle');
-      expect(tester.widget<DropdownButton<double>>(rate).value, 10);
+      // OCR 2 and later scan 5 times a second by default (OCR 1: 10).
+      expect(tester.widget<DropdownButton<double>>(rate).value, 5);
       expect(
         tester.widget<DropdownButtonFormField<double>>(scale).initialValue,
         1,
@@ -240,7 +241,7 @@ void main() {
         tester.widget<SwitchListTile>(dialogueSwitch).value,
         isFalse,
       );
-      tester.widget<DropdownButton<double>>(rate).onChanged!(5);
+      tester.widget<DropdownButton<double>>(rate).onChanged!(15);
       await tester.pump();
       tester.widget<DropdownButtonFormField<double>>(scale).onChanged!(1.5);
       await tester.pump();
@@ -277,7 +278,7 @@ void main() {
       await _openSettings(tester);
       await _showOcrSettings(tester);
       await tap('OCR 2');
-      expect(tester.widget<DropdownButton<double>>(rate).value, 5);
+      expect(tester.widget<DropdownButton<double>>(rate).value, 15);
       expect(
         tester.widget<DropdownButtonFormField<double>>(scale).initialValue,
         1.5,
@@ -290,12 +291,12 @@ void main() {
       expect(tester.widget<Slider>(hide).value, 7);
       await tap('OCR 1');
       await tap('Seçili OCR alanını sil');
-      expect(tester.widget<DropdownButton<double>>(rate).value, 5);
+      expect(tester.widget<DropdownButton<double>>(rate).value, 15);
       await tap('OCR alanı ekle');
-      expect(tester.widget<DropdownButton<double>>(rate).value, 10);
+      expect(tester.widget<DropdownButton<double>>(rate).value, 5);
       await tester.pumpWidget(const SizedBox.shrink());
       final restored = SubtitleSettings.fromMap(savedSettings);
-      expect(restored.effectiveOcrSettings.map((s) => s.sampleRateHz), [5, 10]);
+      expect(restored.effectiveOcrSettings.map((s) => s.sampleRateHz), [15, 5]);
     },
   );
 

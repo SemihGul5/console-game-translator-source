@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../widgets/setup_notice.dart';
+import '../widgets/subtitle_background_tip_image.dart';
 import '../services/app_links.dart';
 
 const _background = Color(0xFF090D18);
@@ -96,6 +97,9 @@ class _SetupGuideScreenState extends State<SetupGuideScreen> {
       ? _iosDetails[detail] ?? detail
       : detail;
 
+  /// This step also shows the subtitle background tip card.
+  static const ocrStepTitle = "OCR ve altyazı alanlarını ayarla";
+
   static const _steps = <_SetupStep>[
     _SetupStep(
       title: "Telefonu, PS5’i ve TV’yi aynı ağa bağla",
@@ -153,7 +157,7 @@ class _SetupGuideScreenState extends State<SetupGuideScreen> {
       ],
     ),
     _SetupStep(
-      title: "OCR ve altyazı alanlarını ayarla",
+      title: ocrStepTitle,
       icon: Icons.crop_free_rounded,
       details: [
         "Ayarlar sekmesinde Altyazı görünümü’nü aç. Canlı oyun görüntüsünü görmek için PS5 kartından Remote Play’i açabilirsin. Sarı OCR alanını oyundaki metni tam kapsayacak şekilde yerleştir; yalnızca bu alanlardaki metin okunur.",
@@ -542,6 +546,11 @@ class _SetupGuideScreenState extends State<SetupGuideScreen> {
                   ),
                 ],
               ),
+            ),
+          if (step.title == ocrStepTitle)
+            const Padding(
+              padding: EdgeInsetsDirectional.only(start: 47, top: 10),
+              child: SubtitleBackgroundTipCard(),
             ),
           if (step.action != null) ...[
             const SizedBox(height: 10),

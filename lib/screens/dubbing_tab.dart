@@ -29,8 +29,9 @@ String dubbingLanguageLabel(BuildContext context, String code) {
   return local == native ? native : '$native ($local)';
 }
 
-/// "Dublaj" tab: the voice catalog's games in the chosen "Dublaj dili" (picked
-/// above the list among the catalog's languages; see
+/// "Dublaj" tab: the voice catalog's games in the app's language when the
+/// catalog has dubbing in it (no choice then), else in the chosen "Dublaj
+/// dili" (picked above the list among the catalog's languages; see
 /// [VoicePackService.dubbingLanguage] for the default), each with its
 /// language, the game library's cover and name, size and what can be done
 /// (İndir /
@@ -56,8 +57,8 @@ class DubbingTab extends StatefulWidget {
   /// (an English app translating into Arabic gets Arabic).
   final String? targetLanguage;
 
-  /// The app's language: the default dubbing language when the user has not
-  /// picked or downloaded one and the catalog has it.
+  /// The app's language: when the catalog has dubbing in it, the only one
+  /// listed, with no language choice.
   final String? appLanguage;
   final List<GameCatalogEntry> games;
   final bool premium;
@@ -98,10 +99,16 @@ class _DubbingTabState extends State<DubbingTab> {
     listenable: _service,
     builder: (context, _) {
       final languages = _service.languages;
-      final language = _service.dubbingLanguage(
-        targetLanguage: widget.targetLanguage,
-        appLanguage: widget.appLanguage,
-      );
+      // An app in a dubbing language (Turkish, Arabic) lists that language's
+      // dubbing only, with no choice: the others are not the user's.
+      final app = widget.appLanguage?.split(RegExp('[-_]')).first;
+      final fixed = languages.contains(app) ? app : null;
+      final language =
+          fixed ??
+          _service.dubbingLanguage(
+            targetLanguage: widget.targetLanguage,
+            appLanguage: widget.appLanguage,
+          );
       final packs = _service.packs
           .where((pack) => pack.lang == language)
           .toList();
@@ -123,7 +130,7 @@ class _DubbingTabState extends State<DubbingTab> {
               style: const TextStyle(color: _muted, fontSize: 13),
             ),
             const SizedBox(height: 16),
-            if (language != null) ...[
+            if (language != null && fixed == null) ...[
               DropdownButtonFormField<String>(
                 key: ValueKey('dubbing-language-$language'),
                 initialValue: language,
