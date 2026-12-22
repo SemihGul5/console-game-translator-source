@@ -300,7 +300,7 @@ class _Ps5RegistrationScreenState extends State<Ps5RegistrationScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
           child: Form(
             key: _formKey,
             child: Column(

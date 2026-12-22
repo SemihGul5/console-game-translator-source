@@ -280,9 +280,15 @@ const hungarianMessages = <String, String>{
       "A DeepL-művelet nem sikerült. Próbáld újra.",
   "DeepL bu platformda kullanılamıyor.":
       "A DeepL ezen a platformon nem érhető el.",
-  "Beta TV desteği": "Béta tévétámogatás",
-  "LG webOS ve Samsung Tizen desteği beta aşamasındadır. TV modeline göre bağlantı veya altyazı hataları yaşanabilir.":
-      "Az LG webOS és a Samsung Tizen támogatása béta állapotú. A tévé típusától függően kapcsolódási vagy felirathibák fordulhatnak elő.",
+  "Altyazı istediğin yerde": "Felirat bárhol",
+  "Menü ve harita": "Menük és térkép",
+  "Renk ve tuş simgesi": "Színek és gombikonok",
+  "Altyazı: TV bildirimi": "Felirat: tévéértesítés",
+  "Altyazı yeri ve boyutu": "Felirat helye és mérete",
+  "Dublaj TV'den": "Szinkron a tévéből",
+  "Dublaj telefondan": "Szinkron a telefonról",
+  "Destekleniyor": "Támogatott",
+  "Desteklenmiyor": "Nem támogatott",
   "Kurulum rehberi • Windows bilgisayar gerekir":
       "Telepítési útmutató • Windows-számítógép kell",
   "TV kurulum rehberini aç": "Tévés beállítási útmutató megnyitása",
@@ -754,8 +760,8 @@ const hungarianMessages = <String, String>{
   "Erişim doğrulaması gerekiyor": "Hozzáférés-ellenőrzés szükséges",
   "Paketleri ve erişim durumunu görüntüle":
       "Csomagok és hozzáférési állapot megtekintése",
-  "Hesabın, Premium erişimin ve uygulama ayarların. Yenilemek için aşağı çek.":
-      "Fiókod, Premium-hozzáférésed és az alkalmazás beállításai. Húzd le a képernyőt a frissítéshez.",
+  "Hesabın, aboneliğin ve yardım. Yenilemek için aşağı çek.":
+      "Fiókod, előfizetésed és a súgó. Húzd le a képernyőt a frissítéshez.",
   "Oyununa kaldığın yerden devam et": "Folytasd ott, ahol abbahagytad",
   "Google hesabın": "Google-fiókod",
   "Deneme ve hesap işlemleri için Google hesabınla giriş yap.":
@@ -862,6 +868,7 @@ const hungarianMessages = <String, String>{
   "Ham/filtreli OCR kıyasla": "Nyers / szűrt OCR összehasonlítása",
   "OCR tarama sıklığı: {0}": "OCR olvasási gyakorisága: {0}",
   "OCR {0} diyalog filtresi": "OCR {0} párbeszédszűrő",
+  "Arka plan oyunun renginde olsun": "A háttér igazodjon a játék színeihez",
   "Çeviriyi İngilizce altyazının üstünde göster":
       "Fordítás megjelenítése az angol feliraton",
   "Altyazı {0} İngilizce metnin üstünde":
@@ -1806,6 +1813,8 @@ const hungarianMessages = <String, String>{
       "{0} óra {1} perc",
   "Premium ile aç":
       "Feloldás Premiummal",
+  "Hazırlanıyor %{0}":
+      "Előkészítés: {0}%",
   "İndiriliyor %{0}":
       "Letöltés: {0}%",
   "Dublajı indirmek için hesabınla giriş yap.":
@@ -1844,6 +1853,10 @@ const hungarianMessages = <String, String>{
       "Egyszerű",
   "Parlak kenarlı":
       "Fényes szegély",
+  "Kutup ışığı":
+      "Sarki fény",
+  "Düz stil İngilizcenin üstünü hep tam kapatır; saydamlık için başka bir stil seç.":
+      "Az egyszerű stílus mindig teljesen eltakarja az angol szöveget; átlátszósághoz válassz másik stílust.",
   "İpucu: oyunun ses ayarlarından yalnız diyalog (konuşma) sesini kıs. Müzik ve efektler aynı kalır, Türkçe dublaj öne çıkar.":
       "Tipp: a játék hangbeállításaiban csak a párbeszéd (beszéd) hangerejét vedd lejjebb. A zene és az effektek maradnak, a török szinkron pedig jobban hallatszik.",
   "%100 kaydın kendi sesi, üstü sesi yükseltir. Oyunun sesi değişmez.":

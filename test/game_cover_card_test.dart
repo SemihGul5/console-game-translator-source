@@ -1,7 +1,10 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gametranslate/l10n/app_language.dart';
+import 'package:gametranslate/l10n/app_localizations.dart';
 import 'package:gametranslate/models/game_catalog_entry.dart';
 import 'package:gametranslate/widgets/game_cover_card.dart';
 
@@ -138,4 +141,93 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('a busy card names its step and percent, in every card size', (
+    tester,
+  ) async {
+    Widget card({
+      bool downloading = false,
+      bool preparing = false,
+      double? progress,
+      bool showCover = true,
+      String language = 'tr',
+      double scale = 1,
+    }) => MaterialApp(
+      locale: Locale(language),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      supportedLocales: AppLanguage.supportedLocales,
+      home: MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+        child: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 110,
+              child: GameCoverCard(
+                game: GameCatalogEntry(
+                  id: 'gta6',
+                  name: 'GTA VI',
+                  sourceLanguage: 'en',
+                  targetLanguage: 'tr',
+                  file: 'test',
+                ),
+                selected: true,
+                downloading: downloading,
+                preparing: preparing,
+                progress: progress,
+                showCover: showCover,
+                onTap: () {},
+                loadCover: (_) async => null,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    double? ring() => tester
+        .widget<CircularProgressIndicator>(
+          find.byType(CircularProgressIndicator),
+        )
+        .value;
+
+    for (final showCover in [true, false]) {
+      for (final scale in [1.0, 2.0]) {
+        await tester.pumpWidget(
+          card(
+            downloading: true,
+            progress: 0.429,
+            showCover: showCover,
+            scale: scale,
+          ),
+        );
+        expect(ring(), 0.429);
+        expect(find.byIcon(Icons.download_rounded), findsOneWidget);
+        expect(find.text('%42'), findsOneWidget);
+        expect(find.text('İndiriliyor %42'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+    }
+    await tester.pumpWidget(card(preparing: true, progress: 0.07));
+    expect(find.byIcon(Icons.memory_rounded), findsOneWidget);
+    expect(find.text('Hazırlanıyor %7'), findsOneWidget);
+    await tester.pumpWidget(
+      card(preparing: true, progress: 0.07, language: 'en'),
+    );
+    await tester.pump();
+    expect(find.text('7%'), findsOneWidget);
+    expect(find.text('Preparing 7%'), findsOneWidget);
+    // Nothing reported (yet): only the turning ring, as before.
+    await tester.pumpWidget(card(preparing: true));
+    await tester.pump();
+    expect(ring(), isNull);
+    expect(find.textContaining('%'), findsNothing);
+    expect(find.text('EN → TR'), findsOneWidget);
+    await tester.pumpWidget(card(progress: 0.5));
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('EN → TR'), findsOneWidget);
+  });
 }

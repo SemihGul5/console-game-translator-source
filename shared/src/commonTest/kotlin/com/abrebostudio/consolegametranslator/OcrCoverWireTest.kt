@@ -26,6 +26,7 @@ class OcrCoverWireTest {
         override var screenMenuLogged = false
         override var screenWordBoxes: List<CoverBox> = emptyList()
         override val screenItemColours: MutableMap<Int, TextColours> = HashMap()
+        override val screenColourHold = ScreenColourHold()
         override val coverColorVersions: MutableMap<Int, Int> = HashMap()
         val trackers = HashMap<Int, SubtitleCoverTracker>()
         val calls = mutableListOf<String>()
@@ -39,6 +40,7 @@ class OcrCoverWireTest {
         override val hudPanelLogged: MutableMap<Int, MutableSet<String>> = HashMap()
         override val lastPackReads: MutableMap<Int, PackRead> = HashMap()
         override var screenTextOptions = ScreenTextOptions()
+        override val areaColours: MutableMap<Int, SteadyCoverColours> = HashMap()
         override var screenUnitColours: List<Pair<CoverBox, TextColours>> = emptyList()
         override val screenMenuHoldsAt: (Long) -> Boolean = { menuHolds }
         override val hasGameCheck: () -> Boolean = { true }
@@ -46,7 +48,7 @@ class OcrCoverWireTest {
         override val regionStates = mutableListOf<RegionState>()
         override val regions = listOf(floatArrayOf(0.21f, 0.78f, 0.58f, 0.22f), floatArrayOf(0.70f, 0.04f, 0.28f, 0.18f),
             floatArrayOf(0.55f, 0.25f, 0.40f, 0.60f), floatArrayOf(0f, 0f, 1f, 1f))
-        override val regionSettings = List(4) { OcrRegionSettings() }
+        override var regionSettings = List(4) { OcrRegionSettings() }
         override val sampleIntervalMillis = 100L
         override var translationEngine = "opus"
         override val sourceLanguageCode = "en"
@@ -114,7 +116,7 @@ class OcrCoverWireTest {
         host.now += 100
         host.events.clear()
         host.updateCovers(0, listOf(unit), memory, emptyList(), match)
-        assertTrue(host.events.any { "speakerColors" in it && "color=15116473" in it }, host.events.toString())
+        assertTrue(host.events.any { "speakerColors" in it && "color=15115449" in it }, host.events.toString())
     }
 
     @Test fun aSubtitleCoverIsSentWithItsAreaAndTheScreensMenuLabelsGoBesideTheirEnglish() {
@@ -125,6 +127,42 @@ class OcrCoverWireTest {
         host.screenMenuBeside = true; host.menuHolds = true
         host.emitCovers(3, listOf(item(2, "GERİ", 0.1f, 0.1f)))
         assertTrue(host.events.single().contains("regionIndex=${ScreenText.AREA}"), host.events.single())
+    }
+
+    @Test fun aCoverThatNowShowsAnotherTextDoesNotKeepTheOldOnesWidth() {
+        // GTA 6's map, 22 Dec 2026: "Hedefler" and "Satılacak mal yok" got the width of the card's text before them.
+        val host = Host()
+        host.menuHolds = true
+        fun look(box: CoverBox, right: Float, ground: Int = 0x101010) = TextColours(ground, 0xEEEEEE).also {
+            it.place = box
+            it.free = FreeRoom(box.left - 0.005f, right, box.left - 0.002f, box.right + 0.002f)
+        }
+        fun cover(id: Int, text: String, box: CoverBox, source: String) = CoverItem(id, text, box, 0.03f, source = source)
+        val legend = cover(1, "ORTALA", CoverBox(0.86f, 0.75f, 0.92f, 0.78f), "RECENTER")
+        val card = CoverBox(0.05f, 0.44f, 0.45f, 0.47f)
+        host.screenUnitColours = listOf(card to look(card, 0.5f), legend.box to look(legend.box, 0.94f))
+        host.emitCovers(3, listOf(legend, cover(2, "Kirk'ün Bay Mangrove'u Bulmasına Yardım Edin", card, "Help Kirk Find Mr. Mangrove")))
+        // The same number, another row: once unmeasured (dragging), then measured.
+        val label = CoverBox(0.05f, 0.11f, 0.11f, 0.14f)
+        fun width(): Float {
+            host.now += 300
+            host.events.clear()
+            host.emitCovers(3, listOf(legend, cover(2, "Hedefler", label, "TARGETS")))
+            return Regex("""x=([\d.]+)-([\d.]+) "Hedefler""").find(host.ocrLog.lines.last())!!
+                .let { it.groupValues[2].toFloat() - it.groupValues[1].toFloat() }
+        }
+        host.screenUnitColours = listOf(legend.box to look(legend.box, 0.94f))
+        assertTrue(width() < 0.09f, host.ocrLog.lines.last())
+        host.screenUnitColours = listOf(label to look(label, 0.4f, ground = 0x402010), legend.box to look(legend.box, 0.94f))
+        assertTrue(width() < 0.09f, host.ocrLog.lines.last())
+        // Another place's colour is no longer this one's: it changes without waiting for the map to stand still.
+        assertEquals(0x402010, host.screenItemColours.getValue(2).background)
+        // The same row, a shorter text than before: the old letters' end is not kept either.
+        val longer = CoverBox(0.05f, 0.11f, 0.30f, 0.14f)
+        host.screenUnitColours = listOf(longer to look(longer, 0.4f), legend.box to look(legend.box, 0.94f))
+        host.emitCovers(3, listOf(legend, cover(2, "Yasa Dışı Faaliyetlerin Hedefleri", longer, "ILLEGAL OPERATIONS TARGETS")))
+        host.screenUnitColours = listOf(label to look(label, 0.4f), legend.box to look(legend.box, 0.94f))
+        assertTrue(width() < 0.09f, host.ocrLog.lines.last())
     }
 
     @Test fun aMenuOpensWithItsInterfaceWordsAndItsCoversGoWhenItCloses() {
@@ -235,5 +273,27 @@ class OcrCoverWireTest {
 
     private companion object {
         const val GOLDEN = "golden/ocr-cover-wire.json"
+    }
+
+    @Test fun aUserAreasCoversTakeTheGamesColoursUnlessTheUserSwitchedThatOff() {
+        val host = Host()
+        val box = CoverBox(0.72f, 0.08f, 0.9f, 0.11f)
+        val card = TextColours(0x223344, 0xF0F0F0)
+        host.areaColours[1] = SteadyCoverColours().also { it.measured = listOf(box to card) }
+        host.regionSettings = List(4) { OcrRegionSettings(gameColours = false) }
+        val item = CoverItem(1, "Marinaya git", box, 0.03f)
+        host.emitCovers(1, listOf(item))
+        assertFalse("background" in host.events.last(), host.events.last())
+        host.regionSettings = List(4) { OcrRegionSettings() }
+        assertTrue(host.areaColoursDue(1, listOf(item)))
+        host.emitCovers(1, listOf(item))
+        assertTrue("background" in host.events.last(), host.events.last())
+        assertEquals(card, host.areaColours.getValue(1).shown[1])
+        // OCR 1's subtitles keep the player's look; so do the phone's and the screen's areas theirs.
+        assertEquals(listOf(1), (0..3).filter(host::gameColoursIn))
+        // Switched off again: sent once more in the area's own look.
+        host.regionSettings = List(4) { OcrRegionSettings(gameColours = false) }
+        assertTrue(host.areaColoursDue(1, listOf(item)))
+        assertFalse(host.areaColoursDue(1, listOf(item)))
     }
 }

@@ -80,12 +80,19 @@ fun sceneTextReason(
     if (lines.any(::isTiltedLine)) return "tilted"
     if (isPlateLike(lines)) return "plate"
     if (!subtitleRegion) return null
+    // A plate read with a symbol for a letter ("FX1% 73B", "FX1$73B") or with a car's badge
+    // beside it ("PENUMBAA FX1$73B"), and a badge alone ("PENUMBAA", "SCHAFTER"), only in the
+    // subtitle strip: the back of a car in front (iPad, GTA 6, 21 Dec 2026).
+    if (lines.size == 1 && isPlateNumberLine(lines[0].text)) return "plate"
     // A plate read without its digits ("DID LRR" for "D1D LRR", 30 Nov log) and a sign of short
     // upper-case lines ("RACE FANS / WELCOME") only in the subtitle strip: menus and HUD prompts elsewhere look alike.
     if (lines.size == 1 && isLetterPlate(lines[0].text)) return "plate"
     if (isSignLines(lines)) return "sign"
     if (isLowConfidenceFragment(lines, text)) return "low_confidence"
     if (placement != null && isShortSceneLabel(lines, text, placement, band)) return "short_scene_label"
+    // A badge alone, also at the subtitles' own height (the car's back sits in the strip).
+    if (placement != null && lines.size == 1 && isBadgeWord(lines[0].text)) return "badge"
+    if (placement != null && lines.size == 1 && isCapsSign(lines[0].text)) return "caps_sign"
     return null
 }
 
@@ -174,12 +181,84 @@ fun isTiltedLine(line: SceneTextLine): Boolean {
  */
 fun isPlateLike(lines: List<SceneTextLine>): Boolean {
     if (lines.isEmpty() || lines.size > MAX_PLATE_LINES) return false
-    val texts = lines.map { it.text.trim() }.filter { it.isNotEmpty() }
+    val texts = lines.map { zeroAsLetter(it.text.trim()) }.filter { it.isNotEmpty() }
     if (texts.isEmpty()) return false
     if (texts.any { value -> value.any(Char::isLowerCase) || SCENE_SENTENCE_PUNCTUATION.containsMatchIn(value) }) return false
     if (texts.any { it.split(SCENE_WHITESPACE).size > MAX_PLATE_TOKENS }) return false
     return texts.any(::isPlateCode)
 }
+
+/** "STUNT SP0TS" (a list's heading, GTA 6): a zero inside a word beside another whole word is an "O"; a plate stands alone. */
+fun zeroAsLetter(text: String): String =
+    if ('0' !in text || text.split(SCENE_WHITESPACE).none { word -> word.length >= 4 && word.all(Char::isLetter) }) text
+    else ZERO_IN_WORD.replace(text, "O")
+
+private val ZERO_IN_WORD = Regex("""(?<=\p{Lu}{2})0(?=\p{Lu}{2})""")
+
+/**
+ * A plate number on one line, as OCR reads it: at most three tokens of
+ * upper-case letters and digits once the marks OCR puts for a letter or at the
+ * plate's edge are dropped ("FX1% 73B", "FX1$73B", "HV85.", "PENUMBAA FX1$73B"),
+ * one of them with both a letter and a digit. Lower case ("855, on scene now.")
+ * and four or more words ("I NEED 50 GRAND") stay subtitles. Idea from CouchSubs
+ * (SceneText.isPlateNumber, #1411; no code taken).
+ */
+fun isPlateNumberLine(text: String): Boolean {
+    if (text.any(Char::isLowerCase)) return false
+    val tokens = text.trim().split(SCENE_WHITESPACE).map { token -> token.filter(Char::isLetterOrDigit) }.filter(String::isNotEmpty)
+    if (tokens.isEmpty() || tokens.size > MAX_PLATE_TOKENS) return false
+    if (tokens.any { token -> !token.all { it in 'A'..'Z' || it in '0'..'9' } }) return false
+    return tokens.any { token -> token.any { it in 'A'..'Z' } && token.any { it in '0'..'9' } } &&
+        tokens.sumOf { it.length } >= MIN_PLATE_NUMBER_CHARACTERS
+}
+
+/**
+ * A car's badge or a brand read alone in the subtitle strip: one upper-case
+ * word of five letters or more ("PENUMBRA", "SCHAFTER" and their misreads
+ * "PENUMBAA", "ENUMSAA"), no digit, maybe an edge read as "." or "!" and a
+ * scrap of one or two characters after it. A subtitle has a speaker's label
+ * (exempt before this) or lower case; a shouted word alone ("PLEASE!") is
+ * speech. Idea from CouchSubs (SceneText.badgeWord, #1777; no code taken).
+ */
+fun isBadgeWord(text: String): Boolean {
+    val body = text.trim().trimEnd { it in ".!?…" }
+    if (body.isEmpty() || body.any(Char::isDigit) || body.any(Char::isLowerCase)) return false
+    val tokens = body.split(SCENE_WHITESPACE).filter(String::isNotEmpty)
+    val word = tokens.firstOrNull()?.trim { !it.isLetter() } ?: return false
+    if (word.length < MIN_BADGE_LETTERS || !word.all { it in 'A'..'Z' }) return false
+    if (tokens.drop(1).any { it.length > BADGE_CRUMB }) return false
+    // An interface word ("SELECT", "CONFIRM") is a button's label, covered as such.
+    return word.lowercase() !in SHOUTED_WORDS && !isButtonWord(word)
+}
+
+/**
+ * A sign or a plate's motto read in the subtitle strip: one line in capitals
+ * only, up to [MAX_CAPS_SIGN_WORDS] words, without a speaker, an exclamation or a
+ * question ("a GOODTIME STATE" under a GTA 6 plate, "HIIS TA" of a badge,
+ * "SECI TRAI SELL COS", a credits row). A subtitle has lower case, a speaker's
+ * label (exempt before this) or, when shouted, "!" or "?" ("GET DOWN!").
+ * A single short scrap is left to the other rules.
+ */
+fun isCapsSign(text: String): Boolean {
+    val body = text.trim()
+    val letters = body.filter(Char::isLetter)
+    // Mostly capitals: OCR's stray small letter at the edge ("a GOODTIME STATE") is allowed.
+    if (letters.length < MIN_CAPS_SIGN_LETTERS || letters.count(Char::isLowerCase) > 1) return false
+    if ('!' in body || '?' in body || isButtonWord(body)) return false
+    val words = SCENE_WORD.findAll(body).count()
+    return words in 2..MAX_CAPS_SIGN_WORDS
+}
+
+/** Words a game's subtitle may shout alone, five letters or more (not a badge). */
+private val SHOUTED_WORDS = setOf(
+    "please", "sorry", "thanks", "hurry", "freeze", "listen", "watch", "jesus", "christ", "fucking", "fucker",
+    "motherfucker", "motherfuckers", "goddamn", "goddammit", "shit", "damn", "help", "again", "enough", "never",
+    "nooo", "noooo", "nooooo", "yeah", "yesss", "hello", "really", "right", "maybe", "where", "what", "whoa",
+    "wait", "stop", "move", "come", "go", "behind", "incoming", "reloading", "covering", "contact", "clear",
+    "ready", "attack", "retreat", "charge", "everyone", "everybody", "anyone", "seriously", "absolutely",
+    "please", "thank", "sorry", "hands", "drop", "police", "medic", "grenade", "sniper", "enemy", "danger",
+    "fire", "shoot", "kill", "run", "down", "jason", "lucia",
+)
 
 /**
  * A plate read as letters only: two short tokens (2–4 letters each, 5–8 in
@@ -270,6 +349,13 @@ private const val TILT_BOX_HEIGHT_RATIO = 1.8f
 private const val TILT_DRIFT_WORD_HEIGHTS = 0.6f
 private const val TILT_JITTER_WORD_HEIGHTS = 0.15f
 private const val MAX_PLATE_LINES = 3
+/** "HV85": a plate number of four characters or more ([isPlateNumberLine]). */
+private const val MIN_PLATE_NUMBER_CHARACTERS = 4
+private const val MIN_BADGE_LETTERS = 5
+private const val MIN_CAPS_SIGN_LETTERS = 5
+private const val MAX_CAPS_SIGN_WORDS = 8
+/** What OCR reads after a badge's last letter ("SCHAFTER L"). */
+private const val BADGE_CRUMB = 2
 private const val MAX_PLATE_TOKENS = 3
 private const val MIN_PLATE_CHARACTERS = 5
 private const val MAX_PLATE_CHARACTERS = 10

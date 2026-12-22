@@ -1,7 +1,13 @@
 const tvEnglishMessages = <String, String>{
-  'Beta TV desteği': 'Beta TV support',
-  'LG webOS ve Samsung Tizen desteği beta aşamasındadır. TV modeline göre bağlantı veya altyazı hataları yaşanabilir.':
-      'LG webOS and Samsung Tizen support is in beta. Connection or subtitle errors may occur depending on your TV model.',
+  "Altyazı istediğin yerde": "Subtitles anywhere",
+  "Menü ve harita": "Menus and map",
+  "Renk ve tuş simgesi": "Colors, button icons",
+  "Altyazı: TV bildirimi": "Subtitles: TV alerts",
+  "Altyazı yeri ve boyutu": "Position and size",
+  "Dublaj TV'den": "Dubbing from TV",
+  "Dublaj telefondan": "Dubbing from phone",
+  "Destekleniyor": "Supported",
+  "Desteklenmiyor": "Not supported",
   'Kurulum rehberi • Windows bilgisayar gerekir':
       'Setup guide • Windows computer needed',
   'TV kurulum rehberini aç': 'Open TV setup guide',

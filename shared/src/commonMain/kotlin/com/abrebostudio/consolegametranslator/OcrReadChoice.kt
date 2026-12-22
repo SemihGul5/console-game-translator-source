@@ -30,7 +30,7 @@ const val PACK_READ_HOLD_MILLIS = 2_000L
 /**
  * evaluate()'s text step (SubtitleOcrController): which text of the kept blocks is the read and which pack line it
  * is, if any. A read the pack just had, spoiled only by OCR, keeps that line ([lastPackReads], per area).
- * [gameSelected] is read only when the dialogue filter runs, as before the move.
+ * [gameSelected] is read only when the dialogue filter runs, as before the move. [phoneArea]: the GTA 6 phone's read.
  */
 fun chooseOcrRead(
     textBlocks: List<OcrTextBlock>,
@@ -49,6 +49,7 @@ fun chooseOcrRead(
     gameSelected: () -> Boolean,
     lastPackReads: MutableMap<Int, PackRead>,
     now: Long,
+    phoneArea: Boolean = false,
 ): SubtitleOcrRead {
     val blocks = textBlocks.sortedBy { it.boundingBox?.top ?: 0 }
         .map { block -> block.lines.joinToString(" ") { it.text } }
@@ -66,6 +67,9 @@ fun chooseOcrRead(
     val chosen = if (screenArea && !debugOnly) SubtitleOcrRead(rawText, rawConfidence)
         else if (senderMatch != null) SubtitleOcrRead(rawText, rawConfidence, senderMatch) else selectSubtitleSource(
         rawText, rawConfidence, memory, candidates,
+        // The GTA 6 phone's read is a whole chat, and each bubble is looked up on its own: the slow search for all of
+        // it as one line took up to 1.3 s of each read and found nothing (22 Dec 2026 log).
+        quickOnly = phoneArea && !debugOnly,
     ) {
         val acceptedLines = if (!debugOnly && dialogueFilter) {
             val candidates = textBlocks.flatMapIndexed { blockIndex, block ->

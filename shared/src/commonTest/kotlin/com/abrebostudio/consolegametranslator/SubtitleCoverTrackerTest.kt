@@ -80,6 +80,23 @@ class SubtitleCoverTrackerTest {
         assertEquals(listOf("IInspect the chemicals", "Inspect the chemicals"), sources)
     }
 
+    @Test fun aPieceOfTheShownPackLineKeepsTheCover() {
+        // iPad, GTA 6 (21 Dec 2026): "Press ◯ to use your phone" read now and then without the button and the verb,
+        // and matched to the pack's own "to use your phone" ("tuşuna basın").
+        val tracker = SubtitleCoverTracker()
+        val box = CoverBox(.40f, .94f, .60f, .97f)
+        val whole = CoverMatch("gta6:acqb:-1", "Telefonunuzu kullanmak için ￼ basın", true, listOf("png"), line = "Press to use your phone")
+        val piece = CoverMatch("gta6:ae69:-1", "tuşuna basın", true, line = "to use your phone")
+        tracker.observe(listOf(CoverObservation(CoverUnit("Press • to use your phone", box, .03f), whole)), 0)
+        repeat(4) { frame ->
+            assertNull(tracker.observe(listOf(CoverObservation(CoverUnit("to use your phone", box, .03f), piece)), 100L * (frame + 1)))
+        }
+        assertEquals("Telefonunuzu kullanmak için ￼ basın", tracker.current().single().text)
+        assertTrue(isPieceOfLine("to use your phone", "Press to use your phone"))
+        assertFalse(isPieceOfLine("phone", "Press to use your phone"))
+        assertFalse(isPieceOfLine("Press to use your phone", "to use your phone"))
+    }
+
     @Test fun aScrapReadWithTheLineInOneFrameDoesNotMoveTheCover() {
         // GTA 6 in a car: a speedometer needle read with the objective now and then.
         val tracker = SubtitleCoverTracker()
@@ -233,6 +250,20 @@ class SubtitleCoverTrackerTest {
         assertEquals(listOf("İki", "Üç"), scrolled.map { it.text })
     }
 
+    @Test fun aPhoneBubbleReadOtherwiseStaysWhileItsTranslationIsOnItsWay() {
+        // 23 Dec log: over a second of misreads with no translation yet took the message down for a moment.
+        val unit = CoverUnit("Yo might have something. Hold tight ok", CoverBox(.40f, .46f, .55f, .60f), .02f)
+        val misread = unit.copy(text = "Yo might have somethin Don't Hold tight ok")
+        val other = unit.copy(text = "Paradise Taxi pickup location")
+        val match = CoverMatch("label:yo", "Bir şey bulmuş olabilirim.", true)
+        for ((text, stays) in listOf(misread to true, other to false)) {
+            val tracker = SubtitleCoverTracker(missMillis = 1300L).apply { dropCovered = true }
+            tracker.observe(listOf(seen(unit, match)), 0)
+            for (now in 400L..2_000L step 400) tracker.observe(listOf(seen(text, null)), now)
+            assertEquals(if (stays) 1 else 0, tracker.current().size, text.text)
+        }
+    }
+
     @Test fun hudNumbersBesideAnObjectiveDoNotMoveItsCover() {
         // GTA 6, 30 Nov: a speedometer ("65 70") and a counter ("2") read with "Drive to the office".
         val units = groupCoverUnits(listOf(line("2", .90f, left = .48f, right = .50f), line("Drive to the office", .942f)))
@@ -258,6 +289,19 @@ class SubtitleCoverTrackerTest {
         assertEquals(listOf("Dr. Bill: Shut the damn dog up, man!", "Drive to the office"), units.map { it.text })
         // A sentence going on to the next line stays one subtitle.
         assertEquals(1, groupCoverUnits(listOf(line("Lucia: We need to", .89f, .03f), line("get in the car", .925f, .03f))).size)
+    }
+
+    @Test fun theNextLineOfAConversationReplacesTheShownOneAtOnce() {
+        fun at(text: String) = CoverUnit(text, CoverBox(.20f, .89f, .80f, .93f), .04f)
+        val tracker = SubtitleCoverTracker()
+        assertNotNull(tracker.observe(listOf(seen(at("Jason: Thanks man, this is cool."), CoverMatch("a", "Eyvallah dostum", true))), 0))
+        val next = at("Dre'Quan: Aw man, I appreciate you, dog. And yo,")
+        // An uncertain match, or the same frame again, still waits for a second read.
+        assertNull(tracker.observe(listOf(seen(next, CoverMatch("c", "Belki", false))), 50))
+        assertNull(tracker.observe(listOf(seen(next, CoverMatch("b", "Adamsın", true, line = "Aw man"))), 100, fresh = false))
+        assertEquals(listOf("Adamsın"), tracker.observe(listOf(seen(next, CoverMatch("b", "Adamsın", true, line = "Aw man"))), 150)?.map { it.text })
+        // A piece of the shown line is no next line.
+        assertNull(tracker.observe(listOf(seen(at("I appreciate you, dog."), CoverMatch("d", "Sağ ol", true, line = "I appreciate you, dog."))), 250))
     }
 
     private fun line(text: String, top: Float, height: Float = .04f, left: Float = .20f, right: Float = .80f) =

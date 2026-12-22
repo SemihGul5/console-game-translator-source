@@ -94,6 +94,9 @@ class BgraOcrPixels(override val width: Int, override val height: Int, private v
         return pngOf(part, w, h)?.base64EncodedStringWithOptions(0u) ?: ""
     }
 
+    override fun pngBase64Of(argb: IntArray, width: Int, height: Int): String? =
+        pngOf(argb, width, height)?.base64EncodedStringWithOptions(0u)
+
     /** The pixels [left], [top], [width] × [height] (inside this crop) as a crop of their own. */
     fun part(left: Int, top: Int, width: Int, height: Int): BgraOcrPixels {
         val part = IntArray(width * height)

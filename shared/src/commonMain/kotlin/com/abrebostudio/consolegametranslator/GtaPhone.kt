@@ -143,7 +143,7 @@ object GtaPhone {
     const val BUBBLE_TEXT = 0xFF2A2A2A.toInt()
 
     /** How long the last phone sighting keeps other areas off the phone's screen. */
-    const val SHIELD_MILLIS = 800L
+    const val SHIELD_MILLIS = 1_500L
 
     fun isGta6(gameId: String?): Boolean {
         val id = gameId?.trim()?.lowercase() ?: return false
@@ -216,6 +216,9 @@ object GtaPhone {
 
     /** Blue minus red of a colour (0xRRGGBB). */
     fun blueness(rgb: Int): Int = (rgb and 0xff) - ((rgb shr 16) and 0xff)
+
+    /** The blue a reply to pick is drawn on (lit phone): never a message's, the player's own bubbles are pale. */
+    fun isOptionGround(rgb: Int): Boolean = (rgb and 0xff) >= OPTION_MIN_BLUE && blueness(rgb) >= OPTION_BLUENESS
 
     /**
      * What the pixels around a block of text look like: [ground] the median
@@ -555,6 +558,43 @@ object GtaPhoneLayout {
         }
     }
 
+    /**
+     * Over the English: the translation in the English's own letter size. The recognizer's line is as high as its
+     * letters, a font's line is higher ([LETTERS_TO_LINE]): drawn at the line's height the Turkish came out clearly
+     * smaller than the English beside it (GTA 6, 22 Dec test). One that needs more room takes some of its bubble's
+     * padding (never the next bubble's, nor above the topmost text: the chat's header is there).
+     */
+    fun over(bubbles: List<PhoneBubble>, screen: CoverBox? = null, aspect: Float = 16f / 9f): List<PlacedBubble> {
+        val topmost = bubbles.minByOrNull { it.box.top }
+        return bubbles.map { bubble ->
+            val box = bubble.box
+            val oneLine = box.height < bubble.lineHeight * MULTI_LINE
+            // Receivers wrap a box of several lines and write one line as high as its box: it stays the kind it is.
+            val lineHeight = (bubble.lineHeight * LETTERS_TO_LINE).let { if (oneLine) it else min(it, box.height / MULTI_LINE) }
+            val sized = bubble.copy(lineHeight = lineHeight)
+            val (lines, widest) = wrap(bubble.text, if (oneLine) Float.MAX_VALUE else box.width, lineHeight, aspect)
+            if (oneLine && widest / SLACK <= box.width * ONE_LINE_SPILL) {
+                val more = max(0f, lineHeight - box.height) / 2f
+                return@map PlacedBubble(sized, CoverBox(box.left, max(0f, box.top - more), box.right, min(1f, box.bottom + more)))
+            }
+            if (!oneLine && lines * lineHeight * TEXT_TO_LINE * FONT_LINE <= box.height) return@map PlacedBubble(sized, box)
+            val side = bubble.lineHeight * PADDING_LINES / aspect
+            val beside = bubbles.filter { it !== bubble && it.box.left < box.right && it.box.right > box.left }
+            val above = beside.filter { it.box.bottom <= box.centerY }.maxOfOrNull { it.box.bottom }
+            val below = beside.filter { it.box.top >= box.centerY }.minOfOrNull { it.box.top }
+            // Two neighbours that both grow share the room between them.
+            fun room(gap: Float?) = min(bubble.lineHeight * PADDING_LINES, max(0f, (gap ?: 1f) / 2f))
+            // One line grows to the sides only: its height is its letters'.
+            val most = if (oneLine) max(0f, lineHeight - box.height) / 2f else 1f
+            val up = if (bubble === topmost) 0f else min(most, room(above?.let { box.top - it }))
+            val down = min(most, room(below?.let { it - box.bottom }))
+            // To the right only: a card's icon stands left of its text.
+            val right = min(screen?.right ?: 1f, box.right + side)
+            PlacedBubble(sized, CoverBox(box.left, max(0f, box.top - up), max(right, box.right),
+                min(1f, box.bottom + down)))
+        }
+    }
+
     /** Lines and widest line (frame width fraction) of [text] wrapped at [maxWidth]. */
     fun wrap(text: String, maxWidth: Float, lineHeight: Float, aspect: Float): Pair<Int, Float> {
         val words = text.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
@@ -593,6 +633,16 @@ object GtaPhoneLayout {
 
     private const val ICON_CHAR = '￼'
     private const val TEXT_TO_LINE = 0.95f
+    /** A font's size over the height of its letters from the tallest to the lowest, for [TEXT_TO_LINE] of it. */
+    private const val LETTERS_TO_LINE = 1.15f
+    /** A box this many line heights high holds several lines, as receivers see it. */
+    private const val MULTI_LINE = 1.6f
+    /** Receivers let one line run this much past its box before they shrink it. */
+    private const val ONE_LINE_SPILL = 1.05f
+    /** Height of a wrapped line over the font's size, as receivers draw it. */
+    private const val FONT_LINE = 1.15f
+    /** Part of a bubble's padding a longer translation may take, in line heights. */
+    private const val PADDING_LINES = 0.35f
     private const val SLACK = 1.08f
     private const val PANEL_GAP = 0.012f
     private const val EDGE = 0.01f

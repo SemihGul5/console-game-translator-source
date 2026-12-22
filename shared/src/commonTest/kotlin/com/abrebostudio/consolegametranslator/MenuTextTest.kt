@@ -22,6 +22,10 @@ class MenuTextTest {
     fun gameplayIsNoMenu() {
         assertEquals(0, menuCommandHits(listOf("Lucia: Could I have another ice water, please?")))
         assertEquals(0, menuCommandHits(listOf("Follow the plane")))
+        // A GTA 6 chat (22 Dec log): "options" and "No" in a message beside the phone's own buttons are no menu.
+        assertTrue(menuCommandHits(listOf("Dre'Quan", "Don't really have any options, No", "New message", "SCROLL", "SEND", "BACK O")) < MenuText.MIN_HITS)
+        assertEquals(0, menuCommandHits(listOf("you got a map or some settings for this")))
+        assertTrue(menuCommandHits(listOf("Map Brief Progress Stats")) >= MenuText.MIN_HITS)
         assertEquals(0, menuCommandHits(listOf("BORN TO FISH", "ED TO ORK!")))
         assertEquals(0, menuCommandHits(listOf("Parry", "Bolt x5", "Foot Soldier Cap x1", "Flask of Crimson Tears")))
         // A road sign and a one-word answer are not two menu words.
@@ -69,6 +73,37 @@ class MenuTextTest {
         assertFalse(state.observe(0, 3_100))
         assertTrue(state.ended(3_100))
         assertFalse(state.ended(3_800))
+    }
+
+    @Test
+    fun theMapPageEndsAtOnceAndASpokenLineEndsAGuess() {
+        val state = MenuState(holdMillis = 2_000)
+        state.observeMap(up = true, hits = 0, still = false)
+        assertTrue(state.observe(2, 1_000))
+        // The panel has gone and nothing of another page is there: closed. With the next tab's words it goes on.
+        state.observeMap(up = false, hits = 0, still = false)
+        assertFalse(state.observe(0, 1_300))
+        state.observeMap(up = true, hits = 0, still = false)
+        assertTrue(state.observe(2, 1_600))
+        state.observeMap(up = false, hits = 5, still = false)
+        assertTrue(state.observe(5, 1_900))
+        // Many interface words: a spoken line changes nothing. Few: no menu, nor again right after it.
+        assertFalse(state.dialogue(2_000))
+        assertTrue(state.observe(2, 2_100))
+        assertTrue(state.dialogue(2_200))
+        assertFalse(state.observe(2, 2_500))
+        assertTrue(state.observe(5, 2_600))
+    }
+
+    @Test
+    fun aSpokenLineIsToldFromAMenusRows() {
+        val centre = px(700, 900, 1220, 940)
+        assertTrue(isSpokenLine(listOf("Jason: Get in the car." to centre)))
+        assertTrue(isSpokenLine(listOf("Lucia: We need to go right now, before" to centre, "they find us." to px(850, 945, 1070, 985))))
+        assertFalse(isSpokenLine(listOf("Difficulty: Hard" to centre)))
+        assertFalse(isSpokenLine(listOf("Jason: Get in the car." to px(100, 900, 500, 940))))
+        assertFalse(isSpokenLine(List(4) { "Jason: Get in the car." to centre }))
+        assertFalse(isSpokenLine(listOf("SET DESTINATION" to centre)))
     }
 
     private fun px(left: Int, top: Int, right: Int, bottom: Int) =

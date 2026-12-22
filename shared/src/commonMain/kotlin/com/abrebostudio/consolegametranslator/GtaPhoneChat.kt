@@ -56,7 +56,7 @@ object GtaPhoneChat {
             val s = sin(angle)
             return (pivotX + ((dx * c + dy * s) / ASPECT_X).toFloat()) to (pivotY + ((-dx * s + dy * c) / ASPECT_Y).toFloat())
         }
-        val upright = rows.map { line ->
+        val pieces = rows.map { line ->
             val points = line.corners?.takeIf { it.size == 8 } ?: with(line.box) {
                 floatArrayOf(left, top, right, top, right, bottom, left, bottom)
             }
@@ -68,6 +68,7 @@ object GtaPhoneChat {
             turn(screenLeft, pivotY).first to turn(screenRight, pivotY).first else null
         val screenWidth = span?.let { it.second - it.first } ?: GtaPhone.SCREEN_WIDTH
         val tolerance = ALIGN_TOLERANCE * screenWidth
+        val upright = wholeRows(pieces)
 
         // Lines into bubbles: a line joins the bubble it starts directly under, at the same left edge.
         val groups = ArrayList<MutableList<Placed>>()
@@ -212,6 +213,54 @@ object GtaPhoneChat {
         val text: String = lines.joinToString(" ") { it.line.text.trim() }
     }
 
+    /**
+     * The recognizer breaks a tilted phone's row in two, the pieces often sharing a few letters ("Don't re" / "nt really
+     * have any options. No"): alone they stood as messages of their own, or a word was lost (22 Dec log). Pieces that
+     * follow on in one row are one line again.
+     */
+    private fun wholeRows(pieces: List<Placed>): List<Placed> {
+        val left = pieces.sortedBy { it.space.left }.toMutableList()
+        val rows = ArrayList<Placed>()
+        while (left.isNotEmpty()) {
+            var row = left.removeAt(0)
+            while (true) {
+                val next = left.firstOrNull { follows(row.space, it.space) } ?: break
+                left.remove(next)
+                val text = if (next.space.left < row.space.right) stitched(row.line.text, next.line.text)
+                    else "${row.line.text.trim()} ${next.line.text.trim()}"
+                row = Placed(PhoneLine(text, row.line.box.union(next.line.box)), row.space.union(next.space))
+            }
+            rows.add(row)
+        }
+        return rows
+    }
+
+    /** [b] goes on where [a] ends (at most a space later), or a little before, in the same row. */
+    private fun follows(a: CoverBox, b: CoverBox): Boolean {
+        val height = minOf(a.height, b.height)
+        val overlap = minOf(a.bottom, b.bottom) - maxOf(a.top, b.top)
+        return overlap >= SAME_ROW_SHARE * height && maxOf(a.height, b.height) <= SAME_ROW_HEIGHTS * height &&
+            b.left > a.left && b.right > a.right && b.left - a.right <= WORD_SPACE * height * ASPECT_Y / ASPECT_X
+    }
+
+    /** Two pieces that both hold the letters between them: once. Of the two readings the one with more marks and spaces stays. */
+    fun stitched(first: String, second: String): String {
+        val a = first.trim()
+        val b = second.trim()
+        val lettersA = a.indices.filter { a[it].isLetterOrDigit() }
+        val lettersB = b.indices.filter { b[it].isLetterOrDigit() }
+        for (count in minOf(lettersA.size, lettersB.size) downTo 1) {
+            val from = lettersA.size - count
+            if (!(0 until count).all { a[lettersA[from + it]].equals(b[lettersB[it]], ignoreCase = true) }) continue
+            val startA = lettersA[from]
+            val endB = lettersB[count - 1] + 1
+            val sharedA = a.substring(startA, lettersA.last() + 1)
+            val sharedB = b.substring(lettersB[0], endB)
+            return a.substring(0, startA) + (if (sharedB.length > sharedA.length) sharedB else sharedA) + b.substring(endB)
+        }
+        return "$a $b"
+    }
+
     /** The lines' tilt (radians, upright frame space), 0 when they stand level. */
     private fun tilt(lines: List<PhoneLine>): Double {
         val angles = lines.mapNotNull { line ->
@@ -250,6 +299,10 @@ object GtaPhoneChat {
     private const val TIE_SHARE = 0.3f
     /** A line this close under the one before it (its heights) is the same bubble. */
     private const val JOIN_GAP_LINES = 0.6f
+    /** Pieces of one row: this share of the lower one's height in common, heights within this ratio, at most this space apart (heights). */
+    private const val SAME_ROW_SHARE = 0.6f
+    private const val SAME_ROW_HEIGHTS = 1.6f
+    private const val WORD_SPACE = 0.7f
     /** A name this close above a message (its heights) is a list row's sender. */
     private const val ROW_GAP_LINES = 1.3f
     /** A bubble this close to the cut-out's edge (frame share) is cut. */

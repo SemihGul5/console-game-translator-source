@@ -30,6 +30,18 @@ import '../l10n/app_localizations.dart';
   return (letters: letters.toUpperCase(), suffix: suffix);
 }
 
+/// What a busy game pack is doing, with its percent when that is known
+/// ([progress] 0..1). Null when only a spinner can be shown.
+String? gamePackStepText(
+  BuildContext context, {
+  required bool downloading,
+  required double? progress,
+}) => progress == null
+    ? null
+    : context.tr(downloading ? 'İndiriliyor %{0}' : 'Hazırlanıyor %{0}', [
+        (progress * 100).floor(),
+      ]);
+
 class GameCoverCard extends StatefulWidget {
   // Every game uses the same portrait frame and two-line title area.
   static const coverAspectRatio = 2 / 3;
@@ -64,6 +76,7 @@ class GameCoverCard extends StatefulWidget {
     required this.preparing,
     required this.onTap,
     required this.loadCover,
+    this.progress,
     this.downloaded = false,
     this.dubbing = false,
     this.showCover = true,
@@ -75,6 +88,9 @@ class GameCoverCard extends StatefulWidget {
   final bool downloading;
   final bool downloaded;
   final bool preparing;
+
+  /// How far the download or the preparation is, 0..1; null: not known.
+  final double? progress;
 
   /// The game has a Dublaj voice pack: a small badge on the cover.
   final bool dubbing;
@@ -213,8 +229,69 @@ class _GameCoverCardState extends State<GameCoverCard> {
     );
   }
 
+  /// The current step's icon and percent inside a ring that fills up; the
+  /// ring turns while the percent is not known yet.
+  Widget _busyRing(Color accent) {
+    final progress = widget.progress;
+    final percent = progress == null ? null : (progress * 100).floor();
+    final turkish = AppLocalizations.of(context).isTurkish;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Positioned.fill(
+          child: CircularProgressIndicator(
+            value: progress,
+            strokeWidth: 3,
+            color: accent,
+            backgroundColor: accent.withValues(alpha: 0.18),
+            semanticsLabel: context.tr(
+              widget.downloading
+                  ? 'Çeviri dosyası indiriliyor…'
+                  : 'Çeviri belleğe yükleniyor…',
+            ),
+          ),
+        ),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              widget.downloading
+                  ? Icons.download_rounded
+                  : Icons.memory_rounded,
+              color: accent,
+              size: percent == null ? 20 : 14,
+            ),
+            if (percent != null)
+              ExcludeSemantics(
+                child: Text(
+                  turkish ? '%$percent' : '$percent%',
+                  textDirection: TextDirection.ltr,
+                  // The ring has a fixed size.
+                  textScaler: TextScaler.noScaling,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    height: 1.15,
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final step = widget.downloading || widget.preparing
+        ? gamePackStepText(
+            context,
+            downloading: widget.downloading,
+            progress: widget.progress,
+          )
+        : null;
     const accent = Color(0xFF4DE2D0);
     return Semantics(
       button: true,
@@ -305,16 +382,6 @@ class _GameCoverCardState extends State<GameCoverCard> {
                             ),
                           ),
                         ),
-                      if (widget.downloading)
-                        Align(
-                          alignment: Alignment.bottomCenter,
-                          child: LinearProgressIndicator(
-                            minHeight: 3,
-                            semanticsLabel: context.tr(
-                              'Çeviri dosyası indiriliyor…',
-                            ),
-                          ),
-                        ),
                       if (widget.dubbing)
                         Positioned(
                           top: 6,
@@ -353,7 +420,10 @@ class _GameCoverCardState extends State<GameCoverCard> {
                             ),
                           ),
                         ),
-                      if (widget.downloaded && !widget.downloading)
+                      // Hidden while the ring is there: a short tile has no room for both.
+                      if (widget.downloaded &&
+                          !widget.downloading &&
+                          !widget.preparing)
                         Positioned(
                           bottom: 6,
                           right: 6,
@@ -380,37 +450,15 @@ class _GameCoverCardState extends State<GameCoverCard> {
                       if (widget.downloading || widget.preparing)
                         Center(
                           child: Container(
-                            padding: const EdgeInsets.all(10),
+                            padding: const EdgeInsets.all(6),
                             decoration: const BoxDecoration(
-                              color: Color(0xCC0A1624),
+                              color: Color(0xE60A1624),
                               shape: BoxShape.circle,
                             ),
                             child: SizedBox(
-                              width: 30,
-                              height: 30,
-                              child: widget.downloading
-                                  ? const Icon(
-                                      Icons.download_rounded,
-                                      color: accent,
-                                      size: 24,
-                                    )
-                                  : Stack(
-                                      alignment: Alignment.center,
-                                      children: [
-                                        CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: accent,
-                                          semanticsLabel: context.tr(
-                                            'Çeviri belleğe yükleniyor…',
-                                          ),
-                                        ),
-                                        const Icon(
-                                          Icons.memory_rounded,
-                                          color: accent,
-                                          size: 16,
-                                        ),
-                                      ],
-                                    ),
+                              width: 44,
+                              height: 44,
+                              child: _busyRing(accent),
                             ),
                           ),
                         ),
@@ -444,11 +492,12 @@ class _GameCoverCardState extends State<GameCoverCard> {
                           MediaQuery.textScalerOf(context),
                         ),
                         child: Text(
-                          '${widget.game.sourceLanguage.toUpperCase()} → ${widget.game.targetLanguage.toUpperCase()}',
+                          step ??
+                              '${widget.game.sourceLanguage.toUpperCase()} → ${widget.game.targetLanguage.toUpperCase()}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: widget.selected
+                            color: widget.selected || step != null
                                 ? accent
                                 : const Color(0xFF91A6C2),
                             fontSize: 9,

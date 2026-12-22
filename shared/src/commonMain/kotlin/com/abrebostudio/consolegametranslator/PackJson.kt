@@ -22,6 +22,33 @@ interface PackJsonReader {
     fun skipValue()
     /** The value at the cursor as compact JSON text: Gson's `JsonParser.parseReader(reader).toString()`. */
     fun nextValueJson(): String
+    /** How much of the document was read, 0..1; 0 when the reader cannot tell. */
+    val readShare: Float get() = 0f
+}
+
+/**
+ * Tells how much of a pack is prepared, in whole percent: rising, each number once, on the loading thread.
+ * It stops at 99: the pack is ready only when the load itself answers. The shares are the time each part took
+ * for the largest pack (GTA 6: 61 MB of JSON, 300,000 rows).
+ */
+class PackProgress(private val report: (percent: Int) -> Unit) {
+    enum class Part(internal val from: Float, internal val to: Float) {
+        /** The file is read and its rows are checked and stored. */
+        READ(0f, 58f),
+        /** The word and letter tables: sizes first, then the entries. */
+        COUNT(58f, 73f), WRITE(73f, 91f),
+        /** The exact and the spaceless index, and the meanings. */
+        INDEX(91f, 100f),
+    }
+
+    private var last = -1
+
+    fun at(part: Part, share: Float) {
+        val percent = (part.from + (part.to - part.from) * share.coerceIn(0f, 1f)).toInt().coerceAtMost(99)
+        if (percent <= last) return
+        last = percent
+        report(percent)
+    }
 }
 
 /** A reader over [json]; a leading byte order mark is skipped. */

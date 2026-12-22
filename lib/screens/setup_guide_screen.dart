@@ -278,7 +278,7 @@ class _SetupGuideScreenState extends State<SetupGuideScreen> {
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : ListView(
-                padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 30),
                 children: [
                   _buildProgress(progress),
                   const SizedBox(height: 14),

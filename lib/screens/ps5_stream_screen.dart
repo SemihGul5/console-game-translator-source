@@ -14,6 +14,7 @@ import '../services/subtitle_presentation.dart';
 import '../services/subtitle_settings_hub.dart';
 import '../services/subtitle_settings_store.dart';
 import '../services/tv_output_service.dart';
+import '../widgets/aurora_subtitle_box.dart';
 import '../widgets/normalized_rect_editor.dart';
 import '../widgets/subtitle_option_cards.dart';
 import '../widgets/game_subtitle_text.dart';
@@ -182,6 +183,10 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     }
   }
   bool _coversArea(int index) => _subtitleSettings.coversEnglishFor(index);
+  bool get _takesGameColours =>
+      _subtitleSettings.takesGameColours(_selectedSubtitleIndex);
+  bool get _takesEnglishSize =>
+      _subtitleSettings.takesEnglishSize(_selectedSubtitleIndex);
   bool get _subtitleBoxLocked =>
       _editingSubtitleBounds && _coversArea(_selectedSubtitleIndex);
 
@@ -1514,7 +1519,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         (isGtaPhoneArea(cover.area)
                 ? _gtaPhoneCoverSettings(cover.area)
                 // Screen text has the first area's look (subtitle_presentation).
-                : _subtitleSettings.settingsForSubtitle(
+                : _subtitleSettings.drawnSettingsFor(
                     isScreenTextArea(cover.area) ? 0 : cover.area,
                   ))
             // A screen text cover in the game's own colours, as the TV (1.0.9) draws it.
@@ -1550,10 +1555,19 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       size.width * 0.92,
       math.max(minWidth, math.max(box.width * 1.6, size.width * 0.5)),
     );
+    final textPadding =
+        _subtitleSettings.backgroundStyle == SubtitleBackgroundStyle.aurora
+        ? AuroraSubtitleBox.padding
+        : const EdgeInsets.symmetric(horizontal: 4, vertical: 1);
     final baseFont = settings.fontSize * previewScale;
     final fontSize =
         baseFont *
-        _coverFontScaleFor(cover.text, baseFont, maxWidth - 8, settings);
+        _coverFontScaleFor(
+          cover.text,
+          baseFont,
+          maxWidth - textPadding.horizontal,
+          settings,
+        );
     final maxHeight = math.min(
       size.height,
       math.max(minHeight, fontSize * 4.6 + 6),
@@ -1580,18 +1594,22 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       settings: settings,
       fontSize: fontSize,
       icons: cover.icons,
+      iconGlyphs: cover.iconGlyphs,
       speakerColors: cover.speakerColors,
     );
     Widget coverBox(Widget child) {
-      if (glassOnly || _subtitleSettings.backgroundGlass) {
-        // Over the English: dark enough that it never shows through, and
-        // opaque when the user asks for it.
-        return FrostedSubtitleBox(
-          color: background.withValues(alpha: 1),
-          opacity: math.max(
-            FrostedSubtitleBox.coverOpacity,
-            settings.backgroundOpacity,
-          ),
+      final style = _subtitleSettings.backgroundStyle;
+      if (glassOnly || style != SubtitleBackgroundStyle.flat) {
+        return _styledSubtitleBox(
+          style,
+          color: background,
+          // Over the English: a spoken line's empty box always hides it.
+          tint: glassOnly
+              ? math.max(
+                  FrostedSubtitleBox.spokenTint,
+                  settings.backgroundOpacity,
+                )
+              : coverBoxTint(settings.backgroundOpacity),
           child: child,
         );
       }
@@ -1617,7 +1635,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             ),
             child: coverBox(
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                padding: textPadding,
                 child: Center(
                   widthFactor: 1,
                   heightFactor: 1,
@@ -1821,6 +1839,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       settings: settings,
       fontSize: settings.fontSize * previewScale,
       icons: rich?.icons ?? const <String>[],
+      iconGlyphs: rich?.iconGlyphs ?? const <String?>[],
       speakerColors: rich?.speakerColors ?? const <SpeakerColorSpan>[],
     );
     final Widget text = coverText == null
@@ -1831,16 +1850,23 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         : Alignment.centerLeft;
     Widget box(Widget child) {
       final padded = Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+        padding: settings.backgroundStyle == SubtitleBackgroundStyle.aurora
+            ? AuroraSubtitleBox.padding
+            : const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
         child: child,
       );
-      if (coverText != null || settings.backgroundGlass) {
-        return FrostedSubtitleBox(
+      final style = settings.backgroundStyle;
+      if (coverText != null || style != SubtitleBackgroundStyle.flat) {
+        return _styledSubtitleBox(
+          style,
           key: ValueKey('subtitle-background-$regionIndex'),
           color: Color(settings.backgroundColor),
-          opacity: coverText != null
-              ? FrostedSubtitleBox.coverOpacity
-              : settings.backgroundOpacity,
+          tint: coverText != null
+              ? math.max(
+                  FrostedSubtitleBox.spokenTint,
+                  settings.backgroundOpacity,
+                )
+              : FrostedSubtitleBox.tintOf(settings.backgroundOpacity),
           child: padded,
         );
       }
@@ -2288,18 +2314,20 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
   List<Widget> _buildSubtitleLookSettings() => [
     _panelSection(context.tr("Yazı")),
     _panelGroup([
-      _sliderRow(
-        label: context.tr("Yazı boyutu: {0}", [
-          _selectedSubtitleSettings.fontSize.toStringAsFixed(1),
-        ]),
-        current: _selectedSubtitleSettings.fontSize,
-        min: 4,
-        max: 64,
-        divisions: 120,
-        onChanged: (value) => _updateSelectedSubtitleSettings(
-          _selectedSubtitleSettings.copyWith(fontSize: value),
+      // Written at the English text's own size, the one chosen here is not used.
+      if (!_takesEnglishSize)
+        _sliderRow(
+          label: context.tr("Yazı boyutu: {0}", [
+            _selectedSubtitleSettings.fontSize.toStringAsFixed(1),
+          ]),
+          current: _selectedSubtitleSettings.fontSize,
+          min: 4,
+          max: 64,
+          divisions: 120,
+          onChanged: (value) => _updateSelectedSubtitleSettings(
+            _selectedSubtitleSettings.copyWith(fontSize: value),
+          ),
         ),
-      ),
       _panelLabel(context.tr("Yazı tipi")),
       Wrap(
         spacing: 8,
@@ -2322,27 +2350,30 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
           ),
         ],
       ),
-      _panelLabel(context.tr("Yazı rengi")),
-      Wrap(
-        spacing: 10,
-        runSpacing: 8,
-        children: [
-          for (final color in const [
-            Colors.white,
-            Color(0xFFFFEB3B),
-            Color(0xFF80DEEA),
-            Color(0xFFA5D6A7),
-            Color(0xFFFFAB91),
-            Color(0xFFCE93D8),
-            Color(0xFF212121),
-          ])
-            _textColorChoice(color),
-          _customColorChoice(
-            Color(_selectedSubtitleSettings.textColor),
-            _chooseTextColor,
-          ),
-        ],
-      ),
+      // In the game's own colours the ones chosen here are not used.
+      if (!_takesGameColours) ...[
+        _panelLabel(context.tr("Yazı rengi")),
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          children: [
+            for (final color in const [
+              Colors.white,
+              Color(0xFFFFEB3B),
+              Color(0xFF80DEEA),
+              Color(0xFFA5D6A7),
+              Color(0xFFFFAB91),
+              Color(0xFFCE93D8),
+              Color(0xFF212121),
+            ])
+              _textColorChoice(color),
+            _customColorChoice(
+              Color(_selectedSubtitleSettings.textColor),
+              _chooseTextColor,
+            ),
+          ],
+        ),
+      ],
       _panelLabel(context.tr("Hizalama ve kalınlık")),
       Wrap(
         spacing: 8,
@@ -2388,18 +2419,45 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     ]),
     _panelSection(context.tr("Arka plan")),
     _panelGroup([
-      _sliderRow(
-        label: context.tr("Arka plan saydamlığı: {0}%", [
-          ((1 - _selectedSubtitleSettings.backgroundOpacity) * 100).round(),
-        ]),
-        current: 1 - _selectedSubtitleSettings.backgroundOpacity,
-        min: 0,
-        max: 1,
-        divisions: 100,
-        onChanged: (value) => _updateSelectedSubtitleSettings(
-          _selectedSubtitleSettings.copyWith(backgroundOpacity: 1 - value),
+      // Subtitles (area 1) keep the player's look; a mission box or a prompt may take the game's.
+      if (_selectedSubtitleIndex > 0 && _coversArea(_selectedSubtitleIndex))
+        _panelSwitch(
+          key: ValueKey('cover-game-colours-$_selectedSubtitleIndex'),
+          title: context.tr("Arka plan oyunun renginde olsun"),
+          value: _subtitleSettings
+              .effectiveOcrSettings[_selectedSubtitleIndex]
+              .coverGameColours,
+          onChanged: (enabled) => _updateSubtitleSettings(
+            _subtitleSettings.withOcrSettings(
+              _selectedSubtitleIndex,
+              _subtitleSettings.effectiveOcrSettings[_selectedSubtitleIndex]
+                  .copyWith(coverGameColours: enabled),
+            ),
+          ),
         ),
-      ),
+      // Those boxes are always drawn full.
+      if (!_takesGameColours)
+        _sliderRow(
+          label: context.tr("Arka plan saydamlığı: {0}%", [
+            ((1 - _selectedSubtitleSettings.backgroundOpacity) * 100).round(),
+          ]),
+          current: 1 - _selectedSubtitleSettings.backgroundOpacity,
+          min: 0,
+          max: 1,
+          divisions: 100,
+          onChanged: (value) => _updateSelectedSubtitleSettings(
+            _selectedSubtitleSettings.copyWith(backgroundOpacity: 1 - value),
+          ),
+        ),
+      // A flat box over the English is always drawn full.
+      if (!_takesGameColours &&
+          _coversArea(_selectedSubtitleIndex) &&
+          _subtitleSettings.backgroundStyle == SubtitleBackgroundStyle.flat)
+        _panelLabel(
+          context.tr(
+            "Düz stil İngilizcenin üstünü hep tam kapatır; saydamlık için başka bir stil seç.",
+          ),
+        ),
       if (!_subtitleBoxLocked) ...[
         _panelLabel(context.tr("Arka plan kutusu")),
         Wrap(
@@ -2449,52 +2507,65 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       // "Parlak kenarlı" is a look of the box, chosen like the colours below,
       // with a preview of each in the chosen colour (Semih, 14 Dec).
       _panelLabel(context.tr("Arka plan stili")),
-      Wrap(
-        spacing: 10,
-        runSpacing: 8,
-        children: [
-          _backgroundStyleChoice(glass: false, label: context.tr("Düz")),
-          _backgroundStyleChoice(
-            glass: true,
-            label: context.tr("Parlak kenarlı"),
+      // All three beside each other on every phone (Semih, 23 Dec).
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Row(
+            spacing: 8,
+            children: [
+              for (final (style, label) in [
+                (SubtitleBackgroundStyle.flat, "Düz"),
+                (SubtitleBackgroundStyle.glass, "Parlak kenarlı"),
+                (SubtitleBackgroundStyle.aurora, "Kutup ışığı"),
+              ])
+                Expanded(
+                  child: _backgroundStyleChoice(style, context.tr(label)),
+                ),
+            ],
           ),
-        ],
+        ),
       ),
-      _panelLabel(context.tr("Arka plan rengi")),
-      Wrap(
-        spacing: 10,
-        runSpacing: 8,
-        children: [
-          for (final color in const [
-            Color(0xB3000000),
-            Color(0xB3333333),
-            Color(0xB31B5E20),
-            Color(0xB38E2400),
-            Color(0xB300315B),
-            Color(0xB34A148C),
-            Color(0xB3AD1457),
-            Color(0xB3F9A825),
-          ])
-            _colorChoice(
-              color: color,
-              selected:
-                  (Color(
-                        _selectedSubtitleSettings.backgroundColor,
-                      ).toARGB32() &
-                      0x00FFFFFF) ==
-                  (color.toARGB32() & 0x00FFFFFF),
-              onTap: () => _updateSelectedSubtitleSettings(
-                _selectedSubtitleSettings.copyWith(
-                  backgroundColor: color.toARGB32(),
+      if (_subtitleSettings.backgroundStyle != SubtitleBackgroundStyle.flat)
+        const TvVersionNote(backgroundStyleMinTvVersion),
+      if (!_takesGameColours) ...[
+        _panelLabel(context.tr("Arka plan rengi")),
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          children: [
+            for (final color in const [
+              Color(0xB3000000),
+              Color(0xB3333333),
+              Color(0xB31B5E20),
+              Color(0xB38E2400),
+              Color(0xB300315B),
+              Color(0xB34A148C),
+              Color(0xB3AD1457),
+              Color(0xB3F9A825),
+            ])
+              _colorChoice(
+                color: color,
+                selected:
+                    (Color(
+                          _selectedSubtitleSettings.backgroundColor,
+                        ).toARGB32() &
+                        0x00FFFFFF) ==
+                    (color.toARGB32() & 0x00FFFFFF),
+                onTap: () => _updateSelectedSubtitleSettings(
+                  _selectedSubtitleSettings.copyWith(
+                    backgroundColor: color.toARGB32(),
+                  ),
                 ),
               ),
+            _customColorChoice(
+              Color(_selectedSubtitleSettings.effectiveBackgroundColor),
+              _chooseBackgroundColor,
             ),
-          _customColorChoice(
-            Color(_selectedSubtitleSettings.effectiveBackgroundColor),
-            _chooseBackgroundColor,
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
       const SizedBox(height: 10),
     ]),
   ];
@@ -2775,10 +2846,21 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     ),
   );
 
-  /// A small preview of the subtitle box, flat or with the glossy edge
-  /// ([SubtitleSettings.backgroundGlass]), in the chosen colours.
-  Widget _backgroundStyleChoice({required bool glass, required String label}) {
-    final selected = _subtitleSettings.backgroundGlass == glass;
+  /// The box of a [style] with an edge of light; a spoken line's empty box is
+  /// glossy in the flat style too.
+  Widget _styledSubtitleBox(
+    SubtitleBackgroundStyle style, {
+    Key? key,
+    required Color color,
+    required double tint,
+    required Widget child,
+  }) => style == SubtitleBackgroundStyle.aurora
+      ? AuroraSubtitleBox(key: key, color: color, tint: tint, child: child)
+      : FrostedSubtitleBox(key: key, color: color, tint: tint, child: child);
+
+  /// A small preview of the subtitle box in one [style], in the chosen colours.
+  Widget _backgroundStyleChoice(SubtitleBackgroundStyle style, String label) {
+    final selected = _subtitleSettings.backgroundStyle == style;
     final settings = _selectedSubtitleSettings;
     final color = Color(settings.effectiveBackgroundColor);
     final sample = Padding(
@@ -2793,14 +2875,13 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       ),
     );
     return InkWell(
-      key: ValueKey('subtitle-background-${glass ? 'glass' : 'flat'}'),
+      key: ValueKey('subtitle-background-${style.name}'),
       onTap: () => _updateSubtitleSettings(
-        _subtitleSettings.copyWith(backgroundGlass: glass),
+        _subtitleSettings.copyWith(backgroundStyle: style),
       ),
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        width: 112,
-        padding: const EdgeInsets.fromLTRB(8, 10, 8, 6),
+        padding: const EdgeInsets.fromLTRB(7, 11, 7, 7),
         decoration: BoxDecoration(
           // A scene-like backdrop, so the glossy edge shows as it would.
           gradient: const LinearGradient(
@@ -2808,6 +2889,10 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        // Drawn over the box: the thicker one makes it no bigger.
+        foregroundDecoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: selected ? Colors.white : Colors.white24,
@@ -2818,10 +2903,16 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
           mainAxisSize: MainAxisSize.min,
           children: [
             Center(
-              child: glass
-                  ? FrostedSubtitleBox(
+              child: style != SubtitleBackgroundStyle.flat
+                  ? _styledSubtitleBox(
+                      style,
                       color: color,
-                      opacity: settings.backgroundOpacity,
+                      // What the slider does shows here too.
+                      tint: _coversArea(_selectedSubtitleIndex)
+                          ? coverBoxTint(settings.backgroundOpacity)
+                          : FrostedSubtitleBox.tintOf(
+                              settings.backgroundOpacity,
+                            ),
                       child: sample,
                     )
                   : DecoratedBox(
@@ -2835,13 +2926,20 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
                     ),
             ),
             const SizedBox(height: 6),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
+            // One line in every language, so the three stay equally high.
+            SizedBox(
+              height: MediaQuery.textScalerOf(context).scale(11.5) * 1.5,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ),
           ],
@@ -3405,34 +3503,37 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
 /// "Buzlu cam", in the style of Apple's glass: a strong blur that lifts the
 /// colours behind it, a light translucent surface tinted by the subtitle
 /// background colour, a bright rim lit from the top left and a soft shadow.
-/// The subtitle background opacity sets the tint over its full range, as the
-/// flat box: "Arka plan saydamlığı" 0 % is an opaque box with the glossy rim,
-/// 100 % the lightest glass (Semih, 14 Dec). Where a platform cannot blur the
-/// video behind it, the lightest glass is darker ([_lightest]).
+/// The subtitle background opacity sets the [tint] over its full range:
+/// "Arka plan saydamlığı" 0 % is an opaque box with the glossy rim, 100 % the
+/// lightest glass (Semih, 14 Dec). Where a platform cannot blur the video
+/// behind it, the lightest glass is darker ([tintOf]).
 class FrostedSubtitleBox extends StatelessWidget {
   const FrostedSubtitleBox({
     super.key,
     required this.color,
-    required this.opacity,
+    required this.tint,
     required this.child,
   });
 
-  /// Covering the game's English text: at least this strong, so it never
-  /// shows through.
-  static const coverOpacity = 0.8;
+  /// A spoken line's empty box: at least this full, so the English under it
+  /// never shows through.
+  static const spokenTint = 0.86;
 
   final Color color;
 
-  /// The subtitle background opacity (0..1): 1 is opaque.
-  final double opacity;
+  /// How full the colour is (0..1): 1 is opaque.
+  final double tint;
   final Widget child;
 
   /// iOS blurs the video behind the box; elsewhere the tint must hide more.
   static bool get _blursVideo => defaultTargetPlatform == TargetPlatform.iOS;
 
-  /// The tint at full transparency: light and see-through where the blur
-  /// works, darker where it may not.
-  static double get _lightest => _blursVideo ? 0.16 : 0.3;
+  /// The tint for the background [opacity] of a subtitle in its own box: at
+  /// full transparency light and see-through where the blur works, darker where
+  /// it may not.
+  static double tintOf(double opacity) => _blursVideo
+      ? 0.16 + 0.84 * opacity.clamp(0.0, 1.0)
+      : subtitleBoxTint(opacity);
 
   static final _lift = ColorFilter.matrix(<double>[
     // Saturation 1.5 and a little brightness: the glass "glows" with the scene.
@@ -3444,8 +3545,6 @@ class FrostedSubtitleBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strength = opacity.clamp(0.0, 1.0).toDouble();
-    final tint = _lightest + (1 - _lightest) * strength;
     final base = Color.alphaBlend(
       color.withValues(alpha: tint),
       Colors.white.withValues(alpha: _blursVideo ? 0.06 : 0.02),

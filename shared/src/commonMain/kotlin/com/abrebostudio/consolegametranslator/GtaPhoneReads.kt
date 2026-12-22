@@ -22,6 +22,14 @@ class GtaPhoneReads(
     /** Phone covers that are notes: beside the phone they are drawn as faded, centred text ([GtaPhone.AREA_NOTE]). */
     /** Each kept phone block's box (frame) and colour (blue minus red) in the last read. */
     @Volatile var phoneBlockColours: List<Pair<CoverBox, Int>> = emptyList()
+    /** Each kept phone block's box (frame) and its ground (0xRRGGBB) in the last read. */
+    @Volatile var phoneGrounds: List<Pair<CoverBox, Int>> = emptyList()
+    /** The bubbles' own colours, for the covers over them. */
+    val colours = SteadyCoverColours()
+    /** Reads in a row with nothing on a phone (street signs or a menu may be read there): it was put away. */
+    @Volatile var emptyReads = 0
+    /** The covers are drawn in the bubbles' own colours; false for the chat beside the phone. */
+    @Volatile var ownColours = true
     /**
      * The phone's screen, left and right edge (frame), held steady across reads:
      * its width changes slowly, its middle follows the sway (CouchSubs holds the
@@ -32,6 +40,28 @@ class GtaPhoneReads(
     /** The phone's text area in the frame and when it was last seen. */
     @Volatile var phoneScreen: CoverBox? = null
     @Volatile var phoneScreenAt = 0L
+    /** The chat's one line height and the screen's right edge its covers keep to ([evenBubbles]); 0: none yet. */
+    private var bubbleLine = 0f
+    private var coverRight = 0f
+
+    /**
+     * The game writes a chat in one letter size, but each line's measured height goes with its letters (0.0192-0.0242
+     * for one chat, GTA 6, 22 Dec log): every bubble takes the chat's middle one, kept while it hardly moves. A much
+     * bigger or smaller text (a heading) keeps its own.
+     */
+    fun evenBubbles(bubbles: List<PhoneBubble>): List<PhoneBubble> {
+        if (bubbles.isEmpty()) { bubbleLine = 0f; coverRight = 0f; return bubbles }
+        val middle = bubbles.map { it.lineHeight }.sorted()[bubbles.size / 2]
+        if (kotlin.math.abs(middle - bubbleLine) > bubbleLine * STEADY_LINE) bubbleLine = middle
+        return bubbles.map { if (kotlin.math.abs(it.lineHeight - bubbleLine) <= bubbleLine * ONE_SIZE) it.copy(lineHeight = bubbleLine) else it }
+    }
+
+    /** [phoneScreen] with its right edge held while the phone only sways a little: long bubbles ended elsewhere with each read. */
+    fun steadyScreen(): CoverBox? = phoneScreen?.let { screen ->
+        if (kotlin.math.abs(screen.right - coverRight) > STEADY_EDGE) coverRight = screen.right
+        screen.copy(right = coverRight)
+    }
+
     /** When the phone was last read dimmed (a dark room, the night): its next dim bubble needs no company. */
     @Volatile var phoneDimAt = Long.MIN_VALUE / 2
 
@@ -184,6 +214,7 @@ class GtaPhoneReads(
         val open = (phoneScreen != null && now - phoneScreenAt <= PHONE_FOLLOW_MILLIS) || onPhone.size >= 2
         val kept = if (onPhone.isEmpty()) onPhone else hudEvidence(regionIndex, onPhone, bitmap, region, now, memory, settle, logged, log,
             phone = open)
+        emptyReads = if (kept.isEmpty()) emptyReads + 1 else 0
         val frames = kept.mapNotNull { block ->
             val frame = block.boundingBox?.let { frameBox(it, bitmap.width, bitmap.height, region) } ?: return@mapNotNull null
             val ground = quadsOf(block)?.let { quads ->
@@ -191,6 +222,7 @@ class GtaPhoneReads(
             } ?: GtaPhone.groundColor(bitmap.width, bitmap.height, boxesOf(block)) { x, y -> bitmap.getPixel(x, y) and 0xffffff }
             Triple(frame, ground, block)
         }
+        phoneGrounds = frames.mapNotNull { (frame, ground, _) -> ground?.let { frame to it } }
         phoneBlockColours = frames.mapNotNull { (frame, ground, _) -> ground?.let { frame to GtaPhone.blueness(it) } }
         // The screen's edges, measured on this read; a width far from the phone's (a photo, the gallery) is no measure.
         val span = if (bitmap.isRecycled) null else GtaPhone.screenSpan(bitmap.width, bitmap.height,
@@ -267,6 +299,44 @@ class GtaPhoneReads(
         phoneNoteBoxes = shown.filter { it.value.note }.map { it.value.unit.box }
         return shown.map { it.value.unit }
     }
+
+    /**
+     * The game writes every message in one ink; a short one's thin letters measure paler ("Couple mins!" on a dim phone), so
+     * all take the darkest. A note ("New messages", blue) keeps its own.
+     */
+    fun withOneInk(colours: List<Pair<CoverBox, TextColours>>): List<Pair<CoverBox, TextColours>> {
+        fun note(box: CoverBox) = phoneNoteBoxes.any { overlapShare(it, box) >= 0.5f }
+        val ink = colours.filterNot { note(it.first) }.map { it.second.text }.minByOrNull(::colourLuma)
+        return colours.map { (box, colour) ->
+            val own = if (ink == null || note(box) || colourLuma(colour.text) >= colourLuma(colour.background)) colour.text else ink
+            // Thin letters measure paler than the game writes them, and otherwise in every other read (#0e0c0a, then #827a77, 23 Dec
+            // log): on a lit phone a message is written in the game's own dark ink.
+            val pale = (colourLuma(colour.background) - colourLuma(own)).let { it in 0 until if (note(box)) NOTE_CONTRAST else INK_CONTRAST }
+            box to if (pale && colourLuma(colour.background) >= WHITE_GROUND) TextColours(colour.background, DARK_INK)
+                else if (own == colour.text) colour else TextColours(colour.background, own)
+        }
+    }
+
+    /**
+     * A bubble whose colours could not be measured (pale letters on a washed out phone): its ground as the phone's read
+     * found it, and letters that can be read on it, not the app's own cream among the game's white ones.
+     */
+    fun groundLook(box: CoverBox): TextColours? =
+        phoneGrounds.maxByOrNull { overlapShare(it.first, box) }?.takeIf { overlapShare(it.first, box) >= 0.5f }?.second
+            ?.let { ground -> TextColours(ground, if (colourLuma(ground) >= LIGHT_GROUND) DARK_INK else 0xffffff) }
+
+    /**
+     * A reply to pick: white on blue, whatever [look] was measured. Its box holds a rim of the white phone, and was measured
+     * as blue print on white; its cover stood white for seconds (23 Dec log).
+     */
+    fun replyLook(box: CoverBox, look: TextColours?): TextColours? {
+        val option = phoneGrounds.firstOrNull { overlapShare(it.first, box) >= 0.5f && GtaPhone.isOptionGround(it.second) }?.second
+            ?: return look
+        return TextColours(look?.background?.takeIf(GtaPhone::isOptionGround) ?: option, 0xffffff)
+    }
+
+    /** Whether this read gives the shown phone covers other colours than they were drawn in. */
+    fun phoneColoursChanged(items: List<CoverItem>, now: Long): Boolean = ownColours && colours.changed(items, now)
 
     /** This read's sides of the shown phone covers into [phoneKinds]; true when one of them changed sides. */
     fun votePhoneSides(items: List<CoverItem>): Boolean {
@@ -364,6 +434,23 @@ fun overlapShare(a: CoverBox, b: CoverBox): Float {
 
 /** How a block of the phone's area looks ([GtaPhoneReads.phoneBlocks]). */
 private enum class PanelLook { LIT, DIM, OPTION }
+
+/** Letters on a white phone closer to it than this (luma) are hard to read; a note's are faded by intention. */
+private const val INK_CONTRAST = 170
+private const val NOTE_CONTRAST = 50
+private const val WHITE_GROUND = 235
+private const val LIGHT_GROUND = 128
+private const val DARK_INK = GtaPhone.BUBBLE_TEXT and 0xffffff
+
+internal fun colourLuma(colour: Int) =
+    (((colour shr 16) and 0xff) * 299 + ((colour shr 8) and 0xff) * 587 + (colour and 0xff) * 114) / 1000
+
+/** The chat's letter size is kept while the middle line height moves less than this share. */
+private const val STEADY_LINE = 0.12f
+/** Line heights this near the chat's are the same letters measured. */
+private const val ONE_SIZE = 0.3f
+/** The screen's right edge is kept while it moves less than this (frame width). */
+private const val STEADY_EDGE = 0.01f
 
 /** Dim panel blocks in one read that show the phone without a recent sighting. */
 private const val MIN_DIM_BLOCKS = 2

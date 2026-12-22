@@ -48,7 +48,14 @@ class ScreenScan {
         /** Same frame as the last OCR: read its result again over [region]. */
         class Reuse(val region: FloatArray) : Plan()
         /** OCR over [region] (the whole frame or the box around the text tiles). */
-        class Read(val region: FloatArray, val tiles: BooleanArray) : Plan()
+        class Read(
+            val region: FloatArray,
+            val tiles: BooleanArray,
+            /** Only this share of [region] changed since the last OCR: read it alone ([ScreenPart]); null: all of it. */
+            val part: FloatArray? = null,
+            /** This read looks a second time at what the last one read first. */
+            val confirms: Boolean = false,
+        ) : Plan()
     }
 
     private var previous: Look? = null
@@ -58,7 +65,11 @@ class ScreenScan {
     private var lastOcr: Look? = null
     private var lastOcrText: BooleanArray? = null
     private var lastOcrRegion: FloatArray? = null
+    /** When the last OCR of the whole region ran: parts read since then do not put off the next one. */
     private var lastOcrAt = Long.MIN_VALUE / 2
+    /** The last OCR's text blocks and what it read for the first time, shares of its region. */
+    private var lastBlocks: List<FloatArray>? = null
+    private var unconfirmed: FloatArray? = null
     /** The box OCR ran over; kept while the text stays inside it, so a line keeps its place in the crop. */
     private var sticky: FloatArray? = null
     private var smallerLooks = 0
@@ -66,6 +77,9 @@ class ScreenScan {
     /** The last look showed a menu's backdrop ([Look.menuBackdrop]); read by the menu watch of the same read. */
     @Volatile var menuBackdrop = false
         private set
+    private val map = ScreenMapPanel()
+    /** The last look showed the map page's panel ([ScreenMapPanel]). */
+    val mapPanel get() = map.panel
 
     // Counters for SCREEN_SCAN_STATS.
     var looks = 0; private set
@@ -74,20 +88,24 @@ class ScreenScan {
     var cropped = 0; private set
     var full = 0; private set
     var croppedShare = 0.0; private set
+    var parts = 0; private set
+    var partShare = 0.0; private set
 
     @Synchronized
     fun reset() {
         previous = null; previousText = null
         movingRuns.fill(0)
         lastOcr = null; lastOcrText = null; lastOcrRegion = null
+        lastBlocks = null; unconfirmed = null
         lastOcrAt = Long.MIN_VALUE / 2
         sticky = null; smallerLooks = 0
         menuBackdrop = false
+        map.reset()
     }
 
     @Synchronized
     fun resetStats() {
-        looks = 0; reused = 0; noText = 0; cropped = 0; full = 0; croppedShare = 0.0
+        looks = 0; reused = 0; noText = 0; cropped = 0; full = 0; croppedShare = 0.0; parts = 0; partShare = 0.0
     }
 
     /**
@@ -99,6 +117,7 @@ class ScreenScan {
     fun plan(look: Look, owned: BooleanArray?, now: Long): Plan {
         looks++
         menuBackdrop = look.menuBackdrop
+        map.observe(look)
         val before = previous
         val beforeText = previousText
         val text = BooleanArray(TILES) { tile ->
@@ -117,6 +136,13 @@ class ScreenScan {
         val lastRegion = lastOcrRegion
         if (last != null && lastText != null && lastRegion != null && now - lastOcrAt < FORCE_MILLIS &&
             same(last, look, lastText, text, owned)) {
+            // A menu's text read for the first time waited for the next forced read (2.5 s) to be confirmed: a still
+            // page is looked at once more right away.
+            val first = unconfirmed
+            if (owned == null && first != null && lastBlocks != null) {
+                val part = ScreenPart.around(first, lastBlocks!!)
+                return read(Plan.Read(lastRegion, lastText, part, confirms = true))
+            }
             reused++
             return Plan.Reuse(lastRegion)
         }
@@ -124,16 +150,47 @@ class ScreenScan {
             noText++
             return Plan.NoText
         }
+        // A menu page of which only a part changed (the map's card, a list's chosen row): that part alone.
+        if (owned == null && last != null && lastText != null && lastRegion != null && now - lastOcrAt < FORCE_MILLIS) {
+            changedPart(last, look, lastText, text, lastRegion)?.let { return read(Plan.Read(lastRegion, text, it)) }
+        }
         val found = boxOf(text).let { if (it[2] * it[3] >= FULL_SHARE) floatArrayOf(0f, 0f, 1f, 1f) else it }
         val region = stickyRegion(found)
-        return if (region[2] * region[3] >= 1f) {
-            full++
-            Plan.Read(region, text)
-        } else {
+        return read(Plan.Read(region, text))
+    }
+
+    private fun read(plan: Plan.Read): Plan.Read {
+        val share = plan.region[2] * plan.region[3]
+        if (plan.part != null) {
+            parts++
+            partShare += plan.part[2] * plan.part[3]
+        } else if (share >= 1f) full++ else {
             cropped++
-            croppedShare += region[2] * region[3]
-            Plan.Read(region, text)
+            croppedShare += share
         }
+        return plan
+    }
+
+    /** The share of [region] that changed since the last OCR, with what is still unconfirmed; null: read all of it. */
+    private fun changedPart(last: Look, look: Look, lastText: BooleanArray, text: BooleanArray, region: FloatArray): FloatArray? {
+        val blocks = lastBlocks ?: return null
+        val changed = BooleanArray(TILES) { tile ->
+            lastText[tile] != text[tile] || abs(last.means[tile] - look.means[tile]) > SAME_TILE ||
+                text[tile] && hamming(last.signatures[tile], look.signatures[tile]) > SAME_TEXT_BITS
+        }
+        // A slow fade moves every tile a little: no tile tells where.
+        if (changed.none { it }) return null
+        val box = boxOf(changed)
+        if (!contains(region, box)) return null
+        var left = (box[0] - region[0]) / region[2]
+        var top = (box[1] - region[1]) / region[3]
+        var right = left + box[2] / region[2]
+        var bottom = top + box[3] / region[3]
+        unconfirmed?.let {
+            left = min(left, it[0]); top = min(top, it[1])
+            right = max(right, it[0] + it[2]); bottom = max(bottom, it[1] + it[3])
+        }
+        return ScreenPart.around(floatArrayOf(left, top, right - left, bottom - top), blocks)
     }
 
     /**
@@ -159,17 +216,20 @@ class ScreenScan {
 
     /** The OCR of [plan] ran on [look]: later looks compare with it. */
     @Synchronized
-    fun ocrDone(look: Look, plan: Plan.Read, now: Long) {
+    fun ocrDone(look: Look, plan: Plan.Read, now: Long, blocks: List<FloatArray>? = null) {
         lastOcr = look
         lastOcrText = plan.tiles
         lastOcrRegion = plan.region
-        lastOcrAt = now
+        lastBlocks = blocks
+        unconfirmed = if (plan.confirms) null else plan.part ?: floatArrayOf(0f, 0f, 1f, 1f)
+        if (plan.part == null) lastOcrAt = now
     }
 
     /** No text: nothing to reuse. */
     @Synchronized
     fun cleared() {
         lastOcr = null; lastOcrText = null; lastOcrRegion = null
+        lastBlocks = null; unconfirmed = null
     }
 
     private fun same(a: Look, b: Look, aText: BooleanArray, bText: BooleanArray, owned: BooleanArray?): Boolean {
@@ -223,8 +283,12 @@ class ScreenScan {
         const val SAME_TEXT_BITS = 4
         /** A real OCR at least this often, even on a still screen. */
         const val FORCE_MILLIS = 2_500L
-        /** The box around the text tiles grows by this many tiles each way. */
+        /**
+         * The box around the text tiles grows by this many tiles up and down, and by one more to the sides: a line's
+         * short last word is too little ink for a text tile, and the crop cut it off ("…Undead Legion by one of").
+         */
         const val PAD_TILES = 1
+        const val PAD_COLUMNS = 2
         /** A box this big (share of the frame) is read as the whole frame. */
         const val FULL_SHARE = 0.6f
         /** The crop shrinks once the text stood in a box this much smaller… */
@@ -331,8 +395,8 @@ class ScreenScan {
                 top = min(top, row); bottom = max(bottom, row)
             }
             if (right < 0) return floatArrayOf(0f, 0f, 1f, 1f)
-            left = max(0, left - PAD_TILES); top = max(0, top - PAD_TILES)
-            right = min(COLUMNS - 1, right + PAD_TILES); bottom = min(ROWS - 1, bottom + PAD_TILES)
+            left = max(0, left - PAD_COLUMNS); top = max(0, top - PAD_TILES)
+            right = min(COLUMNS - 1, right + PAD_COLUMNS); bottom = min(ROWS - 1, bottom + PAD_TILES)
             return floatArrayOf(
                 left.toFloat() / COLUMNS, top.toFloat() / ROWS,
                 (right - left + 1).toFloat() / COLUMNS, (bottom - top + 1).toFloat() / ROWS,

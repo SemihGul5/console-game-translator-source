@@ -285,4 +285,141 @@ class GtaPhoneReadsTest {
     private companion object {
         const val GOLDEN = "golden/gta-phone-reads.json"
     }
+
+    @Test fun aPhoneCoverTakesItsBubblesColourAndKeepsIt() {
+        val phone = GtaPhoneReads(HashMap(), HashSet())
+        val box = CoverBox(0.6f, 0.4f, 0.75f, 0.5f)
+        val item = CoverItem(1, "Merhaba", box, 0.024f)
+        val dusk = TextColours(0xCDB4B0, 0x4A4244)
+        assertTrue(phone.colours.settle(listOf(item), 1000).isEmpty())
+        phone.colours.measured = listOf(box to dusk)
+        assertEquals(mapOf(1 to dusk), phone.colours.settle(listOf(item), 1000))
+        // Video noise, then a read that measured nothing: the same colours.
+        phone.colours.measured = listOf(box to TextColours(0xD2B8B2, 0x504648))
+        assertEquals(mapOf(1 to dusk), phone.colours.settle(listOf(item), 1000))
+        phone.colours.measured = emptyList()
+        assertEquals(mapOf(1 to dusk), phone.colours.settle(listOf(item), 1000))
+        // One read of a phone long lit, in other light: not yet. The same colours for over a second: taken.
+        val day = TextColours(0xF6EFE8, 0x2A2A2A)
+        phone.colours.measured = listOf(box to day)
+        assertFalse(phone.phoneColoursChanged(listOf(item), 5000))
+        phone.colours.measured = listOf(box to dusk)
+        assertFalse(phone.phoneColoursChanged(listOf(item), 5300))
+        phone.colours.measured = listOf(box to day)
+        for (now in 5600L..6700L step 100) assertFalse(phone.phoneColoursChanged(listOf(item), now), "changed at $now")
+        assertTrue(phone.phoneColoursChanged(listOf(item), 6800))
+        assertEquals(mapOf(1 to day), phone.colours.shown)
+        // Another bubble of that side, measured a little otherwise: the very same colours.
+        val below = CoverBox(0.6f, 0.6f, 0.75f, 0.7f)
+        phone.colours.measured = listOf(box to day, below to TextColours(0xF2EAE4, 0x404040))
+        assertEquals(mapOf(1 to day, 2 to day), phone.colours.settle(listOf(item, CoverItem(2, "Selam", below, 0.024f)), 6900))
+        // The covers gone: forgotten.
+        assertTrue(phone.colours.settle(emptyList(), 7000).isEmpty())
+    }
+
+    @Test fun anotherMessageInACoversPlaceBringsItsOwnColours() {
+        // 23 Dec log: the blue reply took the id of a white message and stood white for eight seconds.
+        val box = CoverBox(0.6f, 0.5f, 0.75f, 0.6f)
+        val colours = SteadyCoverColours()
+        val white = TextColours(0xFFFFFC, 0x2A2A2A)
+        val blue = TextColours(0x6B83D5, 0xFBFDFE)
+        fun look(source: String, seen: TextColours, now: Long): TextColours? {
+            colours.measured = listOf(box to seen)
+            return colours.settle(listOf(CoverItem(3, "x", box, 0.02f, source = source)), now)[3]
+        }
+        assertEquals(white, look("Thanks Sweat Juicy.", white, 1_000))
+        assertEquals(white, look("Thanks Sweat Juiey.", blue, 5_000))
+        assertEquals(blue, look("Vogel was the first one. But yeah, business seems good.", blue, 5_300))
+        // The picked reply's blue pulses: other colours for over a second are taken all the same.
+        val pulse = SteadyCoverColours()
+        fun pulsed(seen: TextColours, now: Long): TextColours? {
+            pulse.measured = listOf(box to seen)
+            return pulse.settle(listOf(CoverItem(3, "x", box, 0.02f, source = "Vogel was first.")), now)[3]
+        }
+        assertEquals(white, pulsed(white, 1_000))
+        for (step in 0..11) assertEquals(white, pulsed(if (step % 2 == 0) blue else TextColours(0x4D65B5, 0xFFFFFF), 5_000L + step * 100))
+        assertEquals(blue, pulsed(blue, 6_200))
+    }
+
+    @Test fun aPhonePutAwayIsGoneAfterTwoReadsWithoutItWhateverElseIsRead() {
+        val phone = GtaPhoneReads(HashMap(), HashSet())
+        val chat = Drawing(Pixels(width, height).also { it.data.fill(0xff303030.toInt()) }, Random(1))
+        val screenLeft = frameX(0.63f)
+        chat.pixels.fill(screenLeft, 40, screenLeft + 270, 400, 0xffeeeeee.toInt())
+        chat.text(listOf("Where are you?"), screenLeft + 12, 120, GtaPhone.INCOMING_BACKGROUND, GtaPhone.BUBBLE_TEXT)
+        chat.text(listOf("On my way now."), screenLeft + 130, 180, GtaPhone.OUTGOING_BACKGROUND, GtaPhone.BUBBLE_TEXT)
+        val street = Drawing(Pixels(width, height).also { it.data.fill(0xff202020.toInt()) }, Random(2))
+        street.text(listOf("FANS WELCOME"), screenLeft + 12, 200, null, 0xffeeeeee.toInt())
+        fun read(drawing: Drawing, now: Long) {
+            phone.phoneBlocks(3, drawing.blocks, drawing.pixels, region, now, null, HudSettleTracker(), LinkedHashSet(), Log())
+        }
+        read(chat, 1_000)
+        assertEquals(0, phone.emptyReads)
+        read(street, 1_200)
+        read(street, 1_400)
+        assertEquals(2, phone.emptyReads)
+        read(chat, 1_600)
+        assertEquals(0, phone.emptyReads)
+    }
+
+    @Test fun messagesShareOneInkAndNotesKeepTheirs() {
+        val phone = GtaPhoneReads(HashMap(), HashSet())
+        val boxes = List(3) { CoverBox(0.6f, 0.2f + it * 0.1f, 0.75f, 0.24f + it * 0.1f) }
+        phone.phoneNoteBoxes = listOf(boxes[2])
+        val read = listOf(TextColours(0x74767A, 0x1C1C1E), TextColours(0x74767A, 0x46484A), TextColours(0x707276, 0x5058A0))
+        assertEquals(listOf(0x1C1C1E, 0x1C1C1E, 0x5058A0), phone.withOneInk(boxes.zip(read)).map { it.second.text })
+        assertEquals(read.map { it.background }, phone.withOneInk(boxes.zip(read)).map { it.second.background })
+    }
+
+    @Test fun theCoversFollowAPhoneThatIsStillLightingUp() {
+        // 23 Dec log: put up at 165, the phone was white 0.5 s later and its covers stood grey on it for 3 s.
+        val box = CoverBox(0.6f, 0.2f, 0.75f, 0.3f)
+        val item = CoverItem(1, "Kanka", box, 0.02f)
+        val colours = SteadyCoverColours()
+        fun look(ground: Int, ink: Int, now: Long): TextColours? {
+            colours.measured = listOf(box to TextColours(ground, ink))
+            return colours.settle(listOf(item), now)[1]
+        }
+        assertEquals(TextColours(0xB0A29C, 0x544A4A), look(0xB0A29C, 0x544A4A, 1_000))
+        val white = TextColours(0xFFFFFD, 0x504A48)
+        assertEquals(white, look(0xFFFFFD, 0x504A48, 1_300))
+        // Once it is lit nothing pulls it back at once: a shadow must last.
+        assertEquals(white, look(0xB0A29C, 0x544A4A, 1_600))
+        assertEquals(white, look(0xFFFFFD, 0x504A48, 1_900))
+        // Later a brighter read waits like any other.
+        assertEquals(TextColours(0x807871, 0x342F2A), SteadyCoverColours().run {
+            measured = listOf(box to TextColours(0x807871, 0x342F2A)); settle(listOf(item), 0); settle(listOf(item), 5_000)
+            measured = listOf(box to white); settle(listOf(item), 5_100)[1] })
+    }
+
+    @Test fun aReplyToPickIsWhiteOnBlueHoweverItWasMeasured() {
+        val phone = GtaPhoneReads(HashMap(), HashSet())
+        val reply = CoverBox(0.6f, 0.5f, 0.72f, 0.62f)
+        val message = CoverBox(0.6f, 0.3f, 0.75f, 0.44f)
+        phone.phoneGrounds = listOf(message to 0xFFFFFF, reply to 0x6B83D5)
+        // The white phone around it taken for its ground, and the blue for its letters.
+        assertEquals(TextColours(0x6B83D5, 0xFFFFFF), phone.replyLook(reply, TextColours(0xFFFFFF, 0x5267C5)))
+        assertEquals(TextColours(0x6888E7, 0xFFFFFF), phone.replyLook(reply, TextColours(0x6888E7, 0x2A2A2A)))
+        assertEquals(TextColours(0x6B83D5, 0xFFFFFF), phone.replyLook(reply, null))
+        // A message keeps its own.
+        val look = TextColours(0xFFFFFF, 0x2A2A2A)
+        assertEquals(look, phone.replyLook(message, look))
+        assertNull(phone.replyLook(message, null))
+        // Its letters measured paler in one read than in the next: the same dark ink.
+        val inks = listOf(0x0E0C0A, 0x827A77, 0x6B6A6D, 0x888482)
+            .map { ink -> phone.withOneInk(listOf(message to TextColours(0xFFFFFC, ink))).single().second.text }
+        assertEquals(listOf(0x0E0C0A, 0x2A2A2A, 0x2A2A2A, 0x2A2A2A), inks)
+    }
+
+    @Test fun palePrintOnAWhitePhoneIsWrittenDark() {
+        val phone = GtaPhoneReads(HashMap(), HashSet())
+        val boxes = List(3) { CoverBox(0.6f, 0.2f + it * 0.1f, 0.75f, 0.24f + it * 0.1f) }
+        val read = listOf(TextColours(0xFFFFFF, 0xE7E1E2), TextColours(0xFDFDFD, 0xD8D8D8))
+        assertEquals(listOf(0xFFFFFF to 0x2A2A2A, 0xFDFDFD to 0x2A2A2A),
+            phone.withOneInk(boxes.zip(read)).map { it.second.background to it.second.text })
+        // Letters too pale to be measured: the bubble's ground all the same.
+        phone.phoneGrounds = listOf(boxes[2] to 0xFFFFFF)
+        assertEquals(TextColours(0xFFFFFF, 0x2A2A2A), phone.groundLook(boxes[2]))
+        assertNull(phone.groundLook(boxes[0]))
+    }
 }

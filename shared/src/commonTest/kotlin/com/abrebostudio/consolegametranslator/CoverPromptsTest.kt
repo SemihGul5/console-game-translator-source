@@ -33,6 +33,16 @@ class CoverPromptsTest {
         assertEquals(listOf("PHOTO STUDIO", "SELECT", "BACK"), split.prompts.map { it.text })
     }
 
+    @Test fun anAmpersandInATitleIsNoButton() {
+        fun labels(vararg parts: Pair<String, Float>) = splitCoverPrompts(row(.80f, *parts), everyRowIsLabel = true)
+            .let { split -> split.prompts.map { it.text } + split.rest.map { it.text } }
+        assertEquals(listOf("Wanted & Heat"), labels("Wanted" to 0f, "&" to .008f, "Heat" to .008f))
+        assertEquals(listOf("Vehicle Theft & Combat"), labels("Vehicle" to 0f, "Theft" to .008f, "&" to .008f, "Combat" to .008f))
+        // A button read as one: its action follows, or it stands apart.
+        assertEquals(listOf("Map", "Select"), labels("Map" to 0f, "&" to .008f, "Select" to .008f))
+        assertEquals(listOf("Map", "Photos"), labels("Map" to 0f, "&" to .05f, "Photos" to .008f))
+    }
+
     @Test fun labelsInSeparateOcrLinesAreJoinedIntoOneRowFirst() {
         val split = splitCoverPrompts(row(.80f, "Select" to 0f, "Back" to .05f, line = false))
         assertEquals(listOf("Select", "Back"), split.prompts.map { it.text })

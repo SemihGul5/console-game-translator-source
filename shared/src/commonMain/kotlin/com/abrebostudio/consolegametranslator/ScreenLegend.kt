@@ -1,6 +1,7 @@
 package com.abrebostudio.consolegametranslator
 
 import kotlin.math.abs
+import kotlin.math.max
 
 /**
  * Screen text of menus that are no GTA menus (Elden Ring's equipment and level-up pages, 15 Dec test bench):
@@ -52,8 +53,8 @@ private fun legendPieces(words: List<String>): List<LegendPiece>? {
             // "A:OK", ":Back", "Y:Switch": the button (if read) glued to its label.
             colon in 0..ScreenLegend.MAX_BUTTON_CHARS && colon < word.length - 1 && word[colon + 1].isLetter() -> {
                 if (colon == 0) previousIsButton()
-                else pieces += LegendPiece(word.substring(0, colon), index, 0f, colon.toFloat() / word.length, button = true)
-                pieces += LegendPiece(word.substring(colon + 1), index, (colon + 1f) / word.length, 1f, button = false)
+                else pieces += LegendPiece(word.substring(0, colon), index, 0f, buttonShare(word, colon), button = true)
+                pieces += LegendPiece(word.substring(colon + 1), index, labelStart(word, colon), 1f, button = false)
                 found = true
             }
             // "•:" or ":" before a capitalised label ("•: Map", "A : OK"); a letter before it is a speaker ("I: …").
@@ -69,6 +70,16 @@ private fun legendPieces(words: List<String>): List<LegendPiece>? {
     return if (found) pieces else null
 }
 
+/** Where in [word]'s box its button ends and its label starts: a colon is narrow, a button's ring wide. */
+private fun buttonShare(word: String, colon: Int): Float = (if (colon == 0) 0f else BUTTON_WIDTH) / wordWidth(word, colon)
+private fun labelStart(word: String, colon: Int): Float =
+    ((if (colon == 0) 0f else BUTTON_WIDTH) + COLON_WIDTH) / wordWidth(word, colon)
+private fun wordWidth(word: String, colon: Int): Float = (if (colon == 0) 0f else BUTTON_WIDTH) + COLON_WIDTH +
+    ScreenLabelRoom.textWidth(word.substring(colon + 1)) - ScreenLabelRoom.textWidth("")
+/** In font sizes. */
+private const val BUTTON_WIDTH = 0.8f
+private const val COLON_WIDTH = 0.25f
+
 /** How many legend labels [line] holds ("A:OK ® :Back" holds two; ":Help", whose button OCR missed, one). */
 fun legendLabelCount(line: String): Int {
     val pieces = legendPieces(line.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }) ?: return 0
@@ -81,6 +92,108 @@ fun legendLabelCount(line: String): Int {
  * bubbles are short lines too (CouchSubs gta6-telefon-sohbet-1 on the test bench).
  */
 fun menuLayoutHits(lines: List<String>): Boolean = lines.sumOf(::legendLabelCount) >= ScreenLegend.MENU_LEGEND_LABELS
+
+/**
+ * The menu's look from where its text stands ([lines]: text and frame box), also with
+ * [ScreenScan.Look.menuBackdrop] only. Pages whose words are the game's own (Wolverine's "TECHNIQUES" and
+ * "GALLERY", COD WWII's "MODIFY EQUIPMENT", Dark Souls III's question) were taken for the game world: their
+ * headings in capitals were dropped as signs. Any of:
+ * - shoulder buttons at both ends of a tab bar in the frame's upper part ("L1 … R1");
+ * - two buttons' labels side by side at the frame's bottom ([bottomButtonLabels]: "SHOW PREVIEW ⊗ EQUIP   ◯ CLOSE",
+ *   "Select … Back"). One above the other they are the GTA 6 phone's ("SCROLL" over "EXIT"), no menu;
+ * - the two answers of a question side by side ("YES   NO");
+ * - a list ([menuListHits]: Far Cry 5's tutorials, FF7 Remake's manual);
+ * - headings in capitals, each over its own sentence ([headingHits]: Far Cry 6's amigo page).
+ */
+fun menuPlacedHits(lines: List<Pair<String, CoverBox>>): Boolean {
+    fun words(text: String) = text.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+    // A tab bar's shoulder buttons: alone on their line, or at its outer end ("L1 MATCH", "SETTINGS R1").
+    val top = lines.filter { (_, box) -> box.centerY <= TAB_BAR_BOTTOM }
+    fun edge(word: String?) = word?.trim { !it.isLetterOrDigit() }?.uppercase()
+    for ((left, right) in SHOULDER_BUTTONS) {
+        val lefts = top.filter { (text, _) -> edge(words(text).firstOrNull()) == left }
+        val rights = top.filter { (text, _) -> edge(words(text).lastOrNull()) == right }
+        if (lefts.any { (_, a) -> rights.any { (_, b) ->
+                abs(a.centerY - b.centerY) <= maxOf(a.height, b.height) && b.right - a.left >= TAB_BAR_WIDTH } }) return true
+    }
+    val legend = bottomButtonLabels(lines)
+    if (legend.any { (label, box) -> legend.any { (other, beside) ->
+            other != label && abs(box.centerY - beside.centerY) <= maxOf(box.height, beside.height) * 0.5f } }) return true
+    if (menuListHits(lines) || headingHits(lines) >= MENU_HEADINGS) return true
+    fun answer(word: String) = lines.filter { (text, _) -> menuKey(text) == word }.map { it.second }
+    return answer("yes").any { yes -> answer("no").any { no -> abs(yes.centerY - no.centerY) <= yes.height * 0.5f } }
+}
+
+/**
+ * A list of short rows at one left edge: [LIST_ROWS] of them evenly apart, or [LEGEND_LIST_ROWS] in any spacing when a
+ * button's label stands at the frame's bottom ("(B) BACK", "R3 Sort").
+ */
+private fun menuListHits(lines: List<Pair<String, CoverBox>>): Boolean {
+    val legend = lines.filter { line -> bottomButtonLabels(listOf(line)).isNotEmpty() }
+    // The GTA 6 phone's buttons, one above the other: its chats and contacts are lists too, but no menu's.
+    if (legend.any { (text, a) -> menuKey(text).startsWith("scroll") && legend.any { (_, b) -> b.top > a.centerY && a.overlapsHorizontally(b) } }) return false
+    val button = lines.any { line -> bottomButtonLabels(listOf(line)).isNotEmpty() &&
+        line.first.trim().split(Regex("\\s+")).any(::isIconMisread) }
+    val rows = lines.filter { (text, box) -> box.height > 0f && text.any(Char::isLetterOrDigit) &&
+        text.trim().split(Regex("\\s+")).size <= LIST_ROW_MOST_WORDS && !LIST_SENTENCE_END.containsMatchIn(text) &&
+        text.first(Char::isLetterOrDigit).let { !it.isLowerCase() } && !LIST_SENTENCE_INSIDE.containsMatchIn(text) }
+    return rows.any { (_, first) ->
+        val column = rows.filter { (_, box) -> abs(box.left - first.left) <= first.height * FRAME_HEIGHT_TO_WIDTH * LIST_COLUMN_LINES &&
+            maxOf(box.height, first.height) <= minOf(box.height, first.height) * LIST_HEIGHT_RATIO }.sortedBy { it.second.centerY }
+        if (column.size < LEGEND_LIST_ROWS) return@any false
+        if (button && column.count { (text, _) -> text.count(Char::isLetter) >= 3 && text.count { it == ' ' } < ScreenLegend.LIST_ROW_WORDS } >= LEGEND_LIST_ROWS) return@any true
+        val gaps = column.zipWithNext { a, b -> b.second.centerY - a.second.centerY }
+        // The longest run of rows one pitch apart; a row OCR missed breaks it.
+        var run = 1
+        var longest = 1
+        for ((index, gap) in gaps.withIndex()) {
+            run = when {
+                gap < first.height * LIST_PITCH_LINES -> 1
+                index > 0 && run > 1 && abs(gap - gaps[index - 1]) <= gap * LIST_PITCH_SLACK -> run + 1
+                else -> 2
+            }
+            longest = maxOf(longest, run)
+        }
+        longest >= LIST_ROWS
+    }
+}
+
+/** How many headings in capitals stand right over a sentence that starts at their left edge. */
+private fun headingHits(lines: List<Pair<String, CoverBox>>): Int = lines.count { (text, box) ->
+    text.count(Char::isLetter) >= 4 && text.none(Char::isLowerCase) && lines.any { (sentence, under) ->
+        !isMenuLabelLine(sentence) && under.top - box.bottom in 0f..box.height * HEADING_GAP_LINES &&
+            abs(under.left - box.left) <= box.height * FRAME_HEIGHT_TO_WIDTH * LIST_COLUMN_LINES }
+}
+
+private val LIST_SENTENCE_INSIDE = Regex("""\p{Ll}[.!?,] """)
+private const val FRAME_HEIGHT_TO_WIDTH = 9f / 16f
+private const val LIST_ROWS = 6
+private const val LEGEND_LIST_ROWS = 4
+private const val LIST_ROW_MOST_WORDS = 5
+private const val LIST_COLUMN_LINES = 0.5f
+private const val LIST_PITCH_LINES = 1.3f
+private const val LIST_PITCH_SLACK = 0.12f
+private const val MENU_HEADINGS = 2
+private const val HEADING_GAP_LINES = 1.5f
+
+/**
+ * The buttons' labels at the frame's bottom, each with the box of its line: known interface words, each a line or a
+ * piece of one between its buttons ("SHOW PREVIEW ⊗ EQUIP", "SELECT X"). A phone call's answers are none.
+ */
+fun bottomButtonLabels(lines: List<Pair<String, CoverBox>>): List<Pair<String, CoverBox>> =
+    lines.filter { (_, box) -> box.centerY >= LEGEND_TOP }.flatMap { (text, box) ->
+        val pieces = ArrayList<MutableList<String>>().apply { add(ArrayList()) }
+        for (word in text.trim().split(Regex("\\s+"))) if (isIconMisread(word)) pieces.add(ArrayList()) else pieces.last().add(word)
+        pieces.mapNotNull { piece -> uiCommandKey(piece.joinToString(" ")) }.filter { it !in PHONE_CALL_WORDS }.map { it to box }
+    }
+
+private val SHOULDER_BUTTONS = listOf("L1" to "R1", "L2" to "R2", "LB" to "RB", "LT" to "RT")
+private val PHONE_CALL_WORDS = setOf("decline", "answer", "hang up", "accept")
+/** A tab bar stands above this share of the frame and is at least this wide. */
+private const val TAB_BAR_BOTTOM = 0.2f
+private const val TAB_BAR_WIDTH = 0.14f
+/** A menu's button legend stands below this share of the frame. */
+private const val LEGEND_TOP = 0.85f
 
 /** A legend row's labels as cover units (each over its own words, the buttons left visible), or null for no legend. */
 fun legendUnits(line: CoverWordLine): List<CoverUnit>? {
@@ -156,24 +269,92 @@ fun listRowUnits(lines: List<CoverWordLine>, others: List<CoverBox> = emptyList(
  * "/ Attack Power"): a sign, a lower-case scrap or a lone capital, before a capitalised word. Its box loses
  * the icon too. Real short words stay ("A New Hope", "VS Strike", "No. Held", "1 Passive Effects").
  */
-fun withoutLeadingIcon(line: CoverWordLine): CoverWordLine {
+fun withoutLeadingIcon(line: CoverWordLine, menu: Boolean = false): CoverWordLine {
+    if (menu) withoutGluedIcon(line)?.let { return it }
     val words = line.words
     if (words.size < 2) return line
     val first = words[0].text
     val next = words[1].text
-    if (next.firstOrNull()?.isUpperCase() != true || next.count(Char::isLetter) < 2) return line
-    val icon = when {
+    // "S $14,890 - Collectibles to sell": the money's icon.
+    val beforeMoney = menu && first.length == 1 && !first[0].isDigit() && MONEY.containsMatchIn(next)
+    if (!beforeMoney && (next.firstOrNull()?.isUpperCase() != true || next.count(Char::isLetter) < 2)) return line
+    val icon = beforeMoney || when {
         first.none(Char::isLetterOrDigit) -> true
         // "mn", "x": lower-case scraps. "Ha", "Ga" may be words ("Ha I'll try not to"): they stay.
         first.length <= 2 && first.all(Char::isLowerCase) && first !in SHORT_WORDS -> true
         // "R", "J", "P": one capital that is no word ("A", "I" are).
         first.length == 1 && first[0].isUpperCase() && first !in setOf("A", "I") -> true
+        // "A Set Materia", "A View Objective": a button (Δ) before what it does.
+        menu && first == "A" && startsButtonLabel(words.drop(1).map { it.text }) -> true
+        // "TR Scroll", "Re Sort", "On Change Category": a stick or a shoulder button before a known label.
+        menu && first.length <= 2 && isUiCommand(words.drop(1).joinToString(" ") { it.text }) && !isUiCommand(line.line.text) -> true
         else -> false
     }
     if (!icon) return line
     val kept = words.drop(1)
     return CoverWordLine(CoverLine(kept.joinToString(" ") { it.text }, kept.map { it.box }.reduce(CoverBox::union)), kept)
 }
+
+private val MONEY = Regex("""^[$€£]\d""")
+
+/** An icon glued to the first word ("YAttack", "UKids on Patrol", "aRoche"): cut off by the letters' widths, or null. */
+private fun withoutGluedIcon(line: CoverWordLine): CoverWordLine? {
+    val first = line.words.firstOrNull() ?: return null
+    if (!GLUED_ICON.matches(first.text) || first.text.first() in "iIeE" || line.words.size == 1 && first.text.length < 5) return null
+    val label = first.text.drop(1)
+    val icon = ICON_WIDTH / (ICON_WIDTH + ScreenLabelRoom.textWidth(label) - ScreenLabelRoom.textWidth(""))
+    val kept = listOf(CoverWord(label, first.box.run { copy(left = left + width * icon) })) + line.words.drop(1)
+    return CoverWordLine(CoverLine(kept.joinToString(" ") { it.text }, kept.map { it.box }.reduce(CoverBox::union)), kept)
+}
+
+private val GLUED_ICON = Regex("[+*>•]\\p{Lu}\\p{L}{2,}|\\p{Lu}\\p{Lu}\\p{Ll}{2,}|\\p{Ll}\\p{Lu}\\p{Ll}{2,}")
+/** An icon and the gap behind it, in font sizes. */
+private const val ICON_WIDTH = 1.1f
+
+/**
+ * A row of buttons and their labels at the frame's bottom, read as one line ("O Full View Control Scheme A Revert Settings",
+ * "Re Sort O Prioritize Equipped Gear Weapon Upgrade Settings"): a label each, the buttons left visible, or null.
+ */
+fun bottomLegendUnits(line: CoverWordLine): List<CoverUnit>? {
+    if (line.line.box.centerY < LEGEND_TOP || LIST_SENTENCE_END.containsMatchIn(line.line.text)) return null
+    val labels = splitCoverPrompts(listOf(line), everyRowIsLabel = true).prompts
+    if (labels.size < 2) return null
+    // The first label's own button may be read as two letters.
+    return labels.map { label ->
+        val rest = label.text.substringAfter(' ')
+        if (label.text.substringBefore(' ').length > 2 || !startsButtonLabel(rest.split(' '))) return@map label
+        val words = line.words.filter { it.box.left >= label.box.left && it.box.right <= label.box.right }.drop(1)
+        if (words.isEmpty()) label else label.copy(text = rest, box = words.map { it.box }.reduce(CoverBox::union))
+    }
+}
+
+/** [words] say what a button does ("Set Materia", "Revert Settings"). */
+fun startsButtonLabel(words: List<String>): Boolean = words.firstOrNull()?.firstOrNull()?.isUpperCase() == true &&
+    (words.first().lowercase() in BUTTON_ACTIONS || isUiCommand(words.joinToString(" ")))
+
+private val BUTTON_ACTIONS = setOf("set", "view", "revert", "select", "equip", "unequip", "remove", "add", "reset", "restore", "switch",
+    "toggle", "sort", "skip", "exit", "confirm", "cancel", "enable", "disable", "accept", "apply", "save", "load", "delete", "inspect",
+    "compare", "prioritize", "customize")
+
+/**
+ * [line] with the box of its first word completed: beside an icon OCR sees a word's box start late, over its second letter
+ * ("Upgrading" from the "p", FF7 Remake), and the first letter stayed beside the translation. The other words tell how wide it is.
+ */
+fun withWholeFirstWord(line: CoverWordLine): CoverWordLine {
+    val first = line.words.firstOrNull() ?: return line
+    val rest = line.words.drop(1)
+    fun plain(text: String) = ScreenLabelRoom.textWidth(text) - ScreenLabelRoom.textWidth("")
+    if (first.text.count(Char::isLetter) < 4 || rest.sumOf { word -> word.text.count(Char::isLetter) } < 4) return line
+    val scale = rest.sumOf { it.box.width.toDouble() }.toFloat() / rest.sumOf { plain(it.text).toDouble() }.toFloat()
+    val missing = plain(first.text) * scale - first.box.width
+    val high = first.box.height * FRAME_HEIGHT_TO_WIDTH
+    if (missing < high * CUT_LETTER_LINES || missing > high * CUT_MOST_LINES) return line
+    val whole = first.copy(box = first.box.copy(left = max(0f, first.box.left - missing)))
+    return CoverWordLine(line.line.copy(box = line.line.box.union(whole.box)), listOf(whole) + rest)
+}
+
+private const val CUT_LETTER_LINES = 0.3f
+private const val CUT_MOST_LINES = 1.2f
 
 private const val LIST_HEIGHT_RATIO = 1.5f
 private const val LIST_LEFT_LINES = 1f
@@ -222,5 +403,7 @@ private val SHORT_WORDS = setOf(
     "a", "i", "an", "at", "as", "be", "by", "do", "go", "he", "hi", "if", "in", "is", "it", "me", "my", "no", "of",
     "oh", "ok", "on", "or", "so", "to", "up", "us", "we", "mr", "ms", "dr", "st", "mt", "vs", "tv", "hp", "fp", "mp",
     "xp", "sp", "ap", "lv", "uk", "us", "pc", "ps",
+    // Inside names ("Club / de Fútbol.").
+    "de", "la", "el", "al", "le", "du", "da", "en", "am", "pm",
 )
 

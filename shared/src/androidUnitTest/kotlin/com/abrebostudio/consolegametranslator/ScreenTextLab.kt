@@ -9,7 +9,12 @@ import java.awt.Graphics2D
 import java.awt.RenderingHints
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
+import java.io.DataOutputStream
 import java.io.File
+import java.net.Socket
+import java.nio.ByteBuffer
+import java.security.MessageDigest
 import java.util.Base64
 import java.util.concurrent.TimeUnit
 import javax.imageio.ImageIO
@@ -21,7 +26,7 @@ import kotlin.test.Test
 /**
  * Ekran yazıları test tezgâhı (tool/screen_text_lab/README.tr.md): bir oyunun ekran görüntüleri "Ekran yazılarını
  * otomatik çevir" açıkken nasıl çevrilir? Her kare uygulamanın okuma hızında birkaç kez gerçek paylaşılan koddan
- * geçer (ScreenScan, Apple Vision OCR, screenBlocks, ikonlar, screenCoverUnits, kaplama izleyicisi) ve son kaplamalar
+ * geçer (ScreenScan, OCR: Mac'te Apple Vision, Windows'ta emülatörün ML Kit'i, screenBlocks, ikonlar, screenCoverUnits, kaplama izleyicisi) ve son kaplamalar
  * TV'nin çizim kurallarıyla (ps5_stream_screen.dart `_buildLabelCover`) kareye çizilir.
  *
  * Yalnız elle çalışır: `tool/screen_text_lab/run.sh <klasör>` (sistem özelliği screenTextLab yoksa hiçbir şey yapmaz).
@@ -30,13 +35,16 @@ class ScreenTextLab {
     @Test
     fun run() {
         val frames = System.getProperty("screenTextLab")?.takeIf { it.isNotBlank() }?.let(::File) ?: return
-        val ocrTool = File(requireNotNull(System.getProperty("screenTextLabOcr")) { "screenTextLabOcr yok" })
+        // "mlkit:<kapı>": the emulator's or phone's ML Kit (run.ps1); else the Vision tool's path (run.sh).
+        val ocrTool = requireNotNull(System.getProperty("screenTextLabOcr")) { "screenTextLabOcr yok" }
         val out = File(requireNotNull(System.getProperty("screenTextLabOut")) { "screenTextLabOut yok" }).apply { mkdirs() }
         val dictionaryFile = System.getProperty("screenTextLabDict")?.let(::File)
         val dictionary = dictionaryFile?.takeIf { it.isFile }?.readText()?.let(::JSONObject)
         // alanlar.json: the user's OCR areas ([left, top, width, height], area 1 first), "varsayilan" for every
         // frame or a frame's name for its own; the screen's area comes after them, as in the app.
         val areasFile = System.getProperty("screenTextLabAreas")?.let(::File)?.takeIf { it.isFile }?.readText()?.let(::JSONObject)
+        // "oyunRenkleri": true = "Arka plan oyunun renginde olsun" is on for the areas after the first.
+        val gameColours = areasFile?.optBoolean("oyunRenkleri") == true
         fun areasOf(name: String): List<FloatArray> {
             val list = areasFile?.optJSONArray(name) ?: areasFile?.optJSONArray("varsayilan") ?: return emptyList()
             return (0 until list.length()).map { i -> list.getJSONArray(i).let { a -> FloatArray(4) { a.getDouble(it).toFloat() } } }
@@ -45,12 +53,24 @@ class ScreenTextLab {
         require(images.isNotEmpty()) { "Kare yok: $frames" }
         val missing = sortedSetOf<String>()
         val summary = StringBuilder()
+        // The frames are one after another, one read each (a map dragged behind its menu): what changes on the covers?
+        if (System.getProperty("screenTextLabMoving") == "true") {
+            val result = Lab(images.first(), ocrTool, dictionary, areasOf(images.first().nameWithoutExtension), images, gameColours).run()
+            ImageIO.write(result.covered, "png", File(out, "hareket-kaplama.png"))
+            File(out, "hareket-rapor.txt").writeText(result.report)
+            return
+        }
         for (image in images) {
-            val result = Lab(image, ocrTool, dictionary, areasOf(image.nameWithoutExtension)).run()
+            val result = Lab(image, ocrTool, dictionary, areasOf(image.nameWithoutExtension), gameColours = gameColours).run()
             missing += result.missing
             File(out, "${image.nameWithoutExtension}-kaplama.png").also { ImageIO.write(result.covered, "png", it) }
             File(out, "${image.nameWithoutExtension}-tani.png").also { ImageIO.write(result.debug, "png", it) }
             File(out, "${image.nameWithoutExtension}-rapor.txt").writeText(result.report)
+            // Each button icon found, as the app sends it (its glyph, when known, in the name).
+            result.icons.distinctBy { it.png }.forEachIndexed { i, icon ->
+                val glyph = buttonGlyphOf(icon.png)?.let { "-$it" } ?: ""
+                File(out, "${image.nameWithoutExtension}-ikon-${i + 1}$glyph.png").writeBytes(Base64.getDecoder().decode(icon.png))
+            }
             summary.append("== ${image.name}: ${result.headline}\n")
             result.warnings.forEach { summary.append("   ! $it\n") }
         }
@@ -71,16 +91,21 @@ class ScreenTextLab {
         val headline: String,
         val warnings: List<String>,
         val missing: Set<String>,
+        val icons: List<ButtonIcon> = emptyList(),
     )
 
     /** One frame through the screen's area, [LOOKS] times at the area's read rate (a still screen). */
-    private class Lab(val file: File, val ocrTool: File, val dictionary: JSONObject?, val areas: List<FloatArray>) {
-        /** The screen's area comes after the user's areas. */
-        val screen = areas.size
+    private class Lab(val file: File, val ocrTool: String, val dictionary: JSONObject?, val areas: List<FloatArray>,
+        val moving: List<File> = emptyList(), val gameColours: Boolean = false) {
+        /** "GTA 6 telefonunu çevir" (-DscreenTextLabPhone=true): the phone's own area after the user's areas. */
+        val phoneOn = System.getProperty("screenTextLabPhone") == "true"
+        val phoneAt = if (phoneOn) areas.size else -1
+        /** The screen's area comes last. */
+        val screen = areas.size + if (phoneOn) 1 else 0
         /** Each user area's last read and its OCR lines (frame boxes). */
         val areaReads = HashMap<Int, EvaluatedRead>()
         val areaLines = HashMap<Int, List<Pair<String, CoverBox>>>()
-        val frame: BufferedImage = ImageIO.read(file).let(::argb)
+        var frame: BufferedImage = ImageIO.read(file).let(::argb)
         val host = Host().apply {
             // "Oyundaki renkleri koru" on: speaker names and coloured words keep the game's colours.
             speakerColours.setSpeakerColorOptions(true, null)
@@ -91,22 +116,30 @@ class ScreenTextLab {
         val scan = ScreenScan()
 
         fun run(): Result {
-            val luma = smallLuma(frame)
+            var luma = smallLuma(frame)
+            var before = emptyMap<Any?, Map<*, *>>()
             var lastOcr: OcrText? = null
             var lastRegion = WHOLE
             var lastEvaluated: EvaluatedRead? = null
             report.append("Kare: ${file.name} (${frame.width}x${frame.height})\n")
             areas.forEachIndexed { i, area -> report.append("OCR ${i + 1}: ${area.joinToString(",") { "%.3f".format(it) }}\n") }
-            repeat(LOOKS) { look ->
+            repeat(if (moving.isEmpty()) LOOKS else moving.size) { look ->
+                if (look > 0 && moving.isNotEmpty()) {
+                    logMoved(look, before).let { before = it }
+                    frame = ImageIO.read(moving[look]).let(::argb)
+                    luma = smallLuma(frame)
+                    ocrCache.clear()
+                }
                 // The user's areas read first, each its own part of the frame (a HUD area every look: 10/s in the app).
                 areas.forEachIndexed { index, area ->
-                    val read = ocr(area, ocrPadsBelow(index, screen, -1, area))
+                    val read = ocr(area, ocrPadsBelow(index, screen, phoneAt, area))
                     val evaluated = host.evaluateRead(read, Pixels(crop(area)), index, area, debugOnly = false,
                         ocrStartedAt = host.now, preprocessingMode = 0, dialogueFilter = false)
                     host.deliverRead(index, evaluated, evaluated.selected)
                     areaReads[index] = evaluated
                     areaLines[index] = linesInFrame(read, area)
                 }
+                if (phoneOn) readPhone()
                 val menu = host.screenMenuHolds(host.now)
                 val plan = scan.plan(ScreenScan.look(luma), if (menu) null else ScreenScan.owned(areas), host.now)
                 val (region, result) = when (plan) {
@@ -135,7 +168,7 @@ class ScreenTextLab {
                 host.now += if (host.screenMenuHolds(host.now)) READ_MILLIS / 2 else READ_MILLIS
             }
             val covers = host.lastCovers.values.flatten()
-            report.append("\n--- OCR satırları (Vision, son okuma) ---\n")
+            report.append("\n--- OCR satırları (${if (ocrTool.startsWith(MLKIT)) "ML Kit" else "Vision"}, son okuma) ---\n")
             areaLines.toSortedMap().forEach { (index, lines) ->
                 report.append("  OCR ${index + 1}:\n")
                 lines.forEach { (text, box) -> report.append("    [${fmt(box)}] $text\n") }
@@ -164,17 +197,54 @@ class ScreenTextLab {
             }
             val headline = "${ocrLines.size} OCR satırı, ${covers.size} kaplama, ${icons.size} ikon, " +
                 "menü=${host.screenMenuHolds(host.now)}"
-            return Result(paint(drawn), debug(ocrLines, units, icons, lastRegion, drawn), report.toString(), headline, warnings, host.missing)
+            return Result(paint(drawn), debug(ocrLines, units, icons, lastRegion, drawn), report.toString(), headline, warnings, host.missing,
+                icons)
+        }
+
+        /** The covers a read added, dropped or changed (text, colours, place), for [moving] frames. */
+        fun logMoved(look: Int, before: Map<Any?, Map<*, *>>): Map<Any?, Map<*, *>> {
+            val now = host.lastCovers.values.flatten().associateBy { it["id"] }
+            fun name(item: Map<*, *>) = "«${(item["text"] as String).trim()}»"
+            for ((id, item) in now) {
+                val old = before[id]
+                if (old == null) { report.append("  DEGISTI $look YENI ${name(item)}\n"); continue }
+                if (old["text"] != item["text"]) report.append("  DEGISTI $look METIN ${name(old)} → ${name(item)}\n")
+                if (old["background"] != item["background"] || old["textColor"] != item["textColor"]) report.append("  DEGISTI $look RENK ${name(item)} " +
+                    "${hex(old["background"] as? Int ?: 0)}/${hex(old["textColor"] as? Int ?: 0)} → ${hex(item["background"] as? Int ?: 0)}/${hex(item["textColor"] as? Int ?: 0)}\n")
+                if (listOf("left", "top", "width").any { kotlin.math.abs(old[it] as Double - item[it] as Double) > 0.003 }) report.append("  DEGISTI $look YER ${name(item)} " +
+                    "${listOf("left", "top", "width").joinToString(" ") { "%.3f→%.3f".format(old[it] as Double, item[it] as Double) }}\n")
+            }
+            before.filterKeys { it !in now }.values.forEach { report.append("  DEGISTI $look GITTI ${name(it)}\n") }
+            return now
+        }
+
+        /** The GTA 6 phone's area, cut around the phone as SubtitleOcrController.readPhone does. */
+        fun readPhone() {
+            val capture = GtaPhone.CAPTURE
+            val seen = host.phone.seenScreen(host.now)
+            val found = if (seen != null) null else {
+                val small = BufferedImage(PHONE_LOOK_WIDTH, PHONE_LOOK_HEIGHT, BufferedImage.TYPE_INT_ARGB)
+                small.createGraphics().run { drawImage(crop(capture), 0, 0, PHONE_LOOK_WIDTH, PHONE_LOOK_HEIGHT, null); dispose() }
+                val luma = small.getRGB(0, 0, PHONE_LOOK_WIDTH, PHONE_LOOK_HEIGHT, null, 0, PHONE_LOOK_WIDTH).map { pixel ->
+                    (((pixel shr 16) and 0xff) * 299 + ((pixel shr 8) and 0xff) * 587 + (pixel and 0xff) * 114) / 1000 }
+                GtaPhone.locate(luma.toIntArray(), PHONE_LOOK_WIDTH, PHONE_LOOK_HEIGHT, capture)
+            }
+            val region = phoneCutRegion(seen, found, capture)
+            val evaluated = host.evaluateRead(ocr(region), Pixels(crop(region)), phoneAt, region, debugOnly = false,
+                ocrStartedAt = host.now, preprocessingMode = 0, dialogueFilter = false)
+            host.deliverRead(phoneAt, evaluated, evaluated.selected)
+            areaReads[phoneAt] = evaluated
         }
 
         /**
-         * Vision over [region] of the frame (cached: the frame does not change). [padBelow]: rows added below it, as
+         * The recognizer over [region] of the frame (cached: the frame does not change). [padBelow]: rows added below it, as
          * the app reads a user's area down to the frame's bottom edge (ocrPadsBelow).
          */
         fun ocr(region: FloatArray, padBelow: Boolean = false): OcrText {
             val rect = pixelRect(region)
             return ocrCache.getOrPut(rect + (if (padBelow) 1 else 0)) {
-                val process = ProcessBuilder(listOf(ocrTool.path, file.path) + rect.map(Int::toString) +
+                if (ocrTool.startsWith(MLKIT)) return@getOrPut mlKitRead(crop(region), padBelow, ocrTool.removePrefix(MLKIT).toInt())
+                val process = ProcessBuilder(listOf(ocrTool, file.path) + rect.map(Int::toString) +
                     (if (padBelow) listOf("en-US", "--alta-bosluk") else emptyList()))
                     .redirectErrorStream(false).start()
                 val json = process.inputStream.bufferedReader().readText()
@@ -193,6 +263,50 @@ class ScreenTextLab {
                 })
             }
         }
+
+        /** ML Kit's own blocks, as the Android app takes them (MlKitOcrText.kt), from tool/screen_text_lab/mlkit_okuyucu. */
+        fun mlKitRead(part: BufferedImage, padBelow: Boolean, port: Int): OcrText {
+            val image = if (!padBelow) part else BufferedImage(part.width, part.height + ocrBottomPadding(part.height), BufferedImage.TYPE_INT_ARGB)
+                .also { padded ->
+                    val g = padded.createGraphics()
+                    g.color = Color(ocrPaddingColor(Pixels(part)), true)
+                    g.fillRect(0, 0, padded.width, padded.height)
+                    g.drawImage(part, 0, 0, null)
+                    g.dispose()
+                }
+            // The emulator needs seconds per read: the same pixels' answer is kept beside the frames.
+            val kept = File(file.absoluteFile.parentFile.parentFile, "mlkit-okumalari/${pixelKey(image)}.json")
+            val answer = if (kept.isFile) JSONObject(kept.readText()) else {
+                val png = ByteArrayOutputStream().also { ImageIO.write(image, "png", it) }.toByteArray()
+                Socket("127.0.0.1", port).use { socket ->
+                    socket.soTimeout = 120_000
+                    DataOutputStream(socket.getOutputStream()).run { writeInt(png.size); write(png); flush() }
+                    DataInputStream(socket.getInputStream()).run { ByteArray(readInt()).also(::readFully) }
+                }.toString(Charsets.UTF_8).let(::JSONObject).also { read ->
+                    check(!read.has("error")) { "ML Kit okuyamadı: ${read.getString("error")}" }
+                    kept.parentFile.mkdirs()
+                    kept.writeText(read.toString())
+                }
+            }
+            fun JSONObject.box() = optJSONArray("box")?.let(::rect)
+            return OcrText(answer.getString("text"), answer.getJSONArray("blocks").objects().map { block ->
+                OcrTextBlock(block.getString("text"), block.box(), block.getJSONArray("lines").objects().map { line ->
+                    OcrLine(line.getString("text"), line.box(),
+                        line.getJSONArray("corners").let { c -> Array(c.length()) { c.getJSONArray(it).let { p -> OcrPoint(p.getInt(0), p.getInt(1)) } } },
+                        line.getJSONArray("elements").objects().map { OcrElement(it.getString("text"), it.box(), it.getDouble("confidence").toFloat()) },
+                        line.getDouble("confidence").toFloat(), line.getDouble("angle").toFloat())
+                })
+            })
+        }
+
+        private fun pixelKey(image: BufferedImage): String {
+            val rgb = image.getRGB(0, 0, image.width, image.height, null, 0, image.width)
+            val bytes = ByteBuffer.allocate(8 + rgb.size * 4).putInt(image.width).putInt(image.height)
+            bytes.asIntBuffer().put(rgb)
+            return MessageDigest.getInstance("SHA-1").digest(bytes.array()).joinToString("") { "%02x".format(it) }
+        }
+
+        private fun JSONArray.objects() = (0 until length()).map(::getJSONObject)
 
         fun pixelRect(region: FloatArray): List<Int> {
             val left = (region[0] * frame.width).toInt().coerceIn(0, frame.width - 1)
@@ -221,8 +335,10 @@ class ScreenTextLab {
             val box = CoverBox((item["left"] as Double).toFloat(), (item["top"] as Double).toFloat(),
                 ((item["left"] as Double) + (item["width"] as Double)).toFloat(), ((item["top"] as Double) + (item["height"] as Double)).toFloat())
             val lineHeight = (item["lineHeight"] as Double).toFloat()
-            val background = (item["background"] as? Int) ?: DEFAULT_BACKGROUND
-            val textColor = (item["textColor"] as? Int) ?: DEFAULT_TEXT
+            /** "GTA 6 telefonunu çevir": receivers draw the phone's bubbles in the app's own style (gtaPhoneStyles, lib/services). */
+            val bubble = item["area"] in BUBBLES
+            val background = (item["background"] as? Int) ?: BUBBLES[item["area"]] ?: DEFAULT_BACKGROUND
+            val textColor = (item["textColor"] as? Int) ?: if (bubble) BUBBLE_TEXT else DEFAULT_TEXT
             val gameColours = item["background"] != null
             /** Speaker names and coloured words: (start, end, RGB), as receivers paint them. */
             @Suppress("UNCHECKED_CAST")
@@ -276,7 +392,7 @@ class ScreenTextLab {
 
             fun describe() = "#${item["id"]} [${fmt(box)}] font=${fontSize.roundToInt()}px" +
                 (if (shrunk < 0.99f) " küçültme=%${(shrunk * 100).roundToInt()}" else "") +
-                (if (multiLine) " çok-satır" else "") + (if (gameColours) " oyun-renkleri bg=${hex(background)} yazı=${hex(textColor)}" else " varsayılan-arka-plan") +
+                (if (multiLine) " çok-satır" else "") + (if (gameColours) " oyun-renkleri bg=${hex(background)} yazı=${hex(textColor)}" else if (bubble) " balon-stili bg=${hex(background)}" else " varsayılan-arka-plan") +
                 (if (icons.isNotEmpty()) " ikon=${icons.size}" else "") + " «${text.replace(ICON_PLACEHOLDER, '◆')}»" +
                 spans.joinToString("") { (start, end, color) -> " renkli=«${text.substring(start, end)}»${hex(color)}" }
         }
@@ -395,7 +511,7 @@ class ScreenTextLab {
             for (i in drawn.indices) for (j in i + 1 until drawn.size) {
                 if (overlapPx(drawn[i].rect, drawn[j].rect) > 0.15f) out += "Kaplamalar üst üste: «${drawn[i].text}» / «${drawn[j].text}»"
             }
-            drawn.filter { !it.gameColours }.takeIf { it.isNotEmpty() }?.let { plain ->
+            drawn.filter { !it.gameColours && !it.bubble }.takeIf { it.isNotEmpty() }?.let { plain ->
                 out += "${plain.size} kaplama oyunun rengini ölçemedi, varsayılan siyah zemin: " + plain.take(6).joinToString(" | ") { it.text }
             }
             return out
@@ -417,6 +533,7 @@ class ScreenTextLab {
             override var screenMenuLogged = false
             override var screenWordBoxes: List<CoverBox> = emptyList()
             override val screenItemColours: MutableMap<Int, TextColours> = HashMap()
+            override val screenColourHold = ScreenColourHold()
             override val coverColorVersions: MutableMap<Int, Int> = HashMap()
             val trackers = HashMap<Int, SubtitleCoverTracker>()
             override fun removeCoverTracker(index: Int) = trackers.remove(index)
@@ -430,13 +547,15 @@ class ScreenTextLab {
             override val hudPanelLogged: MutableMap<Int, MutableSet<String>> = HashMap()
             override val lastPackReads: MutableMap<Int, PackRead> = HashMap()
             override var screenTextOptions = ScreenTextOptions()
+            override val areaColours: MutableMap<Int, SteadyCoverColours> = HashMap()
             override var screenUnitColours: List<Pair<CoverBox, TextColours>> = emptyList()
             override val screenMenuHoldsAt: (Long) -> Boolean = { screenMenuHolds(it) }
             override val hasGameCheck: () -> Boolean = { false }
             override fun matchingGameMemory(): GameTranslationMemory? = null
             override val regionStates = mutableListOf<RegionState>()
-            override val regions = areas + listOf(ScreenText.REGION)
-            override val regionSettings = areas.map { OcrRegionSettings() } + listOf(ScreenText.SETTINGS)
+            override val regions = areas + (if (phoneOn) listOf(GtaPhone.CAPTURE) else emptyList()) + listOf(ScreenText.REGION)
+            override val regionSettings = areas.map { OcrRegionSettings(gameColours = gameColours) } +
+                (if (phoneOn) listOf(GtaPhone.SETTINGS) else emptyList()) + listOf(ScreenText.SETTINGS)
             override val sampleIntervalMillis = READ_MILLIS
             override var translationEngine = "opus"
             override val sourceLanguageCode = "en"
@@ -461,14 +580,14 @@ class ScreenTextLab {
             override fun translate(index: Int, state: RegionState, key: String, sourceText: String) {}
             override fun ensureTranslationModel() {}
             override val screenIndex = screen
-            override val phoneIndex = -1
+            override val phoneIndex = phoneAt
             override val targetLanguageCode = "tr"
             override val phone = GtaPhoneReads(HashMap(), HashSet())
             override val coverLabelsSeen: MutableMap<Int, Set<String>> = HashMap()
             override val speakerColours = SpeakerColours()
             override val iconReads = IconReads(HashMap())
             override val ocrLog = LabLog()
-            override fun hudCoverArea(index: Int) = index == screenIndex ||
+            override fun hudCoverArea(index: Int) = index == screenIndex || (index >= 0 && index == phoneIndex) ||
                 regions.getOrNull(index)?.let { !isSubtitleShapedRegion(it) } == true
             override fun targetIsTurkish() = true
             override fun isCloudEngine() = false
@@ -493,6 +612,7 @@ class ScreenTextLab {
             }
 
             override val screenMenuBackdrop get() = scan.menuBackdrop
+            override val screenMapPanel get() = scan.mapPanel
             override fun screenMenuHolds(now: Long) = screenTextOptions.menu && screenMenu.active(now)
             override fun elapsedRealtime() = now
             override fun showsPackLine(index: Int) = false
@@ -525,6 +645,12 @@ class ScreenTextLab {
             ImageIO.write(image.getSubimage(left, top, width, height), "png", bytes)
             return Base64.getEncoder().encodeToString(bytes.toByteArray())
         }
+        override fun pngBase64Of(argb: IntArray, width: Int, height: Int): String {
+            val part = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB).apply { setRGB(0, 0, width, height, argb, 0, width) }
+            val bytes = ByteArrayOutputStream()
+            ImageIO.write(part, "png", bytes)
+            return Base64.getEncoder().encodeToString(bytes.toByteArray())
+        }
     }
 
     data class Rect(val left: Int, val top: Int, val right: Int, val bottom: Int) {
@@ -533,6 +659,9 @@ class ScreenTextLab {
     }
 
     private companion object {
+        const val PHONE_LOOK_WIDTH = 168
+        const val PHONE_LOOK_HEIGHT = 90
+        const val MLKIT = "mlkit:"
         /** Reads of one still frame: enough for two-frame label requests, the HUD settle and the menu watch. */
         const val LOOKS = 8
         /** The screen's area reads at 1.5 a second (ScreenText.SETTINGS); a menu twice as fast. */
@@ -543,6 +672,8 @@ class ScreenTextLab {
         const val LINE_SPACING = 1.15f
         const val OPAQUE = 0xFF000000.toInt()
         /** The first area's default look (subtitle_settings.dart): black, white text. */
+        val BUBBLES = mapOf<Any?, Int>(GtaPhone.AREA_INCOMING to 0xFFF6EFE8.toInt(), GtaPhone.AREA_OUTGOING to 0xFFD3DCF4.toInt())
+        const val BUBBLE_TEXT = 0xFF2A2A2A.toInt()
         const val DEFAULT_BACKGROUND = 0xFF000000.toInt()
         const val DEFAULT_TEXT = 0xFFFFFFFF.toInt()
         /** A button glyph read as text at a label's start or end: "•: Map", "(A) :OK", "® Back", "Ⓐ", "X :Remove". */

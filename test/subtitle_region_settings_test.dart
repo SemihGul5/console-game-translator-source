@@ -5,6 +5,7 @@ import 'package:gametranslate/models/subtitle_settings.dart';
 import 'package:gametranslate/services/game_fonts.dart';
 import 'package:gametranslate/services/subtitle_presentation.dart';
 import 'package:gametranslate/services/subtitle_settings_store.dart';
+import 'package:gametranslate/widgets/aurora_subtitle_box.dart';
 
 void main() {
   test(
@@ -153,6 +154,55 @@ void main() {
       offStyles.every((style) => !(style as Map).containsKey('coverEnglish')),
       isTrue,
     );
+  });
+
+  test('an added area takes the game colours until switched off', () {
+    const area = OcrRegionSettings();
+    expect(OcrRegionSettings.fromMap(const {}).coverGameColours, isTrue);
+    final off = area.copyWith(coverGameColours: false);
+    expect(OcrRegionSettings.fromMap(off.toMap()).coverGameColours, isFalse);
+    expect(off.copyWith(holdSeconds: 1).coverGameColours, isFalse);
+    SubtitleSettings both(OcrRegionSettings settings) => SubtitleSettings(
+      ocrRegions: const [defaultOcrRegion, defaultOcrRegion],
+      ocrRegionSettings: [settings, settings],
+    );
+    // The subtitles (area 1) keep the player's own colours.
+    expect(both(area).takesGameColours(0), isFalse);
+    expect(both(area).takesGameColours(1), isTrue);
+    expect(both(off).takesGameColours(1), isFalse);
+    final beside = area.copyWith(coverEnglishSubtitle: false);
+    expect(both(beside).takesGameColours(1), isFalse);
+  });
+
+  test('an area away from the subtitles is written at the English size', () {
+    const box = NormalizedRect(left: 0.7, top: 0.7, width: 0.28, height: 0.2);
+    const strip = NormalizedRect(left: 0.2, top: 0.8, width: 0.6, height: 0.15);
+    SubtitleSettings withSecond(NormalizedRect second, {bool cover = true}) =>
+        SubtitleSettings(
+          ocrRegions: [defaultOcrRegion, second],
+          ocrRegionSettings: [
+            const OcrRegionSettings(),
+            OcrRegionSettings(coverEnglishSubtitle: cover),
+          ],
+          subtitleRegions: const [strip, box],
+          fontSize: 14,
+        );
+    double sent(SubtitleSettings settings, int index) =>
+        ((subtitlePresentation(settings)['subtitleStyles'] as List)[index]
+                as Map)['fontSize']
+            as double;
+    final hud = withSecond(box);
+    expect(hud.takesEnglishSize(0), isFalse);
+    expect(hud.takesEnglishSize(1), isTrue);
+    // The size chosen earlier no longer caps it, and stays saved.
+    expect(sent(hud, 0), 14);
+    expect(sent(hud, 1), SubtitleSettings.englishSizeCap);
+    expect(hud.settingsForSubtitle(1).fontSize, 14);
+    // A second subtitle strip, or a box of its own, keeps the chosen size.
+    expect(withSecond(strip).takesEnglishSize(1), isFalse);
+    expect(sent(withSecond(strip), 1), 14);
+    expect(withSecond(box, cover: false).takesEnglishSize(1), isFalse);
+    expect(sent(withSecond(box, cover: false), 1), 14);
   });
 
   test('prompt label covers keep their area and size flag', () {
@@ -384,16 +434,54 @@ void main() {
     );
     expect(defaults.toMap().containsKey('turkishVoice'), isFalse);
   });
+  test('the box style is saved and sent to the TV', () {
+    const settings = SubtitleSettings();
+    for (final style in SubtitleBackgroundStyle.values) {
+      final chosen = settings.copyWith(backgroundStyle: style);
+      expect(SubtitleSettings.fromMap(chosen.toMap()).backgroundStyle, style);
+      final sent = subtitlePresentation(chosen);
+      expect(
+        sent['backgroundStyle'],
+        style == SubtitleBackgroundStyle.flat ? isNull : style.name,
+      );
+      // TV app 1.0.10 only knows the glossy one.
+      expect(
+        sent['backgroundGlass'],
+        style == SubtitleBackgroundStyle.glass ? isTrue : isNull,
+      );
+    }
+    // Saved by app 1.3, before there was a third style.
+    expect(
+      SubtitleSettings.fromMap(const {'backgroundGlass': true}).backgroundStyle,
+      SubtitleBackgroundStyle.glass,
+    );
+  });
+  test('no transparency is an opaque box and every step shows', () {
+    for (final tint in [coverBoxTint, subtitleBoxTint]) {
+      expect(tint(1), closeTo(1, 1e-9));
+      for (var step = 1; step <= 20; step++) {
+        expect(tint(step / 20), greaterThan(tint((step - 1) / 20)));
+      }
+    }
+    // The translation can still be read over the English.
+    expect(coverBoxTint(0), closeTo(0.6, 1e-9));
+  });
   test('frosted glass is off by default and saved; the voiced-line box is gone', () {
     const defaults = SubtitleSettings();
-    expect(defaults.backgroundGlass, isFalse);
+    expect(defaults.backgroundStyle, SubtitleBackgroundStyle.flat);
     expect(defaults.coverVoicedLines, isFalse);
-    final chosen = defaults.copyWith(backgroundGlass: true, coverVoicedLines: true);
+    final chosen = defaults.copyWith(
+      backgroundStyle: SubtitleBackgroundStyle.glass,
+      coverVoicedLines: true,
+    );
     final restored = SubtitleSettings.fromMap(chosen.toMap());
-    expect(restored.backgroundGlass, isTrue);
+    expect(restored.backgroundStyle, SubtitleBackgroundStyle.glass);
     // "Seslendirilen satırları boş kutuyla kapat" was removed: a saved choice is ignored.
     expect(restored.coverVoicedLines, isFalse);
-    expect(restored.copyWith(fontSize: 30).backgroundGlass, isTrue);
+    expect(
+      restored.copyWith(fontSize: 30).backgroundStyle,
+      SubtitleBackgroundStyle.glass,
+    );
     expect(SubtitleSettings.fromMap(const {}).coverVoicedLines, isFalse);
   });
   test('dubbing voice on the TV is on by default and its volume is kept in range', () {

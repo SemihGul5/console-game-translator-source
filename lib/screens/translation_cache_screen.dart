@@ -331,7 +331,7 @@ class _TranslationCacheScreenState extends State<TranslationCacheScreen>
       ],
     ),
     body: ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       children: [
         Text(
           context.tr(

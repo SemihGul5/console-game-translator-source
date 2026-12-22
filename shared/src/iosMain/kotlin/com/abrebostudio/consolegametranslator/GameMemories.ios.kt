@@ -103,9 +103,10 @@ class IosGameMemories(private val cacheRoot: String) {
 
     /**
      * `setGameTranslationMemory`. [reply] gets the answer: a value, or an error code and message (FlutterError);
-     * always on the main thread.
+     * always on the main thread. [progress]: how much of the pack is prepared, 0..99 ([PackProgress]), before that
+     * and only while this request is still the wanted one; main thread too.
      */
-    fun load(arguments: Map<Any?, *>?, reply: (value: Map<String, Any?>?, errorCode: String?, errorMessage: String?) -> Unit) {
+    fun load(arguments: Map<Any?, *>?, progress: (percent: Int) -> Unit, reply: (value: Map<String, Any?>?, errorCode: String?, errorMessage: String?) -> Unit) {
         val gameId = arguments?.get("gameId") as? String
         val source = arguments?.get("sourceLanguage") as? String
         val target = arguments?.get("targetLanguage") as? String
@@ -134,7 +135,11 @@ class IosGameMemories(private val cacheRoot: String) {
             if (request == generation) {
                 try {
                     val text = json ?: IosGameTranslationPackFile.readJson(cacheRoot, filePath!!, sha256, bytes)
-                    memory = GameTranslationMemory.parse(gameId, source, target, text)
+                    memory = GameTranslationMemory.parse(gameId, source, target, text, PackProgress { percent ->
+                        onMain { if (request == generation) progress(percent) }
+                    })
+                    // The session's first line does not wait for what the pack prepares on first use.
+                    memory.warmUp()
                 } catch (error: Throwable) {
                     failure = error.message ?: "Oyun çeviri dosyası okunamadı."
                 }

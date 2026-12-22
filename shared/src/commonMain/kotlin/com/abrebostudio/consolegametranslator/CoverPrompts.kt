@@ -51,6 +51,17 @@ fun splitCoverPrompts(lines: List<CoverWordLine>, everyRowIsLabel: Boolean = fal
     return CoverPromptSplit(prompts, rest)
 }
 
+/** The "&" of a title ("Wanted & Heat"), not a button read as one: letters close by on both sides, no button's action after it. */
+private fun joinsWords(words: List<CoverWord>, index: Int, lineHeight: Float): Boolean {
+    if (words[index].text != "&" || index == 0 || index == words.lastIndex) return false
+    val before = words[index - 1]
+    val after = words[index + 1]
+    return before.text.count(Char::isLetter) >= 2 && after.text.count(Char::isLetter) >= 2 &&
+        words[index].box.left - before.box.right < lineHeight * PROMPT_GAP_LINES &&
+        after.box.left - words[index].box.right < lineHeight * PROMPT_GAP_LINES &&
+        !startsButtonLabel(words.drop(index + 1).take(2).map { it.text })
+}
+
 private fun promptLabels(row: List<CoverWordLine>, single: Boolean): List<CoverUnit>? {
     if (row.any { it.words.isEmpty() }) return null
     val words = row.flatMap { it.words }.filter { it.text.isNotBlank() && it.box.width > 0f && it.box.height > 0f }
@@ -61,8 +72,13 @@ private fun promptLabels(row: List<CoverWordLine>, single: Boolean): List<CoverU
     val segments = ArrayList<List<CoverWord>>()
     var current = ArrayList<CoverWord>()
     var previous: CoverWord? = null
-    for (word in words) {
-        if (isIconMisread(word.text)) {
+    for ((index, word) in words.withIndex()) {
+        // In a row of labels also a lone letter before the next one's action ("Control Scheme A Revert Settings",
+        // "Change Level L Current Position").
+        val button = isIconMisread(word.text) && !(single && joinsWords(words, index, lineHeight)) || single && index in 1 until words.lastIndex && word.text.length == 1 &&
+            word.text[0].isUpperCase() && word.text != "I" && words[index + 1].text.first().isUpperCase() &&
+            (word.text != "A" || startsButtonLabel(words.drop(index + 1).take(2).map { it.text }))
+        if (button) {
             if (current.isNotEmpty()) segments += current
             current = ArrayList()
         } else {
@@ -248,13 +264,14 @@ private fun isLabelCase(words: List<CoverWord>): Boolean {
  * A button OCR read as a lone character at a label's edge ("CHEMICALS? A" for
  * the triangle, "RECENTER 3" for R3, "PHOTO STUDIO O"): dropped, so neither the
  * translation nor the cover box includes the button. One-letter words inside a
- * label ("SEE A DOCTOR") stay.
+ * label ("SEE A DOCTOR") stay, and so does a title's "A" ("A Glimmer of Hope").
  */
 private fun withoutEdgeButtons(label: List<CoverWord>): List<CoverWord> {
     var kept = label
     fun lone(word: CoverWord) = word.text.count(Char::isLetterOrDigit) <= 1
     while (kept.size > 1 && lone(kept.last())) kept = kept.dropLast(1)
-    while (kept.size > 1 && lone(kept.first())) kept = kept.drop(1)
+    while (kept.size > 1 && lone(kept.first()) && !(kept.size > 2 && kept[0].text == "A" && kept[1].text.first().isUpperCase() &&
+            kept.any { word -> word.text.any(Char::isLowerCase) } && !startsButtonLabel(kept.drop(1).map { it.text }))) kept = kept.drop(1)
     return kept
 }
 
@@ -270,6 +287,32 @@ private fun withoutGluedButton(word: CoverWord): CoverWord {
     return CoverWord(text.substring(0, cut), word.box.copy(right = word.box.left + word.box.width * kept))
 }
 
+/**
+ * [line] without the button glued to its last word, a button label of the map: neither its text nor its box has the
+ * button any more. OCR's box of such a line also starts late, over the first letter.
+ */
+fun withoutGluedMapButton(line: CoverWordLine): CoverWordLine {
+    val last = line.words.lastOrNull() ?: return line
+    // The stick's icon read as two letters ("2D VIEW SR").
+    if (last.text.length <= 2 && line.words.size in 2..3 && isMapCommand(line.words.dropLast(1).joinToString(" ") { it.text })) {
+        val words = line.words.dropLast(1)
+        return CoverWordLine(CoverLine(words.joinToString(" ") { it.text }, words.map { it.box }.reduce(CoverBox::union)), words)
+    }
+    val command = GLUED_MAP_BUTTON.matchEntire(last.text)?.groupValues?.get(1) ?: return line
+    if (!line.line.text.trim().endsWith(last.text)) return line
+    val right = last.box.left + last.box.width * command.length / last.text.length
+    val words = line.words.dropLast(1) + CoverWord(command, last.box.copy(right = right))
+    val before = last.box.height * GLUED_LEFT_SHARE
+    fun CoverBox.earlier() = copy(left = (left - before).coerceAtLeast(0f))
+    return CoverWordLine(
+        line.line.copy(text = line.line.text.trim().removeSuffix(last.text) + command, box = line.line.box.copy(right = right).earlier()),
+        words.mapIndexed { index, word -> if (index == 0) word.copy(box = word.box.earlier()) else word })
+}
+
+/** The map's button labels with the button's letter and what OCR made of its ring ("DESTINATIONA", "RECENTERLic"). */
+private val GLUED_MAP_BUTTON = Regex("^(RECENTER|MARKER|DESTINATION)[ABXYLRO0]\\p{L}{0,2}[)\\]]?$")
+private const val GLUED_LEFT_SHARE = 0.25f
+
 private fun label(words: List<CoverWord>, lineHeight: Float) = CoverUnit(
     text = words.joinToString(" ") { it.text },
     box = words.map { it.box }.reduce(CoverBox::union),
@@ -284,7 +327,7 @@ private fun label(words: List<CoverWord>, lineHeight: Float) = CoverUnit(
  */
 fun isIconMisread(token: String): Boolean {
     val value = token.trim()
-    if (value.none(Char::isLetterOrDigit)) return true
+    if (value.none(Char::isLetterOrDigit) || isShoulderPair(value)) return true
     val core = value.trim('(', ')', '[', ']', '{', '}', '<', '>', '|')
     if (core.none(Char::isLetterOrDigit)) return true
     if (value.first() in "([{<") return core.length <= 3
@@ -295,7 +338,10 @@ fun isIconMisread(token: String): Boolean {
 private const val SAME_ROW_CENTER_LINES = 0.5f
 private const val PROMPT_GAP_LINES = 0.9f
 private const val MAX_PROMPT_WORDS = 4
-private val BUTTON_CODE = Regex("[LRG][1-3]")
+/** A shoulder button or stick alone ("L1", "R3", "LB"). */
+fun isButtonCode(text: String): Boolean = BUTTON_CODE.matches(text.trim { !it.isLetterOrDigit() })
+
+private val BUTTON_CODE = Regex("[LRG][1-3]|[LR][BT]")
 // A short HUD row ending with "?" or "!" is still a label (a dialogue choice).
 private val PROMPT_SENTENCE_PUNCTUATION = Regex("""[.…;]""")
 private const val GLUED_BUTTON_START = "\"“”([{<"

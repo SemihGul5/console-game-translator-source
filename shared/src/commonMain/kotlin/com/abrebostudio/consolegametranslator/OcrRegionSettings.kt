@@ -12,6 +12,8 @@ data class OcrRegionSettings(
     val autoHideMillis: Long = 2000L,
     /** Draw the translation over the English text this area read (each area's own switch). On by default. */
     val coverEnglish: Boolean = true,
+    /** Those covers take the colour behind the English and of its letters instead of the area's own. On by default; never OCR 1's. */
+    val gameColours: Boolean = true,
 ) {
     val sampleIntervalMillis: Long get() = (1000.0 / sampleRateHz).roundToLong().coerceIn(50L, 4000L)
 
@@ -28,6 +30,7 @@ data class OcrRegionSettings(
                 holdMillis = (number("holdSeconds", fallback.holdMillis / 1000.0).coerceIn(0.0, 10.0) * 1000).toLong(),
                 autoHideMillis = (number("autoHideAfterSeconds", fallback.autoHideMillis / 1000.0).coerceIn(0.5, 30.0) * 1000).toLong(),
                 coverEnglish = value?.get("ocrCoverEnglish") as? Boolean ?: fallback.coverEnglish,
+                gameColours = value?.get("ocrGameColours") as? Boolean ?: fallback.gameColours,
             )
         }
     }

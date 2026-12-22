@@ -25,8 +25,8 @@
   },
   {
     "path": "lib/services/game_translation_catalog.dart",
-    "originalSha256": "4f4c1361f6941a229b2bcd776c6745a161d39751eac9f61515082cd435ceb9ba",
-    "publicCopySha256": "974f51346ea2099b332bb5c03f3bd1e3444ae77cc2683b9497a782cb6de95bf8",
+    "originalSha256": "8238a1a3afcd73bb99a0bc5360010ccb2209480ed97aa7f28101f5d1546e3493",
+    "publicCopySha256": "f47c56b89058481b8238b0caca1ca0f366d8daf4a110363ffb2f3e08a4af2015",
     "reason": "Publisher service address replaced by a placeholder (BUILDING.md)."
   },
   {

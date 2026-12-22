@@ -47,4 +47,19 @@ class ScreenColoursTest {
         assertEquals(0x000000, colours.background)
         assertEquals(0xFFFFFF, colours.text)
     }
+
+    @Test fun aTallBubbleGivesItsOwnColour() {
+        // GTA 6's phone: a four-line message in a pale bubble; the ring a quarter of its height away lies past the bubble's
+        // edge, half on the dark street, and the cover was black.
+        val message = intArrayOf(300, 300, 600, 440)
+        val phone = { x: Int, y: Int ->
+            if (x in 300..600 && y in 300..440 && x % 5 < 2 && y % 34 < 20) 0x3A3230
+            else if (x in 285..615 && y in 288..452) 0xE2C8C0 else if ((x / 40 + y / 40) % 2 == 0) 0x202028 else 0xA09080
+        }
+        val colours = ScreenColours.read(1920, 1080, message, phone)!!
+        assertEquals(0xE2C8C0, colours.background)
+        assertEquals(0x3A3230, colours.text)
+        // Tall text over the open world still keeps the area's look.
+        assertNull(ScreenColours.read(1920, 1080, message) { x, y -> if ((x / 40 + y / 40) % 2 == 0) 0x202028 else 0xA09080 })
+    }
 }

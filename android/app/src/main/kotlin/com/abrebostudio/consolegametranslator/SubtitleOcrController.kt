@@ -159,6 +159,8 @@ internal class SubtitleOcrController(
     @Volatile override var screenUnitColours: List<Pair<CoverBox, TextColours>> = emptyList()
     /** Each shown screen cover's game colours, kept while the cover stays. */
     override val screenItemColours: MutableMap<Int, TextColours> = ConcurrentHashMap()
+    override val screenColourHold = ScreenColourHold()
+    override val areaColours: MutableMap<Int, SteadyCoverColours> = ConcurrentHashMap()
     /** The cheap pixel look before each whole-screen OCR (ScreenScan) and the last OCR result it may reuse. */
     private val screenScan = ScreenScan()
     @Volatile private var screenLastResult: OcrText? = null
@@ -397,6 +399,7 @@ internal class SubtitleOcrController(
 
     /** A menu is up and the user wants menus translated: the user's areas wait, the screen's area reads it all. */
     override val screenMenuBackdrop get() = screenScan.menuBackdrop
+    override val screenMapPanel get() = screenScan.mapPanel
     override fun screenMenuHolds(now: Long) = screenIndex >= 0 && screenTextOptions.menu && screenMenu.active(now)
     override val screenMenuHoldsAt: (Long) -> Boolean = { now -> screenMenuHolds(now) }
     override val hasGameCheck: () -> Boolean = { selectedGame || gameTranslationMemory != null }
@@ -937,6 +940,9 @@ internal class SubtitleOcrController(
         cropRegion: FloatArray? = null,
         reuseResult: OcrText? = null,
         onFreshResult: ((OcrText) -> Unit)? = null,
+        // Only this share of [bitmap] is read; the rest keeps [partOf]'s lines ([ScreenPart]).
+        part: FloatArray? = null,
+        partOf: OcrText? = null,
     ) {
         val ocrStartedAt = SystemClock.elapsedRealtime()
         val frameRevision = deepLRevision.get()
@@ -946,7 +952,7 @@ internal class SubtitleOcrController(
         val pixels = BitmapOcrPixels(bitmap)
         var totalPreprocessMillis = preprocessMillis
         var attempts = 0
-        val visualKey = if (!debugOnly && cropRegion == null) {
+        val visualKey = if (!debugOnly && cropRegion == null && reuseResult == null) {
             val count = bitmap.width * bitmap.height
             if (turn.visualPixels.size < count) turn.visualPixels = IntArray(count)
             bitmap.getPixels(turn.visualPixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
@@ -983,7 +989,7 @@ internal class SubtitleOcrController(
                     gameSelected = hasGame, gameLookupMiss = current.memory != null) },
                 findGameTranslation = { text ->
                     val startedAt = SystemClock.elapsedRealtime()
-                    try { current.memory?.find(text) }
+                    try { if (drawsCoversOnly(regionIndex)) null else current.memory?.find(text) }
                     finally { extraLookupMillis += SystemClock.elapsedRealtime() - startedAt }
                 })
             val selected = prepared.read
@@ -1069,8 +1075,15 @@ internal class SubtitleOcrController(
             recognitionExecutor.execute { recognized(cached, true) }
             return
         }
-        turn.recognizer.process(ocrInput(bitmap))
-            .addOnSuccessListener(recognitionExecutor) { recognized(it.toOcrText(), false) }
+        val partAt = if (part == null || partOf == null) null else ScreenPart.pixels(part, bitmap.width, bitmap.height)
+        val partBitmap = partAt?.let { (left, top, width, height) ->
+            runCatching { Bitmap.createBitmap(bitmap, left, top, width, height) }.getOrNull() }
+        if (partBitmap != null && partBitmap !== bitmap) owned.add(partBitmap)
+        turn.recognizer.process(if (partBitmap == null) ocrInput(bitmap) else InputImage.fromBitmap(partBitmap, 0))
+            .addOnSuccessListener(recognitionExecutor) {
+                val text = it.toOcrText()
+                recognized(if (partBitmap == null) text else ScreenPart.merged(partOf!!, text, partAt), false)
+            }
             .addOnFailureListener(recognitionExecutor) { error ->
                 release()
                 if (debugOnly) {
@@ -1105,6 +1118,12 @@ internal class SubtitleOcrController(
             // The whole screen's area looks at the pixels first (ScreenScan).
             if (index >= 0 && index == screenIndex) {
                 readScreen(turn, crop, index, copyMs, cropMs) { if (remaining.decrementAndGet() == 0) turn.finishCapture() }
+                return@forEachIndexed
+            }
+            if (restsInMenu(index, SystemClock.elapsedRealtime())) {
+                recognize(turn, crop, index, copyMs, cropMs, 0L, false,
+                    completion = { _, _ -> if (remaining.decrementAndGet() == 0) turn.finishCapture() },
+                    reuseResult = OcrText.EMPTY)
                 return@forEachIndexed
             }
             // Process and submit each crop immediately. A slow enhancement on a
@@ -1169,14 +1188,18 @@ internal class SubtitleOcrController(
             )
             is ScreenScan.Plan.Read -> {
                 val read = plan
+                val readWidth = (crop.width * read.region[2]).toInt()
+                val readHeight = (crop.height * read.region[3]).toInt()
                 recognize(
                     turn, cropShare(crop, read.region), index, copyMs, cropMs, 0L, false,
                     completion = { _, _ -> done() },
                     cropRegion = read.region,
                     onFreshResult = { result ->
                         screenLastResult = result
-                        if (look != null) screenScan.ocrDone(look, read, now)
+                        if (look != null) screenScan.ocrDone(look, read, now, ScreenPart.blocksOf(result, readWidth, readHeight))
                     },
+                    part = if (last == null) null else read.part,
+                    partOf = last,
                 )
             }
         }
@@ -1192,6 +1215,12 @@ internal class SubtitleOcrController(
     private fun readPhone(turn: OcrTurn, crop: Bitmap, index: Int, copyMs: Long, cropMs: Long, done: () -> Unit) {
         val now = SystemClock.elapsedRealtime()
         val capture = regions.getOrNull(index) ?: GtaPhone.CAPTURE
+        // A menu is up: its read would be dropped, and it holds up the screen's own on the same recognizer.
+        if (restsInMenu(index, now)) {
+            recognize(turn, crop, index, copyMs, cropMs, 0L, false, completion = { _, _ -> done() },
+                cropRegion = capture, reuseResult = OcrText.EMPTY)
+            return
+        }
         // The steady screen's edges, else the text read last: a read of only the right-hand
         // bubbles must not cut the next one through the left-hand ones ("ate. Hold back…", 30 Nov log).
         val seen = phone.seenScreen(now)
@@ -1255,6 +1284,7 @@ internal class SubtitleOcrController(
             val share = if (screenScan.cropped == 0) 0.0 else screenScan.croppedShare / screenScan.cropped
             Log.i(OCR_LOG_TAG, "SCREEN_SCAN_STATS area=${index + 1} looks=${screenScan.looks} " +
                 "reusedSameFrame=${screenScan.reused} noTextSkipped=${screenScan.noText} " +
+                "partRead=${screenScan.parts} avgPartShare=${"%.2f".format(Locale.ROOT, if (screenScan.parts == 0) 0.0 else screenScan.partShare / screenScan.parts)} " +
                 "croppedToText=${screenScan.cropped} avgCropShare=${"%.2f".format(Locale.ROOT, share)} wholeFrame=${screenScan.full}")
         }
         screenScan.resetStats()
@@ -2120,6 +2150,7 @@ internal class SubtitleOcrController(
         coverLabelsSeen.remove(index)
         coverTrackers.remove(index)?.reset()
         screenItemColours.clear()
+        screenColourHold.clear()
         screenUnitColours = emptyList()
         emit(mapOf(
             "type" to "subtitleCovers",
@@ -2137,6 +2168,8 @@ internal class SubtitleOcrController(
         phone.phoneNoteBoxes = emptyList()
         phone.phoneSurfaces = emptyList()
         phone.phoneBlockColours = emptyList()
+        phone.phoneGrounds = emptyList()
+        phone.colours.clear()
         phone.phoneScreen = null
         phone.phoneSpan = null
         emit(mapOf(

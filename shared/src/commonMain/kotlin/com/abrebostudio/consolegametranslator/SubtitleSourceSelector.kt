@@ -15,12 +15,14 @@ fun canUseLiveSubtitle(currentKey: String?, memoryMatchKey: String?, requestedKe
  * Every cheap way (hash lookups only: the read, each speaker's turn, each OCR
  * block, see [GameTranslationMemory.findQuick]) is tried before the first slow
  * fuzzy search, so one clean read never waits behind a search that will miss.
+ * [quickOnly]: no fuzzy search at all.
  */
 fun selectSubtitleSource(
     rawText: String,
     rawConfidence: Float,
     memory: GameTranslationMemory?,
     candidateTexts: List<String> = emptyList(),
+    quickOnly: Boolean = false,
     filteredRead: () -> SubtitleOcrRead,
 ): SubtitleOcrRead {
     if (memory != null) {
@@ -44,6 +46,7 @@ fun selectSubtitleSource(
         // Only then the whole read sentence by sentence: an objective line below
         // a subtitle ("Inspect the chemicals") is its own block, not part of it.
         memory.findQuick(rawText)?.let { return SubtitleOcrRead(rawText, rawConfidence, it) }
+        if (quickOnly) return filteredRead()
         bothSpeakers(memory::find)?.let { return it }
         memory.find(rawText)?.let { match -> return SubtitleOcrRead(rawText, rawConfidence, match) }
     }

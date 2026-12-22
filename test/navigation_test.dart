@@ -20,6 +20,7 @@ import 'package:gametranslate/services/game_translation_catalog.dart';
 import 'package:gametranslate/services/tv_subtitle_client.dart';
 import 'package:gametranslate/services/voice_pack_service.dart';
 import 'package:gametranslate/widgets/setup_notice.dart';
+import 'package:gametranslate/widgets/tab_page_header.dart';
 import 'package:gametranslate/widgets/game_cover_card.dart';
 
 const _native = MethodChannel(
@@ -183,6 +184,18 @@ Future<void> _capture(WidgetTester tester, String name) async {
     image.dispose();
   });
 }
+
+/// The visible window of the open TV setup.
+double _tvWindowWidth(WidgetTester tester) => tester
+    .getSize(
+      find
+          .descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(Material),
+          )
+          .first,
+    )
+    .width;
 
 Future<void> _connectTestTv(WidgetTester tester) async {
   late HttpServer server;
@@ -580,13 +593,16 @@ void main() {
       expect(find.text('Samsung Tizen • Beta'), findsOneWidget);
       expect(find.text('Android TV’yi eşleştir'), findsOneWidget);
       expect(find.text('Eşleştir ve bağlan'), findsOneWidget);
-      expect(find.byType(SmartTvBetaNotice), findsNothing);
+      expect(find.text('Altyazı istediğin yerde'), findsOneWidget);
+      final androidWidth = _tvWindowWidth(tester);
       await _capture(tester, 'tv-brand-options');
       await tester.tap(find.text('LG webOS • Beta'));
       await tester.pumpAndSettle();
       expect(find.text('LG TV’nin yerel IPv4 adresi'), findsOneWidget);
       expect(find.byType(TvAppInstallNotice), findsNothing);
-      expect(find.text('Beta TV desteği'), findsOneWidget);
+      expect(find.text('Altyazı: TV bildirimi'), findsOneWidget);
+      expect(_tvWindowWidth(tester), androidWidth);
+      expect(find.text('Beta TV desteği'), findsNothing);
       expect(find.textContaining('Deneysel'), findsNothing);
       await _capture(tester, 'tv-lg-setup');
       await tester.ensureVisible(find.text('TV bağlantısı için destek al'));
@@ -611,7 +627,8 @@ void main() {
       await tester.tap(samsungChoice);
       await tester.pumpAndSettle();
       expect(find.text('TV uygulamam kurulu • Eşleştir'), findsOneWidget);
-      expect(find.text('Beta TV desteği'), findsOneWidget);
+      expect(find.text('Altyazı istediğin yerde'), findsOneWidget);
+      expect(_tvWindowWidth(tester), androidWidth);
       // Nothing is installed from the phone: the button says a computer is
       // needed, and the guide link can be copied to send there.
       expect(find.text('TV uygulamasını indir'), findsNothing);
@@ -991,6 +1008,43 @@ void main() {
   );
 
   testWidgets(
+    'every tab but the home page has the same title in the same place',
+    (tester) async {
+      await _openApp(tester);
+      for (final size in const [
+        Size(402, 874),
+        Size(430, 932),
+        Size(440, 956),
+      ]) {
+        tester.view.physicalSize = size;
+        final places = <Offset>{};
+        final sizes = <double?>{};
+        for (final (tab, title) in const [
+          ('Oyunlar', 'Oyun Kütüphanesi'),
+          ('Dublaj', 'Dublaj'),
+          ('Ayarlar', 'Ayarlar'),
+          ('Profil', 'Profil'),
+        ]) {
+          await tester.tap(find.widgetWithText(NavigationDestination, tab));
+          await tester.pumpAndSettle();
+          final text = find.descendant(
+            of: find.byType(TabPageHeader),
+            matching: find.text(title),
+          );
+          expect(text, findsOneWidget);
+          places.add(tester.getTopLeft(text));
+          sizes.add(tester.widget<Text>(text).style?.fontSize);
+          expect(tester.takeException(), isNull);
+          await _capture(tester, 'tab-${size.width.round()}-$tab');
+        }
+        expect(places, hasLength(1));
+        expect(sizes, hasLength(1));
+      }
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
+  testWidgets(
     'leftmost subtitle tab keeps game selection and native translation memory',
     (tester) async {
       await _openApp(tester);
@@ -1047,7 +1101,8 @@ void main() {
       expect(tester.widget<GameCoverCard>(selectedCard).selected, isTrue);
       expect(
         tester.getSize(selectedCard).height,
-        lessThan(tester.getSize(selectedCard).width * 2),
+        // Three columns at this width: a card is a little over twice as tall.
+        lessThan(tester.getSize(selectedCard).width * 2.2),
       );
       expect(gameMemoryCalls.last['gameId'], savedGameId);
       expect(gameMemoryCalls.last['sourceLanguage'], 'en');
@@ -1106,6 +1161,28 @@ void main() {
         findsNothing,
       );
       expect(gameMemoryPreparation!.isCompleted, isFalse);
+      // The native side says how far it is: the card shows it. Another
+      // pack's percent is not this card's.
+      Future<void> report(String contentKey, int percent) async {
+        await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+          _native.name,
+          const StandardMethodCodec().encodeMethodCall(
+            MethodCall('gameMemoryProgress', {
+              'contentKey': contentKey,
+              'percent': percent,
+            }),
+          ),
+          (_) {},
+        );
+        await tester.pump();
+      }
+
+      await report('another-pack', 80);
+      expect(tester.widget<GameCoverCard>(selectedCard).progress, isNull);
+      await report(gameMemoryCalls.last['contentKey'] as String, 42);
+      expect(tester.widget<GameCoverCard>(selectedCard).progress, 0.42);
+      expect(find.text('%42'), findsOneWidget);
+      expect(find.text('Hazırlanıyor %42'), findsOneWidget);
       final preparingCallCount = gameMemoryCalls.length;
       // The card keeps spinning while the dictionary prepares: no settling.
       await tester.tap(find.widgetWithText(NavigationDestination, 'Ayarlar'));
@@ -1141,6 +1218,7 @@ void main() {
       expect(savedGameId, 'mafia-old-country');
       await _selectTab(tester, 'Oyunlar');
       expect(tester.widget<GameCoverCard>(selectedCard).preparing, isFalse);
+      expect(tester.widget<GameCoverCard>(selectedCard).progress, isNull);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(

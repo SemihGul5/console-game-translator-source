@@ -35,6 +35,35 @@ List<String> _iconList(Object? value) => value is List
     ? value.whereType<String>().where((icon) => icon.isNotEmpty).toList()
     : const <String>[];
 
+/// The controller buttons the shared code recognised, drawn sharp instead of
+/// the icon's picture.
+const buttonGlyphs = {
+  'cross',
+  'circle',
+  'triangle',
+  'square',
+  'dpad',
+  'dpad_up',
+  'dpad_down',
+  'dpad_left',
+  'dpad_right',
+};
+
+/// Each icon's recognised button ([buttonGlyphs]) or null (its picture is
+/// drawn), one per icon; empty when the event names none.
+List<String?> _glyphList(Object? value, int icons) {
+  if (value is! List || icons == 0) return const <String?>[];
+  final glyphs = [
+    for (var i = 0; i < icons; i++)
+      i < value.length && value[i] is String && buttonGlyphs.contains(value[i])
+          ? value[i] as String
+          : null,
+  ];
+  return glyphs.any((glyph) => glyph != null)
+      ? List<String?>.unmodifiable(glyphs)
+      : const <String?>[];
+}
+
 /// A speaker's name in a translation ("Lucia:"), painted in the colour the
 /// game shows it in. [start] and [end] are UTF-16 offsets into the text,
 /// [color] is 0xRRGGBB.
@@ -94,11 +123,15 @@ class SubtitleRichText {
   const SubtitleRichText({
     required this.text,
     required this.icons,
+    this.iconGlyphs = const <String?>[],
     this.speakerColors = const <SpeakerColorSpan>[],
   });
 
   final String text;
   final List<String> icons;
+
+  /// The button each of [icons] is, when recognised (drawn sharp).
+  final List<String?> iconGlyphs;
   final List<SpeakerColorSpan> speakerColors;
 
   static SubtitleRichText? fromEvent(Map event) {
@@ -110,6 +143,7 @@ class SubtitleRichText {
       return SubtitleRichText(
         text: richText,
         icons: icons,
+        iconGlyphs: _glyphList(event['iconGlyphs'], icons.length),
         speakerColors: speakerColorSpans(
           event['richSpeakerColors'],
           richText.length,
@@ -130,6 +164,7 @@ class SubtitleRichText {
   Map<String, Object> toMap() => {
     'text': text,
     'icons': icons,
+    if (iconGlyphs.isNotEmpty) 'iconGlyphs': iconGlyphs,
     if (speakerColors.isNotEmpty)
       'speakerColors': [for (final span in speakerColors) span.toMap()],
   };
@@ -148,6 +183,7 @@ class SubtitleCover {
     required this.rect,
     required this.lineHeight,
     this.icons = const <String>[],
+    this.iconGlyphs = const <String?>[],
     this.area = 0,
     this.fit = false,
     this.speakerColors = const <SpeakerColorSpan>[],
@@ -162,6 +198,9 @@ class SubtitleCover {
 
   /// Button icons (base64 PNG) drawn where [text] holds the placeholder.
   final List<String> icons;
+
+  /// The button each of [icons] is, when recognised (drawn sharp).
+  final List<String?> iconGlyphs;
 
   /// The OCR area it came from; that area's subtitle look is used.
   final int area;
@@ -209,6 +248,10 @@ class SubtitleCover {
       ),
       lineHeight: (read('lineHeight') ?? height).clamp(0.005, 0.5).toDouble(),
       icons: _iconList(value['icons']),
+      iconGlyphs: _glyphList(
+        value['iconGlyphs'],
+        _iconList(value['icons']).length,
+      ),
       area: value['area'] is num
           ? (value['area'] as num).toInt().clamp(0, 12).toInt()
           : 0,
@@ -225,6 +268,7 @@ class SubtitleCover {
     ...rect.toMap(),
     'lineHeight': lineHeight,
     if (icons.isNotEmpty) 'icons': icons,
+    if (iconGlyphs.isNotEmpty) 'iconGlyphs': iconGlyphs,
     'area': area,
     if (fit) 'fit': true,
     if (speakerColors.isNotEmpty)

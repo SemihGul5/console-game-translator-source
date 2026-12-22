@@ -48,8 +48,12 @@ void main() {
         find.widgetWithText(ChoiceChip, 'LG webOS • Beta'),
         findsOneWidget,
       );
-      expect(find.text('Beta TV desteği'), findsOneWidget);
-      expect(find.textContaining('hataları yaşanabilir'), findsOneWidget);
+      expect(find.text('Beta TV desteği'), findsNothing);
+      expect(find.text('Altyazı: TV bildirimi'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('^Desteklenmiyor')),
+        findsNWidgets(2),
+      );
       expect(find.byType(TextField), findsOneWidget);
       expect(
         tester
@@ -81,8 +85,9 @@ void main() {
         find.widgetWithText(ChoiceChip, 'Samsung Tizen • Beta'),
         findsOneWidget,
       );
-      expect(find.text('Beta TV support'), findsOneWidget);
-      expect(find.textContaining('errors may occur'), findsOneWidget);
+      expect(find.text('Subtitles anywhere'), findsOneWidget);
+      expect(find.text('Menus and map'), findsOneWidget);
+      expect(find.textContaining('Dubbing'), findsNothing);
       expect(
         find.text('Setup guide • Windows computer needed'),
         findsOneWidget,

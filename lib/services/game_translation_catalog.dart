@@ -145,11 +145,17 @@ class GameTranslationCatalog {
   final _downloadedPackKeys = <String>{};
   final _packDeletions = <String, Future<void>>{};
   final _downloadingPacks = ValueNotifier<Set<String>>(const {});
+  final _downloadProgress = ValueNotifier<Map<String, double>>(const {});
   final _downloadedPacks = ValueNotifier<Set<String>>(const {});
   final _packStatusEpochs = <String, int>{};
 
   /// Network transfers only; loading a local pack or native indexes isn't a download.
   ValueListenable<Set<String>> get downloadingPacks => _downloadingPacks;
+
+  /// The part of each [downloadingPacks] transfer that arrived, 0..1 by
+  /// `contentKey`; a pack is missing until its first bytes arrive.
+  ValueListenable<Map<String, double>> get downloadProgress =>
+      _downloadProgress;
   ValueListenable<Set<String>> get downloadedPacks => _downloadedPacks;
 
   void _markDownloaded(GameCatalogEntry game) {
@@ -574,6 +580,33 @@ class GameTranslationCatalog {
     }
   }
 
+  /// Fetches the pack and tells how far it is ([downloadingPacks],
+  /// [downloadProgress]).
+  Future<Uint8List> _transferPack(GameCatalogEntry game) async {
+    final key = game.contentKey;
+    _downloadingPacks.value = {..._downloadingPacks.value, key};
+    try {
+      return await _download(
+        Uri.parse(game.file),
+        maxPackBytes,
+        const Duration(seconds: 90),
+        exactBytes: game.isCompressedPack,
+        packAccess: true,
+        onReceived: (received) {
+          if (game.bytes <= 0) return;
+          // Whole percents only, so a card is not rebuilt for every chunk.
+          final share = (received * 100 ~/ game.bytes).clamp(0, 100) / 100;
+          if (_downloadProgress.value[key] != share) {
+            _downloadProgress.value = {..._downloadProgress.value, key: share};
+          }
+        },
+      );
+    } finally {
+      _downloadProgress.value = {..._downloadProgress.value}..remove(key);
+      _downloadingPacks.value = {..._downloadingPacks.value}..remove(key);
+    }
+  }
+
   Future<String?> _downloadPackFile(GameCatalogEntry game) async {
     final name = _packCacheName(game);
     final present = await _cache.pathIfPresent(name, game.bytes);
@@ -581,20 +614,7 @@ class GameTranslationCatalog {
       _markDownloaded(game);
       return present;
     }
-    late Uint8List bytes;
-    _downloadingPacks.value = {..._downloadingPacks.value, game.contentKey};
-    try {
-      bytes = await _download(
-        Uri.parse(game.file),
-        maxPackBytes,
-        const Duration(seconds: 90),
-        exactBytes: true,
-        packAccess: true,
-      );
-    } finally {
-      _downloadingPacks.value = {..._downloadingPacks.value}
-        ..remove(game.contentKey);
-    }
+    final bytes = await _transferPack(game);
     _verify(bytes, game.sha256);
     if (bytes.length != game.bytes) {
       throw const FormatException('Oyun çeviri dosyası doğrulanamadı.');
@@ -670,20 +690,7 @@ class GameTranslationCatalog {
         return _decodePack(bytes, game);
       }
     }
-    late Uint8List bytes;
-    _downloadingPacks.value = {..._downloadingPacks.value, game.contentKey};
-    try {
-      bytes = await _download(
-        Uri.parse(game.file),
-        maxPackBytes,
-        const Duration(seconds: 90),
-        exactBytes: game.isCompressedPack,
-        packAccess: true,
-      );
-    } finally {
-      _downloadingPacks.value = {..._downloadingPacks.value}
-        ..remove(game.contentKey);
-    }
+    final bytes = await _transferPack(game);
     _verify(bytes, game.sha256);
     if (bytes.length != game.bytes) {
       throw const FormatException('Oyun çeviri dosyası doğrulanamadı.');
@@ -856,6 +863,7 @@ class GameTranslationCatalog {
     Duration timeout, {
     bool exactBytes = false,
     bool packAccess = false,
+    void Function(int received)? onReceived,
   }) async {
     _resolveUrl(uri.toString());
     for (final force in const [false, true]) {
@@ -915,6 +923,7 @@ class GameTranslationCatalog {
                 throw const FormatException('Oyun dosyası çok büyük.');
               }
               builder.add(chunk);
+              onReceived?.call(builder.length);
             })
             .timeout(timeout);
         return builder.takeBytes();

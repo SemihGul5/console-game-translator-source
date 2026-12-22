@@ -14,6 +14,18 @@ internal class BitmapOcrPixels(private val bitmap: Bitmap) : OcrPixels {
     override fun getPixels(pixels: IntArray, offset: Int, stride: Int, x: Int, y: Int, width: Int, height: Int) =
         bitmap.getPixels(pixels, offset, stride, x, y, width, height)
 
+    override fun pngBase64Of(argb: IntArray, width: Int, height: Int): String? {
+        val image = Bitmap.createBitmap(argb, width, height, Bitmap.Config.ARGB_8888)
+        return try {
+            ByteArrayOutputStream().use { out ->
+                image.compress(Bitmap.CompressFormat.PNG, 100, out)
+                Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+            }
+        } finally {
+            image.recycle()
+        }
+    }
+
     /** As findButtonIcons cut an icon before the move: a crop, PNG at quality 100, Base64 NO_WRAP. */
     override fun pngBase64(left: Int, top: Int, width: Int, height: Int): String {
         val crop = Bitmap.createBitmap(bitmap, left, top, width, height)

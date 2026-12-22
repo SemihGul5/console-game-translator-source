@@ -117,7 +117,7 @@ class HelpScreen extends StatelessWidget {
       backgroundColor: _background,
       appBar: AppBar(title: Text(context.tr("Sık Sorulan Sorular"))),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 30),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 30),
         children: [
           Text(
             context.tr("Yanıtları görmek için bir soruya dokun."),

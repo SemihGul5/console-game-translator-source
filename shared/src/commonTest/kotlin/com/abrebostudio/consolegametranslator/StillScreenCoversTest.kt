@@ -111,6 +111,43 @@ class StillScreenCoversTest {
         assertTrue(now - 10_000L in 2_500L..3_400L, "went after ${now - 10_000} ms")
     }
 
+    @Test fun aNameInTheListAndOnItsCardKeepsOneCoverInEachPlace() {
+        // GTA 6's map, 22 Dec: "MEET BRIAN" in the list was missed once while its card's title was read. The list's cover
+        // went over to the card, a second came to the list, and the two stood on one place, half as large.
+        val tracker = SubtitleCoverTracker(missMillis = 2_500)
+        val page = menuPage()
+        fun traces(seed: Int) = CoverTraces.measure(listOf(legend, title), page.noisy(seed), whole)
+        val list = seen("MEET BRIAN", title, "Brian'la buluş")
+        val card = seen("MEET BRIAN", legend, "Brian'la buluş")
+        tracker.observe(listOf(list), 0, traces(1))
+        val id = tracker.current().single().id
+        tracker.observe(listOf(card), 300, traces(2))
+        assertEquals(setOf(title, legend), tracker.current().map { it.box }.toSet())
+        assertEquals(id, tracker.current().first { it.box == title }.id)
+        for (t in 2..9) {
+            tracker.observe(listOf(listOf(list), listOf(card), listOf(card, list))[t % 3], t * 300L, traces(t))
+            assertEquals(setOf(title, legend), tracker.current().map { it.box }.toSet())
+            assertEquals(2, tracker.current().size)
+        }
+    }
+
+    @Test fun twoCoversOfOneTextNeverStayOnOnePlace() {
+        val tracker = SubtitleCoverTracker(missMillis = 2_500)
+        val near = title.copy(left = title.left + 0.002f, bottom = title.bottom + 0.002f)
+        val boxes = listOf(legend, title, near)
+        // The place itself changed (its page went and another came): the cover moves to the card, then back over the list's.
+        tracker.observe(listOf(seen("MEET BRIAN", title, "Brian'la buluş")), 0, CoverTraces.measure(boxes, menuPage(), whole))
+        val other = otherPage()
+        tracker.observe(listOf(seen("MEET BRIAN", legend, "Brian'la buluş")), 300, CoverTraces.measure(boxes, other, whole))
+        tracker.observe(listOf(seen("MEET BRIAN", legend, "Brian'la buluş"), seen("MEET BRIAN", title, "Brian'la buluş")), 600,
+            CoverTraces.measure(boxes, other, whole))
+        assertEquals(2, tracker.current().size)
+        tracker.observe(listOf(seen("MEET BRIAN", near, "Brian'la buluş")), 900, CoverTraces.measure(boxes, menuPage(), whole))
+        val placed = tracker.current()
+        assertEquals(placed.size, placed.map { it.box.top }.distinct().size, placed.toString())
+        assertEquals(1, placed.count { it.box.centerX < 0.5f }, placed.toString())
+    }
+
     @Test fun withoutTracesACoverStillGoesAfterMissMillis() {
         val tracker = SubtitleCoverTracker(missMillis = 800)
         tracker.observe(listOf(seen("EXIT", legend, "Çıkış")), 0)
@@ -120,16 +157,16 @@ class StillScreenCoversTest {
 
     @Test fun aReusedMisreadIsNoSecondSighting() {
         val tracker = SubtitleCoverTracker(missMillis = 2_500)
-        tracker.observe(listOf(seen("SET DESTINATION", legend, "Hedef Belirle")), 0)
+        tracker.observe(listOf(seen("SAVE CHANGES", legend, "Değişiklikleri Kaydet")), 0)
         // One fresh read spells it another way, then the same frame is reused (no new OCR) for 2 s.
-        val misread = seen("SET DESTINATI0N", legend, "Hedef Belirle!")
+        val misread = seen("SAVE CHANGE5", legend, "Değişiklikleri Kaydet!")
         assertNull(tracker.observe(listOf(misread), 333))
         for (t in 2..7) assertNull(tracker.observe(listOf(misread), t * 333L, fresh = false), "reuse $t replaced the cover")
         // The next fresh read spells it right again: nothing ever changed on screen.
-        assertNull(tracker.observe(listOf(seen("SET DESTINATION", legend, "Hedef Belirle")), 2_600))
+        assertNull(tracker.observe(listOf(seen("SAVE CHANGES", legend, "Değişiklikleri Kaydet")), 2_600))
         // A real change still wins with two fresh reads.
         tracker.observe(listOf(misread), 2_900)
-        assertEquals(listOf("Hedef Belirle!"), tracker.observe(listOf(misread), 3_200)?.map { it.text })
+        assertEquals(listOf("Değişiklikleri Kaydet!"), tracker.observe(listOf(misread), 3_200)?.map { it.text })
     }
 
     @Test fun anotherReadingOfUnchangedPixelsKeepsTheTranslationAndANewTextReplacesIt() {

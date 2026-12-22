@@ -24,7 +24,7 @@ class GameTranslationPackFileTest {
     private fun store(bytes: ByteArray, compressed: Boolean, name: String = "pack-${sha(bytes)}.json${if (compressed) ".gz" else ""}") =
         File(folder.root, name).apply { writeBytes(bytes) }
     private fun read(file: File, hash: String, size: Long = file.length()) =
-        GameTranslationPackFile.read(folder.root, file.path, hash, size) { GameTranslationMemory.parse("test-game", "en", "tr", it) }
+        GameTranslationPackFile.read(folder.root, file.path, hash, size) { reader, _ -> GameTranslationMemory.parse("test-game", "en", "tr", reader) }
 
     // Restored from the original suite, adapted to the streaming read(..) { parse }.
     private fun packIn(bytes: ByteArray, root: File) = File(root, "pack-${sha(bytes)}.json").apply { writeBytes(bytes) }
@@ -36,8 +36,8 @@ class GameTranslationPackFileTest {
           "gameProfile":{"regions":[{"enabled":true,"style":{"fontId":"test-font"}}],"fonts":[]}}"""
         val bytes = json.toByteArray(Charsets.UTF_8)
         val file = packIn(bytes, root)
-        val memory = GameTranslationPackFile.read(root, file.path, sha(bytes), bytes.size.toLong()) {
-            GameTranslationMemory.parse("test", "en", "tr", it)
+        val memory = GameTranslationPackFile.read(root, file.path, sha(bytes), bytes.size.toLong()) { reader, _ ->
+            GameTranslationMemory.parse("test", "en", "tr", reader)
         }
         assertEquals("Kuzey kapısını aç.", memory.find("Sweet: Open the northern gate.")?.target)
         assertEquals("test-font", JSONObject(memory.gameProfileJson!!).getJSONArray("regions").getJSONObject(0).getJSONObject("style").getString("fontId"))
@@ -47,7 +47,7 @@ class GameTranslationPackFileTest {
         val root = folder.newFolder("cache")
         val bytes = "{}".toByteArray()
         val file = packIn(bytes, root)
-        val text: (java.io.Reader) -> String = { it.readText() }
+        val text: (java.io.Reader, () -> Float) -> String = { reader, _ -> reader.readText() }
         assertThrows(IllegalArgumentException::class.java) { GameTranslationPackFile.read(root, file.path, sha(bytes), 3, text) }
         file.writeText("[]")
         assertThrows(IllegalArgumentException::class.java) { GameTranslationPackFile.read(root, file.path, sha(bytes), 2, text) }
@@ -61,12 +61,12 @@ class GameTranslationPackFileTest {
         val bytes = byteArrayOf(0xc3.toByte(), 0x28)
         val file = packIn(bytes, root)
         assertThrows(java.nio.charset.CharacterCodingException::class.java) {
-            GameTranslationPackFile.read(root, file.path, sha(bytes), bytes.size.toLong()) { it.readText() }
+            GameTranslationPackFile.read(root, file.path, sha(bytes), bytes.size.toLong()) { reader, _ -> reader.readText() }
         }
         val packed = gzip(bytes)
         val compressed = File(root, "pack-${sha(packed)}.json.gz").apply { writeBytes(packed) }
         assertThrows(java.nio.charset.CharacterCodingException::class.java) {
-            GameTranslationPackFile.read(root, compressed.path, sha(packed), packed.size.toLong()) { it.readText() }
+            GameTranslationPackFile.read(root, compressed.path, sha(packed), packed.size.toLong()) { reader, _ -> reader.readText() }
         }
     }
 
@@ -77,6 +77,31 @@ class GameTranslationPackFileTest {
         for (memory in listOf(plain, expanded)) {
             assertEquals("Lütfen kuzey kapısını aç.", memory.find("Please open the northern gate.")?.target)
             assertEquals("""{"regions":[]}""", memory.gameProfileJson)
+        }
+    }
+
+    @Test fun aLargePackTellsHowFarItIsInRisingPercents() {
+        val random = java.util.Random(7)
+        val entries = JSONArray()
+        repeat(24_000) { row ->
+            val line = (0..12).joinToString(" ") { ('a' + random.nextInt(26)).toString().repeat(2) + random.nextInt(9000) }
+            entries.put(JSONObject().put("id", "$row").put("sourceText", line).put("targetText", "Satır $row"))
+        }
+        val large = JSONObject("""{"schemaVersion":2,"game":"test-game","source":"en","target":"tr"}""")
+        // The header comes first, as in every published pack: rows are stored while they stream in.
+        val text = large.toString().dropLast(1) + ""","entries":$entries}"""
+        for (compressed in listOf(false, true)) {
+            val bytes = text.toByteArray().let { if (compressed) gzip(it) else it }
+            val file = store(bytes, compressed)
+            val percents = ArrayList<Int>()
+            val memory = GameTranslationPackFile.read(folder.root, file.path, sha(bytes), file.length()) { reader, share ->
+                GameTranslationMemory.parse("test-game", "en", "tr", packJsonReader(reader, share), PackProgress { percents.add(it) })
+            }
+            assertEquals(24_000, memory.entryCount)
+            assertEquals(percents.distinct().sorted(), percents)
+            assertTrue("$percents", percents.first() < 15 && percents.last() in 96..99)
+            // The reading itself is followed, not only the steps after it.
+            assertTrue("$percents", percents.count { it < 58 } >= 15)
         }
     }
 
@@ -103,7 +128,7 @@ class GameTranslationPackFileTest {
         assertThrows(Exception::class.java) { read(misnamed, sha(packed)) }
         val outside = File(folder.newFolder("other"), "pack-${sha(packed)}.json.gz").apply { writeBytes(packed) }
         assertThrows(Exception::class.java) {
-            GameTranslationPackFile.read(File(folder.root, "missing"), outside.path, sha(packed), outside.length()) { it.read() }
+            GameTranslationPackFile.read(File(folder.root, "missing"), outside.path, sha(packed), outside.length()) { reader, _ -> reader.read() }
         }
     }
 

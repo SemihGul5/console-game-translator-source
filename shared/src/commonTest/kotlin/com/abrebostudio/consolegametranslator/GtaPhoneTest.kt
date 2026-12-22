@@ -118,6 +118,44 @@ class GtaPhoneTest {
         assertEquals(0.442f, placed[1].box.top, 1e-4f)
     }
 
+    @Test fun overTheEnglishTheTextKeepsItsLetterSizeAndALongOneTakesThePadding() {
+        val placed = GtaPhoneLayout.over(chat)
+        placed.forEach { assertEquals(lineHeight * 1.15f, it.bubble.lineHeight, 1e-5f) }
+        // "Yeni mesaj" fits: its box is the English one.
+        assertEquals(chat[2].box.left to chat[2].box.right, placed[2].box.left to placed[2].box.right)
+        assertEquals(lineHeight * 1.15f, placed[2].box.height, 1e-4f)
+        // A tilted line's high box does not become one line as high as the box.
+        val tilted = chat[2].copy(box = chat[2].box.copy(bottom = chat[2].box.top + lineHeight * 1.7f))
+        assertTrue(GtaPhoneLayout.over(listOf(tilted)).single().let { it.box.height >= it.bubble.lineHeight * 1.6f - 1e-5f })
+        val tight = listOf(chat[0], PhoneBubble(9, "Bu çok uzun bir mesaj, telefonda birkaç satır tutuyor ve yanda da yer kaplıyor",
+            CoverBox(.62f, .36f, .75f, .43f), lineHeight, outgoing = false),
+            chat[1].copy(box = CoverBox(.63f, .44f, .78f, .50f)))
+        val (first, long, next) = GtaPhoneLayout.over(tight, CoverBox(.615f, .2f, .752f, .9f))
+        assertEquals(tight[0].box.top, first.box.top) // never over the chat's header
+        assertEquals(.752f, long.box.right, 1e-4f) // not past the phone's screen
+        assertTrue(long.box.height > tight[1].box.height && long.box.width > tight[1].box.width)
+        assertEquals(.62f, long.box.left, 1e-4f) // an icon may stand there
+        assertTrue(long.box.bottom <= next.box.top + 1e-4f && long.box.top >= first.box.bottom - 1e-4f)
+    }
+
+    @Test fun aChatIsWrittenInOneLetterSizeAndItsEdgeStaysPut() {
+        val phone = GtaPhoneReads(HashMap(), HashSet())
+        // The heights of one chat (22 Dec log), and a heading.
+        val chat = listOf(.0240f, .0225f, .0242f, .0210f, .0193f, .0400f).mapIndexed { i, line ->
+            PhoneBubble(i, "x", CoverBox(.5f, .2f + i * .1f, .6f, .25f + i * .1f), line, outgoing = false) }
+        val even = phone.evenBubbles(chat).map { it.lineHeight }
+        assertEquals(1, even.take(5).distinct().size)
+        assertEquals(.0400f, even.last())
+        // The next read's jitter does not change it.
+        assertEquals(even.first(), phone.evenBubbles(chat.map { it.copy(lineHeight = it.lineHeight * .95f) }).first().lineHeight)
+        phone.phoneScreen = CoverBox(.48f, .1f, .680f, .9f)
+        phone.steadyScreen()
+        phone.phoneScreen = CoverBox(.48f, .1f, .683f, .9f)
+        assertEquals(.680f, phone.steadyScreen()!!.right)
+        phone.phoneScreen = CoverBox(.48f, .1f, .720f, .9f)
+        assertEquals(.720f, phone.steadyScreen()!!.right)
+    }
+
     @Test fun tooLongAChatDropsTheOldestBubbles() {
         val many = (0 until 14).map { index ->
             PhoneBubble(index, "Bu çok uzun bir mesaj, telefonda birkaç satır tutuyor ve yanda da yer kaplıyor",

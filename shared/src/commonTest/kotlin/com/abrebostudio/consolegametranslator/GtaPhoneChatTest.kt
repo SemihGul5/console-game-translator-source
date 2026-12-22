@@ -155,4 +155,37 @@ class GtaPhoneChatTest {
         assertFalse(GtaPhoneChat.isNoteLabel("Thanks for the heads up."))
         assertFalse(GtaPhoneChat.isNoteLabel("On my way, almost there now"))
     }
+
+    // 22 Dec log (1280x720 stream, the phone held a little askew): the same bubble in several reads.
+    @Test fun aRowReadInPiecesIsOneLine() {
+        val whole = "Bro, just checking in about getting a place to stay. Wanted to know if anything came up. " +
+            "Don't really have any options. No pressure."
+        fun read(vararg rows: PhoneLine) = GtaPhoneChat.messages(rows.toList() + line("Yo might have something.", 0.402f, 0.50f, 0.547f),
+            0.392f, 0.575f, 0.32f, 0.63f).map { it.unit.text }
+        val first = line("Bro, just checking in about", 0.424f, 0.222f, 0.560f, 0.247f)
+        val last = line("pressure.", 0.424f, 0.342f, 0.470f, 0.367f)
+        assertEquals(listOf(whole, "Yo might have something."), read(first,
+            line("getting a p", 0.424f, 0.252f, 0.473f, 0.277f), line("a place to stay. Wanted", 0.463f, 0.253f, 0.568f, 0.278f),
+            line("to know if", 0.424f, 0.282f, 0.468f, 0.307f), line("ow if anything came up.", 0.453f, 0.283f, 0.553f, 0.308f),
+            line("Don't re", 0.424f, 0.312f, 0.459f, 0.337f), line("nt really have any options. No", 0.442f, 0.313f, 0.570f, 0.338f), last))
+        // Pieces that only follow each other.
+        assertEquals(listOf(whole, "Yo might have something."), read(first,
+            line("getting a place", 0.424f, 0.252f, 0.490f, 0.277f), line("to stay. Wanted", 0.494f, 0.253f, 0.568f, 0.278f),
+            line("to know if anything came up.", 0.424f, 0.282f, 0.553f, 0.307f),
+            line("Don't really have any options. No", 0.424f, 0.312f, 0.570f, 0.337f), last))
+    }
+
+    @Test fun sharedLettersStandOnce() {
+        assertEquals("to know if anything came up.", GtaPhoneChat.stitched("to know if", "ow if anything came up."))
+        assertEquals("Don't really have any", GtaPhoneChat.stitched("Don't re", "nt really have any"))
+        assertEquals("getting a place to stay", GtaPhoneChat.stitched("getting ap", "a place to stay"))
+        assertEquals("getting a place to stay", GtaPhoneChat.stitched("getting a", "a place to stay"))
+        assertEquals("Hold tight ok", GtaPhoneChat.stitched("Hold", "tight ok"))
+    }
+
+    @Test fun labelsBesideEachOtherStayApart() {
+        val read = GtaPhoneChat.messages(listOf(line("Contacts", 0.62f, 0.5f, 0.67f), line("Gallery", 0.70f, 0.5f, 0.74f)),
+            0.60f, 0.81f, 0.50f, 0.90f)
+        assertEquals(2, read.size)
+    }
 }

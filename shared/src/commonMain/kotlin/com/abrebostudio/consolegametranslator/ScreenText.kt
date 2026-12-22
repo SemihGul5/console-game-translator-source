@@ -28,8 +28,8 @@ object ScreenText {
         coverEnglish = true,
     )
 
-    /** While a menu is up (MenuText) the screen is read faster: menus change with each button press. */
-    val MENU_SETTINGS = SETTINGS.copy(sampleRateHz = 3.0)
+    /** While a menu is up (MenuText) the screen is read faster: menus change with each button press (a still page costs no OCR, [ScreenScan]). */
+    val MENU_SETTINGS = SETTINGS.copy(sampleRateHz = 4.0)
 
     /** A short menu label off a flat panel (a place name on the map) needs this much ink contrast. */
     const val MENU_PANEL_INK = 60

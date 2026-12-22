@@ -275,9 +275,15 @@ const arabicMessages = <String, String>{
   "DeepL işlemi tamamlanamadı. Tekrar dene.":
       "تعذّر إكمال عملية DeepL. حاول مجددًا.",
   "DeepL bu platformda kullanılamıyor.": "DeepL غير متاح على هذه المنصة.",
-  "Beta TV desteği": "دعم تجريبي للتلفزيونات",
-  "LG webOS ve Samsung Tizen desteği beta aşamasındadır. TV modeline göre bağlantı veya altyazı hataları yaşanabilir.":
-      "دعم LG webOS وSamsung Tizen في المرحلة التجريبية. قد تحدث مشاكل في الاتصال أو الترجمة بحسب طراز التلفزيون.",
+  "Altyazı istediğin yerde": "الترجمة في المكان الذي تريده",
+  "Menü ve harita": "القوائم والخريطة",
+  "Renk ve tuş simgesi": "الألوان وأيقونات الأزرار",
+  "Altyazı: TV bildirimi": "الترجمة كإشعارات",
+  "Altyazı yeri ve boyutu": "موضع الترجمة وحجمها",
+  "Dublaj TV'den": "الدبلجة من التلفزيون",
+  "Dublaj telefondan": "الدبلجة من الهاتف",
+  "Destekleniyor": "مدعوم",
+  "Desteklenmiyor": "غير مدعوم",
   "Kurulum rehberi • Windows bilgisayar gerekir":
       "دليل الإعداد • يلزم كمبيوتر بنظام Windows",
   "TV kurulum rehberini aç": "فتح دليل إعداد التلفزيون",
@@ -727,8 +733,8 @@ const arabicMessages = <String, String>{
   "Deneme süresi sona erdi": "انتهت مدة التجربة",
   "Erişim doğrulaması gerekiyor": "يلزم التحقّق من صلاحية الوصول",
   "Paketleri ve erişim durumunu görüntüle": "عرض الباقات وحالة الوصول",
-  "Hesabın, Premium erişimin ve uygulama ayarların. Yenilemek için aşağı çek.":
-      "حسابك ووصولك إلى Premium وإعدادات التطبيق. اسحب للأسفل للتحديث.",
+  "Hesabın, aboneliğin ve yardım. Yenilemek için aşağı çek.":
+      "حسابك واشتراكك والمساعدة. اسحب للأسفل للتحديث.",
   "Oyununa kaldığın yerden devam et": "واصل لعبتك من حيث توقفت",
   "Google hesabın": "حسابك في Google",
   "Deneme ve hesap işlemleri için Google hesabınla giriş yap.":
@@ -833,6 +839,7 @@ const arabicMessages = <String, String>{
   "Ham/filtreli OCR kıyasla": "مقارنة OCR للصورة الأصلية والمعالَجة",
   "OCR tarama sıklığı: {0}": "وتيرة مسح OCR: ‏{0}",
   "OCR {0} diyalog filtresi": "مرشّح الحوار لـOCR ‏{0}",
+  "Arka plan oyunun renginde olsun": "اجعل الخلفية بلون اللعبة",
   "Çeviriyi İngilizce altyazının üstünde göster":
       "عرض الترجمة فوق النص الإنجليزي",
   "Altyazı {0} İngilizce metnin üstünde": "الترجمة {0} فوق النص الإنجليزي",
@@ -1735,6 +1742,8 @@ const arabicMessages = <String, String>{
       "{0} س {1} د",
   "Premium ile aç":
       "افتحه مع Premium",
+  "Hazırlanıyor %{0}":
+      "جارٍ التجهيز {0}٪",
   "İndiriliyor %{0}":
       "جارٍ التنزيل {0}٪",
   "Dublajı indirmek için hesabınla giriş yap.":
@@ -1773,6 +1782,10 @@ const arabicMessages = <String, String>{
       "عادي",
   "Parlak kenarlı":
       "حافة لامعة",
+  "Kutup ışığı":
+      "الشفق القطبي",
+  "Düz stil İngilizcenin üstünü hep tam kapatır; saydamlık için başka bir stil seç.":
+      "النمط العادي يغطي النص الإنجليزي بالكامل دائمًا؛ للشفافية اختر نمطًا آخر.",
   "İpucu: oyunun ses ayarlarından yalnız diyalog (konuşma) sesini kıs. Müzik ve efektler aynı kalır, Türkçe dublaj öne çıkar.":
       "نصيحة: من إعدادات الصوت في اللعبة اخفض صوت الحوار (الكلام) فقط. تبقى الموسيقى والمؤثرات كما هي وتبرز الدبلجة التركية.",
   "%100 kaydın kendi sesi, üstü sesi yükseltir. Oyunun sesi değişmez.":

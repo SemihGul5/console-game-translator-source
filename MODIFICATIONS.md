@@ -54,7 +54,7 @@ that release's exact code; this working-tree snapshot does not retroactively
 describe previously built binaries.
 
 
-Manual source refresh: 2026-12-20, version 1.3.0+33.
+Manual source refresh: 2026-12-23, version 1.4.1+36.
 See release/source-sync.json for the changes relative to the reviewed seed.
 
 Current Turkish display name: Oyun Çevirmeni.

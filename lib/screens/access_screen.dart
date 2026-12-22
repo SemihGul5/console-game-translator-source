@@ -251,7 +251,7 @@ class _AccessScreenState extends State<AccessScreen> {
               _run(() => _service.refreshManually(loadProducts: true)),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
               if (showTrialOffer)
                 FreeTrialOfferCard(

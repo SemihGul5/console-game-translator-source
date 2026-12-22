@@ -268,9 +268,15 @@ const thaiMessages = <String, String>{
   "DeepL işlemi tamamlanamadı. Tekrar dene.":
       "ดำเนินการกับ DeepL ไม่สำเร็จ ลองอีกครั้ง",
   "DeepL bu platformda kullanılamıyor.": "ไม่รองรับ DeepL บนแพลตฟอร์มนี้",
-  "Beta TV desteği": "การรองรับทีวีรุ่นเบต้า",
-  "LG webOS ve Samsung Tizen desteği beta aşamasındadır. TV modeline göre bağlantı veya altyazı hataları yaşanabilir.":
-      "การรองรับ LG webOS และ Samsung Tizen ยังอยู่ในช่วงเบต้า อาจพบปัญหาการเชื่อมต่อหรือคำบรรยายขึ้นอยู่กับรุ่นทีวี",
+  "Altyazı istediğin yerde": "วางคำบรรยายได้ตามต้องการ",
+  "Menü ve harita": "เมนูและแผนที่",
+  "Renk ve tuş simgesi": "สีและไอคอนปุ่ม",
+  "Altyazı: TV bildirimi": "คำบรรยาย: แจ้งเตือนทีวี",
+  "Altyazı yeri ve boyutu": "ตำแหน่งและขนาดคำบรรยาย",
+  "Dublaj TV'den": "เสียงพากย์จากทีวี",
+  "Dublaj telefondan": "เสียงพากย์จากโทรศัพท์",
+  "Destekleniyor": "รองรับ",
+  "Desteklenmiyor": "ไม่รองรับ",
   "Kurulum rehberi • Windows bilgisayar gerekir":
       "คู่มือติดตั้ง • ต้องใช้คอมพิวเตอร์ Windows",
   "TV kurulum rehberini aç": "เปิดคู่มือตั้งค่าทีวี",
@@ -719,8 +725,8 @@ const thaiMessages = <String, String>{
   "Deneme süresi sona erdi": "สิ้นสุดการทดลองแล้ว",
   "Erişim doğrulaması gerekiyor": "ต้องยืนยันสิทธิ์ใช้งาน",
   "Paketleri ve erişim durumunu görüntüle": "ดูแพ็กเกจและสถานะสิทธิ์",
-  "Hesabın, Premium erişimin ve uygulama ayarların. Yenilemek için aşağı çek.":
-      "บัญชี สิทธิ์ Premium และการตั้งค่าแอปของคุณ ดึงลงเพื่อรีเฟรช",
+  "Hesabın, aboneliğin ve yardım. Yenilemek için aşağı çek.":
+      "บัญชี การสมัครสมาชิก และความช่วยเหลือ ดึงลงเพื่อรีเฟรช",
   "Oyununa kaldığın yerden devam et": "เล่นต่อจากจุดเดิม",
   "Google hesabın": "บัญชี Google ของคุณ",
   "Deneme ve hesap işlemleri için Google hesabınla giriş yap.":
@@ -823,6 +829,7 @@ const thaiMessages = <String, String>{
   "Ham/filtreli OCR kıyasla": "เปรียบเทียบ OCR ภาพต้นฉบับ / ภาพที่กรองแล้ว",
   "OCR tarama sıklığı: {0}": "ความถี่สแกน OCR: {0}",
   "OCR {0} diyalog filtresi": "ตัวกรองบทสนทนา OCR {0}",
+  "Arka plan oyunun renginde olsun": "ให้พื้นหลังเป็นสีเดียวกับเกม",
   "Çeviriyi İngilizce altyazının üstünde göster": "แสดงคำแปลทับคำบรรยายอังกฤษ",
   "Altyazı {0} İngilizce metnin üstünde": "คำบรรยาย {0} แสดงทับข้อความอังกฤษ",
   "Sabit konuma dön": "กลับไปใช้ตำแหน่งคงที่",
@@ -1714,6 +1721,8 @@ const thaiMessages = <String, String>{
       "{0} ชม. {1} นาที",
   "Premium ile aç":
       "ปลดล็อกด้วย Premium",
+  "Hazırlanıyor %{0}":
+      "กำลังเตรียม {0}%",
   "İndiriliyor %{0}":
       "กำลังดาวน์โหลด {0}%",
   "Dublajı indirmek için hesabınla giriş yap.":
@@ -1752,6 +1761,10 @@ const thaiMessages = <String, String>{
       "เรียบ",
   "Parlak kenarlı":
       "ขอบมันวาว",
+  "Kutup ışığı":
+      "แสงเหนือ",
+  "Düz stil İngilizcenin üstünü hep tam kapatır; saydamlık için başka bir stil seç.":
+      "แบบเรียบจะปิดข้อความภาษาอังกฤษทั้งหมดเสมอ หากต้องการความโปร่งใสให้เลือกรูปแบบอื่น",
   "İpucu: oyunun ses ayarlarından yalnız diyalog (konuşma) sesini kıs. Müzik ve efektler aynı kalır, Türkçe dublaj öne çıkar.":
       "เคล็ดลับ: ในการตั้งค่าเสียงของเกม ให้ลดเฉพาะเสียงบทสนทนา (เสียงพูด) เพลงและเอฟเฟกต์จะยังเหมือนเดิม และเสียงพากย์ภาษาตุรกีจะเด่นขึ้น",
   "%100 kaydın kendi sesi, üstü sesi yükseltir. Oyunun sesi değişmez.":

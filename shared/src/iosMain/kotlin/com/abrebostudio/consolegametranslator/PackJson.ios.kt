@@ -26,6 +26,8 @@ private class KotlinPackJsonReader(private val text: String, private var pos: In
     /** The next token, once found; [pos] then stands on its first character. */
     private var peeked: PackJsonToken? = null
 
+    override val readShare: Float get() = if (text.isEmpty()) 0f else pos.toFloat() / text.length
+
     override fun peek(): PackJsonToken = peeked ?: findToken().also { peeked = it }
 
     private fun findToken(): PackJsonToken {

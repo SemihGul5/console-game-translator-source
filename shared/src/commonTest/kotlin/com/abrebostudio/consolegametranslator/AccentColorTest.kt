@@ -25,6 +25,17 @@ class AccentColorTest {
         assertEquals(listOf("Lamar", "car"), two.map { it.phrase })
     }
 
+    @Test fun aPaleNameInAnObjectiveIsColoured() {
+        // GTA 6: "Follow Moses", the name in pale pink.
+        val runs = readAccentRuns(listOf(word("Follow", white), word("Moses", argb(226, 190, 210))), pale = true)
+        assertEquals(listOf("Moses"), runs.map { it.phrase })
+        // White over the blue map (#c6cde6) is the video's tint.
+        assertTrue(readAccentRuns(listOf(word("BRIEF", argb(198, 205, 232)), word("R1", white)), pale = true).isEmpty())
+        // Off-white from the picture is no colour, nor is a pale word beside others as tinted.
+        assertTrue(readAccentRuns(listOf(word("Follow", white), word("Moses", argb(225, 205, 212))), pale = true).isEmpty())
+        assertTrue(readAccentRuns(listOf(word("Follow", argb(225, 205, 212)), word("Moses", argb(226, 190, 210))), pale = true).isEmpty())
+    }
+
     @Test fun lineWithoutWhiteOrAllOneColourHasNoRuns() {
         assertTrue(readAccentRuns(listOf(word("Stop", white), word("the", white), word("car.", white))).isEmpty())
         // A yellow title: every word coloured, nothing to tell apart.
@@ -60,6 +71,10 @@ class AccentColorTest {
         val search = "Search the dockyard for the Scoop containers"
         listOf(0xe697ae, 0xf9bed9, 0xf2a3bf).forEach { dock.offer(search, listOf(AccentRun("dockyard", it))) }
         assertTrue(dock.isSettled(search))
+        // The clearest of the agreeing reads is kept, not the last ("Moses" in pink, then washed out to cream).
+        val moses = AccentBook()
+        listOf(0xe6a6b6, 0xfbe5c9).forEach { moses.offer("Follow Moses", listOf(AccentRun("Moses", it))) }
+        assertEquals(0xe6a6b6, moses.runsFor("Follow Moses").single().color)
         book.clear()
         assertTrue(book.runsFor(line).isEmpty())
     }

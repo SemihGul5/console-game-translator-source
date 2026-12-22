@@ -850,7 +850,18 @@ void main() {
       expect(large.isCompressedPack, isTrue);
       expect(await service.cachedJsonFile(large), isNull);
       expect(await service.hasDownloadedPack(large), isFalse);
+      final shares = <double>[];
+      void trackProgress() {
+        final share = service.downloadProgress.value[large.contentKey];
+        if (share != null) shares.add(share);
+      }
+
+      service.downloadProgress.addListener(trackProgress);
       final path = await service.downloadPackFile(large);
+      service.downloadProgress.removeListener(trackProgress);
+      expect(shares.last, 1);
+      expect(shares, [...shares.toSet()]..sort());
+      expect(service.downloadProgress.value, isEmpty);
       expect(path, endsWith('pack-${digest(compressed)}.json.gz'));
       expect(await File(path!).readAsBytes(), compressed);
       expect(gzAcceptEncodings, ['identity']);

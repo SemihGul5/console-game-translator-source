@@ -110,7 +110,11 @@ final class SettingsChannel {
       }
       result(true)
     case "setGameTranslationMemory":
-      Self.gameMemories.load(arguments: args as? [AnyHashable: Any]) { value, code, message in
+      let contentKey = (args as? [String: Any])?["contentKey"] as? String
+      Self.gameMemories.load(arguments: args as? [AnyHashable: Any], progress: { [weak self] percent in
+        self?.channel.invokeMethod("gameMemoryProgress",
+                                   arguments: ["contentKey": contentKey ?? "", "percent": percent.intValue])
+      }) { value, code, message in
         // Dart shows one general message for every failure; the reason goes to the device log.
         if let code {
           NSLog("GameTranslatePack load failed code=%@ message=%@", code, message ?? "-")
@@ -476,6 +480,7 @@ final class SettingsChannel {
       "bold": bool("bold", false),
       "backgroundFitToText": bool("background_fit_text", true),
       "backgroundGlass": bool("background_glass", false),
+      "backgroundStyle": prefs.string(forKey: "background_style"),
       "coverVoicedLines": bool("cover_voiced_lines", false),
       "dubbingAudioOnTv": bool("dubbing_audio_on_tv", true),
       "dubbingVolume": double("dubbing_volume", 1),
@@ -588,6 +593,7 @@ final class SettingsChannel {
                          ("screenTextMenuBeside", "screen_text_menu_beside")] {
       if let value = settings[field] as? Bool { prefs.set(value, forKey: key) }
     }
+    if let style = settings["backgroundStyle"] as? String { prefs.set(style, forKey: "background_style") }
     if let mode = settings["dubbingMode"] as? String {
       prefs.set(DubbingMode.companion.fromId(id: mode).id, forKey: VoicePackPlayer.modeDefaultsKey)
       // Moved: the old voice switches are no longer read.

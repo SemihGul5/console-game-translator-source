@@ -12,6 +12,9 @@ class SpeakerColours {
     val accents = AccentBook()
     /** Per area: the coloured words its covers were last sent with ([accentSignature]). */
     private val accentsSent = HashMap<Int, Int>()
+    /** Lines whose words' colours were logged ([recordAccents]). */
+    private val missedLines = boundedLinkedMap<String, Boolean>(MAX_MISSED_LINES)
+
     /** The user's choice: names in colour at all, and the colour of names the game writes white. */
     @Volatile var speakerColorsEnabled = false
         private set
@@ -128,8 +131,12 @@ class SpeakerColours {
             val start = if (label == null) 0 else line.elements.indexOfFirst { it.text.endsWith(":") } + 1
             val words = line.elements.drop(start).filter { it.text.any(Char::isLetterOrDigit) }
             if (words.size < 2) continue
-            val runs = readAccentRuns(words.map { word -> word.text to word.boundingBox?.let { pixelsIn(bitmap, listOf(it)) } })
+            val runs = readAccentRuns(words.map { word -> word.text to word.boundingBox?.let { pixelsIn(bitmap, listOf(it)) } }, pale = regionIndex < USER_AREAS)
             accents.offer(line.text, runs)
+            // What a line without coloured words measured, once: a colour missed shows here.
+            if (runs.isEmpty() && log.enabled && regionIndex == 0 && missedLines.put(accentKey(line.text), true) == null)
+                log.info("ACCENT_NONE area=${regionIndex + 1} " + words.joinToString(" ") { word -> "${logText(word.text)}=" +
+                    (word.boundingBox?.let { pixelsIn(bitmap, listOf(it)) }?.let(::glyphInk)?.let { "#" + formatHex(it, 6) } ?: "-") })
             if (runs.isNotEmpty() && log.enabled) log.info("ACCENT_COLOR area=${regionIndex + 1} line=${logText(line.text)} " +
                 runs.joinToString(" ") { "${logText(it.phrase)}=#${formatHex(it.color, 6)}" } +
                 " settled=${accents.isSettled(line.text)}")
@@ -157,6 +164,43 @@ class SpeakerColours {
 
 /** Button icons found beside recent OCR reads, per area, keyed by the read's text ([iconReads]: on Android concurrent). */
 class IconReads(private val iconReads: MutableMap<Int, LinkedHashMap<String, List<ButtonIcon>>>) {
+    /** The icons (PNG) last found inside each pack line's cover, by the cover's key. */
+    private val lineIcons = boundedLinkedMap<String, LineIcons>(MAX_LINE_ICONS)
+
+    /**
+     * The icons to draw in the line [key] after a read that [found] these in it (none: OCR missed them). Each read cuts
+     * them anew: the button was recognised in one and a blurred picture, or two of them, in the next, so the icon looked
+     * different whenever the line's cover came up again ("Press [up] to use your phone", GTA 6, 23 Dec log).
+     */
+    @Synchronized fun steadyLineIcons(key: String, found: List<String>): List<String> {
+        if (found.isEmpty()) return lineIcons[key]?.show().orEmpty()
+        return (lineIcons[key] ?: LineIcons().also { lineIcons[key] = it }).take(found)
+    }
+
+    /** One line's icons as its reads found them: buttons recognised in all of them come before pictures, then the usual ones. */
+    private class LineIcons {
+        private val firstOf = LinkedHashMap<List<String?>, List<String>>()
+        private val reads = HashMap<List<String?>, Int>()
+        private var chosen: List<String?>? = null
+
+        /** The chosen icons; their buttons are kept known, or the picture would be drawn after many other icons. */
+        fun show(): List<String> {
+            val look = chosen ?: return emptyList()
+            return firstOf.getValue(look).onEachIndexed { index, png -> look[index]?.let { ButtonGlyphs.remember(png, it) } }
+        }
+
+        fun take(found: List<String>): List<String> {
+            val look = found.map(::buttonGlyphOf)
+            firstOf.getOrPut(look) { found }
+            reads[look] = (reads[look] ?: 0) + 1
+            val now = chosen
+            fun known(look: List<String?>) = look.all { it != null }
+            if (now == null || known(look) && !known(now) ||
+                known(look) == known(now) && reads.getValue(look) > reads.getValue(now) + ICON_LEAD) chosen = look
+            return show()
+        }
+    }
+
     fun rememberIcons(index: Int, text: String, icons: List<ButtonIcon>) {
         if (icons.isEmpty() || text.isBlank()) return
         val reads = iconReads.getOrPut(index) { LinkedHashMap() }
@@ -185,7 +229,10 @@ class IconReads(private val iconReads: MutableMap<Int, LinkedHashMap<String, Lis
     private fun iconKeyWords(text: String): Set<String> =
         ICON_KEY_WORD.findAll(text.lowercase()).map { it.value }.toSet()
 
-    fun clear() = iconReads.clear()
+    @Synchronized fun clear() {
+        iconReads.clear()
+        lineIcons.clear()
+    }
 }
 
 fun CoverHost.emitSubtitleText(
@@ -227,9 +274,10 @@ fun CoverHost.emitSubtitleText(
     // Button icons cut from the frame go back into the translation. "text"
     // stays plain for receivers that cannot draw them.
     val icons = iconReads.iconsFor(index, sourceText)
-    val richText = if (icons.isEmpty()) null else insertButtonIcons(displayText, icons.size, targetIsTurkish())
+    val richText = if (icons.isEmpty()) null else withIcons(displayText, icons.map { it.png })
     val event = if (richText == null) baseEvent
         else baseEvent + mapOf("richText" to richText, "icons" to icons.map { it.png }) +
+            (iconGlyphs(icons.map { it.png })?.let { mapOf("iconGlyphs" to it) } ?: emptyMap()) +
             mergeColorSpans(speakerColorSpans(richText, speakerColours::speakerColorFor),
                 accentColorSpans(sourceText, richText)).let { spans ->
                 if (spans.isEmpty()) emptyMap() else mapOf("richSpeakerColors" to spans) }
@@ -265,7 +313,13 @@ fun CoverHost.emitSubtitleText(
     sendEvent(event)
 }
 
+private const val MAX_MISSED_LINES = 64
+/** The areas the user draws: the subtitles and two more; the phone and the whole screen come after them. */
+private const val USER_AREAS = 3
 private const val MAX_ICON_READS = 6
+private const val MAX_LINE_ICONS = 64
+/** Another look of a line's icons is taken once this many more reads found it than the shown one. */
+private const val ICON_LEAD = 2
 private val ICON_KEY_WORD = Regex("""[\p{L}\p{N}]{2,}""")
 /** A speaker label is its first few words ("Devil's Dozen Contact:"). */
 private const val MAX_LABEL_ELEMENTS = 4

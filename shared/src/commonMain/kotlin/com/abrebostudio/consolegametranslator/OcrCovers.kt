@@ -26,6 +26,10 @@ interface CoverHost {
      */
     fun coverLabelTranslation(key: String, text: String, request: Boolean, hudContext: Boolean = true): String?
     fun screenMenuHolds(now: Long): Boolean
+    /** The whole screen's covers [items] stay, but their colours have to be sent anew ([ScreenColourHold]). */
+    fun screenColoursDue(items: List<CoverItem>): Boolean = false
+    /** The same for a user area's covers ([SteadyCoverColours]). */
+    fun areaColoursDue(index: Int, items: List<CoverItem>): Boolean = false
     /** The monotonic clock in milliseconds (Android: `SystemClock.elapsedRealtime()`). */
     fun elapsedRealtime(): Long
     fun emitCovers(index: Int, items: List<CoverItem>)
@@ -43,6 +47,12 @@ interface CoverHost {
     /** Sends an event to the app's listeners (Dart). */
     fun sendEvent(event: Map<String, Any?>)
 }
+
+/** The GTA 6 phone's and the whole screen's area only draw covers: their read as one line is not looked up or shown. */
+fun CoverHost.drawsCoversOnly(index: Int) = index >= 0 && (index == phoneIndex || index == screenIndex)
+
+/** While a menu is up only the screen's area is translated: no OCR for the others but the subtitles' (see noteDialogue). */
+fun CoverHost.restsInMenu(index: Int, now: Long) = index > 0 && index != screenIndex && screenMenuHolds(now)
 
 /**
  * Each subtitle is looked up on its own, so two speakers get their own lines. The whole screen's area also passes
@@ -92,6 +102,10 @@ fun CoverHost.updateCovers(
     }
     val labelsBefore = coverLabelsSeen.put(index, labelKeys).orEmpty()
     val screen = index >= 0 && index == screenIndex
+    // The phone's message list and a new menu page bring many new texts at once, and each may cost a search through the
+    // whole pack: the list came up 1.1 s late and held up the chat behind it (GTA 6, 22 Dec log). The searches of one
+    // read stop after a while; what was found is shown, the next read goes on with the rest.
+    val searchUntil = if (screen || index >= 0 && index == phoneIndex) elapsedRealtime() + SEARCH_MILLIS else Long.MAX_VALUE
     val observations = units.map { unit ->
         // Interface words of the whole screen's area ("EXIT", "SET DESTINATION")
         // read the same everywhere: a fixed Turkish before the pack and the engine.
@@ -99,6 +113,8 @@ fun CoverHost.updateCovers(
             return@map CoverObservation(unit, CoverMatch("ui:${menuKey(unit.text)}", turkish, immediate = true))
         }
         val alone = unit.prompt || hud
+        if (unit !== joinedUnit && memory != null && elapsedRealtime() > searchUntil && !memory.knows(unit.text))
+            return@map CoverObservation(unit, null)
         // A message the area's pack lookup already missed is sent to the
         // on-device engine at once, while the slower pack searches below run.
         val earlyKey = if (hud && !unit.prompt && areaMatch == null && !isCloudEngine() &&
@@ -122,26 +138,49 @@ fun CoverHost.updateCovers(
             val key = if (unit.prompt) coverLabelKey(unit.text) else canonicalTranslationKey(unit.text)
             // A control hint with a button icon in it ("press ⓡ to stomp…") gets the game's icon back in the
             // engine's translation too, as a pack line does; a prompt label leaves its button beside it.
-            val labelIcons = if (unit.prompt || !namesAButton(unit.text)) emptyList() else iconsInside(unit, icons, strict = true)
+            val hint = !unit.prompt && namesAButton(unit.text)
+            // A tip's button icons, and symbols drawn into its sentence ("An advanced tracker [●] flashes…").
+            val labelIcons = if (unit.prompt) emptyList()
+                else iconsInside(unit, icons, strict = true).filter { hint || InlineIcons.anchorOf(it.png) != null }
+            // The icon found once in this tip stays with it, also when a read misses it: the tip's words
+            // without the scraps OCR makes of the icon ("Hold • to sprint", "Hold o to sprint") are its key.
+            val iconKey = if (hint) "hint:${hintKey(unit.text)}" else null
+            val found = labelIcons.map { it.png }
+            val pngs = if (iconKey == null) found else iconReads.steadyLineIcons(iconKey, found)
             return@map CoverObservation(unit, coverLabelTranslation(key, unit.text,
                 request = key in labelsBefore || key == earlyKey, hudContext = unit.prompt)
-                ?.let { translated -> CoverMatch("label:$key",
-                    if (labelIcons.isEmpty()) translated else insertButtonIcons(translated, labelIcons.size, targetIsTurkish()),
-                    immediate = !(units.size == 1 && isNameLike(unit.text)), icons = labelIcons.map { it.png }) })
+                ?.let { translated ->
+                    // A symbol whose place is not known yet: the cover goes without it for now.
+                    val placed = withIcons(translated, pngs)
+                    CoverMatch("label:$key", placed ?: translated,
+                        immediate = !(units.size == 1 && isNameLike(unit.text)), icons = if (placed == null) emptyList() else pngs,
+                        iconsSteady = iconKey != null)
+                })
         }
         if (match == null) return@map CoverObservation(unit, subtitleCoverWithoutWholeMatch(index, unit, memory, labelsBefore))
         CoverObservation(unit, match?.let {
             val text = subtitleTextEvent(index, it.target, "none", it)["text"] as String
             // The game's own buttons stay visible beside a prompt label.
             val unitIcons = if (unit.prompt) emptyList() else iconsInside(unit, icons)
+            val key = "${it.gameId}:${it.entryId}:${it.segmentIndex ?: -1}"
+            // The icon found once inside this pack line stays with it: a read that misses the
+            // button ("Press • to use your phone") no longer drops it (iPad, 21 Dec 2026).
+            // Only a line that names a button ("Press", "Hold"): an icon found once beside a line of dialogue
+            // is no part of it.
+            val found = unitIcons.map { icon -> icon.png }
+            val prompt = !unit.prompt && namesAButton(it.source)
+            val pngs = if (prompt) iconReads.steadyLineIcons(key, found) else found
+            val placed = withIcons(text, pngs, memory, it.source)
             CoverMatch(
-                key = "${it.gameId}:${it.entryId}:${it.segmentIndex ?: -1}",
-                text = if (unitIcons.isEmpty()) text else insertButtonIcons(text, unitIcons.size, targetIsTurkish()),
+                key = key,
+                text = placed ?: text,
                 // A name alone at the top of a phone or notice area may be the sender
                 // of a message read a frame later: it waits for a second frame.
                 immediate = (it.matchType in CERTAIN_COVER_MATCHES || it.score >= CERTAIN_COVER_SCORE) &&
                     !(hud && units.size == 1 && isNameLike(unit.text)),
-                icons = unitIcons.map { icon -> icon.png },
+                icons = if (placed == null) emptyList() else pngs,
+                line = it.source,
+                iconsSteady = prompt,
             )
         })
     }
@@ -163,7 +202,8 @@ fun CoverHost.updateCovers(
     // A phone swaying in the hand is missed a frame or two: its bubbles stay (CouchSubs keeps them too),
     // and still go about a second after the phone is put away.
     if (index >= 0 && index == phoneIndex) {
-        tracker.missMillis = PHONE_MISS_MILLIS
+        // A phone put away leaves none of its text in two reads: its bubbles do not hang in the air for longer.
+        tracker.missMillis = if (phone.emptyReads >= PHONE_GONE_READS) PHONE_GONE_MILLIS else PHONE_MISS_MILLIS
         // Another screen (the message list after a chat) or a scroll: the old bubbles go at once.
         tracker.dropCovered = true
     }
@@ -174,9 +214,14 @@ fun CoverHost.updateCovers(
         changed != null -> emitCovers(index, changed)
         // The same bubbles, but reads agreed one of them is on the other side: redraw it.
         index >= 0 && index == phoneIndex && phone.votePhoneSides(tracker.current()) -> emitCovers(index, tracker.current())
+        index >= 0 && index == phoneIndex && phone.phoneColoursChanged(tracker.current(), elapsedRealtime()) ->
+            emitCovers(index, tracker.current())
         // A speaker's colour settled after the line was put up: paint it now.
         (coverColoursOutdated(index) || accentsChanged) && tracker.current().isNotEmpty() ->
             emitCovers(index, tracker.current())
+        !screen && index > 0 && index != phoneIndex && areaColoursDue(index, tracker.current()) -> emitCovers(index, tracker.current())
+        // The map was dragged and stands still again: the covers over it take the colours that are behind them now.
+        screen && screenColoursDue(tracker.current()) -> emitCovers(index, tracker.current())
     }
 }
 
@@ -256,6 +301,8 @@ fun coverLabelKey(text: String) = COVER_LABEL_KEY_PREFIX + canonicalTranslationK
 
 private val CERTAIN_COVER_MATCHES = setOf("exact", "spacing_exact", "full_row_fuzzy", "one_word_context")
 private const val CERTAIN_COVER_SCORE = 0.985
+/** One read's searches for new texts of the phone or a menu page ([updateCovers]). */
+private const val SEARCH_MILLIS = 150L
 const val EARLY_COVER_WORDS = 3
 private const val JOIN_AREA_SCORE = 0.9
 private val SENTENCE_GAP = Regex("""[.!?…]["'’”)]?\s+\S""")
@@ -265,6 +312,8 @@ private const val SCREEN_MENU_MISS_MILLIS = 2_500L
 private const val SCREEN_MISS_MILLIS = 1_500L
 /** The GTA 6 phone's bubbles stay this long after their last read (4 reads a second). */
 private const val PHONE_MISS_MILLIS = 1_300L
+private const val PHONE_GONE_MILLIS = 300L
+private const val PHONE_GONE_READS = 2
 private const val COVER_LABEL_KEY_PREFIX = "hud-label:"
 /** A coloured phrase's own translation is cached apart from labels and lines. */
 private const val ACCENT_KEY_PREFIX = "accent:"
@@ -277,3 +326,99 @@ private fun iconsInside(unit: CoverUnit, icons: List<ButtonIcon>, strict: Boolea
     }
 }
 
+/** A tip's words of two letters or more, in lower case: the same tip however OCR read its button ("•", "o", "®"). */
+fun hintKey(text: String): String =
+    HINT_WORD.findAll(text.lowercase()).map { it.value }.filter { it.count(Char::isLetter) >= 2 }.joinToString(" ")
+
+private val HINT_WORD = Regex("""[\p{L}\p{N}']+""")
+
+/**
+ * [text] (a translation) with the icons [pngs] put in, or null while a
+ * symbol's place in it is not known yet (the cover then goes without icons
+ * and takes them once placed, so a symbol never jumps). Button icons go as
+ * [insertButtonIcons] puts them. A symbol drawn into a sentence ("An advanced
+ * tracker [●] flashes…") goes where the pack's translation kept the space of
+ * the game's symbol code ("Gelişmiş takip cihazı , tetiklenmek…": before a
+ * mark, after a space), else after the translation of the words before it
+ * ("advanced tracker" -> "gelişmiş takip cihazı"), else at the start.
+ */
+fun CoverHost.withIcons(
+    text: String,
+    pngs: List<String>,
+    memory: GameTranslationMemory? = null,
+    source: String? = null,
+): String? {
+    if (pngs.isEmpty()) return text
+    val anchors = pngs.map(InlineIcons::anchorOf)
+    if (anchors.any { it == null }) return insertButtonIcons(text, pngs.size, targetIsTurkish())
+    return placeSymbols(text, anchors.filterNotNull(), translate = { anchor ->
+        coverLabelTranslation(ICON_ANCHOR_KEY_PREFIX + canonicalTranslationKey(anchor), anchor, request = true, hudContext = true)
+    }, waited = InlineIcons::waited, packEnd = { anchor -> packPartEnd(memory, source, anchor) })
+}
+
+/**
+ * Where the pack cut its line at a symbol (GTA 6: "This Zorrusso has an advanced tracker" | "installed. It
+ * will…" as rows of their own beside the whole line): the translation of the part up to [anchor], which the
+ * whole line's translation starts with ("Bu Zorrusso'da gelişmiş takip cihazı"). Null without such a row.
+ */
+private fun packPartEnd(memory: GameTranslationMemory?, source: String?, anchor: String): String? {
+    if (memory == null || source == null) return null
+    val at = source.indexOf(anchor, ignoreCase = true)
+    if (at < 0) return null
+    val part = source.substring(0, at + anchor.length)
+    if (part.length >= source.trimEnd().length) return null
+    return memory.findExact(part)?.target?.trim()?.takeIf { it.isNotEmpty() }
+}
+
+/**
+ * [text] with one symbol per anchor put in, in order ([withIcons]); null while
+ * one cannot be placed yet and [waited] says it may still wait for [translate].
+ */
+fun placeSymbols(
+    text: String,
+    anchors: List<String>,
+    translate: (String) -> String?,
+    waited: (String) -> Int,
+    packEnd: (String) -> String? = { null },
+): String? {
+    var result = text
+    var from = 0
+    for (anchor in anchors) {
+        // The pack's own row for the words up to the symbol: the symbol goes right after its translation.
+        val part = packEnd(anchor)?.let { result.indexOf(it, from, ignoreCase = true).takeIf { at -> at >= 0 }?.plus(it.length) }
+        if (part != null) {
+            result = result.substring(0, part) + " $ICON_PLACEHOLDER" + result.substring(part)
+            from = part + 2
+            continue
+        }
+        // The space the game's symbol code left before a mark.
+        val gap = SYMBOL_CODE_GAP.find(result, from)
+        if (gap != null) {
+            result = result.replaceRange(gap.range, " $ICON_PLACEHOLDER")
+            from = gap.range.first + 2
+            continue
+        }
+        val translated = translate(anchor)
+        val span = accentSpans(result.substring(from), listOf(AccentRun(anchor, 0))) { translated }.firstOrNull()
+        when {
+            span != null -> {
+                val at = from + span.getValue("end")
+                result = result.substring(0, at) + " $ICON_PLACEHOLDER" + result.substring(at)
+                from = at + 2
+            }
+            // Not placed yet: wait for the anchor's translation a little, then the start.
+            waited(anchor) < MAX_ANCHOR_WAITS -> return null
+            else -> {
+                result = insertButtonIcons(result, 1, turkish = false)
+                from = 2
+            }
+        }
+    }
+    return result
+}
+
+/** A space left before a mark by a removed symbol code ("cihazı , tetiklenmek"). */
+private val SYMBOL_CODE_GAP = Regex("""(?<=\S)\s+(?=[,.;:!?…])""")
+private const val ICON_ANCHOR_KEY_PREFIX = "icon-anchor:"
+/** Covers sent without the symbol while its anchor's translation is on its way (about two seconds of reads). */
+private const val MAX_ANCHOR_WAITS = 20

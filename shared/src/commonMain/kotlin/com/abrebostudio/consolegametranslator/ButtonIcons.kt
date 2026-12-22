@@ -78,6 +78,66 @@ fun buttonIconGaps(words: List<IconWord>, width: Int, height: Int): List<IconAre
 }
 
 /**
+ * Gaps in the middle of a sentence that may hold a symbol drawn into the text
+ * ("An advanced tracker [●] flashes when…", GTA 6's tips): between a word
+ * ending in a letter and one starting in lower case, on a row of a sentence
+ * (three words or more) that names no button (those are [buttonIconGaps]).
+ * Each gap comes with its anchor: the word or two before it, without an
+ * article ("advanced tracker"), which places the symbol in the translation.
+ */
+fun inlineIconGaps(words: List<IconWord>, width: Int, height: Int): List<Pair<IconArea, String>> {
+    val rows = ArrayList<MutableList<IconWord>>()
+    for (word in words.filter { it.right > it.left && it.height > 0 }.sortedBy { it.centerY }) {
+        val row = rows.firstOrNull { row ->
+            val rowHeight = row.map { it.height }.sorted()[row.size / 2]
+            abs(row.map { it.centerY }.average().toFloat() - word.centerY) <= rowHeight * ROW_TOLERANCE
+        }
+        if (row != null) row.add(word) else rows.add(mutableListOf(word))
+    }
+    val ordered = rows.sortedBy { row -> row.minOf { it.top } }.map { row -> row.sortedBy { it.left } }
+    return ordered.withIndex().flatMap { (rowIndex, sorted) ->
+        if (sorted.size < MIN_INLINE_ROW_WORDS || CONTROL_HINT.containsMatchIn(sorted.joinToString(" ") { it.text }) ||
+            ICON_GAP_SPEAKER.matches(sorted.first().text)) return@flatMap emptyList()
+        // The row above, when the sentence comes from it ("…has an advanced" / "tracker [●] installed."): its last
+        // words may start the anchor.
+        val above = ordered.getOrNull(rowIndex - 1)?.takeIf { previous ->
+            sorted.minOf { it.top } - previous.maxOf { it.bottom } <= sorted.map { it.height }.sorted()[sorted.size / 2]
+        }.orEmpty()
+        val lineHeight = sorted.map { it.height }.sorted()[sorted.size / 2].toFloat()
+        val centerY = sorted.map { it.centerY }.average().toFloat()
+        sorted.withIndex().zipWithNext().mapNotNull { (left, right) ->
+            val before = left.value
+            val after = right.value
+            val gap = after.left - before.right
+            if (gap < lineHeight * MIN_ICON_GAP_LINES || gap > lineHeight * MAX_ICON_GAP_LINES) return@mapNotNull null
+            if (before.text.lastOrNull()?.isLetter() != true || after.text.firstOrNull()?.isLowerCase() != true) return@mapNotNull null
+            val anchor = (above + sorted.subList(0, left.index + 1)).map { it.text.trim { c -> !c.isLetterOrDigit() } }
+                .filter { it.any(Char::isLetter) }.takeLast(INLINE_ANCHOR_WORDS)
+                .dropWhile { it.lowercase() in ARTICLES }.joinToString(" ")
+            if (anchor.isEmpty()) return@mapNotNull null
+            val pad = (lineHeight * ICON_GAP_PADDING).toInt()
+            val half = lineHeight * ICON_HALF_HEIGHT_LINES
+            IconArea(
+                (before.right + pad).coerceIn(0, width),
+                (centerY - half).toInt().coerceIn(0, height),
+                (after.left - pad).coerceIn(0, width),
+                (centerY + half).toInt().coerceIn(0, height),
+            ).takeIf { it.width > 2 && it.height > 2 }?.let { it to anchor }
+        }.take(MAX_ICONS)
+    }
+}
+
+/** The anchors of symbols found in a sentence ([inlineIconGaps]), by their PNG: the covers carry the PNG. */
+object InlineIcons {
+    private val anchors = boundedLinkedMap<String, String>(MAX_INLINE_ICONS, accessOrder = true)
+    private val waits = boundedLinkedMap<String, Int>(MAX_INLINE_ICONS, accessOrder = true)
+    @Synchronized fun remember(png: String, anchor: String) { anchors[png] = anchor }
+    @Synchronized fun anchorOf(png: String): String? = anchors[png]
+    /** How often [anchor]'s symbol waited to be placed so far (counting this time). */
+    @Synchronized fun waited(anchor: String): Int = ((waits[anchor] ?: 0) + 1).also { waits[anchor] = it } - 1
+}
+
+/**
  * The drawn shape inside [area], or null when the gap holds only background.
  * [pixels] are the area's ARGB pixels, row by row. The returned box is
  * relative to [area] and fits the icon tightly. An icon is a compact,
@@ -175,6 +235,10 @@ private val CONTROL_HINT = Regex(
     """(?<![\p{L}])(?:press|hold|tap|release|use|toggle|select|switch|click|push|pull|mash|rotate|swipe)(?![\p{L}])""",
     RegexOption.IGNORE_CASE,
 )
+private const val MIN_INLINE_ROW_WORDS = 3
+private const val INLINE_ANCHOR_WORDS = 2
+private const val MAX_INLINE_ICONS = 64
+private val ARTICLES = setOf("a", "an", "the", "your", "this", "that")
 private val ICON_GAP_SPEAKER = Regex("""\p{Lu}[\p{L}’'.-]{1,20}:""")
 private val ICON_SPEAKER_LABEL = Regex("""^\s*\p{Lu}[\p{L}\p{N} .’'&-]{0,24}:\s*""")
 private val BUTTON_REFERENCE = Regex("""(?<![\p{L}])[Bb]u (tuş|düğme)(a|u|la|un|ye|yi|yle|nin)?(?![\p{L}])""")

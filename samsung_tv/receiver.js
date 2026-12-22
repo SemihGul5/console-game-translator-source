@@ -99,6 +99,49 @@
     return icons;
   }
   var ICON = '￼';
+
+  // The buttons the phone recognised, drawn sharp instead of the icon's picture (as the phone and Android TV draw
+  // them: a dark disc, a light ring, the symbol in white), as an SVG of a 24 × 24 box.
+  var BUTTON_GLYPHS = {
+    cross: '<path d="M6.2 6.2 L17.8 17.8 M17.8 6.2 L6.2 17.8"/>',
+    circle: '<circle cx="12" cy="12" r="6"/>',
+    triangle: '<path d="M12 5.7 L18.6 16.9 L5.4 16.9 Z"/>',
+    square: '<rect x="6.5" y="6.5" width="11" height="11"/>',
+    dpad: -1, dpad_up: 0, dpad_right: 1, dpad_down: 2, dpad_left: 3
+  };
+  // A d-pad: four arms pointing at the middle (up, right, down, left), the lit one white, the others grey.
+  function dpadSvg(lit) {
+    var arms = '';
+    for (var arm = 0; arm < 4; arm++) {
+      var colour = lit < 0 ? '#D5D8DC' : arm === lit ? '#F5F6F7' : '#8E9298';
+      arms += '<path transform="rotate(' + (arm * 90) + ' 12 12)" fill="' + colour +
+        '" d="M12 9.6 L14.4 7.2 L14.4 2.4 L9.6 2.4 L9.6 7.2 Z"/>';
+    }
+    return arms;
+  }
+  function glyphSvg(glyph) {
+    var symbol = BUTTON_GLYPHS[glyph];
+    if (symbol === undefined) return null;
+    var dpad = typeof symbol === 'number';
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' +
+      '<circle cx="12" cy="12" r="12" fill="#202226" fill-opacity="0.9"/>' +
+      '<circle cx="12" cy="12" r="11.04" fill="none" stroke="#BFC3C8" stroke-width="1.44"/>' +
+      (dpad ? dpadSvg(symbol) :
+        '<g fill="none" stroke="#F5F6F7" stroke-width="2.04" stroke-linecap="round" stroke-linejoin="round">' +
+        symbol + '</g>') + '</svg>';
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+  // Each icon's recognised button or null, one per icon; empty when the phone named none.
+  function glyphList(value, count) {
+    var glyphs = [], any = false;
+    if (!Array.isArray(value)) return glyphs;
+    for (var i = 0; i < count; i++) {
+      var glyph = typeof value[i] === 'string' && BUTTON_GLYPHS.hasOwnProperty(value[i]) ? value[i] : null;
+      if (glyph) any = true;
+      glyphs.push(glyph);
+    }
+    return any ? glyphs : [];
+  }
   // SubtitleOverlayService.ICON_HEIGHT_RATIO
   var ICON_HEIGHT_RATIO = 1.15;
 
@@ -113,7 +156,8 @@
     if (rich.text !== text && !withIcons) return null;
     var spans = speakerColorSpans(rich.speakerColors, rich.text.length);
     if (!withIcons && !spans.length) return null;
-    return {text: rich.text.slice(0, 12000), icons: withIcons ? icons : [], spans: spans};
+    return {text: rich.text.slice(0, 12000), icons: withIcons ? icons : [], spans: spans,
+      glyphs: withIcons ? glyphList(rich.iconGlyphs, icons.length) : []};
   }
 
   // Appends text[from, to) to `parent`: speaker names in their colour, icon
@@ -150,10 +194,11 @@
     for (k = from; k < to; k++) {
       if (text.charAt(k) !== ICON) continue;
       plain(k);
+      var glyph = content.glyphs && content.glyphs[iconIndex] ? glyphSvg(content.glyphs[iconIndex]) : null;
       var icon = icons[iconIndex++];
-      if (icon) {
+      if (icon || glyph) {
         var image = doc.createElement('img');
-        image.src = 'data:image/png;base64,' + icon;
+        image.src = glyph || 'data:image/png;base64,' + icon;
         image.alt = '';
         image.className = 'icon';
         image.style.height = Math.max(1, Math.round(iconHeight)) + 'px';
@@ -267,6 +312,7 @@
         id: id, text: text, left: left, top: top, width: width, height: height,
         lineHeight: Math.max(0.005, Math.min(0.5, lineHeight === null ? height : lineHeight)),
         icons: iconList(map.icons),
+        glyphs: glyphList(map.iconGlyphs, iconList(map.icons).length),
         area: area === null ? 0 : Math.max(0, Math.min(MAX_AREA, integer(area))),
         fit: map.fit === true,
         spans: speakerColorSpans(map.speakerColors, text.length),
@@ -446,7 +492,7 @@
     text.style.padding = item.padY + 'px ' + item.padX + 'px';
     text.style.textShadow = item.gameColours ? 'none' : '1px 1px 3px #000';
     // The measured lines are drawn as measured, one per row.
-    var content = {text: cover.text, icons: cover.icons, spans: cover.spans};
+    var content = {text: cover.text, icons: cover.icons, spans: cover.spans, glyphs: cover.glyphs};
     var lines = item.layout.lines;
     for (var l = 0; l < lines.length; l++) {
       if (l > 0) text.appendChild(doc.createElement('br'));
@@ -542,5 +588,6 @@
     setScreenSaver:setScreenSaver, parseCovers:parseCovers, layoutCovers:layoutCovers, layoutText:layoutText,
     coverBounds:coverBounds, fitBounds:fitBounds, coverMaxWidth:coverMaxWidth, fitTextSize:fitTextSize,
     fitWrappedTextSize:fitWrappedTextSize, speakerColorSpans:speakerColorSpans, resetCoverFont:resetCoverFont,
+    glyphSvg:glyphSvg,
     protocol:PROTOCOL, features:FEATURES.slice(), LINE_HEIGHT:LINE_HEIGHT};
 }));

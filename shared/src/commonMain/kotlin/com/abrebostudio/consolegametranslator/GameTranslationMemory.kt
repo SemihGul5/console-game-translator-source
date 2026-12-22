@@ -53,6 +53,7 @@ class GameTranslationMemory private constructor(
     prebuiltExact: HashIndex? = null,
     prebuiltCompact: HashIndex? = null,
     prebuiltMeanings: Set<MeaningTokens>? = null,
+    progress: PackProgress? = null,
 ) {
     /**
      * Records are the kept pack rows (unique translations); entries are what the
@@ -225,7 +226,9 @@ class GameTranslationMemory private constructor(
 
     // A spaceless key resolves OCR word joins in O(log n); both are verified byte for byte.
     private val exactIndex = prebuiltExact ?: HashIndex.build(store.normalized, skipSpaces = false)
+        .also { progress?.at(PackProgress.Part.INDEX, 0.33f) }
     private val compactIndex = prebuiltCompact ?: HashIndex.build(store.normalized, skipSpaces = true)
+        .also { progress?.at(PackProgress.Part.INDEX, 0.66f) }
     private val spanLengthIndex = lengthPostings(store.spanCount) { store.spanLength[it] }
     private val lengthIndex = lengthPostings(store.entryCount) { store.entryLength[it] }
 
@@ -315,7 +318,8 @@ class GameTranslationMemory private constructor(
             speakerTranslations.entries.sumOf { (key, value) -> 96L + 2L * (key.length + value.length) } +
             normalizedSpeakers.sumOf { 48L + 2L * it.length } + 64L * availableMeanings.size
 
-    fun find(ocrText: String): GameTranslationMatch? = synchronized(lookupCache) {
+    fun find(read: String): GameTranslationMatch? = synchronized(lookupCache) {
+        val ocrText = withPronoun(read)
         if (lookupCache.containsKey(ocrText)) return@synchronized lookupCache[ocrText]
         // A row picked by the conversation around it is not cached, and neither is
         // a line left open for want of one: the same words may be another scene's.
@@ -328,6 +332,29 @@ class GameTranslationMemory private constructor(
         remembered(match).also {
             if (cacheable(it, unresolved)) lookupCache[ocrText] = it else keepUnsettled("f\u0000$ocrText", it)
         }
+    }
+
+    /**
+     * "you know how | do." -> "you know how I do.": a stroke before a verb "I" takes is the pronoun. Left as it is, the
+     * line missed its exact row and cost a search through the whole pack (521 ms, GTA 6, 22 Dec log).
+     */
+    private fun withPronoun(read: String): String =
+        if ('|' !in read || !sourceLanguage.startsWith("en")) read else PRONOUN_STROKE.replace(read, "I")
+
+    /**
+     * What the first line of a session would otherwise wait for (382 ms, GTA 6, 22 Dec log): the names written into the
+     * pack's rows and one search through it. Call it off the reading thread, once the pack is chosen.
+     */
+    fun warmUp() {
+        inlineLabels.size
+        // Two rows' worth of common words in no row's order: found nowhere exactly, so nothing is remembered.
+        find("Someone: that thing you were going there about with them again maybe")
+    }
+
+    /** [read] was looked up before and is answered without a search. */
+    fun knows(read: String): Boolean = synchronized(lookupCache) {
+        val text = withPronoun(read)
+        lookupCache.containsKey(text) || unsettledHit("f\u0000$text") != null
     }
 
     private class Unsettled(val record: Int, val match: GameTranslationMatch?)
@@ -344,7 +371,8 @@ class GameTranslationMemory private constructor(
     }
 
     /** Cheap exact probes let clean OCR blocks win before any fuzzy search. */
-    fun findExact(ocrText: String): GameTranslationMatch? = synchronized(lookupCache) {
+    fun findExact(read: String): GameTranslationMatch? = synchronized(lookupCache) {
+        val ocrText = withPronoun(read)
         lookupCache[ocrText]?.takeIf { it.matchType == "exact" || it.matchType == "spacing_exact" }
             ?.let { return@synchronized it }
         unsettledHit("e\u0000$ocrText")?.let { return@synchronized it.match }
@@ -620,7 +648,7 @@ class GameTranslationMemory private constructor(
         // or short ("STRANGER: What?"): a pack may list no speakers at all, and a
         // line with several translations is settled like any other (conversation,
         // most rows), not by the name.
-        return if (isNameLabel(shown) && body.count(Char::isLetter) >= 2) QueryText(body, null, shown)
+        return if (isNameLabel(shown) && !isButtonVerbLabel(shown) && body.count(Char::isLetter) >= 2) QueryText(body, null, shown)
             else QueryText(ocrText, null)
     }
 
@@ -1901,12 +1929,13 @@ class GameTranslationMemory private constructor(
                  * Builds both tables from the stored normalized texts in two passes:
                  * sizes first, then one exactly sized block per table. Nothing grows.
                  */
-                fun build(normalized: TextTable): Pair<PostingTable, PostingTable> {
+                fun build(normalized: TextTable, progress: PackProgress? = null): Pair<PostingTable, PostingTable> {
                     val gramSlots = LongSlots()
                     val wordSlots = HashMap<String, Int>()
                     val gramCounter = PostingCounter()
                     val wordCounter = PostingCounter()
                     for (index in 0 until normalized.size) {
+                        if (index % PROGRESS_ROWS == 0) progress?.at(PackProgress.Part.COUNT, index.toFloat() / normalized.size)
                         val text = normalized[index]
                         for (at in 0..text.length - 3) gramCounter.count(gramSlots.slot(gramCode(text, at)), index)
                         for (word in text.split(' ')) if (word.length >= 3) {
@@ -1944,6 +1973,7 @@ class GameTranslationMemory private constructor(
                     val gramWriter = PostingWriter(gramData, gramOffsets.copyOf(gramCount))
                     val wordWriter = PostingWriter(wordData, wordOffsets.copyOf(wordTexts.size))
                     for (index in 0 until normalized.size) {
+                        if (index % PROGRESS_ROWS == 0) progress?.at(PackProgress.Part.WRITE, index.toFloat() / normalized.size)
                         val text = normalized[index]
                         for (at in 0..text.length - 3) gramWriter.write(gramRank[gramSlots.existing(gramCode(text, at))], index)
                         for (word in text.split(' ')) if (word.length >= 3) wordWriter.write(wordRank[wordSlots.getValue(word)], index)
@@ -2161,12 +2191,12 @@ class GameTranslationMemory private constructor(
                 spanRecord.add(record); spanStart.add(start); spanEnd.add(end); spanLength.add(normalizedLength)
             }
 
-            fun build(): Store {
+            fun build(progress: PackProgress? = null): Store {
                 translationKeys = LongArray(0)
                 translationRecords = IntArray(0)
                 recordEntry.build()
                 val normalizedTable = normalized.build()
-                val (grams, words) = PostingTable.build(normalizedTable)
+                val (grams, words) = PostingTable.build(normalizedTable, progress)
                 return Store(
                     ids.build(), sources.build(), targets.build(), chapters.table.build(), kinds.table.build(),
                     speakers.table.build(), normalizedTable, recordChapter.build(), recordKind.build(),
@@ -2269,7 +2299,8 @@ class GameTranslationMemory private constructor(
             sourceLanguage: String,
             targetLanguage: String,
             json: String,
-        ): GameTranslationMemory = parse(gameId, sourceLanguage, targetLanguage, packJsonReader(json))
+            progress: PackProgress? = null,
+        ): GameTranslationMemory = parse(gameId, sourceLanguage, targetLanguage, packJsonReader(json), progress)
 
         /**
          * Streams the pack: large (also gzip-expanded) JSON never exists as one
@@ -2280,20 +2311,27 @@ class GameTranslationMemory private constructor(
             sourceLanguage: String,
             targetLanguage: String,
             json: PackJsonReader,
+            progress: PackProgress? = null,
         ): GameTranslationMemory {
             val sink = object : RowSink {
                 var builder: StoreBuilder? = StoreBuilder()
+                private var rows = 0
                 override fun add(id: String, chapter: String?, kind: String?, speaker: String?, source: String,
-                    target: String, normalized: String) =
+                    target: String, normalized: String) {
+                    if (progress != null && rows++ % PROGRESS_ROWS == 0) progress.at(PackProgress.Part.READ, json.readShare)
                     addRow(builder!!, id, chapter, kind, speaker, source, target, normalized)
+                }
                 override fun reset() { builder = StoreBuilder() }
             }
             val (entryCount, speakerTranslations, gameProfileJson) = readEntries(json, sourceLanguage, targetLanguage, sink)
-            val store = sink.builder!!.build()
+            val store = sink.builder!!.build(progress)
             sink.builder = null // Let the build scratch go before the indexes are derived.
             return GameTranslationMemory(gameId, sourceLanguage, targetLanguage, entryCount, gameProfileJson,
-                store, speakerTranslations)
+                store, speakerTranslations, progress = progress)
         }
+
+        /** Rows between two looks at a load's progress. */
+        private const val PROGRESS_ROWS = 512
 
         /** Same rules as before: one translation indexed once, aligned sentences and spans added. */
         private fun addRow(builder: StoreBuilder, id: String, chapter: String?, kind: String?, speaker: String?,
@@ -2947,6 +2985,9 @@ class GameTranslationMemory private constructor(
         private const val SENTENCE_END = ".!?…"
         /** The space after a sentence's end (and a closing quote), where another speaker's turn may start. */
         private val SENTENCE_GAP = Regex("""(?<=[.!?…]["'’”)]?)\s+(?=\p{Lu})""")
+        /** A lone stroke before a verb only "I" takes here ("how | do", "|'m"). See [withPronoun]. */
+        private val PRONOUN_STROKE = Regex(
+            """(?<!\S)\|(?=['’](?:m|ll|ve|d)\b|\s+(?:am|do|don['’]t|did|didn['’]t|was|have|had|can|can['’]t|will|won['’]t|know|think|got|need|want|guess|mean|just)\b)""")
         // A mark or two read before the name ("|Lucia:", 25 Nov log) is the edge of the subtitle box.
         private val SPEAKER_PREFIX = Regex("""^\s*(?:[^\p{L}\p{N}\s]{1,2}\s*)?([\p{L}\p{N}][\p{L}\p{N} .’'&-]{0,23}):\s*""")
         private const val MAX_ALIGN_JOIN = 3

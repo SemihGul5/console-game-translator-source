@@ -6,8 +6,12 @@ Map<String, Object> subtitlePresentation(SubtitleSettings settings) => {
   'enabled': true,
   'targetLanguage': settings.targetLanguageCode,
   'textDirection': settings.subtitleTextDirection.name,
-  // "Buzlu cam" (TV app 1.0.10); older receivers ignore it.
-  if (settings.backgroundGlass) 'backgroundGlass': true,
+  // "Parlak kenarlı" (TV app 1.0.10) and "Kutup ışığı"
+  // ([backgroundStyleMinTvVersion]); older receivers draw the box flat.
+  if (settings.backgroundStyle == SubtitleBackgroundStyle.glass)
+    'backgroundGlass': true,
+  if (settings.backgroundStyle != SubtitleBackgroundStyle.flat)
+    'backgroundStyle': settings.backgroundStyle.name,
   ..._appearance(settings.settingsForSubtitle(0)),
   'subtitleBounds': settings.effectiveSubtitleRegions.first.toMap(),
   'subtitleRegions': settings.effectiveSubtitleRegions
@@ -20,7 +24,7 @@ Map<String, Object> subtitlePresentation(SubtitleSettings settings) => {
       index++
     )
       {
-        ..._appearance(settings.settingsForSubtitle(index)),
+        ..._appearance(settings.drawnSettingsFor(index)),
         // This area is drawn over the English it read instead of in its fixed
         // box. Older receivers ignore the flag and keep the fixed box.
         if (settings.coversEnglishFor(index)) 'coverEnglish': true,

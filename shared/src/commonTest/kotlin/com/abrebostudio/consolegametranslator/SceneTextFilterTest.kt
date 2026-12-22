@@ -164,6 +164,42 @@ class SceneTextFilterTest {
         assertTrue(memory.isSceneEcho("office", 1_300))
     }
 
+    @Test fun aCarsPlateAndBadgeInTheSubtitleStripAreNoSubtitle() {
+        // iPad, GTA 6 (21 Dec 2026): the back of a car in front, read every frame another way.
+        listOf("FX1% 73B", "FX1$73B", "FX15.", "X1.5 73B", "PENUMBAA FX1$73B", "HV85.", "BN25 32.").forEach {
+            assertTrue(isPlateNumberLine(it), it)
+        }
+        listOf("PENUMBAA", "PENUMSAA", "ENUMSAA", "FENUMEAA", "SCHAFTER", "SCAFTER", "PENUMBRA!", "SCHAFTER L").forEach {
+            assertTrue(isBadgeWord(it), it)
+            assertEquals("badge", sceneTextReason(listOf(line(it, top = .82f, bottom = .86f)), at(.84f), SubtitleBand()), it)
+        }
+        // Speech stays: lower case, a shouted common word, numbers in a sentence, four words and more, a speaker's line.
+        listOf("855, on scene now.", "I NEED 50 GRAND", "GTA 6", "Lucia: FX1").forEach { assertFalse(isPlateNumberLine(it), it) }
+        listOf("PLEASE!", "HURRY!", "Penumbra", "NO!", "GET DOWN!", "SELECT", "Lucia: SCHAFTER").forEach {
+            assertFalse(isBadgeWord(it), it)
+        }
+        assertNull(sceneTextReason(listOf(line("Lucia: SCHAFTER!")), at(.84f), SubtitleBand()))
+    }
+
+    @Test fun aButtonVerbReadWithAColonIsNoSpeaker() {
+        assertNull(splitSpeakerLabel("Pres: to use your phone").label)
+        assertNull(splitSpeakerLabel("Hold: to sprint").label)
+        assertEquals("Lucia", splitSpeakerLabel("Lucia: Hold on.").label)
+        assertEquals("Preston", splitSpeakerLabel("Preston: Okay.").label)
+    }
+
+    @Test fun aSignInCapitalsInTheSubtitleStripIsNoSubtitle() {
+        // iPad, GTA 6 (21 Dec 2026): a plate's motto, another car's badge, a sign, a credits row.
+        listOf("a GOODTIME STATE", "- GOOOTIUE STATE .-", "HIIS TA", "SECI TRAI SELL COS", "ENA ORE",
+            "JAMES MCCAFFREY PETER FRANZÉN SHAWN ASHMORE MARTTI SUOSALO").forEach {
+            assertEquals("caps_sign", sceneTextReason(listOf(line(it, top = .82f, bottom = .86f)), at(.84f), SubtitleBand()), it)
+        }
+        // Speech stays: shouted with a mark, lower case, a speaker's line, a button's label, a scrap.
+        listOf("GET DOWN!", "WHAT ARE YOU DOING?", "Drive to the office", "Lucia: STOP THE CAR", "SELECT", "OK").forEach {
+            assertNotEquals("caps_sign", sceneTextReason(listOf(line(it, top = .82f, bottom = .86f)), at(.84f), SubtitleBand()), it)
+        }
+    }
+
     @Test fun speakerLinesAndCertainSubtitlesAreExempt() {
         assertTrue(isSceneExempt(listOf(line("Jason: Good suit.")), null))
         val centred = ScenePlacement(.5f, .85f, .04f)

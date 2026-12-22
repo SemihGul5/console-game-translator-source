@@ -113,6 +113,8 @@ internal class RemotePlayController private constructor(context: Context) : Cont
     @Volatile private var sessionConnected = false
     private var activeDiscovery: DiscoveryService? = null
     private var eventSink: EventChannel.EventSink? = null
+    /** For telling Dart how far a game pack is prepared ("gameMemoryProgress"). */
+    private var ps5Channel: MethodChannel? = null
     @Volatile private var selectedGameMemory: GameTranslationMemory? = null
     private var selectedGameMemoryKey: GameTranslationMemoryKey? = null
     private val gameMemoryCache = GameTranslationMemoryCache()
@@ -272,7 +274,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                 }
                 override fun onCancel(arguments: Any?) { eventSink = null }
             })
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).also { ps5Channel = it }
             .setMethodCallHandler { call, result ->
                 if (cacheDocuments.handle(call, result)) return@setMethodCallHandler
                 when (call.method) {
@@ -961,6 +963,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                 "bold" to prefs.getBoolean("bold", false),
                 "backgroundFitToText" to prefs.getBoolean("background_fit_text", true),
                 "backgroundGlass" to prefs.getBoolean("background_glass", false),
+                "backgroundStyle" to prefs.getString("background_style", null),
                 "coverVoicedLines" to prefs.getBoolean("cover_voiced_lines", false),
                 "dubbingAudioOnTv" to prefs.getBoolean("dubbing_audio_on_tv", true),
                 "dubbingVolume" to prefs.getFloat("dubbing_volume", 1f).toDouble(),
@@ -1198,6 +1201,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         }
         (settings["speakerColors"] as? Boolean)?.let { editor.putBoolean("speaker_colors", it) }
         (settings["backgroundGlass"] as? Boolean)?.let { editor.putBoolean("background_glass", it) }
+        (settings["backgroundStyle"] as? String)?.let { editor.putString("background_style", it) }
         (settings["coverVoicedLines"] as? Boolean)?.let { editor.putBoolean("cover_voiced_lines", it) }
         (settings["dubbingAudioOnTv"] as? Boolean)?.let { editor.putBoolean("dubbing_audio_on_tv", it) }
         (settings["dubbingVolume"] as? Number)?.let {
@@ -1281,6 +1285,8 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             subtitleOcr.setGameSelected(!subtitleSettingsPrefs.getString("selected_game_id", null).isNullOrBlank() || memory != null)
             subtitleOcr.setGameTranslationMemory(memory)
         }
+        // The session's first line does not wait for what the pack prepares on first use.
+        if (memory != null) gameMemoryWorker.execute { runCatching { memory.warmUp() } }
     }
 
     private fun activateCachedGameTranslationMemory(call: MethodCall, result: MethodChannel.Result) {
@@ -1374,15 +1380,22 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                 val started = System.nanoTime()
                 val stored = key?.let(gameMemoryIndexStore::read)
                 val memory = stored ?: run {
+                    val progress = PackProgress { percent -> runOnUiThread {
+                        if (generation == gameMemoryLoadGeneration) ps5Channel?.invokeMethod("gameMemoryProgress",
+                            mapOf("contentKey" to (key?.contentKey ?: ""), "percent" to percent))
+                    } }
                     // Files (plain or .json.gz) are hashed, expanded and parsed in one
                     // streaming pass; the JSON never exists as one String.
                     val prepared = if (json != null) {
-                        GameTranslationMemory.parse(gameId, sourceLanguage, targetLanguage, json)
+                        GameTranslationMemory.parse(gameId, sourceLanguage, targetLanguage, json, progress)
                     } else {
                         GameTranslationPackFile.read(
                             java.io.File(cacheDir, "game_catalog"), filePath!!,
                             arguments?.get("sha256") as? String ?: "", (arguments?.get("bytes") as? Number)?.toLong() ?: 0L,
-                        ) { reader -> GameTranslationMemory.parse(gameId, sourceLanguage, targetLanguage, reader) }
+                        ) { reader, readShare ->
+                            GameTranslationMemory.parse(gameId, sourceLanguage, targetLanguage,
+                                packJsonReader(reader, readShare), progress)
+                        }
                     }
                     if (BuildConfig.DEBUG) Log.i("GameMemory", "PREPARE game=$gameId source=${if (json == null) "file" else "channel"} " +
                         "gzip=${filePath?.endsWith(".gz") == true} parseMs=${(System.nanoTime() - started) / 1_000_000.0} " +
@@ -2168,6 +2181,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         worker.execute {
             var session: Session? = null
             try {
+                val host = locateConsole(console)
                 if (sessionCancellationRequested) {
                     runOnUiThread { result.error("SESSION_CANCELLED", "PS5 bağlantısı iptal edildi.", null) }
                     return@execute
@@ -2182,7 +2196,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                     "SESSION_VIDEO_PROFILE profile=${profile.width}x${profile.height}@${profile.maxFPS}fps bitrate=${profile.bitrate} codec=${profile.codec}",
                 )
                 val createdSession = Session(
-                    ConnectInfo(true, console.host, console.registrationKey, console.morning, profile),
+                    ConnectInfo(true, host, console.registrationKey, console.morning, profile),
                     null,
                     false,
                 )
@@ -2240,6 +2254,16 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                 if (activeSession == null) releaseVideoOutput()
             }
         }
+    }
+
+    /** Where the paired PS5 is now; a new address is kept. The saved one when it does not answer. */
+    private fun locateConsole(console: RegisteredConsoleStore.Console): String {
+        val found = runCatching { ConsoleLocator.find(console.host, console.serverMac, console.nickname) }.getOrNull()
+        Log.i("GameTranslateRemotePlay", "CONSOLE_LOOKUP answered=${found != null} moved=${found != null && found != console.host}")
+        if (found == null || found == console.host) return console.host
+        // The session can use the new address even if it cannot be stored now.
+        runCatching { consoleStore.updateHost(console, found) }
+        return found
     }
 
     private fun handleSessionEvent(session: Session, event: Event) {

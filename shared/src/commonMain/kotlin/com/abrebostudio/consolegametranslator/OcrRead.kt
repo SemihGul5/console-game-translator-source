@@ -20,6 +20,11 @@ interface OcrReadHost : SubtitleLineHost {
     val screenTextOptions: ScreenTextOptions
     /** The game's colours of this read's screen units, by box (frame). */
     var screenUnitColours: List<Pair<CoverBox, TextColours>>
+    /** Per user area with [OcrRegionSettings.gameColours]: its covers' colours. */
+    val areaColours: MutableMap<Int, SteadyCoverColours>
+    /** Whether area [index] (not the subtitles', the phone's or the screen's) draws its covers in the game's colours. */
+    fun gameColoursIn(index: Int): Boolean = index > 0 && index != phoneIndex && index != screenIndex &&
+        regionSettings.getOrNull(index)?.let { it.gameColours && it.coverEnglish } == true
     /** [screenMenuHolds] as a function value, made once. */
     val screenMenuHoldsAt: (Long) -> Boolean
     /** A game is selected or a pack is loaded; read only when needed. */
@@ -32,6 +37,8 @@ interface OcrReadHost : SubtitleLineHost {
      */
     fun observeScreenMenu(regionIndex: Int, blocks: List<OcrTextBlock>, width: Int, height: Int, region: FloatArray,
         now: Long, still: Boolean = false): Boolean
+    /** The subtitle area shows a spoken line while a menu is thought to be up ([isSpokenLine]). */
+    fun noteDialogue(now: Long) {}
 }
 
 /** One OCR result's evaluation: the text chosen and its pack line, the cover units, icons and the sender's name. */
@@ -97,18 +104,26 @@ fun OcrReadHost.evaluateRead(
             // The whole screen's area leaves every user area's text to it.
             // While a menu is up it takes the user's areas' text too.
             if (screenArea && !debugOnly && region != null) {
-                if (observeScreenMenu(regionIndex, blocks, pixels.width, pixels.height, region, now, still = pageStill)) blocks
+                if (observeScreenMenu(regionIndex, blocks, pixels.width, pixels.height, region, now, still = pageStill))
+                    splitShownHints(blocks, shownHints(), pixels.width, pixels.height, region).second
                 else withoutUserAreasText(regionIndex, blocks, pixels.width, pixels.height, region, regions, phoneIndex, ocrLog)
             }
             else if (debugOnly || phoneArea || region == null || !(subtitleRegion || regionIndex == 0)) blocks
             else withoutOtherAreasText(regionIndex, blocks, pixels.width, pixels.height, region, regions, phoneIndex, screenIndex, ocrLog)
+                .let { if (regionIndex == 0) withoutCutWords(regionIndex, it, pixels.width, region, ocrLog) else it }
         }
+    if (!debugOnly && regionIndex == 0 && region != null && screenMenuHolds(now) &&
+        isSpokenLine(shielded.flatMap { it.lines }.mapNotNull { line ->
+            line.boundingBox?.let { line.text to frameBox(it, pixels.width, pixels.height, region) } })) noteDialogue(now)
     val textBlocks = when {
         // A game menu is up: the screen's area translates it; no subtitle, phone or notice reads.
+        // Only a control hint the subtitle area showed before stays with it ([splitShownHints]).
         !debugOnly && !screenArea && screenMenuHolds(now) -> {
-            if (shielded.isNotEmpty() && ocrLog.enabled) ocrLog.info(
+            val hints = if (regionIndex == 0 && region != null)
+                splitShownHints(shielded, shownHints(), pixels.width, pixels.height, region).first else emptyList()
+            if (hints.isEmpty() && shielded.isNotEmpty() && ocrLog.enabled) ocrLog.info(
                 "SCENE_TEXT_REJECTED area=${regionIndex + 1} reason=menu blocks=${shielded.size}")
-            emptyList()
+            hints
         }
         phoneArea && !debugOnly && region != null -> phone.phoneBlocks(regionIndex, shielded, pixels, region, now,
             matchingGameMemory(), hudSettle.getOrPut(regionIndex) { HudSettleTracker() },
@@ -145,11 +160,24 @@ fun OcrReadHost.evaluateRead(
     // The screen's covers take the game's own colours where the English stands on a panel.
     if (screenArea && coverUnits != null && region != null && !pixels.isRecycled) {
         screenUnitColours = coverUnits.mapNotNull { unit ->
-            screenColoursOf(unit.box, pixels, region)?.let { unit.box to it }
+            screenColoursOf(unit.box, pixels, region, menu = screenMenuHolds(now))?.let { unit.box to it }
         }
     }
+    // So do the covers over the phone's messages.
+    if (phoneArea && coverUnits != null && region != null && !pixels.isRecycled) {
+        phone.colours.measured = phone.withOneInk(coverUnits.mapNotNull { unit ->
+            phone.replyLook(unit.box, screenColoursOf(unit.box, pixels, region) ?: phone.groundLook(unit.box))?.let { unit.box to it } })
+    }
+    // And, where the user wants it, an own area's covers ("Arka plan oyunun renginde").
+    if (!screenArea && !phoneArea && region != null && !pixels.isRecycled && coverUnits != null && gameColoursIn(regionIndex))
+        areaColours.getOrPut(regionIndex) { SteadyCoverColours() }.measured = coverUnits.mapNotNull { unit ->
+            screenColoursOf(unit.box, pixels, region, menu = true)?.let { unit.box to it }
+        }
     // Controller button icons between the kept words ("Hold [L3] to …").
-    val icons = if (!debugOnly && region != null) findButtonIcons(readBlocks, pixels, region) else emptyList()
+    // A HUD area's and the screen's tips may draw a symbol into a sentence too; the subtitle strip not. A phone's messages hold no
+    // button: "Hold tight ok" was taken for a button hint and got a picture of one (23 Dec log).
+    val icons = if (!debugOnly && region != null && !phoneArea)
+        findButtonIcons(readBlocks, pixels, region, prose = screenArea || (!subtitleRegion && regionIndex != 0)) else emptyList()
     val lines = readingOrderLines(readBlocks)
     val rawText = ocrRawText(lines)
     val rawConfidenceValues = ocrConfidenceValues(lines)
@@ -158,7 +186,7 @@ fun OcrReadHost.evaluateRead(
     val memory = if (debugOnly) null else matchingGameMemory()
     val selected = chooseOcrRead(readBlocks, pixels.width, pixels.height, rawText, rawConfidence,
         rawConfidenceValues, memory, coverSender, regionIndex, screenArea, debugOnly, dialogueFilter,
-        sourceLanguageCode, hasGameCheck, lastPackReads, now)
+        sourceLanguageCode, hasGameCheck, lastPackReads, now, phoneArea)
     // Speaker names keep the game's colour on the translation; a pack's own
     // name for the speaker (when it differs from the read) gets it too.
     // Only while the user has the option on; off, no frame is sampled.
@@ -178,6 +206,11 @@ fun OcrReadHost.evaluateRead(
     return EvaluatedRead(result, rawText, rawConfidence, selected, memory,
         elapsedRealtime() - lookupStartedAt, sizedUnits, icons, coverSender, coverTraces)
 }
+
+/** The control hints ("Press [up] to use your phone") among the subtitle area's covers. */
+private fun OcrReadHost.shownHints(): List<CoverItem> =
+    // Without a subtitle area the first one is the whole screen's or the phone's: its own covers are not another's.
+    if (screenIndex == 0 || phoneIndex == 0 || !coverEnabled(0)) emptyList() else existingCoverTracker(0)?.current().orEmpty().filter { !it.fit && it.source?.let(::namesAButton) == true }
 
 /** This share of the screen's covers still in place: the page is the same (a menu stays up). */
 private const val STILL_PAGE_SHARE = 0.5f

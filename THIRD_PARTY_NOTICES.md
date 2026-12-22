@@ -20,11 +20,13 @@ Some files contain material adapted from CouchSubs
 (<https://github.com/yorulmazsinan/couchsubs>, GNU Affero General Public License
 v3.0 only, `AGPL-3.0-only`, the same license family as the Chiaki code above):
 
-| File in this repository | CouchSubs source (commit `8e57aa8`) | Use |
+| File in this repository | CouchSubs source (commit `8e57aa8` unless noted) | Use |
 | --- | --- | --- |
 | `ios/scripts/build-chiaki-ios.sh` | `scripts/build-chiaki-ios.sh`, `scripts/make-cchiaki-xcframework.sh` | iOS cross-compilation method, adapted |
 | `ios/ThirdParty/chiaki-nanopb-prefix.h` | `third-party/patches/chiaki-nanopb-prefix.h` | copied |
 | `ios/Runner/VideoOutput.swift` (`AnnexB`, `H264Decoder`) | `remoteplay/Sources/RemotePlay/H264FrameDecoder.swift` | based on, modified |
+| `shared/src/commonMain/kotlin/com/abrebostudio/consolegametranslator/ScreenScan.kt` (menu backdrop, tile groups) | `couchsubs-android/app/src/main/java/com/couchsubs/mobile/core/ScreenTextDetector.kt` (commit `545fbbf`) | adapted |
+| `shared/src/commonMain/kotlin/com/abrebostudio/consolegametranslator/ScreenMapPanel.kt` | `couchsubs-android/app/src/main/java/com/couchsubs/mobile/core/ScreenTextDetector.kt` (commit `b077ade`) | adapted |
 
 Copyright in that material remains with the CouchSubs authors. Comments elsewhere
 that mention CouchSubs describe ideas only; no code was taken there.

@@ -5,7 +5,12 @@ package com.abrebostudio.consolegametranslator
  * same on both platforms (3d-2, piece 2). Android converts each fresh ML Kit result once (MlKitOcrText.kt in the app);
  * iOS fills it from its own recognizer. Pixel coordinates of the image that was read.
  */
-class OcrText(val text: String, val textBlocks: List<OcrTextBlock>)
+class OcrText(val text: String, val textBlocks: List<OcrTextBlock>) {
+    companion object {
+        /** A read without any text. */
+        val EMPTY = OcrText("", emptyList())
+    }
+}
 
 class OcrTextBlock(val text: String, val boundingBox: OcrRect?, val lines: List<OcrLine>)
 

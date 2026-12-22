@@ -16,6 +16,16 @@ class GameTranslationMemoryTest {
             } catch (_: IllegalArgumentException) { }
         }
     }
+    @Test fun aStrokeReadForThePronounFindsTheExactLine() {
+        val memory = memory("Get my money right, you know how I do." to "Bilirsin beni.", "I'm coming with you." to "Seninle geliyorum.",
+            "Stop the car right now." to "Arabayı hemen durdur.")
+        memory.warmUp()
+        assertEquals("exact", memory.find("Get my money right, you know how | do.")?.matchType)
+        assertEquals("Seninle geliyorum.", memory.findExact("|'m coming with you.")?.target)
+        // Any other stroke is still a speck, not the pronoun.
+        assertEquals("Arabayı hemen durdur.", memory.find("Stop the | car right now.")?.target)
+    }
+
     @Test fun oneCompletelyUnreadableWordUsesUniqueSurroundingJsonContext() {
         val memory = memory("Please open the northern gate." to "Lütfen kuzey kapısını aç.")
         val match = requireNotNull(memory.find("Please open the qzxvzz gate."))

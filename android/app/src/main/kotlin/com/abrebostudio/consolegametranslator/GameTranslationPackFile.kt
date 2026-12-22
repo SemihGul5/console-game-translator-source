@@ -28,8 +28,9 @@ internal object GameTranslationPackFile {
      * Streams the file once: hashes the raw bytes while [parse] reads the
      * (expanded) UTF-8 JSON. The result is returned only when the whole file
      * was read and its hash and size match; otherwise it is discarded.
+     * [parse] also gets how much of the file was read so far (0..1).
      */
-    fun <T> read(root: File, path: String, sha256: String, expectedBytes: Long, parse: (Reader) -> T): T {
+    fun <T> read(root: File, path: String, sha256: String, expectedBytes: Long, parse: (Reader, readShare: () -> Float) -> T): T {
         require(sha256.matches(Regex("[a-f0-9]{64}")) && expectedBytes in 1..MAX_FILE_BYTES) {
             "Oyun çeviri dosyası bilgileri geçersiz."
         }
@@ -57,11 +58,11 @@ internal object GameTranslationPackFile {
         digest: MessageDigest,
         sha256: String,
         expectedBytes: Long,
-        parse: (Reader) -> T,
+        parse: (Reader, readShare: () -> Float) -> T,
     ): T {
         val decoder = StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
             .onUnmappableCharacter(CodingErrorAction.REPORT)
-        val result = parse(InputStreamReader(json, decoder))
+        val result = parse(InputStreamReader(json, decoder)) { raw.count.toFloat() / expectedBytes }
         // Read what the JSON reader did not need (gzip trailer, trailing
         // whitespace) so the hash covers the complete file.
         val skip = ByteArray(16 * 1024)

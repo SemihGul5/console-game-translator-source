@@ -192,6 +192,8 @@ class IosSubtitleOcrController(
     override var screenMenuLogged = false
     override var screenUnitColours: List<Pair<CoverBox, TextColours>> = emptyList()
     override val screenItemColours: MutableMap<Int, TextColours> = HashMap()
+    override val screenColourHold = ScreenColourHold()
+    override val areaColours: MutableMap<Int, SteadyCoverColours> = HashMap()
     override var screenWordBoxes: List<CoverBox> = emptyList()
     /** The cheap pixel look before each whole-screen read and the last result it may reuse; on [decisions]. */
     private val screenScan = ScreenScan()
@@ -619,6 +621,10 @@ class IosSubtitleOcrController(
 
         /** A user's area (recognizeRegions): its enhancement mode, and the raw crop kept when it may be recovered. */
         private fun readArea(crop: IosOcrCropHandle, index: Int, settings: OcrRegionSettings, recoverable: Boolean, run: Int) {
+            if (restsInMenu(index, elapsedRealtime())) {
+                recognize(Read(index, crop.pixels, crop.copyMs.toLong(), 0, false, null, null, reuseResult = OcrText.EMPTY), null, run)
+                return
+            }
             val mode = settings.preprocessingMode
             val processed = if (mode == 0) crop else enhance(crop.pixels, mode) ?: return
             val recoveryRaw = crop.pixels.takeIf { recoverable && it.width.toLong() * it.height <= 1_500_000 }
@@ -634,6 +640,11 @@ class IosSubtitleOcrController(
         private fun readPhone(crop: IosOcrCropHandle, index: Int, areas: List<FloatArray>, run: Int) {
             val now = elapsedRealtime()
             val capture = areas.getOrNull(index) ?: GtaPhone.CAPTURE
+            // A menu is up: its read would be dropped, and it holds up the screen's own.
+            if (restsInMenu(index, now)) {
+                recognize(Read(index, crop.pixels, crop.copyMs.toLong(), 0, false, null, capture, reuseResult = OcrText.EMPTY), null, run)
+                return
+            }
             var seen: CoverBox? = null
             dispatch_sync(decisions) { seen = phone.seenScreen(now) }
             val found = if (seen != null) null else try {
@@ -695,8 +706,9 @@ class IosSubtitleOcrController(
                     recognize(Read(index, pixels, crop.copyMs.toLong(), 0, false, null, chosen.region,
                         onFreshResult = { result ->
                             screenLastResult = result
-                            if (look != null) screenScan.ocrDone(look, chosen, now)
-                        }), image, run)
+                            if (look != null) screenScan.ocrDone(look, chosen, now,
+                                ScreenPart.blocksOf(result, pixels.width, pixels.height))
+                        }, part = if (last == null) null else chosen.part, partOf = last), image, run)
                 }
             }
         }
@@ -707,7 +719,7 @@ class IosSubtitleOcrController(
          * while [decisions] judges each read. [image] is [Read.pixels] as Vision reads them (made only when needed).
          */
         fun recognize(read: Read, image: IosOcrCropHandle?, run: Int) {
-            val visualKey = if (read.cropRegion == null) {
+            val visualKey = if (read.cropRegion == null && read.reuseResult == null) {
                 val pixels = read.pixels
                 val count = pixels.width * pixels.height
                 if (visualPixels.size < count) visualPixels = IntArray(count)
@@ -720,7 +732,8 @@ class IosSubtitleOcrController(
                 cached = visualCache(read.index).reuse(visualKey, elapsedRealtime())
             }
             val visualReuse = cached != null
-            val result = cached ?: (image ?: platform.image(read.pixels))?.let { platform.recognize(it, sourceLanguageCode, padsBelow(read.index)) }
+            val result = cached ?: readPart(read)
+                ?: (image ?: platform.image(read.pixels))?.let { platform.recognize(it, sourceLanguageCode, padsBelow(read.index)) }
             if (run != generation) return
             if (result == null) {
                 dispatch_async(decisions) {
@@ -751,6 +764,15 @@ class IosSubtitleOcrController(
                 if (finished) return
             }
             dispatch_async(decisions) { recovery.finishBest() }
+        }
+
+        /** The menu page of which only a part changed: that part's text among the last read's lines, or null. */
+        private fun readPart(read: Read): OcrText? {
+            val part = read.part ?: return null
+            val last = read.partOf ?: return null
+            val at = ScreenPart.pixels(part, read.pixels.width, read.pixels.height)
+            val image = platform.image(read.pixels.part(at[0], at[1], at[2], at[3])) ?: return null
+            return platform.recognize(image, sourceLanguageCode, false)?.let { ScreenPart.merged(last, it, at) }
         }
 
         /**
@@ -874,6 +896,9 @@ class IosSubtitleOcrController(
         val cropRegion: FloatArray?,
         val reuseResult: OcrText? = null,
         val onFreshResult: ((OcrText) -> Unit)? = null,
+        /** Only this share of [pixels] is read; the rest keeps [partOf]'s lines ([ScreenPart]). */
+        val part: FloatArray? = null,
+        val partOf: OcrText? = null,
     ) {
         val ocrStartedAt = elapsedRealtime()
         val frameRevision = revision
@@ -954,7 +979,7 @@ class IosSubtitleOcrController(
                 gameLookupMiss = current.memory != null) },
             findGameTranslation = { text ->
                 val startedAt = elapsedRealtime()
-                try { current.memory?.find(text) } finally { extraLookupMillis += elapsedRealtime() - startedAt }
+                try { if (drawsCoversOnly(index)) null else current.memory?.find(text) } finally { extraLookupMillis += elapsedRealtime() - startedAt }
             })
         val selected = prepared.read
         val ocrMillis = elapsedRealtime() - read.ocrStartedAt
@@ -1450,6 +1475,7 @@ class IosSubtitleOcrController(
     override fun existingPartialHold(index: Int) = partialHolds[index]
     override fun existingCoverTracker(index: Int) = coverTrackers[index]
     override val screenMenuBackdrop get() = screenScan.menuBackdrop
+    override val screenMapPanel get() = screenScan.mapPanel
     override fun screenMenuHolds(now: Long) = screenIndex >= 0 && screenTextOptions.menu && screenMenu.active(now)
     override val screenMenuHoldsAt: (Long) -> Boolean = { now -> screenMenuHolds(now) }
     override val hasGameCheck: () -> Boolean = { selectedGame || gameTranslationMemory != null }
@@ -1482,6 +1508,7 @@ class IosSubtitleOcrController(
         coverLabelsSeen.remove(index)
         coverTrackers.remove(index)?.reset()
         screenItemColours.clear()
+        screenColourHold.clear()
         screenUnitColours = emptyList()
         emit(mapOf("type" to "subtitleCovers", "regionIndex" to ScreenText.AREA, "items" to emptyList<Map<String, Any?>>()))
     }
@@ -1495,6 +1522,8 @@ class IosSubtitleOcrController(
         phone.phoneNoteBoxes = emptyList()
         phone.phoneSurfaces = emptyList()
         phone.phoneBlockColours = emptyList()
+        phone.phoneGrounds = emptyList()
+        phone.colours.clear()
         phone.phoneScreen = null
         phone.phoneSpan = null
         emit(mapOf("type" to "subtitleCovers", "regionIndex" to GtaPhone.AREA_INCOMING,
@@ -1508,6 +1537,7 @@ class IosSubtitleOcrController(
             val share = if (screenScan.cropped == 0) 0.0 else screenScan.croppedShare / screenScan.cropped
             platform.log("SCREEN_SCAN_STATS area=${index + 1} looks=${screenScan.looks} " +
                 "reusedSameFrame=${screenScan.reused} noTextSkipped=${screenScan.noText} " +
+                "partRead=${screenScan.parts} avgPartShare=${formatFixed(if (screenScan.parts == 0) 0.0 else screenScan.partShare / screenScan.parts, 2)} " +
                 "croppedToText=${screenScan.cropped} avgCropShare=${formatFixed(share, 2)} wholeFrame=${screenScan.full}")
         }
         screenScan.resetStats()

@@ -22,14 +22,20 @@ data class AccentRun(val phrase: String, val color: Int)
  * clearly coloured and far from the line's plainest word, which must itself be
  * white or grey: a line all in one colour (a yellow menu title) or over a
  * coloured picture has no runs. Neighbouring coloured words of one colour are
- * one run.
+ * one run. [pale] also takes a pale colour beside plainly white words; not for the whole screen, where the picture
+ * behind a word tints it as much.
  */
-fun readAccentRuns(words: List<Pair<String, IntArray?>>): List<AccentRun> {
+fun readAccentRuns(words: List<Pair<String, IntArray?>>, pale: Boolean = false): List<AccentRun> {
     if (words.size < 2) return emptyList()
     val inks = words.map { (_, pixels) -> pixels?.let(::glyphInk) }
     val plain = inks.filterNotNull().minByOrNull(::chroma) ?: return emptyList()
     if (chroma(plain) >= PLAIN_MAX_CHROMA) return emptyList()
-    val accent = inks.map { ink -> ink != null && chroma(ink) >= ACCENT_MIN_CHROMA && colorDistance(ink, plain) >= FROM_PLAIN_DISTANCE }
+    val accent = inks.map { ink -> ink != null && (chroma(ink) >= ACCENT_MIN_CHROMA && colorDistance(ink, plain) >= FROM_PLAIN_DISTANCE ||
+        // Beside plainly white words a pale colour is one too (GTA 6's "Follow Moses": pink of 30-47, 23 Dec log).
+        pale && chroma(plain) < PLAIN_WHITE_CHROMA && chroma(ink) >= PALE_ACCENT_CHROMA && chroma(ink) >= chroma(plain) * 2 &&
+            colorDistance(brightened(ink), brightened(plain)) >= PALE_ACCENT_CHROMA &&
+            // White letters over the blue map measure #c6cde6: the video's own tint, no colour of the game's.
+            colorDistance(brightened(ink), VIDEO_WHITE) >= OFF_VIDEO_WHITE) }
     if (accent.none { it } || accent.all { it }) return emptyList()
     val runs = ArrayList<AccentRun>()
     var index = 0
@@ -70,8 +76,11 @@ class AccentBook {
         val seen = reads.getOrPut(key) { ArrayList() }
         // Agreeing with any recent read, not only the last: a pale colour wavers from frame to frame
         // (GTA 6's pink "dockyard": #E697AE, #F2A3BF, #F9BED9).
-        if (runs.isNotEmpty() && seen.count { sameRuns(it, runs) } + 1 >= SETTLE_READS) {
-            settled[key] = runs
+        val agreeing = seen.filter { runs.isNotEmpty() && sameRuns(it, runs) } + listOf(runs)
+        if (runs.isNotEmpty() && agreeing.size >= SETTLE_READS) {
+            // The clearest of the reads: bright scenery washes a word's colour out, it never adds to it (the pink "Moses" settled
+            // as cream, 23 Dec log).
+            settled[key] = runs.indices.map { index -> agreeing.map { it[index] }.maxBy { chroma(it.color) } }
             reads.remove(key)
             version++
             return
@@ -200,6 +209,12 @@ private const val MIN_GLYPH_VALUE = 90
 /** The line's plainest word above this is no white: the whole line is coloured (or the picture is). */
 private const val PLAIN_MAX_CHROMA = 40
 private const val ACCENT_MIN_CHROMA = 45
+/** The plainest word is surely white below this, and a word this coloured beside it is no white one. */
+private const val PLAIN_WHITE_CHROMA = 16
+private const val PALE_ACCENT_CHROMA = 28
+/** What white letters measure on moving video, at full brightness, and how far from it a pale colour must be. */
+private const val VIDEO_WHITE = 0xCAC7E6
+private const val OFF_VIDEO_WHITE = 22
 /** A coloured word this far from the line's white at least: RDR2's pale yellow "horse" is 53 from it. */
 private const val FROM_PLAIN_DISTANCE = 40
 /** Inks this close are one colour (one run; two reads that agree). */

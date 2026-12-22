@@ -240,7 +240,7 @@ class _TvAppUpdateScreenState extends State<TvAppUpdateScreen> {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 30),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 30),
         children: [
           if (latest != null && !install)
             Text(

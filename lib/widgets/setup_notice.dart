@@ -80,18 +80,6 @@ class SetupNotice extends StatelessWidget {
   );
 }
 
-class SmartTvBetaNotice extends StatelessWidget {
-  const SmartTvBetaNotice({super.key});
-
-  @override
-  Widget build(BuildContext context) => SetupNotice(
-    title: context.tr('Beta TV desteği'),
-    message: context.tr(
-      'LG webOS ve Samsung Tizen desteği beta aşamasındadır. TV modeline göre bağlantı veya altyazı hataları yaşanabilir.',
-    ),
-  );
-}
-
 class TvAppInstallNotice extends StatelessWidget {
   const TvAppInstallNotice({super.key});
 

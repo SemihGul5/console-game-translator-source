@@ -78,6 +78,10 @@ data class CoverMatch(
     val immediate: Boolean,
     /** Button icons (PNG, base64) drawn where [text] holds [ICON_PLACEHOLDER]. */
     val icons: List<String> = emptyList(),
+    /** The pack line's English, when [text] is a pack line (a piece of it read later keeps this one). */
+    val line: String? = null,
+    /** [icons] are the line's own ([IconReads.steadyLineIcons]), not just this read's: they correct the ones shown. */
+    val iconsSteady: Boolean = false,
 )
 
 data class CoverObservation(val unit: CoverUnit, val match: CoverMatch?)
@@ -101,6 +105,9 @@ data class CoverItem(
  * - A different translation at the same place replaces the shown one only after
  *   [confirmFrames] consecutive frames, so reads alternating between two
  *   spellings ("I just" / "T just") never flicker.
+ * - The next subtitle of a conversation (a certain pack line with other words
+ *   than the shown one) takes its place at once: waiting for a second read drew every
+ *   line 70-150 ms late (GTA 6, 22 Dec log).
  * - A new subtitle appears at once when its match is certain, otherwise after
  *   [confirmFrames] consecutive frames.
  * - The box follows the English only when it really moves (more than half a
@@ -159,12 +166,17 @@ class SubtitleCoverTracker(
         var shrinkCount: Int = 0,
         /** Frames in a row that read the same text elsewhere (or another size): one alone is OCR jitter. */
         var moveCount: Int = 0,
+        /** Another box read for a button of the map, and how many reads in a row agree on it. */
+        var nextBox: CoverBox? = null,
+        var agreed: Int = 0,
         var previousKey: String? = null,
         var source: String? = null,
         /** Letters of the read that set [box]: a read with more (a second line) grows it at once. */
         var boxLetters: Int = letterCount(source),
         /** The place's [CoverTrace] when its text was read. */
         var trace: IntArray? = null,
+        /** The pack line's English ([CoverMatch.line]). */
+        var line: String? = null,
     ) {
         /**
          * The last few ways OCR read its English: the coloured words settle on one of them
@@ -191,6 +203,8 @@ class SubtitleCoverTracker(
         val icons: List<String> = emptyList(),
         val fit: Boolean = false,
         val source: String? = null,
+        val line: String? = null,
+        val iconsSteady: Boolean = false,
     )
 
     private class Pending(var count: Int, var lastFrame: Long)
@@ -267,9 +281,13 @@ class SubtitleCoverTracker(
         // The same source line first, wherever OCR now places it; then by place.
         for (item in shown) {
             // The same text twice on the whole screen ("first slot" in two lines of a Lies of P card): each cover
-            // takes the reading nearest to it, or the two swapped places with every read.
+            // takes the reading nearest to it, or the two swapped places with every read. Where only one of them was read
+            // (the job's name in the list and on its card, GTA 6's map), a cover whose own place still shows its text
+            // leaves the reading elsewhere to a cover there: it went over and left two on one place, each in the other's way.
             val sameKey = (if (traces == null) unassigned.firstOrNull { it.key == item.key }
-                else unassigned.filter { it.key == item.key }
+                else unassigned.filter { it.key == item.key && (overlaps(it.box, item.box) ||
+                    !CoverTrace.still(item.trace, traces.at(item.box)) &&
+                    shown.none { other -> other !== item && other !in claimed && other.key == it.key && overlaps(it.box, other.box) }) }
                     .minByOrNull { abs(it.box.centerY - item.box.centerY) + abs(it.box.centerX - item.box.centerX) }) ?: continue
             unassigned.remove(sameKey)
             claimed.add(item)
@@ -289,8 +307,27 @@ class SubtitleCoverTracker(
                 item.pendingCount = 0
                 continue
             }
-            replaceWhenConfirmed(item, atPlace, now, fresh)
+            // A piece of the shown pack line ("to use your phone" of "Press ◯ to use your phone": the
+            // button and the verb read as scraps, iPad 21 Dec 2026) is the same text read in part.
+            if (isPieceOfLine(atPlace.line, item.line)) {
+                item.lastSeen = now
+                item.pendingKey = null
+                item.pendingCount = 0
+                item.addSource(atPlace.source)
+                continue
+            }
+            // The same button of the map in other letters ("SETDESTINATION").
+            if (mapButtonOf(item.source)?.let { it == mapButtonOf(atPlace.source) } == true) {
+                keep(item, atPlace, now)
+                continue
+            }
+            replaceWhenConfirmed(item, atPlace, now, fresh,
+                nextLine = traces == null && fresh && !atPlace.fit && atPlace.immediate && isNextLine(item, atPlace))
         }
+        // The phone: a bubble read a little otherwise whose translation is still on its way is there all the same. It went
+        // after a second of such reads and came back a moment later (23 Dec log).
+        if (dropCovered) for (item in shown) if (item !in claimed && observations.any { (unit, match) -> match == null &&
+                overlaps(unit.box, item.box) && item.sources()?.let { readsLike(unit.text, it) } == true }) item.lastSeen = now
         for (candidate in unassigned) {
             // A piece of a subtitle that is already covered (one of its lines
             // looked up on its own) never gets a second cover on top of it.
@@ -302,7 +339,7 @@ class SubtitleCoverTracker(
             if (candidate.immediate || pending.count >= confirmFrames) {
                 pendingNew.remove(candidate.key)
                 shown.add(Shown(nextId++, candidate.key, candidate.text, candidate.box, candidate.lineHeight, now,
-                    candidate.icons, candidate.fit, source = candidate.source).also { added.add(it) })
+                    candidate.icons, candidate.fit, source = candidate.source, line = candidate.line).also { added.add(it) })
                 cameBack(candidate.key, now)
             }
         }
@@ -314,12 +351,24 @@ class SubtitleCoverTracker(
             for (item in shown) if (item !in claimed && item !in added && CoverTrace.still(item.trace, traces.at(item.box)))
                 item.lastSeen = now
         }
+        // The map's buttons come and go together: one that OCR cannot read over the roads (a faint "SET DESTINATION") stays
+        // while the others are read.
+        val buttons = claimed.count { it.source?.let(::isMapButton) == true }
         shown.removeAll { item ->
             // Patience only where the pixels cannot tell: a place that clearly changed (another page) goes on time.
             val judged = traces != null && item.trace != null &&
                 traces.at(item.box)?.let { CoverTrace.likeness(item.trace!!, it) } != null
             val waitMillis = if (judged) missMillis else missMillis * (1 + patience)
-            (now - item.lastSeen > waitMillis).also { went -> if (went && reboundPatience) wentAway(item.key, now) }
+            val patient = if (buttons >= 2 && item.source?.let(::isMapButton) == true) waitMillis * BUTTON_WAITS else waitMillis
+            (now - item.lastSeen > patient).also { went -> if (went && reboundPatience) wentAway(item.key, now) }
+        }
+        // The same text shown twice on one place: the one read this time (else the older) stays.
+        if (traces != null) {
+            val twice = shown.filter { item -> shown.any { other -> other !== item && other.key == item.key && overlaps(other.box, item.box) &&
+                (other in claimed || other in added).let { read ->
+                    val own = item in claimed || item in added
+                    if (read != own) read else other.id < item.id } } }
+            shown.removeAll(twice)
         }
         // A cover not read this time where a read one now stands is old text that moved
         // away (a scrolled chat, another screen): it goes at once, not after missMillis.
@@ -334,7 +383,8 @@ class SubtitleCoverTracker(
     private fun candidatesFrom(observations: List<CoverObservation>): List<Candidate> {
         val matched = observations.filter { it.match != null }
         if (matched.isNotEmpty()) return matched.map { (unit, match) ->
-            Candidate(match!!.key, match.text, unit.box, unit.lineHeight, match.immediate, match.icons, unit.prompt, unit.text)
+            Candidate(match!!.key, match.text, unit.box, unit.lineHeight, match.immediate, match.icons, unit.prompt, unit.text,
+                match.line, match.iconsSteady)
         }
         val live = liveText ?: return emptyList()
         val source = liveSource
@@ -368,8 +418,8 @@ class SubtitleCoverTracker(
         item.pendingKey = null
         item.pendingCount = 0
         // A button icon found a frame later is added once; a frame that misses
-        // the icon never takes it away again.
-        if (item.icons.isEmpty() && candidate.icons.isNotEmpty()) {
+        // the icon never takes it away again. Only a line's own icons replace shown ones (a button recognised later).
+        if (candidate.icons.isNotEmpty() && (item.icons.isEmpty() || candidate.iconsSteady && candidate.icons != item.icons)) {
             item.text = candidate.text
             item.icons = candidate.icons
         }
@@ -377,6 +427,20 @@ class SubtitleCoverTracker(
         if (!moved(item.box, candidate.box, lineHeight)) {
             item.shrinkCount = 0
             item.moveCount = 0
+            return
+        }
+        // The map's buttons stand still while the map is dragged behind them: OCR takes a road for a letter of theirs or
+        // leaves one out, and the box jumped. Another box counts once some reads in a row agree on it.
+        if (overlaps(item.box, candidate.box) && candidate.source?.let(::isMapButton) == true) {
+            item.agreed = if (item.nextBox?.let { !moved(it, candidate.box, lineHeight) } == true) item.agreed + 1 else 1
+            item.nextBox = candidate.box
+            if (item.agreed < BUTTON_FRAMES) return
+            item.nextBox = null
+            item.agreed = 0
+            // What it grew by at the right is its icon, never its text; on the same row it keeps its height too.
+            val sameRow = abs(candidate.box.centerY - item.box.centerY) <= lineHeight * MOVE_LINES
+            item.box = if (sameRow) item.box.copy(left = candidate.box.left, right = min(candidate.box.right, item.box.right)) else candidate.box
+            item.trace = null
             return
         }
         // A frame that read only part of the subtitle does not shrink its cover.
@@ -395,6 +459,8 @@ class SubtitleCoverTracker(
         item.trace = null
     }
 
+    private fun mapButtonOf(source: String?): String? = source?.takeIf(::isMapButton)?.let(::uiCommandKey)
+
     private fun mostlyInside(inner: CoverBox, outer: CoverBox): Boolean {
         val width = min(inner.right, outer.right) - max(inner.left, outer.left)
         val height = min(inner.bottom, outer.bottom) - max(inner.top, outer.top)
@@ -408,7 +474,8 @@ class SubtitleCoverTracker(
             inner.top >= outer.top - slack && inner.bottom <= outer.bottom + slack
     }
 
-    private fun replaceWhenConfirmed(item: Shown, candidate: Candidate, now: Long, fresh: Boolean = true) {
+    private fun replaceWhenConfirmed(item: Shown, candidate: Candidate, now: Long, fresh: Boolean = true,
+        nextLine: Boolean = false) {
         val live = candidate.key.startsWith(LIVE_KEY_PREFIX) && item.key.startsWith(LIVE_KEY_PREFIX) &&
             candidate.key != item.previousKey
         // The same read again (the same frame) is no second sighting of a change.
@@ -418,13 +485,14 @@ class SubtitleCoverTracker(
         }
         // The shown subtitle stays meanwhile: a read that alternates never flickers.
         item.lastSeen = now
-        if (!live && item.pendingCount < confirmFrames) return
+        if (!live && !nextLine && item.pendingCount < confirmFrames) return
         item.previousKey = item.key
         item.key = candidate.key
         item.text = candidate.text
         item.icons = candidate.icons
         item.fit = candidate.fit
         item.source = candidate.source
+        item.line = candidate.line
         item.addSource(candidate.source)
         item.boxLetters = letterCount(candidate.source)
         item.box = candidate.box
@@ -434,6 +502,16 @@ class SubtitleCoverTracker(
         item.pendingKey = null
         item.pendingCount = 0
         item.shrinkCount = 0
+    }
+
+    /** Another line of the conversation, not another reading of the shown one or a piece of it. */
+    private fun isNextLine(item: Shown, candidate: Candidate): Boolean {
+        // Pack lines only: a live translation of a garbled read is not certain enough.
+        if (candidate.key == item.previousKey || candidate.line == null) return false
+        val shownText = item.source ?: return false
+        val text = candidate.source ?: return false
+        return coverWords(text).size >= NEXT_LINE_WORDS && coverWords(shownText).size >= NEXT_LINE_WORDS &&
+            !readsLike(text, shownText) && !readsLike(shownText, text)
     }
 
     private fun samePlace(item: Shown, candidate: Candidate): Boolean {
@@ -472,11 +550,15 @@ class SubtitleCoverTracker(
         /** A read of this many texts, none of them shown, is another screen ([dropCovered]). */
         private const val OTHER_SCREEN_TEXTS = 2
         const val DEFAULT_CONFIRM_FRAMES = 2
+        /** Words both texts need before one can be told to be the next line ([isNextLine]). */
+        private const val NEXT_LINE_WORDS = 3
         private const val LIVE_KEY_PREFIX = "live:"
         private const val MOVE_LINES = 0.5f
         private const val RESIZE_RATIO = 0.25f
         private const val SAME_PLACE_LINES = 0.5f
         private const val SHRINK_FRAMES = 3
+        private const val BUTTON_FRAMES = 4
+        private const val BUTTON_WAITS = 5
         private const val MOVE_FRAMES = 2
         /** Reads of a cover's English kept for finding its coloured words. */
         private const val MAX_SOURCES = 6
@@ -544,3 +626,18 @@ private const val NEW_SUBTITLE_GAP_LINES = 0.8f
 private val SENTENCE_END = Regex("""[.!?…]["'’”)]?\s*$""")
 private val COVER_WORD = Regex("""[\p{L}\p{N}]+""")
 private val COVER_SPEAKER_LABEL = Regex("""^\s*[-–—]?\s*\p{Lu}[\p{L}\p{N} .’'&-]{0,24}:\s*\S""")
+
+/**
+ * [piece] is a part of the pack line [whole]: two words or more of it, in order, and not all of it. Both are the pack's
+ * own English, so a part is the same text read without its button and verb, not another line.
+ */
+fun isPieceOfLine(piece: String?, whole: String?): Boolean {
+    if (piece == null || whole == null) return false
+    val part = LINE_WORD.findAll(piece.lowercase()).map { it.value }.toList()
+    val all = LINE_WORD.findAll(whole.lowercase()).map { it.value }.toList()
+    if (part.size < MIN_PIECE_WORDS || part.size >= all.size) return false
+    return (0..all.size - part.size).any { start -> all.subList(start, start + part.size) == part }
+}
+
+private const val MIN_PIECE_WORDS = 2
+private val LINE_WORD = Regex("""[\p{L}\p{N}']+""")

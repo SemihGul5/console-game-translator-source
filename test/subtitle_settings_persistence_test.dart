@@ -378,6 +378,46 @@ void main() {
     },
   );
 
+  testWidgets('the game colours switch stands under an added area background', (
+    tester,
+  ) async {
+    const base = SubtitleSettings();
+    savedSettings = Map<Object?, Object?>.from(
+      SubtitleSettings.fromMap({
+        'subtitleRegions': [
+          base.subtitleBounds.toMap(),
+          base.subtitleBounds.toMap(),
+        ],
+        'ocrRegions': [base.ocrRegion.toMap(), base.ocrRegion.toMap()],
+      }).toMap(),
+    );
+    await _openSettings(tester);
+    Future<void> tap(Finder target) async {
+      await tester.ensureVisible(target);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    final label = find.text('Arka plan oyunun renginde olsun');
+    // The subtitles themselves keep the player's own look.
+    expect(label, findsNothing);
+    expect(find.text('Arka plan rengi'), findsOneWidget);
+    expect(find.text('Yazı rengi'), findsOneWidget);
+    await tap(find.text('Altyazı 2'));
+    expect(label, findsOneWidget);
+    // On by default: colours chosen here would not be used.
+    expect(find.text('Arka plan rengi'), findsNothing);
+    expect(find.text('Yazı rengi'), findsNothing);
+    expect(find.textContaining('Arka plan saydamlığı'), findsNothing);
+    await tap(label);
+    expect(find.text('Arka plan rengi'), findsOneWidget);
+    expect(find.text('Yazı rengi'), findsOneWidget);
+    await tap(find.text('Kaydet'));
+    await tester.pumpWidget(const SizedBox.shrink());
+    final saved = SubtitleSettings.fromMap(savedSettings).effectiveOcrSettings;
+    expect(saved.map((area) => area.coverGameColours), [true, false]);
+  });
+
   testWidgets('a previously disabled overlay is restored without a toggle', (
     tester,
   ) async {

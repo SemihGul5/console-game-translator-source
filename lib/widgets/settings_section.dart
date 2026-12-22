@@ -4,40 +4,6 @@ const settingsPanel = Color(0xFF131A2B);
 const settingsMuted = Color(0xFF929DB4);
 const settingsAccent = Color(0xFF4DE2D0);
 
-class SettingsPageHeader extends StatelessWidget {
-  const SettingsPageHeader({
-    super.key,
-    required this.title,
-    required this.description,
-  });
-
-  final String title;
-  final String description;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 6, bottom: 26),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          description,
-          style: const TextStyle(
-            color: settingsMuted,
-            fontSize: 13,
-            height: 1.5,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
 class SettingsSection extends StatelessWidget {
   const SettingsSection({
     super.key,

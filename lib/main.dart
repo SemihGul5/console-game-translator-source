@@ -28,7 +28,10 @@ import 'services/tv_subtitle_client.dart';
 import 'services/tv_app_update.dart';
 import 'screens/tv_app_update_screen.dart';
 import 'widgets/smart_tv_setup_dialog.dart';
+import 'widgets/tab_page_header.dart';
+import 'widgets/tv_feature_summary.dart';
 import 'widgets/tv_platform_selector.dart';
+import 'widgets/tv_setup_frame.dart';
 import 'services/access_service.dart';
 import 'screens/access_screen.dart';
 import 'screens/profile_tab.dart';
@@ -372,6 +375,40 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   String? _preferredTargetLanguage;
   bool _selectingGame = false;
   bool _gameMemoryLoading = false;
+
+  /// How far the phone is with preparing a game pack (0..1), as the native side
+  /// reports it; null when no pack is prepared or nothing was reported.
+  static final _gameMemoryProgress =
+      ValueNotifier<({String contentKey, double share})?>(null);
+
+  static Future<void> _onNativeCall(MethodCall call) async {
+    if (call.method != 'gameMemoryProgress') return;
+    if (call.arguments case {
+      'contentKey': final String contentKey,
+      'percent': final int percent,
+    }) {
+      _gameMemoryProgress.value = (
+        contentKey: contentKey,
+        share: percent.clamp(0, 100) / 100,
+      );
+    }
+  }
+
+  /// The step of [game]'s pack that is running and its share, if known.
+  ({bool downloading, double? progress}) _gamePackStep(GameCatalogEntry game) {
+    final key = game.contentKey;
+    if (_gameCatalog.downloadingPacks.value.contains(key)) {
+      return (
+        downloading: true,
+        progress: _gameCatalog.downloadProgress.value[key],
+      );
+    }
+    final prepared = _gameMemoryProgress.value;
+    return (
+      downloading: false,
+      progress: prepared?.contentKey == key ? prepared!.share : null,
+    );
+  }
   String? _gameMemoryError;
   String? _appliedGameContentKey;
   int _gameSelectionGeneration = 0;
@@ -428,6 +465,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _ps5Channel.setMethodCallHandler(_onNativeCall);
     AccessService.instance.addListener(_accessChanged);
     VoicePackService.instance.addListener(_voicePacksChanged);
     unawaited(_refreshAccessStatus());
@@ -1304,57 +1342,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: panel,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          insetPadding: const EdgeInsets.symmetric(
-            horizontal: 18,
-            vertical: 24,
-          ),
-          titlePadding: const EdgeInsets.fromLTRB(22, 20, 22, 0),
-          contentPadding: const EdgeInsets.fromLTRB(22, 14, 22, 4),
-          actionsPadding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
-          title: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: cyan.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: const Icon(
-                  Icons.cast_connected_rounded,
-                  color: cyan,
-                  size: 19,
-                ),
-              ),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Text(
-                  context.tr("Android TV’yi eşleştir"),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+        builder: (context, setDialogState) => TvSetupFrame(
+          title: context.tr("Android TV’yi eşleştir"),
+          content: [
                 TvPlatformSelector(
                   selected: TvOutputKind.android,
                   onSelected: busy
                       ? null
                       : (kind) => _switchTvSetup(dialogContext, kind),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
+                TvFeatureSummary(
+                  kind: TvOutputKind.android,
+                  dubbing: _dubbingOffered,
+                ),
+                const SizedBox(height: 12),
                 const TvAppInstallNotice(),
                 const SizedBox(height: 16),
                 for (final (index, step) in [
@@ -1539,9 +1541,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       ],
                     ),
                   ),
-              ],
-            ),
-          ),
+          ],
           actions: [
             TextButton(
               onPressed: () async {
@@ -1741,6 +1741,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       barrierDismissible: false,
       builder: (dialogContext) => SmartTvSetupDialog(
         kind: kind,
+        offersDubbing: _dubbingOffered,
         onKindSelected: (nextKind) => _switchTvSetup(dialogContext, nextKind),
       ),
     );
@@ -2471,6 +2472,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         _gameMemoryError = null;
       });
     }
+    _gameMemoryProgress.value = null;
     try {
       Map<String, dynamic>? cached;
       try {
@@ -2566,6 +2568,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       }
     } finally {
       if (mounted && generation == _gameSelectionGeneration) {
+        _gameMemoryProgress.value = null;
         setState(() => _gameMemoryLoading = false);
       }
     }
@@ -2624,6 +2627,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   String _gameMemoryErrorText(Object error) {
     if (error is GamePackAccessException) {
+      // Premium here, refused there: never tell a paying account its trial is over.
+      if (AccessService.instance.status.premium) {
+        return 'Satın alma yanıtı doğrulanamadı. Satın alımları geri yüklemeyi dene.';
+      }
       return error.reason == GamePackAccess.accessRequired
           ? "Ücretsiz denemen bitti. Oyun çevirilerini indirmek için Premium al."
           : "Oyun çevirileri Premium ya da ücretsiz deneme ile indirilir. Denemeyi başlatmak için hesabınla giriş yap.";
@@ -3960,7 +3967,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     key: const PageStorageKey('games-scroll'),
     slivers: [
       SliverPadding(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
         sliver: _buildGamesCard(),
       ),
     ],
@@ -3980,10 +3987,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         key: const PageStorageKey('settings-scroll'),
         slivers: [
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
             sliver: SliverList.list(
               children: [
-                SettingsPageHeader(
+                TabPageHeader(
                   title: context.tr("Ayarlar"),
                   description: context.tr(
                     "Altyazı, ekran yazıları ve oyuna özel ayarlar.",
@@ -4155,7 +4162,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       key: const PageStorageKey('home-scroll'),
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
               _buildHeader(),
@@ -4358,23 +4365,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppBranding.nameOf(context),
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.3,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                context.tr("Oyununu kendi dilinde yaşa"),
-                style: TextStyle(fontSize: 11, color: muted),
-              ),
-            ],
+          child: Semantics(
+            header: true,
+            child: Text(
+              AppBranding.nameOf(context),
+              style: TabPageHeader.titleStyle,
+            ),
           ),
         ),
         PremiumStatusButton(onOpenDetails: _openAccess),
@@ -4684,406 +4680,346 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       downloadedContentKeys: downloadedPacks,
     );
     final gameIndices = {for (var i = 0; i < games.length; i++) games[i].id: i};
-    return DecoratedSliver(
-      decoration: BoxDecoration(
-        color: panel,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF293249)),
-      ),
-      sliver: SliverMainAxisGroup(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              key: _gameLibraryHeaderKey,
-              padding: const EdgeInsets.fromLTRB(15, 16, 15, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final heading = Row(
-                        children: [
-                          const Icon(
-                            Icons.sports_esports_rounded,
-                            color: purple,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 9),
-                          Expanded(
-                            child: Text(
-                              context.tr("Oyun Kütüphanesi"),
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            key: const ValueKey('refresh-game-catalog'),
-                            tooltip: refreshWait > Duration.zero
-                                ? context.tr(
-                                    'Tekrar denemek için {0} saniye bekle.',
-                                    [
-                                      (refreshWait.inMilliseconds / 1000)
-                                          .ceil(),
-                                    ],
-                                  )
-                                : context.tr('Oyun listesini yenile'),
-                            onPressed: canRefreshGames
-                                ? () => _refreshGames(manual: true)
-                                : null,
-                            icon: const Icon(Icons.refresh_rounded, size: 18),
-                            visualDensity: VisualDensity.compact,
-                            color: cyan,
-                          ),
-                        ],
-                      );
-                      final requestGame = TextButton.icon(
-                        key: const ValueKey('request-game-button'),
-                        onPressed: () => AppLinks.requestGame(
-                          context,
-                          gameName: _gameSearchController.text.trim(),
-                        ),
-                        style: TextButton.styleFrom(
-                          foregroundColor: cyan,
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          textStyle: const TextStyle(fontSize: 12),
-                        ),
-                        icon: const Icon(Icons.mail_outline_rounded, size: 16),
-                        label: Text(context.tr('Oyun iste')),
-                      );
-                      if (constraints.maxWidth < 300 ||
-                          MediaQuery.textScalerOf(context).scale(15) > 18) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            heading,
-                            Align(
-                              alignment: AlignmentDirectional.centerEnd,
-                              child: requestGame,
-                            ),
-                          ],
-                        );
-                      }
-                      return Row(
-                        children: [
-                          Expanded(child: heading),
-                          requestGame,
-                        ],
-                      );
-                    },
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            key: _gameLibraryHeaderKey,
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TabPageHeader(
+                  title: context.tr("Oyun Kütüphanesi"),
+                  description: context.tr(
+                    "Daha hızlı ve kaliteli bir çeviri deneyimi için oynadığın oyun listede varsa seç.",
                   ),
-                  const SizedBox(height: 10),
-                  Text(
-                    context.tr(
-                      "Daha hızlı ve kaliteli bir çeviri deneyimi için oynadığın oyun listede varsa seç.",
+                  actions: [
+                    IconButton(
+                      key: const ValueKey('refresh-game-catalog'),
+                      tooltip: refreshWait > Duration.zero
+                          ? context.tr(
+                              'Tekrar denemek için {0} saniye bekle.',
+                              [(refreshWait.inMilliseconds / 1000).ceil()],
+                            )
+                          : context.tr('Oyun listesini yenile'),
+                      onPressed: canRefreshGames
+                          ? () => _refreshGames(manual: true)
+                          : null,
+                      icon: const Icon(Icons.refresh_rounded, size: 20),
+                      visualDensity: VisualDensity.compact,
+                      color: cyan,
                     ),
-                    style: const TextStyle(
-                      color: muted,
-                      fontSize: 12,
-                      height: 1.5,
+                    TextButton.icon(
+                      key: const ValueKey('request-game-button'),
+                      onPressed: () => AppLinks.requestGame(
+                        context,
+                        gameName: _gameSearchController.text.trim(),
+                      ),
+                      style: TextButton.styleFrom(
+                        foregroundColor: cyan,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        textStyle: const TextStyle(fontSize: 12),
+                      ),
+                      icon: const Icon(Icons.mail_outline_rounded, size: 16),
+                      label: Text(context.tr('Oyun iste')),
                     ),
+                  ],
+                ),
+                if (_loadingGames || _refreshingGames)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    title: Text(context.tr("Oyun listesi yükleniyor…")),
+                    dense: true,
                   ),
-                  if (_loadingGames || _refreshingGames)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                      title: Text(context.tr("Oyun listesi yükleniyor…")),
-                      dense: true,
-                    ),
-                  if (_gamesRefreshFailed)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            context.tr(
-                              'Güncel oyun listesi alınamadı. İnternet bağlantını kontrol edip tekrar dene.',
-                            ),
-                            style: const TextStyle(color: muted, fontSize: 12),
-                          ),
-                          TextButton.icon(
-                            key: const ValueKey('retry-game-catalog'),
-                            onPressed: canRefreshGames
-                                ? () => _refreshGames(manual: true)
-                                : null,
-                            icon: const Icon(Icons.refresh_rounded, size: 18),
-                            label: Text(context.tr('Tekrar dene')),
-                          ),
-                        ],
-                      ),
-                    ),
-                  if (!_loadingGames && _gameLanguageWarning != null)
-                    Container(
-                      key: const ValueKey('game-language-warning'),
-                      margin: const EdgeInsets.only(top: 10),
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: const Color(0x33FFB74D),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFFFB74D)),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            Icons.warning_amber_rounded,
-                            color: Color(0xFFFFB74D),
-                            size: 20,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              _gameLanguageWarning!,
-                              style: const TextStyle(
-                                color: Color(0xFFFFD699),
-                                fontSize: 12,
-                                height: 1.4,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  if (!_loadingGames &&
-                      (_gamesError != null || _gameMemoryError != null))
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10),
-                      child: Text(
-                        context.trMessage(_gamesError ?? _gameMemoryError!),
-                        style: const TextStyle(
-                          color: Color(0xFFFF9B8F),
-                          fontSize: 12,
-                        ),
-                      ),
-                    )
-                  else if (!_loadingGames &&
-                      !_refreshingGames &&
-                      !_gamesRefreshFailed &&
-                      _games.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10),
-                      child: Text(
-                        context.tr('Henüz oyun eklenmedi.'),
-                        style: const TextStyle(color: muted, height: 1.5),
-                      ),
-                    ),
-                  if (!_loadingGames && _games.isNotEmpty) ...[
-                    if (allowLanguageSelection) ...[
-                      const SizedBox(height: 14),
-                      DropdownButtonFormField<String>(
-                        key: ValueKey('game-library-language-$languageCode'),
-                        initialValue: languageCode,
-                        isExpanded: true,
-                        dropdownColor: panel,
-                        decoration: InputDecoration(
-                          labelText: context.tr('Altyazı dili'),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        items: [
-                          for (final entry in languages.entries)
-                            DropdownMenuItem(
-                              value: entry.key,
-                              child: Text(
-                                entry.value.languageLabel,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                        ],
-                        onChanged:
-                            _selectingGame || _translationRunning || _openingPs5
-                            ? null
-                            : (code) async {
-                                if (code == null ||
-                                    await _isTranslationActive() ||
-                                    !mounted)
-                                  return;
-                                setState(() => _libraryTargetLanguage = code);
-                                try {
-                                  await _ps5Channel.invokeMethod<void>(
-                                    'saveGameLibraryTargetLanguage',
-                                    code,
-                                  );
-                                } on PlatformException {
-                                  /* Retain the visible choice. */
-                                } on MissingPluginException {
-                                  /* Preview only. */
-                                }
-                              },
-                      ),
-                    ],
-                    if (_translationRunning)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text(
+                if (_gamesRefreshFailed)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
                           context.tr(
-                            'Dili veya oyunu değiştirmek için çeviriyi durdur.',
+                            'Güncel oyun listesi alınamadı. İnternet bağlantını kontrol edip tekrar dene.',
                           ),
                           style: const TextStyle(color: muted, fontSize: 12),
                         ),
-                      ),
-                    if (allowLanguageSelection &&
-                        selectedGame != null &&
-                        selectedGame.targetLanguage != languageCode)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text(
-                          context.tr('Seçili: {0} · {1}', [
-                            selectedGame.name,
-                            selectedGame.languageLabel,
-                          ]),
-                          style: const TextStyle(color: cyan, fontSize: 12),
+                        TextButton.icon(
+                          key: const ValueKey('retry-game-catalog'),
+                          onPressed: canRefreshGames
+                              ? () => _refreshGames(manual: true)
+                              : null,
+                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          label: Text(context.tr('Tekrar dene')),
                         ),
-                      ),
-                    if (selectedGame != null &&
-                        selectedGame.targetLanguage == languageCode &&
-                        _translationEngine == 'opus' &&
-                        selectedGame.targetLanguage != _offlineTarget)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text(
-                          context.tr(
-                            'Seçili model bu dili desteklemiyor. Yalnızca oyun paketindeki metinler gösterilir.',
+                      ],
+                    ),
+                  ),
+                if (!_loadingGames && _gameLanguageWarning != null)
+                  Container(
+                    key: const ValueKey('game-language-warning'),
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0x33FFB74D),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFFFB74D)),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.warning_amber_rounded,
+                          color: Color(0xFFFFB74D),
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _gameLanguageWarning!,
+                            style: const TextStyle(
+                              color: Color(0xFFFFD699),
+                              fontSize: 12,
+                              height: 1.4,
+                            ),
                           ),
-                          style: const TextStyle(color: muted, fontSize: 12),
                         ),
+                      ],
+                    ),
+                  ),
+                if (!_loadingGames &&
+                    (_gamesError != null || _gameMemoryError != null))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      context.trMessage(_gamesError ?? _gameMemoryError!),
+                      style: const TextStyle(
+                        color: Color(0xFFFF9B8F),
+                        fontSize: 12,
                       ),
-                    const SizedBox(height: 14),
-                    TextField(
-                      key: const ValueKey('game-library-search'),
-                      controller: _gameSearchController,
-                      onChanged: (_) => setState(() {}),
-                      textInputAction: TextInputAction.search,
-                      onSubmitted: (_) => FocusScope.of(context).unfocus(),
+                    ),
+                  )
+                else if (!_loadingGames &&
+                    !_refreshingGames &&
+                    !_gamesRefreshFailed &&
+                    _games.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      context.tr('Henüz oyun eklenmedi.'),
+                      style: const TextStyle(color: muted, height: 1.5),
+                    ),
+                  ),
+                if (!_loadingGames && _games.isNotEmpty) ...[
+                  if (allowLanguageSelection) ...[
+                    DropdownButtonFormField<String>(
+                      key: ValueKey('game-library-language-$languageCode'),
+                      initialValue: languageCode,
+                      isExpanded: true,
+                      dropdownColor: panel,
                       decoration: InputDecoration(
-                        hintText: context.tr('Oyun adıyla ara'),
-                        prefixIcon: const Icon(Icons.search_rounded),
-                        suffixIcon: _gameSearchController.text.isEmpty
-                            ? null
-                            : IconButton(
-                                tooltip: context.tr('Aramayı temizle'),
-                                icon: const Icon(Icons.close_rounded),
-                                onPressed: () =>
-                                    setState(_gameSearchController.clear),
-                              ),
-                        filled: true,
-                        fillColor: bg,
+                        labelText: context.tr('Altyazı dili'),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                    ),
-                    if (games.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 14),
-                        child: Text(
-                          context.tr(
-                            !allowLanguageSelection &&
-                                    !languages.containsKey(languageCode)
-                                ? 'Bu dilde henüz oyun paketi yok.'
-                                : 'Aramana uygun oyun bulunamadı.',
+                      items: [
+                        for (final entry in languages.entries)
+                          DropdownMenuItem(
+                            value: entry.key,
+                            child: Text(
+                              entry.value.languageLabel,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          style: const TextStyle(color: muted, height: 1.5),
-                        ),
-                      ),
+                      ],
+                      onChanged:
+                          _selectingGame || _translationRunning || _openingPs5
+                          ? null
+                          : (code) async {
+                              if (code == null ||
+                                  await _isTranslationActive() ||
+                                  !mounted)
+                                return;
+                              setState(() => _libraryTargetLanguage = code);
+                              try {
+                                await _ps5Channel.invokeMethod<void>(
+                                  'saveGameLibraryTargetLanguage',
+                                  code,
+                                );
+                              } on PlatformException {
+                                /* Retain the visible choice. */
+                              } on MissingPluginException {
+                                /* Preview only. */
+                              }
+                            },
+                    ),
+                    const SizedBox(height: 14),
                   ],
+                  if (_translationRunning)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text(
+                        context.tr(
+                          'Dili veya oyunu değiştirmek için çeviriyi durdur.',
+                        ),
+                        style: const TextStyle(color: muted, fontSize: 12),
+                      ),
+                    ),
+                  if (allowLanguageSelection &&
+                      selectedGame != null &&
+                      selectedGame.targetLanguage != languageCode)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text(
+                        context.tr('Seçili: {0} · {1}', [
+                          selectedGame.name,
+                          selectedGame.languageLabel,
+                        ]),
+                        style: const TextStyle(color: cyan, fontSize: 12),
+                      ),
+                    ),
+                  if (selectedGame != null &&
+                      selectedGame.targetLanguage == languageCode &&
+                      _translationEngine == 'opus' &&
+                      selectedGame.targetLanguage != _offlineTarget)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text(
+                        context.tr(
+                          'Seçili model bu dili desteklemiyor. Yalnızca oyun paketindeki metinler gösterilir.',
+                        ),
+                        style: const TextStyle(color: muted, fontSize: 12),
+                      ),
+                    ),
+                  TextField(
+                    key: const ValueKey('game-library-search'),
+                    controller: _gameSearchController,
+                    onChanged: (_) => setState(() {}),
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (_) => FocusScope.of(context).unfocus(),
+                    decoration: InputDecoration(
+                      hintText: context.tr('Oyun adıyla ara'),
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      suffixIcon: _gameSearchController.text.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: context.tr('Aramayı temizle'),
+                              icon: const Icon(Icons.close_rounded),
+                              onPressed: () =>
+                                  setState(_gameSearchController.clear),
+                            ),
+                      filled: true,
+                      fillColor: panel,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                  if (games.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 14),
+                      child: Text(
+                        context.tr(
+                          !allowLanguageSelection &&
+                                  !languages.containsKey(languageCode)
+                              ? 'Bu dilde henüz oyun paketi yok.'
+                              : 'Aramana uygun oyun bulunamadı.',
+                        ),
+                        style: const TextStyle(color: muted, height: 1.5),
+                      ),
+                    ),
                 ],
-              ),
+              ],
             ),
           ),
-          if (!_loadingGames && games.isNotEmpty)
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-              sliver: SliverLayoutBuilder(
-                builder: (context, constraints) {
-                  final scaler = MediaQuery.textScalerOf(context);
-                  final minimumWidth =
-                      104 * (scaler.scale(12) / 12).clamp(1.0, 1.2);
-                  final columns =
-                      ((constraints.crossAxisExtent + 10) / (minimumWidth + 10))
-                          .floor()
-                          .clamp(1, 8);
-                  final width =
-                      (constraints.crossAxisExtent - 10 * (columns - 1)) /
-                      columns;
-                  return SliverGrid.builder(
-                    itemCount: games.length,
-                    findChildIndexCallback: (key) =>
-                        key is ValueKey<String> ? gameIndices[key.value] : null,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: columns,
-                      crossAxisSpacing: 10,
-                      mainAxisSpacing: 12,
-                      mainAxisExtent: GameCoverCard.heightFor(
-                        width,
-                        scaler,
+        ),
+        if (!_loadingGames && games.isNotEmpty)
+          SliverLayoutBuilder(
+            builder: (context, constraints) {
+              final scaler = MediaQuery.textScalerOf(context);
+              final minimumWidth =
+                  104 * (scaler.scale(12) / 12).clamp(1.0, 1.2);
+              final columns =
+                  ((constraints.crossAxisExtent + 10) / (minimumWidth + 10))
+                      .floor()
+                      .clamp(1, 8);
+              final width =
+                  (constraints.crossAxisExtent - 10 * (columns - 1)) / columns;
+              return SliverGrid.builder(
+                itemCount: games.length,
+                findChildIndexCallback: (key) =>
+                    key is ValueKey<String> ? gameIndices[key.value] : null,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 12,
+                  mainAxisExtent: GameCoverCard.heightFor(
+                    width,
+                    scaler,
+                    showCover: GameTranslationCatalog.coversEnabled,
+                  ),
+                ),
+                itemBuilder: (context, index) {
+                  final game = games[index];
+                  return SizedBox.expand(
+                    key: ValueKey(game.id),
+                    child: ListenableBuilder(
+                      listenable: Listenable.merge([
+                        _gameCatalog.downloadingPacks,
+                        _gameCatalog.downloadedPacks,
+                        _gameCatalog.downloadProgress,
+                        _gameMemoryProgress,
+                        VoicePackService.instance,
+                      ]),
+                      builder: (context, _) => GameCoverCard(
+                        game: game,
+                        selected: _selectedGameId == game.id,
+                        dubbing:
+                            turkishVoiceAvailable &&
+                            VoicePackService.instance.hasPack(
+                              game.gameId,
+                              game.targetLanguage,
+                            ),
+                        downloaded: _gameCatalog.downloadedPacks.value.contains(
+                          game.contentKey,
+                        ),
+                        downloading: _gameCatalog.downloadingPacks.value
+                            .contains(game.contentKey),
+                        preparing:
+                            _selectedGameId == game.id &&
+                            _gameMemoryLoading &&
+                            !_gameCatalog.downloadingPacks.value.contains(
+                              game.contentKey,
+                            ),
+                        progress: _gamePackStep(game).progress,
                         showCover: GameTranslationCatalog.coversEnabled,
+                        loadCover: _gameCatalog.loadCover,
+                        onLongPress:
+                            _selectingGame || _gameMemoryLoading || _openingPs5
+                            ? null
+                            : () => unawaited(_deleteGameDictionary(game)),
+                        onTap:
+                            _selectingGame || _openingPs5 || _translationRunning
+                            ? null
+                            : () => unawaited(
+                                _selectGame(
+                                  _selectedGameId == game.id ? null : game,
+                                ),
+                              ),
                       ),
                     ),
-                    itemBuilder: (context, index) {
-                      final game = games[index];
-                      return SizedBox.expand(
-                        key: ValueKey(game.id),
-                        child: ListenableBuilder(
-                          listenable: Listenable.merge([
-                            _gameCatalog.downloadingPacks,
-                            _gameCatalog.downloadedPacks,
-                            VoicePackService.instance,
-                          ]),
-                          builder: (context, _) => GameCoverCard(
-                            game: game,
-                            selected: _selectedGameId == game.id,
-                            dubbing:
-                                turkishVoiceAvailable &&
-                                VoicePackService.instance.hasPack(
-                                  game.gameId,
-                                  game.targetLanguage,
-                                ),
-                            downloaded: _gameCatalog.downloadedPacks.value
-                                .contains(game.contentKey),
-                            downloading: _gameCatalog.downloadingPacks.value
-                                .contains(game.contentKey),
-                            preparing:
-                                _selectedGameId == game.id &&
-                                _gameMemoryLoading &&
-                                !_gameCatalog.downloadingPacks.value.contains(
-                                  game.contentKey,
-                                ),
-                            showCover: GameTranslationCatalog.coversEnabled,
-                            loadCover: _gameCatalog.loadCover,
-                            onLongPress:
-                                _selectingGame ||
-                                    _gameMemoryLoading ||
-                                    _openingPs5
-                                ? null
-                                : () => unawaited(_deleteGameDictionary(game)),
-                            onTap:
-                                _selectingGame ||
-                                    _openingPs5 ||
-                                    _translationRunning
-                                ? null
-                                : () => unawaited(
-                                    _selectGame(
-                                      _selectedGameId == game.id ? null : game,
-                                    ),
-                                  ),
-                          ),
-                        ),
-                      );
-                    },
                   );
                 },
-              ),
-            ),
-        ],
-      ),
+              );
+            },
+          ),
+      ],
     );
   }
 
@@ -5529,6 +5465,34 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  /// The line under the start button: [status], or (null) how far the selected
+  /// game's pack is, which the start is waiting for.
+  Widget _packStepLine(String? status) => ListenableBuilder(
+    listenable: Listenable.merge([
+      _gameCatalog.downloadingPacks,
+      _gameCatalog.downloadProgress,
+      _gameMemoryProgress,
+    ]),
+    builder: (context, _) {
+      var text = status;
+      final game = _games
+          .where((game) => game.id == _selectedGameId)
+          .firstOrNull;
+      if (text == null && game != null) {
+        final step = _gamePackStep(game);
+        text = gamePackStepText(
+          context,
+          downloading: step.downloading,
+          progress: step.progress,
+        );
+      }
+      return Text(
+        text ?? context.tr('Oyun çevirileri hazırlanıyor…'),
+        style: const TextStyle(fontSize: 11, color: Colors.white70),
+      );
+    },
+  );
+
   Widget _buildTranslateButton() {
     return Container(
       key: const ValueKey('translation-start-stop'),
@@ -5576,11 +5540,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                       ),
                       SizedBox(height: 4),
-                      Text(
+                      _packStepLine(
                         _loadingPs5
                             ? context.tr("PS5 kaydı kontrol ediliyor…")
                             : _openingPs5 && _waitingForGameMemory
-                            ? context.tr('Oyun çevirileri hazırlanıyor…')
+                            ? null
                             : _openingPs5
                             ? context.tr("Bağlantı hazırlanıyor…")
                             : _tvConnecting && !_translationRunning
@@ -5596,7 +5560,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             : context.tr(
                                 "PS5’e bağlanır ve altyazılar TV’de başlar",
                               ),
-                        style: TextStyle(fontSize: 11, color: Colors.white70),
                       ),
                     ],
                   ),

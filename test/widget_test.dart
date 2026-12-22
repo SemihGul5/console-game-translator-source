@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:gametranslate/main.dart';
+import 'package:gametranslate/widgets/tab_page_header.dart';
 
 void main() {
   testWidgets('Home shows the setup and PS5 actions', (
@@ -31,6 +32,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('PlayStation 5'), findsOneWidget);
     expect(find.text('PS5’i kur'), findsOneWidget);
+    // The app's name is as large as the other tabs' titles, with nothing below it.
+    expect(
+      tester.widget<Text>(find.text('Oyun Çevirmeni')).style,
+      TabPageHeader.titleStyle,
+    );
+    expect(find.text('Oyununu kendi dilinde yaşa'), findsNothing);
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('mlkit-0')),
       250,

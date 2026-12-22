@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://abrebostudio.com/console-game-translator/tv" version="1.1.0" viewmodes="maximized">
+  <tizen:application id="CGTransTV1.Receiver" package="CGTransTV1" required_version="2.4"/>
+  <name>Console Game Translator TV</name>
+  <content src="index.html"/>
+  <icon src="icon.png"/>
+  <access origin="*" subdomains="true"/>
+  <tizen:profile name="tv-samsung"/>
+  <!-- Only privileges on Samsung's TV list (receiver.test.cjs checks it). Tizen 2.4
+       refuses a package with a privilege it does not know ("install failed[118]").
+       setScreenSaver (AppCommon) and VIDEOSOURCE need no privilege. -->
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:privilege name="http://tizen.org/privilege/tv.window"/>
+  <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
+</widget>

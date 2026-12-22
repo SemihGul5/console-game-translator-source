@@ -286,6 +286,7 @@ class ScreenReplayTest {
         override var screenMenuLogged = false
         override var screenWordBoxes: List<CoverBox> = emptyList()
         override val screenItemColours: MutableMap<Int, TextColours> = HashMap()
+        override val screenColourHold = ScreenColourHold()
         override val coverColorVersions: MutableMap<Int, Int> = HashMap()
         private val trackers = HashMap<Int, SubtitleCoverTracker>()
         override fun removeCoverTracker(index: Int) = trackers.remove(index)
@@ -300,6 +301,7 @@ class ScreenReplayTest {
         override val hudPanelLogged: MutableMap<Int, MutableSet<String>> = HashMap()
         override val lastPackReads: MutableMap<Int, PackRead> = HashMap()
         override var screenTextOptions = ScreenTextOptions()
+        override val areaColours: MutableMap<Int, SteadyCoverColours> = HashMap()
         override var screenUnitColours: List<Pair<CoverBox, TextColours>> = emptyList()
         override val screenMenuHoldsAt: (Long) -> Boolean = { screenMenuHolds(it) }
         override val hasGameCheck: () -> Boolean = { pack != null }

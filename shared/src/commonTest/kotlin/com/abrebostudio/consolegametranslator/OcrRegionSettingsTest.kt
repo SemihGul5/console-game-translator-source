@@ -16,6 +16,8 @@ class OcrRegionSettingsTest {
         assertEquals(6000L, custom.holdMillis)
         assertEquals(9000L, custom.autoHideMillis)
         assertEquals(OcrRegionSettings(), OcrRegionSettings.fromMap(emptyMap<String, Any>()))
+        assertEquals(OcrRegionSettings(gameColours = false), OcrRegionSettings.fromMap(mapOf("ocrGameColours" to false)))
+        assertTrue(OcrRegionSettings.fromMap(emptyMap<String, Any>()).gameColours)
     }
 
     @Test fun slowAndFastRegionsAreOnlyScannedAtTheirOwnIntervals() {

@@ -19,7 +19,8 @@ fun splitSpeakerLabel(text: String): LabelledText {
             first.count(Char::isLetter) <= 1 || first.all { !it.isLetter() || it.isUpperCase() } }) words.removeAt(0)
     val label = words.joinToString(" ")
     val body = match.groupValues[2].trim()
-    if (label.lowercase() in INTERFACE_LABELS || body.count(Char::isLetter) < 2) return LabelledText(null, text)
+    if (label.lowercase() in INTERFACE_LABELS || isButtonVerbLabel(label) || body.count(Char::isLetter) < 2)
+        return LabelledText(null, text)
     return LabelledText(label, body)
 }
 
@@ -29,6 +30,37 @@ fun splitSpeakerLabel(text: String): LabelledText {
  */
 private val SPEAKER_LABEL = Regex("""^\s*(?:[^\p{L}\p{N}\s]{1,2}\s*)?(\p{Lu}[\p{L}\p{N}’'.-]*(?: (?:& )?\p{Lu}[\p{L}\p{N}’'.-]*){0,3}):\s+(.+)$""",
     RegexOption.DOT_MATCHES_ALL)
+
+/**
+ * A button prompt's verb read with a colon ("Pres: to use your phone" for
+ * "Press ◯ to use your phone": the button read as ":", iPad 21 Dec 2026), also
+ * one letter off. It is no speaker.
+ */
+fun isButtonVerbLabel(label: String): Boolean {
+    val word = label.trim().lowercase()
+    if (' ' in word || word.length < 3) return false
+    return BUTTON_VERBS.any { verb -> verb == word || (word.length >= 3 && oneEditApart(word, verb)) }
+}
+
+private val BUTTON_VERBS = setOf("press", "hold", "tap", "push", "pull", "use", "mash", "release", "select")
+
+/** [a] and [b] differ by one letter added, dropped or changed. */
+private fun oneEditApart(a: String, b: String): Boolean {
+    if (kotlin.math.abs(a.length - b.length) > 1) return false
+    var i = 0
+    var j = 0
+    var edits = 0
+    while (i < a.length && j < b.length) {
+        if (a[i] == b[j]) { i++; j++; continue }
+        if (++edits > 1) return false
+        when {
+            a.length > b.length -> i++
+            a.length < b.length -> j++
+            else -> { i++; j++ }
+        }
+    }
+    return edits + (a.length - i) + (b.length - j) <= 1
+}
 
 /** Labels that are words of the interface, translated with the line. */
 private val INTERFACE_LABELS = setOf("tip", "note", "hint", "objective", "warning", "reward", "new", "goal", "task")

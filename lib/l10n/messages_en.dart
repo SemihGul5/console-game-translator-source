@@ -633,8 +633,8 @@ const englishMessages = <String, String>{
   "Deneme süresi sona erdi": "Trial ended",
   "Erişim doğrulaması gerekiyor": "Access verification required",
   "Paketleri ve erişim durumunu görüntüle": "View plans and access status",
-  "Hesabın, Premium erişimin ve uygulama ayarların. Yenilemek için aşağı çek.":
-      "Your account, Premium access and app settings. Pull down to refresh.",
+  "Hesabın, aboneliğin ve yardım. Yenilemek için aşağı çek.":
+      "Your account, subscription and help. Pull down to refresh.",
   "Oyununa kaldığın yerden devam et": "Pick up where you left off",
   "Google hesabın": "Your Google account",
   "Deneme ve hesap işlemleri için Google hesabınla giriş yap.":
@@ -737,6 +737,7 @@ const englishMessages = <String, String>{
   "Ham/filtreli OCR kıyasla": "Compare raw / filtered OCR",
   "OCR tarama sıklığı: {0}": "OCR scan frequency: {0}",
   "OCR {0} diyalog filtresi": "OCR {0} dialogue filter",
+  "Arka plan oyunun renginde olsun": "Match the background to the game",
   "Çeviriyi İngilizce altyazının üstünde göster":
       "Show translation over the English subtitle",
   "Altyazı {0} İngilizce metnin üstünde":
@@ -1660,6 +1661,8 @@ const englishMessages = <String, String>{
       "{0} h {1} min",
   "Premium ile aç":
       "Unlock with Premium",
+  "Hazırlanıyor %{0}":
+      "Preparing {0}%",
   "İndiriliyor %{0}":
       "Downloading {0}%",
   "Dublajı indirmek için hesabınla giriş yap.":
@@ -1698,6 +1701,10 @@ const englishMessages = <String, String>{
       "Flat",
   "Parlak kenarlı":
       "Glossy edge",
+  "Kutup ışığı":
+      "Northern lights",
+  "Düz stil İngilizcenin üstünü hep tam kapatır; saydamlık için başka bir stil seç.":
+      "The flat style always covers the English completely; for transparency choose another style.",
   "İpucu: oyunun ses ayarlarından yalnız diyalog (konuşma) sesini kıs. Müzik ve efektler aynı kalır, Türkçe dublaj öne çıkar.":
       "Tip: in the game's audio settings, turn down only the dialogue (voice) volume. Music and effects stay the same and the Turkish dubbing stands out.",
   "%100 kaydın kendi sesi, üstü sesi yükseltir. Oyunun sesi değişmez.":

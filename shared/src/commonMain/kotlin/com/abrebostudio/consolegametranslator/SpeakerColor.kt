@@ -20,7 +20,9 @@ data class LabelInk(val ink: Int?, val body: Int?, val color: Int?, val reason: 
  * [body] those of the words after it, or null. No colour when the name is
  * white or grey, or when it is as coloured as the words (then it is the
  * picture behind the line, not the name). A pale name (Jason, Donnie: light,
- * hardly saturated) still counts when the words beside it are white.
+ * hardly saturated) still counts when the words beside it are white. White words on moving video measure faintly blue
+ * (GTA 6: #cac6e6 in every line of the 20-23 Dec logs), as coloured as a pale name: there the name is compared with them
+ * at one brightness, or Yago, Dre'Quan, Moses and Jason stayed white for dozens of reads.
  */
 fun readLabelInk(name: IntArray, body: IntArray?): LabelInk {
     val ink = brightestColourful(name) ?: return LabelInk(null, null, null, "no_pixels")
@@ -29,9 +31,14 @@ fun readLabelInk(name: IntArray, body: IntArray?): LabelInk {
         // Only a plainly grey ink is "white": a faint tint may be a pale name dimmed by the video.
         chroma(ink) < CLEAR_WHITE -> "white"
         bodyInk == null -> if (chroma(ink) >= MIN_CHROMA) null else "pale"
+        chroma(bodyInk) in CLEAR_WHITE until TINTED_WHITE -> {
+            val apart = colorDistance(brightened(ink), brightened(bodyInk))
+            if (chroma(ink) >= MIN_TINTED_CHROMA && apart >= OFF_WHITE || chroma(ink) >= MIN_PALE_CHROMA &&
+                chroma(ink) * 2 >= chroma(bodyInk) * 3 && apart >= CLEAR_WHITE) null else "pale"
+        }
         chroma(ink) < MIN_PALE_CHROMA -> "pale"
         // Beside plainly white words, even a pale tint is the name's own.
-        chroma(bodyInk) < MIN_PALE_CHROMA -> null
+        chroma(bodyInk) < CLEAR_WHITE -> null
         colorDistance(ink, bodyInk) < SAME_INK -> "same_as_body"
         // Beside coloured words (sky, neon behind the line) only a strong colour is sure.
         chroma(ink) < MIN_CHROMA -> "pale"
@@ -87,6 +94,9 @@ private fun rgb(red: Int, green: Int, blue: Int) = (red shl 16) or (green shl 8)
 class SpeakerColorBook {
     private val settled = boundedLinkedMap<String, Int>(MAX_SPEAKERS)
     private val reads = HashMap<String, MutableList<Int>>()
+    /** Settled names still read for a truer colour ([REFINE_READS]). */
+    private val refining = HashMap<String, Refining>()
+    private class Refining(val reads: MutableList<Int>, var tries: Int = 0)
     /**
      * Names the game writes without a colour (white, grey), once seen so twice.
      * A later colour that settles still wins: one dark frame can make a pale name look grey.
@@ -100,7 +110,7 @@ class SpeakerColorBook {
 
     /** True once the name's colour, or its lack of one, is sure: it needs no more reads. */
     @Synchronized fun isSettled(name: String) =
-        key(name).let { it in settled || (whiteReads[it] ?: 0) >= SURE_WHITE_READS }
+        key(name).let { it in settled && it !in refining || (whiteReads[it] ?: 0) >= SURE_WHITE_READS }
 
     /** The game wrote [name] without a colour in one more frame. */
     @Synchronized fun offerColourless(name: String) {
@@ -125,7 +135,8 @@ class SpeakerColorBook {
 
     @Synchronized fun offer(name: String, color: Int) {
         val key = key(name)
-        if (key.isEmpty() || key in settled) return
+        if (key.isEmpty()) return
+        settled[key]?.let { shown -> refine(key, shown, color); return }
         val seen = reads.getOrPut(key) { ArrayList() }
         seen += color
         val agreeing = seen.filter { colorDistance(it, color) < SAME_INK }
@@ -134,6 +145,8 @@ class SpeakerColorBook {
                 agreeing.sumOf { (it shr 8) and 0xff } / agreeing.size,
                 agreeing.sumOf { it and 0xff } / agreeing.size)
             reads.remove(key)
+            refining[key] = Refining(agreeing.toMutableList())
+            if (refining.size > MAX_SPEAKERS) refining.remove(refining.keys.first())
             colourless.remove(key)
             whiteReads.remove(key)
             version++
@@ -141,11 +154,28 @@ class SpeakerColorBook {
         if (reads.size > MAX_SPEAKERS) reads.remove(reads.keys.first())
     }
 
+    /** A few more reads: the name's colour is the one of the clearest half of them, taken once if it differs. */
+    private fun refine(key: String, shown: Int, color: Int) {
+        val refined = refining[key] ?: return
+        val seen = refined.reads
+        // A sign behind the name for a moment is no correction.
+        if (colorDistance(shown, color) < SAME_INK) seen += color
+        if (++refined.tries < REFINE_READS) return
+        refining.remove(key)
+        val clearest = seen.sortedByDescending(::chroma).take((seen.size / 2).coerceAtLeast(1))
+        val truer = rgb(clearest.sumOf { (it shr 16) and 0xff } / clearest.size, clearest.sumOf { (it shr 8) and 0xff } / clearest.size,
+            clearest.sumOf { it and 0xff } / clearest.size)
+        if (colorDistance(shown, truer) < REFINED_DISTANCE) return
+        settled[key] = truer
+        version++
+    }
+
     @Synchronized fun colorOf(name: String): Int? = settled[key(name)]
 
     @Synchronized fun clear() {
         settled.clear()
         reads.clear()
+        refining.clear()
         colourless.clear()
         whiteReads.clear()
         version++
@@ -176,10 +206,19 @@ private const val MIN_CHROMA = 45
 private const val MIN_PALE_CHROMA = 22
 /** Below this the ink is grey or white (Mafia's names), not a faded tint. */
 private const val CLEAR_WHITE = 12
+/** White words' faint tint is weaker than this; above it the picture behind the line colours them. */
+private const val TINTED_WHITE = 30
+/** Beside faintly tinted words: the palest name (Jason's cream), and how far it is from them at one brightness. */
+private const val MIN_TINTED_CHROMA = 16
+private const val OFF_WHITE = 22
 /** Clearly white reads after which a colourless name is not sampled again. */
 private const val SURE_WHITE_READS = 6
 private const val BRIGHT_INK = 230
 private const val SAME_INK = 60
 private const val SETTLE_READS = 2
+/** Reads after the colour is shown that may still correct it: a line fading in measures paler (Lucia, 23 Dec log). */
+private const val REFINE_READS = 6
+/** The corrected colour is taken when it is at least this far from the one shown. */
+private const val REFINED_DISTANCE = 16
 private const val MAX_READS = 6
 private const val MAX_SPEAKERS = 64

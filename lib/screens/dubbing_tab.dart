@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../models/game_catalog_entry.dart';
 import '../services/voice_pack_service.dart';
 import '../widgets/dubbing_mode_card.dart';
+import '../widgets/tab_page_header.dart';
 
 const _panel = Color(0xFF151D30);
 const _border = Color(0xFF293249);
@@ -81,7 +82,8 @@ class _DubbingTabState extends State<DubbingTab> {
   @override
   void initState() {
     super.initState();
-    _service.refresh();
+    // Without the voice folder the packs already known stay listed.
+    _service.refresh().ignore();
   }
 
   GameCatalogEntry? _game(VoicePackInfo pack) {
@@ -116,20 +118,14 @@ class _DubbingTabState extends State<DubbingTab> {
         onRefresh: () => _service.refresh(force: true),
         child: ListView(
           key: const PageStorageKey('dubbing-scroll'),
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
           children: [
-            Text(
-              context.tr('Dublaj'),
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              context.tr(
+            TabPageHeader(
+              title: context.tr('Dublaj'),
+              description: context.tr(
                 'Karakterlere özel seslendirme; aylık, yıllık ve süresiz Premium’a dahil.',
               ),
-              style: const TextStyle(color: _muted, fontSize: 13),
             ),
-            const SizedBox(height: 16),
             if (language != null && fixed == null) ...[
               DropdownButtonFormField<String>(
                 key: ValueKey('dubbing-language-$language'),

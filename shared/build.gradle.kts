@@ -76,7 +76,8 @@ android {
 
 // Ekran yazıları test tezgâhı (tool/screen_text_lab/run.sh): ScreenTextLab yalnız bu özelliklerle bir şey yapar.
 tasks.withType<Test>().configureEach {
-    listOf("screenTextLab", "screenTextLabOcr", "screenTextLabOut", "screenTextLabDict", "screenTextLabAreas").forEach { name ->
+    listOf("screenTextLab", "screenTextLabOcr", "screenTextLabOut", "screenTextLabDict", "screenTextLabAreas",
+        "screenTextLabPhone", "screenTextLabMoving").forEach { name ->
         providers.gradleProperty(name).orNull?.let { value ->
             systemProperty(name, value)
             outputs.upToDateWhen { false }

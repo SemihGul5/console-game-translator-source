@@ -38,7 +38,7 @@ class OcrReadTest {
         var covers = true
         var menu = false
         val menuCalls = mutableListOf<String>()
-        override val screenIndex = 3
+        override var screenIndex = 3
         override val phoneIndex = 2
         override val targetLanguageCode = "tr"
         override val phone = GtaPhoneReads(HashMap(), HashSet())
@@ -63,6 +63,7 @@ class OcrReadTest {
         override val hudPanelLogged: MutableMap<Int, MutableSet<String>> = HashMap()
         override val lastPackReads: MutableMap<Int, PackRead> = HashMap()
         override var screenTextOptions = ScreenTextOptions()
+        override val areaColours: MutableMap<Int, SteadyCoverColours> = HashMap()
         override var screenUnitColours: List<Pair<CoverBox, TextColours>> = emptyList()
         override val screenMenuHoldsAt: (Long) -> Boolean = { menu }
         var gameSelected = true
@@ -90,7 +91,8 @@ class OcrReadTest {
         override fun cloudCachedTranslation(key: String): String? = null
         override fun dropPendingCloudRequest(index: Int) {}
         override fun existingPartialHold(index: Int): PartialReadHold? = null
-        override fun existingCoverTracker(index: Int): SubtitleCoverTracker? = null
+        val shownTrackers = HashMap<Int, SubtitleCoverTracker>()
+        override fun existingCoverTracker(index: Int): SubtitleCoverTracker? = shownTrackers[index]
         override fun translateWithDeepL(index: Int, state: RegionState, key: String, text: String) {}
         override fun translateWithMarian(index: Int, state: RegionState, key: String, sourceText: String) {}
         override fun translateWithHplt(index: Int, state: RegionState, key: String, sourceText: String) {}
@@ -130,6 +132,70 @@ class OcrReadTest {
         val read = host.evaluateRead(OcrText("", blocks), Pixels(742, 158), 0, null, false, 0, 0, false)
         assertEquals("1", read.selected.memoryMatch?.entryId)
         assertEquals("We should leave before nightfall.", read.rawText)
+    }
+
+    /** GTA 6's car panel counts as a menu while the game runs on: the phone hint changed hands and look (23 Dec log). */
+    @Test fun aControlHintStaysWithTheSubtitleAreaWhenAMenuComesUp() {
+        val strip = floatArrayOf(0.21f, 0.78f, 0.58f, 0.22f)
+        val whole = floatArrayOf(0f, 0f, 1f, 1f)
+        val host = Host(listOf(strip, floatArrayOf(0f, 0f, 0.1f, 0.1f), floatArrayOf(0.8f, 0f, 0.1f, 0.1f), whole))
+        host.menu = true
+        fun block(text: String, left: Int, top: Int): OcrTextBlock {
+            var x = left
+            val words = text.split(' ').map { w -> OcrElement(w, OcrRect(x, top, x + w.length * 9, top + 20), 0.9f).also { x += w.length * 9 + 8 } }
+            val box = OcrRect(left, top, x - 8, top + 20)
+            return OcrTextBlock(text, box, listOf(OcrLine(text, box, null, words, 0.9f, 0f)))
+        }
+        // The hint at the bottom of the screen: 520-740 of 1280, 676-696 of 720.
+        fun screen(hint: String) = OcrText("", listOf(block(hint, 520, 676), block("SELL VALUE", 988, 600)))
+        fun strip(hint: String) = OcrText("", listOf(block(hint, 251, 114)))
+        fun read(index: Int, text: OcrText) = host.evaluateRead(text, if (index == 0) Pixels(742, 158) else Pixels(1280, 720), index, null,
+            false, 0, 0, false).coverUnits.orEmpty().map { it.text }
+
+        // Nobody showed it before the menu: the whole screen's area writes it, as everything of a menu.
+        assertEquals(emptyList(), read(0, strip("Press to use your phone")))
+        assertTrue(read(3, screen("Press to use your phone")).any { "phone" in it })
+
+        val tracker = SubtitleCoverTracker()
+        tracker.observe(listOf(CoverObservation(CoverUnit("Press to use your phone", CoverBox(520 / 1280f, 676 / 720f, 732 / 1280f, 696 / 720f), 0.028f),
+            CoverMatch("g:1:-1", "Telefonunuzu kullanmak için basın", true, line = "Press to use your phone"))), 0)
+        host.shownTrackers[0] = tracker
+        for (misread in listOf("Press to use your phone", "Pres$ to use your phone", "to use your phone")) {
+            assertEquals(listOf(misread), read(0, strip(misread)))
+            assertTrue(read(3, screen(misread)).none { "phone" in it }, misread)
+        }
+        // Another text in its place belongs to the menu.
+        assertEquals(emptyList(), read(0, strip("Change category")))
+        assertTrue("Change category" in read(3, screen("Change category")))
+
+        // No subtitle area: the whole screen's own cover of a hint is not another area's.
+        val alone = Host(listOf(whole))
+        alone.menu = true
+        alone.screenIndex = 0
+        alone.shownTrackers[0] = tracker
+        assertTrue(alone.evaluateRead(screen("Press to use your phone"), Pixels(1280, 720), 0, null, false, 0, 0, false)
+            .coverUnits.orEmpty().any { "phone" in it.text })
+    }
+
+    /** The subtitle strip's right edge cuts GTA 6's car panel until it counts as a menu: "TRACK" for "TRACKER" (23 Dec log). */
+    @Test fun aLabelCutByTheAreasEdgeIsNoSubtitle() {
+        val silent = object : OcrLog { override val enabled = false; override fun info(message: String) {} }
+        fun line(text: String, left: Int, right: Int, top: Int) = OcrLine(text, OcrRect(left, top, right, top + 20), null, emptyList(), 0.9f, 0f)
+        fun block(vararg lines: OcrLine) = OcrTextBlock(lines.joinToString("\n") { it.text }, lines[0].boundingBox, lines.toList())
+        fun kept(blocks: List<OcrTextBlock>, region: FloatArray = floatArrayOf(0.21f, 0.78f, 0.58f, 0.22f)) =
+            withoutCutWords(0, blocks, 743, region, silent).flatMap { it.lines }.map { it.text }
+        val hint = block(line("Press to use your phone", 251, 463, 114))
+        // "SELL" and "COST" end a little before the edge, their next word lies behind it.
+        assertEquals(listOf("Press to use your phone"),
+            kept(listOf(block(line("TRACK", 719, 743, 5), line("SELL", 719, 740, 36), line("COST", 719, 735, 67)), hint)))
+        assertEquals(listOf("Press to use your phone"), kept(listOf(block(line("CKER", 0, 30, 5)), hint)))
+        // An area that ends with the screen cuts nothing off.
+        assertEquals(listOf("TRACK"), kept(listOf(block(line("TRACK", 719, 743, 5))), floatArrayOf(0f, 0.78f, 1f, 0.22f)))
+        // Subtitles: short in the middle or at the left, punctuated, long, and a sentence's wrapped last word.
+        for (subtitle in listOf(line("Right", 350, 400, 60), line("Right", 6, 50, 60), line("Easy.", 690, 742, 60),
+            line("You wanna take her to the shop", 300, 742, 60))) assertEquals(listOf(subtitle.text), kept(listOf(block(subtitle))))
+        assertEquals(listOf("You wanna take her to the", "shop"),
+            kept(listOf(block(line("You wanna take her to the", 0, 400, 60), line("shop", 0, 40, 84)))))
     }
 
     @Test fun everySyntheticReadGivesTheSameResultsAsBeforeTheMove() {

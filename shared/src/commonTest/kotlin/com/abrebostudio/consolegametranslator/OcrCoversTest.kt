@@ -77,6 +77,39 @@ class OcrCoversTest {
         assertEquals(listOf("hud-label:select/true"), host.asked)
     }
 
+    /** Each read cuts a hint's button anew: a blurred picture, two of them, the button recognised (23 Dec log). */
+    @Test fun aHintsIconLooksTheSameInEveryAreaAndEveryTime() {
+        ButtonGlyphs.remember("up-1", ButtonGlyph.DPAD_UP)
+        ButtonGlyphs.remember("up-2", ButtonGlyph.DPAD_UP)
+        val reads = IconReads(HashMap())
+        assertEquals(emptyList(), reads.steadyLineIcons("phone", emptyList()))
+        assertEquals(listOf("blur-1"), reads.steadyLineIcons("phone", listOf("blur-1")))
+        assertEquals(listOf("blur-1"), reads.steadyLineIcons("phone", listOf("blur-2")))
+        assertEquals(listOf("blur-1"), reads.steadyLineIcons("phone", listOf("blur-3", "scrap")))
+        // The button recognised once is drawn from then on, always with the same picture behind it.
+        assertEquals(listOf("up-1"), reads.steadyLineIcons("phone", listOf("up-1")))
+        assertEquals(listOf("up-1"), reads.steadyLineIcons("phone", listOf("up-2")))
+        repeat(5) { assertEquals(listOf("up-1"), reads.steadyLineIcons("phone", listOf("blur-$it", "scrap"))) }
+        assertEquals(listOf("up-1"), reads.steadyLineIcons("phone", emptyList()))
+        repeat(80) { ButtonGlyphs.remember("other-$it", ButtonGlyph.CROSS) }
+        assertEquals(listOf(ButtonGlyph.DPAD_UP), iconGlyphs(reads.steadyLineIcons("phone", emptyList())).orEmpty())
+        // Two icons read by mistake at first: the usual one takes over.
+        reads.steadyLineIcons("ladder", listOf("a", "b"))
+        assertEquals(listOf("a", "b"), reads.steadyLineIcons("ladder", listOf("c")))
+        repeat(2) { reads.steadyLineIcons("ladder", listOf("c")) }
+        assertEquals(listOf("c"), reads.steadyLineIcons("ladder", listOf("c")))
+    }
+
+    @Test fun aShownHintTakesItsOwnIconButNotAnotherReadsCut() {
+        val tracker = SubtitleCoverTracker()
+        fun read(now: Long, icon: String, steady: Boolean) = tracker.observe(listOf(CoverObservation(unit("Press to use your phone", 0.9f),
+            CoverMatch("g:1:-1", "$ICON_PLACEHOLDER basın", true, listOf(icon), "Press to use your phone", steady))), now)
+        assertEquals(listOf("blur"), read(0, "blur", steady = true)?.single()?.icons)
+        assertNull(read(100, "other cut", steady = false))
+        assertEquals(listOf("up"), read(200, "up", steady = true)?.single()?.icons)
+        assertNull(read(300, "up", steady = true))
+    }
+
     @Test fun theScreensInterfaceWordsTakeTheirFixedTurkish() {
         val host = Host(1000)
         host.updateCovers(3, listOf(unit("SET DESTINATION", 0.1f, prompt = true)), null, emptyList(), null)

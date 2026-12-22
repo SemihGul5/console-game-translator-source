@@ -22,7 +22,8 @@ import kotlin.math.min
 // The Android halves of GameTranslationMemory (Gson streaming, snapshot files), unchanged from before the move.
 
 /** Gson's reader, as GameTranslationMemory always used it. */
-private class GsonPackJsonReader(private val reader: JsonReader) : PackJsonReader {
+private class GsonPackJsonReader(private val reader: JsonReader, private val share: (() -> Float)?) : PackJsonReader {
+    override val readShare: Float get() = share?.invoke() ?: 0f
     override fun peek(): PackJsonToken = when (reader.peek()) {
         JsonToken.BEGIN_ARRAY -> PackJsonToken.BEGIN_ARRAY
         JsonToken.END_ARRAY -> PackJsonToken.END_ARRAY
@@ -49,12 +50,12 @@ private class GsonPackJsonReader(private val reader: JsonReader) : PackJsonReade
     override fun nextValueJson(): String = JsonParser.parseReader(reader).toString()
 }
 
-/** A leading byte order mark is skipped, as the pack reader always did. */
-fun packJsonReader(json: Reader): PackJsonReader {
+/** A leading byte order mark is skipped, as the pack reader always did. [readShare]: how much of the file was read, 0..1. */
+fun packJsonReader(json: Reader, readShare: (() -> Float)? = null): PackJsonReader {
     val input = PushbackReader(json, 1)
     val first = input.read()
     if (first != -1 && first != 0xFEFF) input.unread(first)
-    return GsonPackJsonReader(JsonReader(input))
+    return GsonPackJsonReader(JsonReader(input), readShare)
 }
 
 actual fun packJsonReader(json: String): PackJsonReader = packJsonReader(StringReader(json))

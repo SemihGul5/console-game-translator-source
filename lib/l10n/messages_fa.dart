@@ -913,8 +913,8 @@ const persianMessages = <String, String>{
       "تأیید دسترسی لازم است",
   "Paketleri ve erişim durumunu görüntüle":
       "مشاهده طرح‌ها و وضعیت دسترسی",
-  "Hesabın, Premium erişimin ve uygulama ayarların. Yenilemek için aşağı çek.":
-      "حساب شما، دسترسی Premium و تنظیمات برنامه. برای تازه‌سازی به پایین بکشید.",
+  "Hesabın, aboneliğin ve yardım. Yenilemek için aşağı çek.":
+      "حساب، اشتراک و راهنما. برای تازه‌سازی به پایین بکشید.",
   "Oyununa kaldığın yerden devam et":
       "از همان جایی که بودید ادامه دهید",
   "Google hesabın":
@@ -1081,6 +1081,7 @@ const persianMessages = <String, String>{
       "تناوب اسکن OCR: {0}",
   "OCR {0} diyalog filtresi":
       "فیلتر دیالوگ OCR {0}",
+  "Arka plan oyunun renginde olsun": "پس‌زمینه هم‌رنگ بازی باشد",
   "Çeviriyi İngilizce altyazının üstünde göster":
       "نمایش ترجمه روی زیرنویس انگلیسی",
   "Altyazı {0} İngilizce metnin üstünde":
@@ -1959,10 +1960,15 @@ const persianMessages = <String, String>{
       "زن",
   "Dinle":
       "گوش دادن",
-  "Beta TV desteği":
-      "پشتیبانی بتای تلویزیون",
-  "LG webOS ve Samsung Tizen desteği beta aşamasındadır. TV modeline göre bağlantı veya altyazı hataları yaşanabilir.":
-      "پشتیبانی از LG webOS و Samsung Tizen در مرحله بتا است. بسته به مدل تلویزیون ممکن است خطای اتصال یا زیرنویس رخ دهد.",
+  "Altyazı istediğin yerde": "زیرنویس در جای دلخواه",
+  "Menü ve harita": "منوها و نقشه",
+  "Renk ve tuş simgesi": "رنگ‌ها و نماد دکمه‌ها",
+  "Altyazı: TV bildirimi": "زیرنویس: اعلان تلویزیون",
+  "Altyazı yeri ve boyutu": "جا و اندازه زیرنویس",
+  "Dublaj TV'den": "دوبله از تلویزیون",
+  "Dublaj telefondan": "دوبله از تلفن",
+  "Destekleniyor": "پشتیبانی می‌شود",
+  "Desteklenmiyor": "پشتیبانی نمی‌شود",
   "Kurulum rehberi • Windows bilgisayar gerekir":
       "راهنمای نصب • به رایانه Windows نیاز است",
   "TV kurulum rehberini aç":
@@ -2363,6 +2369,8 @@ const persianMessages = <String, String>{
       "{0} ساعت {1} دقیقه",
   "Premium ile aç":
       "باز کردن با Premium",
+  "Hazırlanıyor %{0}":
+      "در حال آماده‌سازی {0}٪",
   "İndiriliyor %{0}":
       "در حال دانلود {0}٪",
   "Dublajı indirmek için hesabınla giriş yap.":
@@ -2401,6 +2409,10 @@ const persianMessages = <String, String>{
       "ساده",
   "Parlak kenarlı":
       "لبه براق",
+  "Kutup ışığı":
+      "شفق قطبی",
+  "Düz stil İngilizcenin üstünü hep tam kapatır; saydamlık için başka bir stil seç.":
+      "سبک ساده همیشه متن انگلیسی را کامل می‌پوشاند؛ برای شفافیت سبک دیگری انتخاب کن.",
   "İpucu: oyunun ses ayarlarından yalnız diyalog (konuşma) sesini kıs. Müzik ve efektler aynı kalır, Türkçe dublaj öne çıkar.":
       "نکته: در تنظیمات صدای بازی فقط صدای دیالوگ (گفتگو) را کم کن. موسیقی و افکت‌ها همان می‌مانند و دوبله ترکی برجسته می‌شود.",
   "%100 kaydın kendi sesi, üstü sesi yükseltir. Oyunun sesi değişmez.":

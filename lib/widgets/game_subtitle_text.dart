@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/subtitle_cover.dart';
 import '../models/subtitle_settings.dart';
 import '../services/game_fonts.dart';
+import 'button_glyph_icon.dart';
 
 /// Shared by the live Remote Play overlay and its font rendering tests.
 class GameSubtitleText extends StatelessWidget {
@@ -12,6 +13,7 @@ class GameSubtitleText extends StatelessWidget {
     required this.settings,
     required this.fontSize,
     this.icons = const <String>[],
+    this.iconGlyphs = const <String?>[],
     this.speakerColors = const <SpeakerColorSpan>[],
   });
   final String text;
@@ -21,6 +23,10 @@ class GameSubtitleText extends StatelessWidget {
   /// Controller button icons (base64 PNG) drawn where [text] holds
   /// [buttonIconPlaceholder]. Without them the text is drawn as before.
   final List<String> icons;
+
+  /// The button each of [icons] is, when recognised: drawn sharp
+  /// ([ButtonGlyphIcon]) instead of the small picture cut from the game.
+  final List<String?> iconGlyphs;
 
   /// Speaker names ("Lucia:") drawn in the colour the game shows them in.
   final List<SpeakerColorSpan> speakerColors;
@@ -41,10 +47,22 @@ class GameSubtitleText extends StatelessWidget {
           spans.add(TextSpan(text: pieces[index], style: style));
         }
         if (index == pieces.length - 1) break;
-        final bytes = iconIndex < icons.length
-            ? buttonIconBytes(icons[iconIndex])
+        final glyph = iconIndex < iconGlyphs.length
+            ? iconGlyphs[iconIndex]
             : null;
+        final bytes = glyph != null || iconIndex >= icons.length
+            ? null
+            : buttonIconBytes(icons[iconIndex]);
         iconIndex++;
+        if (glyph != null) {
+          spans.add(
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: ButtonGlyphIcon(glyph: glyph, size: fittedSize * 1.15),
+            ),
+          );
+          continue;
+        }
         if (bytes == null) continue;
         spans.add(
           WidgetSpan(

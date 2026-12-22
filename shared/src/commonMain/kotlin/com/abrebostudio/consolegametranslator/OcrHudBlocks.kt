@@ -18,6 +18,8 @@ interface OcrPixels {
     fun getPixels(pixels: IntArray, offset: Int, stride: Int, x: Int, y: Int, width: Int, height: Int)
     /** The part at [left], [top] of [width] × [height] as a PNG in Base64 without line breaks (a button icon). */
     fun pngBase64(left: Int, top: Int, width: Int, height: Int): String
+    /** [argb] ([width] × [height]) as a PNG in Base64, or null where the platform does not (then the crop goes as it is). */
+    fun pngBase64Of(argb: IntArray, width: Int, height: Int): String? = null
 }
 
 /**
@@ -56,7 +58,7 @@ fun hudEvidence(
     // "FARMFIDX" -> "Farmfix") is too thin to count either.
     // In a menu an interface word is known too ("RECENTER", "BACK").
     val known = reads.map { (block, text, _) ->
-        if (menu && block.lines.all { isUiCommand(it.text) }) return@map true
+        if (menu && block.lines.all { isUiCommand(it.text) || isTabRow(it.text) }) return@map true
         memory?.findQuick(text)?.takeUnless { match ->
             isUntranslatedEcho(match.source, match.target) ||
                 (match.matchType == "ocr_variant" && text.split(' ').count { it.any(Char::isLetter) } < 3)
@@ -66,6 +68,11 @@ fun hudEvidence(
     val signLines = reads.indices.filter { !known[it] }.flatMap { index -> reads[index].first.lines.filter { isSignLine(it.text) } }
     // A menu is all capital labels: no sign rule there.
     val signs = !menu && signLines.size >= 2 && findButtonIcons(blocks, bitmap, region).isEmpty()
+    // Two buttons' labels at the bottom are a legend ("SCROLL" over "EXIT" beside the GTA 6 phone), whose icons
+    // the test above did not find; so is what stands between them.
+    val legend = if (!signs || !inFrame) emptyList() else reads.map { (_, _, lines) ->
+        bottomButtonLabels(lines.map { it.text to CoverBox(it.left, it.top, it.right, it.bottom) }) }
+    val legendShown = legend.flatten().distinctBy { it.first }.size >= ScreenLegend.MENU_LEGEND_LABELS
     // Only a large pack's word list stands for the game's English; a small
     // pack lacks too many ordinary words to call one broken.
     val vocabulary = memory?.takeIf { it.entryCount >= HUD_VOCABULARY_ENTRIES }?.let { it::knowsWord }
@@ -79,7 +86,7 @@ fun hudEvidence(
             "unsettled"
         } else when {
             isGarbledRead(text, vocabulary) -> "garbled"
-            signs && block.lines.all { isSignLine(it.text) } -> "sign"
+            signs && block.lines.all { isSignLine(it.text) } && !(legendShown && legend[index].isNotEmpty()) -> "sign"
             // A sentence (a message, a tip) is no sign: it needs no settling time.
             // In a menu a piece of a description ("at his trailer.") needs no settling time either.
             // The phone sways in the hand: its panel test already shows it is the phone.
@@ -106,17 +113,24 @@ fun hudEvidence(
     }.map { reads[it].first }
 }
 
+/**
+ * [prose]: also symbols drawn into a sentence ([inlineIconGaps]: a HUD area's or the screen's tip, "An advanced
+ * tracker [●] flashes…"), each remembered with its anchor ([InlineIcons]) to be placed in the translation.
+ */
 fun findButtonIcons(
     blocks: List<OcrTextBlock>,
     bitmap: OcrPixels,
     region: FloatArray,
+    prose: Boolean = false,
 ): List<ButtonIcon> {
     if (bitmap.isRecycled) return emptyList()
     val words = blocks.flatMap { it.lines }.flatMap { it.elements }.mapNotNull { element ->
         element.boundingBox?.let { IconWord(it.left, it.top, it.right, it.bottom, element.text) }
     }
     if (words.size < 2) return emptyList()
-    return buttonIconGaps(words, bitmap.width, bitmap.height).mapNotNull { area ->
+    val gaps = buttonIconGaps(words, bitmap.width, bitmap.height).map { it to null } +
+        (if (prose) inlineIconGaps(words, bitmap.width, bitmap.height) else emptyList())
+    return gaps.sortedWith(compareBy({ it.first.top }, { it.first.left })).mapNotNull { (area, anchor) ->
         try {
             val pixels = IntArray(area.width * area.height)
             bitmap.getPixels(pixels, 0, area.width, area.left, area.top, area.width, area.height)
@@ -125,7 +139,15 @@ fun findButtonIcons(
             val top = (area.top + ink.top - 1).coerceAtLeast(0)
             val right = (area.left + ink.right + 1).coerceAtMost(bitmap.width)
             val bottom = (area.top + ink.bottom + 1).coerceAtMost(bitmap.height)
-            val png = bitmap.pngBase64(left, top, right - left, bottom - top)
+            val png = smoothIconPng(bitmap, left, top, right - left, bottom - top) ?: bitmap.pngBase64(left, top, right - left, bottom - top)
+            // Its shape, when it is a known button, for receivers to draw it sharp. A symbol in a sentence
+            // (a tracker, a blip) is no button: it keeps its picture.
+            if (anchor == null && png.isNotEmpty() && buttonGlyphOf(png) == null) {
+                val icon = IntArray((right - left) * (bottom - top))
+                bitmap.getPixels(icon, 0, right - left, left, top, right - left, bottom - top)
+                classifyButtonGlyph(icon, right - left, bottom - top)?.let { ButtonGlyphs.remember(png, it) }
+            }
+            if (anchor != null && png.isNotEmpty()) InlineIcons.remember(png, anchor)
             ButtonIcon(png, frameBox(OcrRect(left, top, right, bottom), bitmap.width, bitmap.height, region))
         } catch (_: Exception) {
             null
@@ -158,18 +180,33 @@ fun screenBlocks(
         }
     }
     val memory = if (menu) gameMemory else null
+    val written = blocks.flatMap { block -> block.lines.mapNotNull { line -> line.boundingBox?.let { line to it } } }
+    // In shares of the frame's height, both ways: gaps and left edges are compared with line heights.
+    val high = (bitmap.height.takeIf { it > 0 } ?: 1).toFloat()
+    val placed = written.map { (line, box) ->
+        line.text to CoverBox(box.left / high, box.top / high, box.right / high, box.bottom / high) }
+    val mapNames = mapLabels(placed).map { written[it].first }
+    val listed = if (menu) listedPlaces(placed).map { written[it].first } else emptyList()
+    val mapPage = isMapPage(placed)
     val wanted = blocks.filter { block ->
         val text = block.lines.joinToString(" ") { it.text }
         // Clock, money, distances: never translated.
         if (isMeasureOrTime(text)) return@filter false
+        // Nor is the publisher's line at the page's foot.
+        if (isCopyright(text)) return@filter false
         // In a menu everything is the menu's (tabs, lists, cards, legend).
         val kind = if (menu) ScreenTextKind.MENU
             else screenTextKind(block.lines.map { it.text }, findButtonIcons(listOf(block), bitmap, region).isNotEmpty())
         var keep = options.allows(kind)
         // A place name on the map is never translated (word list; the pixel test below too).
-        if (keep && menu && block.lines.all { isPlaceName(it.text) }) {
+        if (keep && menu && block.lines.all { line -> isPlaceName(line.text) && listed.none { it === line } }) {
             keep = false
             log("place|${canonicalTranslationKey(text)}", "SCENE_TEXT_REJECTED area=${regionIndex + 1} reason=place_name text=${logText(text)}")
+        }
+        // A region's name on the map ("Ocean", "Hamlet"), whatever lies behind it; the pack's line does not count either.
+        if (keep && block.lines.isNotEmpty() && block.lines.all { line -> mapNames.any { it === line } }) {
+            keep = false
+            log("mapname|${canonicalTranslationKey(text)}", "SCENE_TEXT_REJECTED area=${regionIndex + 1} reason=map_name text=${logText(text)}")
         }
         // A short label on the map itself (a place name: no panel behind it,
         // little contrast) is no menu text unless it is an interface word or a pack line.
@@ -182,7 +219,16 @@ fun screenBlocks(
             }
             // Off a flat panel, too little contrast, or on the light, uneven map itself
             // (a selected list row is light too, but perfectly even).
-            if (stats != null && (!(stats.spread <= MENU_PANEL_SPREAD && abs(stats.ink) >= ScreenText.MENU_PANEL_INK) ||
+            // On a dark, perfectly even panel faint letters are a disabled or unselected entry ("Adaptive Triggers", ink 49).
+            val faint = stats != null && stats.spread <= EVEN_PANEL_SPREAD && stats.ground <= DARK_PANEL_GROUND && abs(stats.ink) >= FAINT_PANEL_INK
+            // On another page than the map a dark ground is a panel, also with a frame or a brush stroke across it: the
+            // game's quiet labels stand on it ("Unavailable" in red, "Req. Materials", Sekiro).
+            val quiet = stats != null && !mapPage && stats.ground <= DARK_PANEL_GROUND && stats.spread <= MENU_PANEL_SPREAD &&
+                abs(stats.ink) >= FAINT_PANEL_INK
+            // So does a bright label a frame crosses; and an entry of a card's list ("- Vehicles for use") is no name.
+            val bright = stats != null && !mapPage && stats.ground <= DARK_PANEL_GROUND && abs(stats.ink) >= BRIGHT_INK
+            val entry = block.lines.all { line -> LIST_BULLET.containsMatchIn(line.text) }
+            if (stats != null && !faint && !quiet && !bright && !entry && (!(stats.spread <= MENU_PANEL_SPREAD && abs(stats.ink) >= ScreenText.MENU_PANEL_INK) ||
                     (stats.ground >= MAP_GROUND && stats.spread > MAP_GROUND_SPREAD))) {
                 keep = false
                 log("map|${canonicalTranslationKey(text)}", "SCENE_TEXT_REJECTED area=${regionIndex + 1} reason=map_label " +
@@ -202,6 +248,15 @@ private const val KNOWN_SETTLE_WORDS = 3
 private const val HUD_VOCABULARY_ENTRIES = 20_000
 /** A short menu label's panel: ground no less even than this (as HudEvidence's panel rule). */
 private const val MENU_PANEL_SPREAD = 60
+/** A panel this even… */
+private const val EVEN_PANEL_SPREAD = 6
+/** …and dark (a map's land and sea are light)… */
+private const val DARK_PANEL_GROUND = 100
+/** …shows a faint label with this much ink. */
+private const val FAINT_PANEL_INK = 28
+/** Letters this much brighter than a dark panel are a label whatever crosses it. */
+private const val BRIGHT_INK = 100
+private val LIST_BULLET = Regex("^\\s*[-–•*]\\s+\\p{L}")
 /** The map behind a place name: light (29 Nov log: ground 167-241)… */
 private const val MAP_GROUND = 150
 /** …and uneven (spread 17-55); a selected list row is light but even (spread 1). */

@@ -8,6 +8,7 @@ import '../services/app_links.dart';
 import '../services/store_platform.dart';
 import '../widgets/google_logo.dart';
 import '../widgets/settings_section.dart';
+import '../widgets/tab_page_header.dart';
 
 class ProfileTab extends StatefulWidget {
   const ProfileTab({
@@ -157,14 +158,14 @@ class _ProfileTabState extends State<ProfileTab> with WidgetsBindingObserver {
       child: SingleChildScrollView(
         key: const PageStorageKey('profile-scroll'),
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-          SettingsPageHeader(
+          TabPageHeader(
             title: context.tr("Profil"),
             description: context.tr(
-              "Hesabın, Premium erişimin ve uygulama ayarların. Yenilemek için aşağı çek.",
+              "Hesabın, aboneliğin ve yardım. Yenilemek için aşağı çek.",
             ),
           ),
           Container(

@@ -39,6 +39,24 @@ const screenTextMinTvVersion = (name: '1.0.5', code: 7);
 /// 1.0.10 (13) and has all of it, so the three steps below open together.
 const dubbingMinTvVersion = (name: '1.0.10', code: 13);
 
+/// "Kutup ışığı", and "Arka plan saydamlığı" in the styles with an edge of
+/// light: older TV apps draw the first flat and the glossy box at one strength.
+const backgroundStyleMinTvVersion = (name: '1.0.12', code: 15);
+
+/// The look of the subtitle box ("Arka plan stili").
+enum SubtitleBackgroundStyle {
+  flat,
+
+  /// "Parlak kenarlı" (once "Buzlu cam").
+  glass,
+
+  /// "Kutup ışığı".
+  aurora;
+
+  static SubtitleBackgroundStyle? fromId(Object? id) =>
+      values.where((style) => style.name == id).firstOrNull;
+}
+
 /// The TV app tells the phone when each dubbing line really starts and ends,
 /// so the phone paces the voice by the TV's clock ([dubbingMinTvVersion]).
 const dubbingEventsMinTvVersion = dubbingMinTvVersion;
@@ -212,7 +230,7 @@ class SubtitleSettings {
     this.speakerColors = false,
     this.speakerFixedColor = 0,
     this.dubbingMode,
-    this.backgroundGlass = false,
+    this.backgroundStyle = SubtitleBackgroundStyle.flat,
     this.coverVoicedLines = false,
     this.dubbingAudioOnTv = true,
     this.dubbingVolume = defaultDubbingVolume,
@@ -321,9 +339,8 @@ class SubtitleSettings {
   /// on, counts as [DubbingMode.subtitleAndDub].
   final DubbingMode? dubbingMode;
 
-  /// "Buzlu cam": the subtitle box blurs what is behind it (the game's own
-  /// subtitle) under a tint, instead of a flat colour; in every mode.
-  final bool backgroundGlass;
+  /// The look of the subtitle box, in every mode.
+  final SubtitleBackgroundStyle backgroundStyle;
 
   /// Dublaj: a spoken line's place is covered with the frosted glass box,
   /// empty, so the game's English line is not readable ("Dublaj" mode hides
@@ -444,6 +461,35 @@ class SubtitleSettings {
         settings[index].coverEnglishSubtitle;
   }
 
+  /// True when area [index]'s covers take the game's own colours: the colours
+  /// chosen for it are then not used. Never the first area (the subtitles).
+  bool takesGameColours(int index) =>
+      index > 0 &&
+      coversEnglishFor(index) &&
+      effectiveOcrSettings[index].coverGameColours;
+
+  /// True when area [index]'s covers are written at the English text's own size:
+  /// the size chosen for it would only cap them. A subtitle strip (wide and
+  /// centred: isSubtitleShapedRegion in SceneTextFilter.kt) keeps the chosen size.
+  bool takesEnglishSize(int index) {
+    if (index <= 0 || !coversEnglishFor(index)) return false;
+    final area = effectiveOcrRegions[index];
+    return area.width < 0.40 ||
+        (area.left + area.width / 2 - 0.5).abs() > 0.15;
+  }
+
+  /// Area [index]'s look as its translations are drawn, here and on the TV: at
+  /// the English size, a small size chosen earlier caps nothing any more.
+  SubtitleSettings drawnSettingsFor(int index) {
+    final settings = settingsForSubtitle(index);
+    return takesEnglishSize(index) && settings.fontSize < englishSizeCap
+        ? settings.copyWith(fontSize: englishSizeCap)
+        : settings;
+  }
+
+  /// The largest size a cover written at the English text's size may have.
+  static const englishSizeCap = 40.0;
+
   /// True when at least one OCR area draws over the English.
   bool get coversAnyEnglish =>
       effectiveOcrSettings.any((settings) => settings.coverEnglishSubtitle);
@@ -539,7 +585,7 @@ class SubtitleSettings {
     bool? speakerColors,
     int? speakerFixedColor,
     DubbingMode? dubbingMode,
-    bool? backgroundGlass,
+    SubtitleBackgroundStyle? backgroundStyle,
     bool? coverVoicedLines,
     bool? dubbingAudioOnTv,
     double? dubbingVolume,
@@ -584,7 +630,7 @@ class SubtitleSettings {
     speakerColors: speakerColors ?? this.speakerColors,
     speakerFixedColor: speakerFixedColor ?? this.speakerFixedColor,
     dubbingMode: dubbingMode ?? this.dubbingMode,
-    backgroundGlass: backgroundGlass ?? this.backgroundGlass,
+    backgroundStyle: backgroundStyle ?? this.backgroundStyle,
     coverVoicedLines: coverVoicedLines ?? this.coverVoicedLines,
     dubbingAudioOnTv: dubbingAudioOnTv ?? this.dubbingAudioOnTv,
     dubbingVolume: dubbingVolume ?? this.dubbingVolume,
@@ -711,7 +757,12 @@ class SubtitleSettings {
       dubbingMode:
           DubbingMode.fromId(value['dubbingMode']) ??
           (value['turkishVoice'] == true ? DubbingMode.subtitleAndDub : null),
-      backgroundGlass: value['backgroundGlass'] == true,
+      // App 1.3 saved only whether it was "Parlak kenarlı".
+      backgroundStyle:
+          SubtitleBackgroundStyle.fromId(value['backgroundStyle']) ??
+          (value['backgroundGlass'] == true
+              ? SubtitleBackgroundStyle.glass
+              : SubtitleBackgroundStyle.flat),
       // "Seslendirilen satırları boş kutuyla kapat" was removed (14 Dec): a
       // saved choice no longer applies.
       coverVoicedLines: false,
@@ -770,7 +821,8 @@ class SubtitleSettings {
     'backgroundFitToText': backgroundFitToText,
     'speakerColors': speakerColors,
     'speakerFixedColor': speakerFixedColor,
-    'backgroundGlass': backgroundGlass,
+    'backgroundStyle': backgroundStyle.name,
+    'backgroundGlass': backgroundStyle == SubtitleBackgroundStyle.glass,
     'coverVoicedLines': coverVoicedLines,
     'dubbingAudioOnTv': dubbingAudioOnTv,
     'dubbingVolume': dubbingVolume.clamp(0.0, maxDubbingVolume),
@@ -891,6 +943,7 @@ class OcrRegionSettings {
     this.holdSeconds = 2.5,
     this.autoHideAfterSeconds = 2,
     this.coverEnglishSubtitle = true,
+    this.coverGameColours = true,
     this.subtitleFollowsOcr = false,
   });
 
@@ -906,6 +959,12 @@ class OcrRegionSettings {
   /// a row of button prompts is covered label by label.
   final bool coverEnglishSubtitle;
 
+  /// Those covers take the colour behind the English and of its letters, as
+  /// the whole screen's do, instead of the area's own. For areas after the
+  /// first (a mission box, a prompt), on unless switched off; subtitles keep the
+  /// player's look.
+  final bool coverGameColours;
+
   /// The subtitle area with the same number sits exactly on this OCR area and
   /// moves with it. Set for areas added later; moving the subtitle area by hand
   /// turns it off.
@@ -919,6 +978,7 @@ class OcrRegionSettings {
     double? holdSeconds,
     double? autoHideAfterSeconds,
     bool? coverEnglishSubtitle,
+    bool? coverGameColours,
     bool? subtitleFollowsOcr,
   }) => OcrRegionSettings(
     sampleRateHz: sampleRateHz ?? this.sampleRateHz,
@@ -928,6 +988,7 @@ class OcrRegionSettings {
     holdSeconds: holdSeconds ?? this.holdSeconds,
     autoHideAfterSeconds: autoHideAfterSeconds ?? this.autoHideAfterSeconds,
     coverEnglishSubtitle: coverEnglishSubtitle ?? this.coverEnglishSubtitle,
+    coverGameColours: coverGameColours ?? this.coverGameColours,
     subtitleFollowsOcr: subtitleFollowsOcr ?? this.subtitleFollowsOcr,
   );
 
@@ -958,6 +1019,9 @@ class OcrRegionSettings {
       coverEnglishSubtitle: map['ocrCoverEnglish'] is bool
           ? map['ocrCoverEnglish'] as bool
           : true,
+      coverGameColours: map['ocrGameColours'] is bool
+          ? map['ocrGameColours'] as bool
+          : true,
       subtitleFollowsOcr: map['ocrSubtitleFollows'] == true,
     );
   }
@@ -970,6 +1034,7 @@ class OcrRegionSettings {
     'holdSeconds': holdSeconds,
     'autoHideAfterSeconds': autoHideAfterSeconds,
     'ocrCoverEnglish': coverEnglishSubtitle,
+    'ocrGameColours': coverGameColours,
     'ocrSubtitleFollows': subtitleFollowsOcr,
   };
 }

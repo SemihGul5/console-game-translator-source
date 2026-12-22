@@ -1,5 +1,7 @@
 package com.abrebostudio.consolegametranslator
 
+import kotlin.math.max
+
 // SubtitleOcrController's covers as sent to the app, the whole screen's menu watch, a read's delivery and the GTA 6
 // phone's cut, moved unchanged (3d-2, piece 10).
 
@@ -19,13 +21,25 @@ interface OcrHost : OcrReadHost {
     var screenWordBoxes: List<CoverBox>
     /** Each shown screen cover's game colours, kept while the cover stays. */
     val screenItemColours: MutableMap<Int, TextColours>
+    /** When the map's covers take new colours from what lies behind them. */
+    val screenColourHold: ScreenColourHold
     /** Per area: the speaker colours its covers were last sent with. */
     val coverColorVersions: MutableMap<Int, Int>
     fun removeCoverTracker(index: Int): SubtitleCoverTracker?
     /** The whole screen's last pixel look showed a menu's backdrop ([ScreenScan.menuBackdrop]). */
     val screenMenuBackdrop: Boolean get() = false
+    /** …or the map page's panel ([ScreenScan.mapPanel]). */
+    val screenMapPanel: ScreenMapPanel.Panel? get() = null
     /** A menu is read faster: the whole screen's area takes [ScreenText.MENU_SETTINGS] while [active]. */
     fun applyScreenMenuSettings(regionIndex: Int, active: Boolean)
+
+    override fun screenColoursDue(items: List<CoverItem>): Boolean = isMapCovers(items) &&
+        screenColourHold.update(screenItemColours, measuredColours(items), elapsedRealtime(), crampedCovers(items))
+
+    override fun areaColoursDue(index: Int, items: List<CoverItem>): Boolean =
+        if (gameColoursIn(index)) areaColours[index]?.changed(items, elapsedRealtime()) == true
+        // Switched off while its covers are up: back to the area's own look.
+        else areaColours.remove(index)?.clear() == true
 
     override fun emitCovers(index: Int, items: List<CoverItem>) {
         coverColorVersions[index] = speakerColours.speakerColors.version
@@ -36,15 +50,23 @@ interface OcrHost : OcrReadHost {
         // The whole screen's covers reach receivers as style area ScreenText.AREA.
         val wire = if (index >= 0 && index == screenIndex) ScreenText.AREA else index
         // "Menülerde Türkçeyi yanına yaz": one-line menu labels go next to their English where there is room.
+        var colours = if (wire == ScreenText.AREA) screenCoverColours(items)
+            else if (gameColoursIn(index)) areaColours[index]?.settle(items, elapsedRealtime()) ?: emptyMap() else emptyMap()
         val shown = if (wire == ScreenText.AREA && screenMenuBeside && items.isNotEmpty() &&
             screenMenuHolds(elapsedRealtime())) {
             val labels = items.filter { it.box.height <= it.lineHeight * BESIDE_MAX_LINES }
             val beside = MenuLayout.beside(labels.map { it.id to it.box }, screenWordBoxes)
             items.map { item -> beside[item.id]?.let { box -> item.copy(box = box, fit = true) } ?: item }
-        } else items
-        val colours = if (wire == ScreenText.AREA) screenCoverColours(items) else emptyMap()
+        } else if (wire == ScreenText.AREA) ScreenLabelGroups.evened(items, colours, screenWordBoxes)
+            .let { (evened, looks) -> evened.also { colours = looks } }
+        else items
         if (ocrLog.enabled) ocrLog.info("SUBTITLE_COVERS area=${index + 1} items=${shown.size} " +
-            shown.joinToString(" | ") { "#${it.id} top=${formatFixed(it.box.top, 3)} ${logText(it.text)}" })
+            shown.joinToString(" | ") { "#${it.id} top=${formatFixed(it.box.top, 3)} " +
+                (if (wire == ScreenText.AREA) "x=${formatFixed(it.box.left, 3)}-${formatFixed(it.box.right, 3)} " +
+                    // A label written clearly smaller than its box, and the room it knew of.
+                    ScreenLabelRoom.writtenShare(it).let { share -> if (share >= 0.85f) "" else "small=${formatFixed(share, 2)} " +
+                        "room=${colours[it.id]?.free?.let { room -> formatFixed(room.right, 3) } ?: "-"} " } else "") +
+                logText(it.text.trimEnd('\u00A0')) })
         sendEvent(mapOf(
             "type" to "subtitleCovers",
             "regionIndex" to wire,
@@ -60,6 +82,8 @@ interface OcrHost : OcrReadHost {
                     "lineHeight" to item.lineHeight.toDouble(),
                     "area" to wire,
                 ) + (if (item.icons.isEmpty()) emptyMap() else mapOf("icons" to item.icons)) +
+                    // Which button each icon is, when recognised: drawn sharp by receivers that know it.
+                    (iconGlyphs(item.icons)?.let { mapOf("iconGlyphs" to it) } ?: emptyMap()) +
                     // Speaker names and coloured words (AccentBook) in the game's colours.
                     mergeColorSpans(speakerColorSpans(item.text, speakerColours::speakerColorFor),
                         accentColorSpans(item.source, item.text)).let { spans ->
@@ -73,6 +97,11 @@ interface OcrHost : OcrReadHost {
                     } ?: emptyMap())
             },
         ))
+    }
+
+    override fun noteDialogue(now: Long) {
+        if (!screenMenu.mapUp && screenMenu.dialogue(now) && ocrLog.enabled)
+            ocrLog.info("SCREEN_MENU area=${screenIndex + 1} ended by=dialogue")
     }
 
     /**
@@ -96,11 +125,20 @@ interface OcrHost : OcrReadHost {
         if (still && screenTextOptions.menu) screenMenu.hold(now)
         val active = if (screenTextOptions.menu) {
             val lines = blocks.flatMap { block -> block.lines.map { it.text } }
-            val words = menuCommandHits(lines)
+            // While the GTA 6 phone is up its buttons are no menu's: a menu stops the phone's own reads.
+            val phoneUp = phoneIndex >= 0 && phone.phoneScreen != null && now - phone.phoneScreenAt <= GtaPhone.SHIELD_MILLIS
+            val words = menuCommandHits(if (phoneUp) lines.filter { uiCommandKey(it) != "scroll" } else lines)
             // A menu without the known words (Elden Ring's equipment page): its layout over a blurred or dimmed scene.
-            val layout = words < MenuText.MIN_HITS && screenMenuBackdrop && menuLayoutHits(lines)
-            if (layout && !screenMenuLogged && ocrLog.enabled) ocrLog.info("SCREEN_MENU area=${regionIndex + 1} by=layout")
-            screenMenu.observe(if (layout) MenuText.MIN_HITS else words, now)
+            val layout = words < MenuText.MIN_HITS && screenMenuBackdrop && !phoneUp && (menuLayoutHits(lines) ||
+                menuPlacedHits(blocks.flatMap { it.lines }.mapNotNull { line ->
+                    line.boundingBox?.let { line.text to frameBox(it, width, height, region) } }))
+            // The map page: its panel, and a list read in it once; from then on the panel alone.
+            val map = !phoneUp && screenMapPanel?.let { panel -> screenMenu.mapUp || ScreenMapPanel.listIn(panel,
+                blocks.flatMap { it.lines }.mapNotNull { line -> line.boundingBox?.let { frameBox(it, width, height, region) } }) } == true
+            if ((layout || map && words < MenuText.MIN_HITS) && !screenMenuLogged && ocrLog.enabled)
+                ocrLog.info("SCREEN_MENU area=${regionIndex + 1} by=${if (map) "map" else "layout"}")
+            screenMenu.observeMap(map, words, still)
+            screenMenu.observe(if (layout || map) max(words, MenuText.MIN_HITS) else words, now)
         } else {
             screenMenu.clear()
             false
@@ -123,22 +161,61 @@ interface OcrHost : OcrReadHost {
  * The game's colours of the screen's covers: measured this read where a cover's English was read, else kept from
  * before. A measurement close to the colours a cover already has ([sameColours]: video noise, the map shimmering
  * behind a panel) keeps them, so a cover's colour does not flicker; a clear change (a row highlighted) is taken.
+ * On the map, which moves behind its covers, only once it stands still again ([ScreenColourHold]).
  */
 fun OcrHost.screenCoverColours(items: List<CoverItem>): Map<Int, TextColours> {
-    val measured = screenUnitColours
-    for (item in items) {
-        val best = measured.maxByOrNull { overlapShare(it.first, item.box) }
-            ?.takeIf { overlapShare(it.first, item.box) >= 0.5f } ?: continue
-        val kept = screenItemColours[item.id]
-        if (kept == null || !sameColours(kept, best.second)) screenItemColours[item.id] = best.second
-    }
+    val measured = measuredColours(items)
     screenItemColours.keys.retainAll(items.mapTo(HashSet()) { it.id })
+    for (item in items) moveLook(item, measured[item.id])
+    if (isMapCovers(items)) screenColourHold.update(screenItemColours, measured, elapsedRealtime(), crampedCovers(items))
+    else {
+        screenColourHold.clear()
+        for (item in items) {
+            val now = measured[item.id] ?: continue
+            val kept = screenItemColours[item.id]
+            // Another panel, or another free room beside the label (its row changed): video noise moves neither.
+            if (kept == null || !sameColours(kept, now) || !sameRoom(kept.free, now.free, item.lineHeight))
+                screenItemColours[item.id] = now
+        }
+    }
     return HashMap(screenItemColours)
 }
 
 /**
- * The phone's covers: each bubble in its own colour (style area 10 for the
- * other side, 11 for the player), over its English or, with "Telefonun
+ * A cover keeps its number while its place shows another text (another card opened, another row chosen): the kept look
+ * is then that of the text before. On another row the new measurement counts at once; on the same row the colour stays
+ * for the holds below and only the room beside the text is taken anew. Without a measurement there is no room to use.
+ */
+private fun OcrHost.moveLook(item: CoverItem, now: TextColours?) {
+    val kept = screenItemColours[item.id] ?: return
+    if (kept.measuredAt(item.box, item.lineHeight)) return
+    val current = now?.takeIf { it.measuredAt(item.box, item.lineHeight) }
+    if (current != null && !kept.onRowOf(item.box, item.lineHeight)) screenItemColours[item.id] = current
+    else {
+        kept.free = current?.free
+        if (current != null) kept.place = current.place
+    }
+}
+
+private fun OcrHost.crampedCovers(items: List<CoverItem>): Set<Int> = items.filter { item ->
+    item.box.height < item.lineHeight * 1.5f && screenItemColours[item.id]?.free?.let { !ScreenLabelRoom.fits(item, it) } == true
+}.mapTo(HashSet()) { it.id }
+
+/** What the last read measured where each cover's English was read, by cover id. */
+private fun OcrHost.measuredColours(items: List<CoverItem>): Map<Int, TextColours> {
+    val measured = screenUnitColours
+    return items.mapNotNull { item ->
+        measured.maxByOrNull { overlapShare(it.first, item.box) }
+            ?.takeIf { overlapShare(it.first, item.box) >= 0.5f }?.let { item.id to it.second }
+    }.toMap()
+}
+
+/** The covers of the game's map: one of its buttons is among them. */
+private fun isMapCovers(items: List<CoverItem>) = items.any { item -> item.readings().any(::isMapCommand) }
+
+/**
+ * The phone's covers: each bubble in the colour the game gives it ([GtaPhoneReads.colours]), else in the
+ * style of its side (area 10 for the other side, 11 for the player), over its English or, with "Telefonun
  * yanında", as a chat left of the phone; there a note is faded, centred text
  * (style area 12; the phone app leaves it out for TV apps before 1.0.9).
  * Over the phone a note keeps the other side's look: its English must be hidden.
@@ -147,6 +224,9 @@ fun OcrHost.screenCoverColours(items: List<CoverItem>): Map<Int, TextColours> {
 fun OcrHost.emitPhoneCovers(items: List<CoverItem>) {
     phone.votePhoneSides(items)
     val beside = gtaPhoneBeside
+    // The chat beside the phone keeps the bubbles' style.
+    phone.ownColours = !beside
+    val colours = if (beside) emptyMap() else phone.colours.settle(items, elapsedRealtime())
     val bubbles = items.map { item ->
         val note = beside && item.id in phone.phoneNotes
         PhoneBubble(item.id, item.text, item.box, item.lineHeight, !note && phone.phoneKinds[item.id]?.outgoing == true,
@@ -165,10 +245,13 @@ fun OcrHost.emitPhoneCovers(items: List<CoverItem>) {
             val textLeft = minOf(screen?.left ?: 1f, bubbles.minOf { it.box.left })
             GtaPhoneLayout.beside(bubbles, textLeft - PHONE_BEZEL, maxBottom)
         }
-    } else bubbles.map { PlacedBubble(it, it.box) }
+    } else GtaPhoneLayout.over(phone.evenBubbles(bubbles), phone.steadyScreen())
     if (ocrLog.enabled) ocrLog.info("GTA_PHONE_COVERS beside=$gtaPhoneBeside items=${placed.size} " +
         placed.joinToString(" | ") { "#${it.bubble.id} ${if (it.bubble.note) "note" else if (it.bubble.outgoing) "out" else "in"} " +
-            "top=${formatFixed(it.box.top, 3)} ${logText(it.bubble.text)}" })
+            "top=${formatFixed(it.box.top, 3)} size=${formatFixed(it.box.width, 3)}x${formatFixed(it.box.height, 3)} " +
+            "line=${formatFixed(it.bubble.lineHeight, 4)} " +
+            (colours[it.bubble.id]?.let { look -> "colours=${look.background.toString(16)}/${look.text.toString(16)} " } ?: "") +
+            logText(it.bubble.text) })
     sendEvent(mapOf(
         "type" to "subtitleCovers",
         "regionIndex" to GtaPhone.AREA_INCOMING,
@@ -189,7 +272,11 @@ fun OcrHost.emitPhoneCovers(items: List<CoverItem>) {
                     else -> GtaPhone.AREA_INCOMING
                 },
                 "fit" to true,
-            ) + (if (bubble.icons.isEmpty()) emptyMap() else mapOf("icons" to bubble.icons))
+            ) + (if (bubble.icons.isEmpty()) emptyMap() else mapOf("icons" to bubble.icons)) +
+                (iconGlyphs(bubble.icons)?.let { mapOf("iconGlyphs" to it) } ?: emptyMap()) +
+                (colours[bubble.id]?.let { colour ->
+                    mapOf("background" to (OPAQUE or colour.background), "textColor" to (OPAQUE or colour.text))
+                } ?: emptyMap())
         },
     ))
 }
@@ -242,6 +329,11 @@ fun sameColours(a: TextColours, b: TextColours): Boolean = nearColour(a.backgrou
 private fun nearColour(a: Int, b: Int): Boolean = (0..16 step 8).all { shift ->
     kotlin.math.abs(((a shr shift) and 0xff) - ((b shr shift) and 0xff)) <= COLOUR_SLACK
 }
+
+/** The free room beside a label ends within a line's height of where it did. */
+private fun sameRoom(a: FreeRoom?, b: FreeRoom?, lineHeight: Float): Boolean =
+    if (a == null || b == null) a == b
+    else kotlin.math.abs(a.left - b.left) <= lineHeight && kotlin.math.abs(a.right - b.right) <= lineHeight
 
 /** Per channel (0-255). */
 private const val COLOUR_SLACK = 40

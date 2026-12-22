@@ -65,6 +65,13 @@ internal class RegisteredConsoleStore(context: Context) {
         )
     }
 
+    /** The console got a new network address; a pairing removed or replaced meanwhile is left alone. */
+    @Synchronized
+    fun updateHost(console: Console, host: String) {
+        val current = load() ?: return
+        if (current.registrationKey.contentEquals(console.registrationKey)) save(current.copy(host = host))
+    }
+
     @Synchronized
     fun clear() {
         check(preferences.edit().clear().commit()) { "Güvenli kayıt silinemedi." }

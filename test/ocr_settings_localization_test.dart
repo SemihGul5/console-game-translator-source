@@ -42,6 +42,11 @@ void main() {
     (language: 'fa', width: 320.0, scale: 1.6),
     (language: 'en', width: 320.0, scale: 1.6),
     (language: 'tr', width: 320.0, scale: 1.6),
+    // Phones of 6.3, 6.7 (Android, iPhone) and 6.9 inches.
+    (language: 'tr', width: 402.0, scale: 1.0),
+    (language: 'tr', width: 412.0, scale: 1.0),
+    (language: 'tr', width: 430.0, scale: 1.0),
+    (language: 'tr', width: 440.0, scale: 1.0),
   ]) {
     testWidgets(
       '${config.language} OCR 1 fits ${config.width} at text scale ${config.scale}',
@@ -66,6 +71,20 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        // The three background styles stand in one row, equally big.
+        Finder styleBox(SubtitleBackgroundStyle style) =>
+            find.byKey(ValueKey('subtitle-background-${style.name}'));
+        await tester.ensureVisible(styleBox(SubtitleBackgroundStyle.flat));
+        await tester.pumpAndSettle();
+        final first = tester.getRect(styleBox(SubtitleBackgroundStyle.flat));
+        for (final style in SubtitleBackgroundStyle.values) {
+          final box = tester.getRect(styleBox(style));
+          expect(box.top, closeTo(first.top, 0.01));
+          expect(box.width, closeTo(first.width, 0.01));
+          expect(box.height, closeTo(first.height, 0.01));
+          expect(box.left, greaterThanOrEqualTo(0));
+          expect(box.right, lessThanOrEqualTo(config.width));
+        }
         final ocrMode = find.descendant(
           of: find.byKey(const ValueKey('settings-panel-mode')),
           matching: find.text(text.text('OCR alanları')),
