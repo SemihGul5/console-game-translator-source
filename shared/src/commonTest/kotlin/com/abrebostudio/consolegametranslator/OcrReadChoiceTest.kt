@@ -24,7 +24,9 @@ class OcrReadChoiceTest {
 
     private val pack = GameTranslationMemory.parse("test-game", "en", "tr", """{"game":"test-game","source":"en","target":"tr",
         "entries":[{"id":"1","english":"No, no, I- I want you here.","turkish":"Hayır, hayır, seni burada istiyorum."},
-        {"id":"2","english":"Donnie, good work covering with Brian.","turkish":"Donnie, Brian'la iyi iş çıkardın."}]}""")
+        {"id":"2","english":"Donnie, good work covering with Brian.","turkish":"Donnie, Brian'la iyi iş çıkardın."},
+        {"id":"3","english":"Press to use your phone","turkish":"Telefonunuzu kullanmak için basın"},
+        {"id":"4","english":"to use your phone","turkish":"tuşuna basın"}]}""")
 
     private fun choose(blocks: List<OcrTextBlock>, now: Long, reads: MutableMap<Int, PackRead>, sender: String? = null,
         dialogueFilter: Boolean = false): SubtitleOcrRead {
@@ -48,6 +50,19 @@ class OcrReadChoiceTest {
         assertEquals("1", choose(listOf(block(line("No, no, -| want you here.", 100, 20))), 1500, reads).memoryMatch?.entryId)
         // Two seconds later the line is no longer held.
         assertNull(choose(listOf(block(line("No, no, -| want you here.", 100, 20))), 4000, reads).memoryMatch)
+    }
+
+    /** GTA 6 on the iPad (23 Dec log): every few reads missed "Press", and the rest is a pack line of its own. */
+    @Test fun aHintKeepsItsLineWhileOcrMissesItsFirstWord() {
+        val reads = HashMap<Int, PackRead>()
+        fun id(text: String, at: Long) = choose(listOf(block(line(text, 100, 20))), at, reads).memoryMatch?.entryId
+        assertEquals(listOf<String?>("3", "3", "3", "3", "3"), listOf(id("Press to use your phone", 1000), id("to use your phone", 1100),
+            id("• to use your phone", 2900), id("to use your phone", 4500), id("Press to use your phone", 4600)))
+        // A word of the panel beside it, or a letter of its own cut off, changes nothing.
+        assertEquals("3", id("CO to use your phone", 4700))
+        assertEquals("3", id("o use your phone", 4800))
+        // Without the whole hint before it, it is the line it reads like.
+        assertEquals("4", id("to use your phone", 9000))
     }
 
     @Test fun aSenderNameFindsTheMessageThatStartsWithItAndAnUnknownMessageLosesTheName() {

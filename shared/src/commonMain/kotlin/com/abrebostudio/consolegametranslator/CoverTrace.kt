@@ -32,6 +32,8 @@ object CoverTrace {
      * not change the cover's translation. A word or two changed in the box falls below this.
      */
     const val UNCHANGED = 0.95f
+    /** Below this it is surely another picture; between the two OCR has to tell. */
+    const val GONE = 0.5f
     /** A trace whose brightness spreads less than this (standard deviation) holds no text. */
     const val FLAT = 6f
     /** A box may stand this much (share of its size) outside the image read and still be traced. */
@@ -103,6 +105,18 @@ object CoverTrace {
     /** [now] shows the same text as [reference]. */
     fun still(reference: IntArray?, now: IntArray?): Boolean =
         reference != null && now != null && (likeness(reference, now) ?: 0f) >= STILL
+
+    /** How much text [trace] holds: false for a place of one colour. */
+    private fun hasInk(trace: IntArray): Boolean {
+        val mean = trace.sum() / trace.size.toDouble()
+        return sqrt(trace.sumOf { (it - mean) * (it - mean) } / trace.size) >= FLAT
+    }
+
+    /** The place held text and clearly holds it no more: another picture, or one colour (a list closed over the dark map). */
+    fun gone(reference: IntArray?, now: IntArray?): Boolean {
+        if (reference == null || now == null || reference.size != now.size || reference.isEmpty() || !hasInk(reference)) return false
+        return (likeness(reference, now) ?: 0f) < GONE
+    }
 
     /** [now] is [reference]'s very pixels ([UNCHANGED]). */
     fun unchanged(reference: IntArray?, now: IntArray?): Boolean =

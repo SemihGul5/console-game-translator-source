@@ -111,6 +111,67 @@ class StillScreenCoversTest {
         assertTrue(now - 10_000L in 2_500L..3_400L, "went after ${now - 10_000} ms")
     }
 
+    @Test fun aListThatClosedGoesWithTheFirstReadWithoutIt() {
+        // GTA 6's map, 25 Dec: the list on the left closed over the dark map and its covers stood there for up to 7.3 s.
+        val rows = (0..4).map { CoverBox(100f / 1280, (100f + 60 * it) / 720, 300f / 1280, (130f + 60 * it) / 720) }
+        fun page(list: Boolean, roads: Boolean = false) = Pixels(1280, 720).text(1056, 618, 1227, 649, seed = 1).also { p ->
+            for ((i, box) in rows.withIndex()) if (list || roads && i % 2 == 0)
+                p.text((box.left * 1280).toInt(), (box.top * 720).toInt(), (box.right * 1280).toInt(), (box.bottom * 720).toInt(), seed = if (list) 20 + i else 40 + i)
+        }
+        fun traces(pixels: Pixels) = CoverTraces.measure(rows + legend, pixels, whole)
+        val button = seen("SET DESTINATION", legend, "Hedef Belirle")
+        val list = rows.mapIndexed { i, box -> seen("Row number $i", box, "Satır $i") }
+        for (roads in listOf(false, true)) {
+            val tracker = SubtitleCoverTracker(missMillis = 2_500).apply { reboundPatience = true; onPage = true }
+            assertEquals(6, tracker.observe(list + button, 0, traces(page(list = true)))!!.size)
+            // OCR misses the whole list on the still page: it stays.
+            for (t in 1..12) assertNull(tracker.observe(listOf(button), t * 500L, traces(page(list = true).noisy(t))))
+            // The same frame again tells nothing; the next one without the list takes it down.
+            assertNull(tracker.observe(listOf(button), 6_400, traces(page(list = false, roads)), fresh = false))
+            assertEquals(listOf("Hedef Belirle"), tracker.observe(listOf(button), 6_500, traces(page(list = false, roads)))?.map { it.text })
+        }
+    }
+
+    @Test fun aCardGoesWithTheFirstReadWithoutItAndTheNextCardTakesItsPlaceAtOnce() {
+        // GTA 6's map, 25 Dec: "An abandoned research outpost…" and "Open the safe" stood 2.5 s after their card had closed.
+        val safe = CoverBox(735f / 1280, 400f / 720, 852f / 1280, 422f / 720)
+        val boxes = listOf(legend, title, safe)
+        val card = Pixels(1280, 720).text(1056, 618, 1227, 649, seed = 1).text(244, 138, 446, 170, seed = 2).text(735, 400, 852, 422, seed = 3)
+        val empty = Pixels(1280, 720).text(1056, 618, 1227, 649, seed = 1)
+        val next = Pixels(1280, 720).text(1056, 618, 1227, 649, seed = 1).text(244, 138, 446, 170, seed = 12)
+        fun traces(pixels: Pixels) = CoverTraces.measure(boxes, pixels, whole)
+        val button = seen("SET DESTINATION", legend, "Hedef Belirle")
+        val both = listOf(button, seen("An abandoned research outpost", title, "Terk edilmiş istasyon"), seen("Open the safe", safe, "Kasayı açın"))
+        fun tracker(page: Boolean = true) = SubtitleCoverTracker(missMillis = 2_500).apply { onPage = page; observe(both, 0, traces(card)) }
+        assertEquals(listOf("Hedef Belirle"), tracker().observe(listOf(button), 500, traces(empty))?.map { it.text })
+        assertEquals(setOf("Hedef Belirle", "Satılacak eşyalar"),
+            tracker().observe(listOf(button, seen("Collectibles to sell", title, "Satılacak eşyalar")), 500, traces(next))?.map { it.text }?.toSet()
+                ?.minus("Kasayı açın"))
+        // One text alone waits for a second read.
+        val one = tracker()
+        assertNull(one.observe(both.take(2), 500, traces(card.noisy(4))))
+        val alone = SubtitleCoverTracker(missMillis = 2_500).apply { onPage = true; observe(both.take(2), 0, traces(card)) }
+        assertNull(alone.observe(listOf(button), 500, traces(empty)))
+        assertEquals(listOf("Hedef Belirle"), alone.observe(listOf(button), 1_000, traces(empty))?.map { it.text })
+        // Over the running game the scene changes behind a label: only time takes it down.
+        assertNull(tracker(page = false).observe(listOf(button), 500, traces(empty)))
+    }
+
+    @Test fun theMapsButtonsGoWithTheFirstReadAfterItClosed() {
+        // 25 Dec: they stood 1.5 s over the game's picture. While one of them is read, or still looks the same, all stay.
+        val rows = listOf("RECENTER", "ADD MARKER", "SET DESTINATION", "EXIT").mapIndexed { i, text ->
+            seen(text, CoverBox(1056f / 1280, (500f + 50 * i) / 720, 1227f / 1280, (530f + 50 * i) / 720), "TR $text") }
+        fun page(vararg seeds: Int) = Pixels(1280, 720).also { page -> seeds.forEachIndexed { i, seed ->
+            if (seed > 0) page.text(1056, 500 + 50 * i, 1227, 530 + 50 * i, seed) } }
+        fun traces(pixels: Pixels) = CoverTraces.measure(rows.map { it.unit.box }, pixels, whole)
+        fun tracker() = SubtitleCoverTracker(missMillis = 2_500).apply { onPage = true; observe(rows, 0, traces(page(1, 2, 3, 4))) }
+        assertEquals(4, tracker().current().size)
+        assertEquals(emptyList(), tracker().observe(emptyList(), 400, traces(page(0, 0, 0, 0))))
+        assertEquals(emptyList(), tracker().observe(emptyList(), 400, traces(page(11, 12, 13, 14))))
+        assertNull(tracker().observe(emptyList(), 400, traces(page(1, 12, 13, 14))))
+        assertNull(tracker().observe(rows.take(1), 400, traces(page(1, 12, 13, 14))))
+    }
+
     @Test fun aNameInTheListAndOnItsCardKeepsOneCoverInEachPlace() {
         // GTA 6's map, 22 Dec: "MEET BRIAN" in the list was missed once while its card's title was read. The list's cover
         // went over to the card, a second came to the list, and the two stood on one place, half as large.

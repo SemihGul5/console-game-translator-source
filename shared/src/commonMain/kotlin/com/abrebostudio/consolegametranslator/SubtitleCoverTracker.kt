@@ -133,6 +133,8 @@ data class CoverItem(
  *   [REBOUND_MILLIS] was still on screen: the area waits longer before taking
  *   a cover down ([missMillis] up to [MAX_PATIENCE] + 1 times) where the
  *   pixels cannot tell (no trace); a place that clearly changed goes on time.
+ * - A list or card that closed goes with the first read without it: several covers not read whose places all hold
+ *   another picture now ([CoverTrace.gone]). They stood over the map for 2.4 to 7.3 s (GTA 6, 25 Dec log).
  */
 class SubtitleCoverTracker(
     /** How long a cover stays after its text was last read (the whole screen's area changes it: menus). */
@@ -148,6 +150,12 @@ class SubtitleCoverTracker(
 
     /** The area learns from covers that went and came back ([REBOUND_MILLIS]): it waits longer before the next goes. */
     @Volatile var reboundPatience: Boolean = false
+
+    /**
+     * The area shows a menu page now: its lists and cards stand on ground of their own, so a place that holds another
+     * picture has lost its text. Off, a label over the moving game is not taken for gone because the scene behind it changed.
+     */
+    @Volatile var onPage: Boolean = false
 
     private fun overlaps(a: CoverBox, b: CoverBox) =
         minOf(a.right, b.right) > maxOf(a.left, b.left) && minOf(a.bottom, b.bottom) > maxOf(a.top, b.top)
@@ -175,6 +183,8 @@ class SubtitleCoverTracker(
         var boxLetters: Int = letterCount(source),
         /** The place's [CoverTrace] when its text was read. */
         var trace: IntArray? = null,
+        /** Reads in a row without its text and with another picture in its place. */
+        var goneReads: Int = 0,
         /** The pack line's English ([CoverMatch.line]). */
         var line: String? = null,
     ) {
@@ -322,7 +332,10 @@ class SubtitleCoverTracker(
                 continue
             }
             replaceWhenConfirmed(item, atPlace, now, fresh,
-                nextLine = traces == null && fresh && !atPlace.fit && atPlace.immediate && isNextLine(item, atPlace))
+                nextLine = fresh && !atPlace.fit && atPlace.immediate &&
+                    // The next card of a menu where the last one stood: its text is certain and the old one's picture is gone.
+                    if (traces != null) onPage && CoverTrace.gone(item.trace, traces.at(item.box))
+                    else isNextLine(item, atPlace) || isWholeBubble(item, atPlace))
         }
         // The phone: a bubble read a little otherwise whose translation is still on its way is there all the same. It went
         // after a second of such reads and came back a moment later (23 Dec log).
@@ -354,10 +367,25 @@ class SubtitleCoverTracker(
         // The map's buttons come and go together: one that OCR cannot read over the roads (a faint "SET DESTINATION") stays
         // while the others are read.
         val buttons = claimed.count { it.source?.let(::isMapButton) == true }
+        if (traces != null && fresh && onPage) {
+            val missed = shown.filter { it !in claimed && it !in added && it.trace != null && it.source?.let(::isMapButton) != true }
+            val closed = missed.filter { CoverTrace.gone(it.trace, traces.at(it.box)) }
+            // A row whose place happens to look a little alike (a road behind it) goes with the others.
+            if (closed.size >= CLOSED_COVERS && closed.size >= missed.size * CLOSED_SHARE)
+                shown.removeAll(missed.filterNot { CoverTrace.still(it.trace, traces.at(it.box)) }.toSet())
+            // The map closed: none of its buttons is read and every one's place shows something else. They stood 1.5 s over
+            // what came after it.
+            val left = shown.filter { it.trace != null && it.source?.let(::isMapButton) == true }
+            if (buttons == 0 && left.size >= CLOSED_BUTTONS && left.all { CoverTrace.gone(it.trace, traces.at(it.box)) })
+                shown.removeAll(left.toSet())
+            // One alone goes with the second such read.
+            for (item in shown) item.goneReads = if (item in closed) item.goneReads + 1 else 0
+            shown.removeAll { it.goneReads >= GONE_READS }
+        }
         shown.removeAll { item ->
             // Patience only where the pixels cannot tell: a place that clearly changed (another page) goes on time.
             val judged = traces != null && item.trace != null &&
-                traces.at(item.box)?.let { CoverTrace.likeness(item.trace!!, it) } != null
+                traces.at(item.box)?.let { CoverTrace.likeness(item.trace!!, it) != null || CoverTrace.gone(item.trace, it) } == true
             val waitMillis = if (judged) missMillis else missMillis * (1 + patience)
             val patient = if (buttons >= 2 && item.source?.let(::isMapButton) == true) waitMillis * BUTTON_WAITS else waitMillis
             (now - item.lastSeen > patient).also { went -> if (went && reboundPatience) wentAway(item.key, now) }
@@ -422,6 +450,14 @@ class SubtitleCoverTracker(
         if (candidate.icons.isNotEmpty() && (item.icons.isEmpty() || candidate.iconsSteady && candidate.icons != item.icons)) {
             item.text = candidate.text
             item.icons = candidate.icons
+        }
+        // A message the game types out is one pack line that grows sentence by sentence ("Hey Lu, checking in." …): the
+        // cover grows with it. It kept the first sentence for as long as the message stood (GTA 6 on the iPad, 23 Dec log).
+        // A read that finds less of it again takes nothing away.
+        if (candidate.line != null && candidate.text.length > item.text.length && candidate.text.startsWith(item.text)) {
+            item.text = candidate.text
+            item.icons = candidate.icons
+            item.line = candidate.line
         }
         val lineHeight = max(item.lineHeight, candidate.lineHeight)
         if (!moved(item.box, candidate.box, lineHeight)) {
@@ -514,6 +550,19 @@ class SubtitleCoverTracker(
             !readsLike(text, shownText) && !readsLike(shownText, text)
     }
 
+    /**
+     * The phone's message read whole where only pieces of it were read before (the phone still coming up): the pieces'
+     * own translations ("wanna pro" for "wanna promise") stood for 0.8 s after the first whole read, because a
+     * piece in the read between started the count again (GTA 6 on the iPad, 23 Dec log).
+     */
+    private fun isWholeBubble(item: Shown, candidate: Candidate): Boolean {
+        if (!dropCovered || candidate.key == item.previousKey || candidate.line == null) return false
+        val piece = item.source ?: return false
+        val whole = candidate.source ?: return false
+        return letterCount(whole) > letterCount(piece) + MORE_LETTERS && readsLike(piece, whole) &&
+            inside(item.box, candidate.box, candidate.lineHeight)
+    }
+
     private fun samePlace(item: Shown, candidate: Candidate): Boolean {
         val lineHeight = max(item.lineHeight, candidate.lineHeight)
         return item.box.overlapsHorizontally(candidate.box) &&
@@ -559,6 +608,11 @@ class SubtitleCoverTracker(
         private const val SHRINK_FRAMES = 3
         private const val BUTTON_FRAMES = 4
         private const val BUTTON_WAITS = 5
+        /** This many missed covers, and this share of them, whose places changed: their list or card closed. */
+        private const val CLOSED_COVERS = 2
+        private const val GONE_READS = 2
+        private const val CLOSED_BUTTONS = 3
+        private const val CLOSED_SHARE = 0.6f
         private const val MOVE_FRAMES = 2
         /** Reads of a cover's English kept for finding its coloured words. */
         private const val MAX_SOURCES = 6

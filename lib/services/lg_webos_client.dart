@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import 'lan_scan.dart';
 import 'lan_tv_address.dart';
 import 'lg_connect_manifest.dart';
 import 'tv_secure_transport.dart';
@@ -31,10 +32,18 @@ class LgWebOsClient {
     this.replyTimeout = const Duration(milliseconds: 300),
     this.pairingTimeout = const Duration(milliseconds: 600),
     this.probePort,
+    this.scanPort = LanScan.openHosts,
+    this.inspect = TvSecureTransport.inspect,
   });
 
   Future<WebSocket> Function(Uri uri, String? fingerprint)? openSocket;
   Future<bool> Function(String host, int port)? probePort;
+  /// The addresses with a port open, and the certificate of one of them.
+  Future<List<String>> Function(int port) scanPort = LanScan.openHosts;
+  Future<String> Function(String host, int port) inspect =
+      TvSecureTransport.inspect;
+  /// The paired TV was reached at a new address ([host]), which is to be saved.
+  void Function()? onMoved;
   /// First reply to a registration (prompt, key or error).
   Duration replyTimeout = const Duration(seconds: 10);
   /// Time the user has to answer the TV's permission prompt.
@@ -59,6 +68,9 @@ class LgWebOsClient {
   Completer<void>? _promptSeen;
   /// Set once the TV accepted the signed manifest; reconnects use it directly.
   bool _signedManifest = false;
+  /// The last look for the TV on the network; null: look at the next failure.
+  DateTime? _lastScan;
+  bool _moved = false;
   String? _pending;
   String? _lastText;
   String? _sendingText;
@@ -95,12 +107,15 @@ class LgWebOsClient {
     clientKey = savedKey;
     certificateFingerprint = fingerprint;
     _closed = false;
+    _lastScan = null;
+    _moved = false;
     await _connect(_generation);
   }
 
   Future<void> retry() async {
     if (host == null || isConnected || _connecting) return;
     _closed = false;
+    _lastScan = null;
     _retryTimer?.cancel();
     _retryTimer = null;
     await _connect(_generation);
@@ -128,7 +143,7 @@ class LgWebOsClient {
       // Trust on first use, followed by the TV's physical pairing prompt.
       // Subsequent connections pin the complete certificate; no TLS downgrade.
       if (secure && certificateFingerprint == null) {
-        certificateFingerprint = await TvSecureTransport.inspect(host!, port);
+        certificateFingerprint = await inspect(host!, port);
       }
       if (_closed || generation != _generation) throw StateError('Cancelled');
       final uri = Uri(scheme: secure ? 'wss' : 'ws', host: host, port: port);
@@ -157,6 +172,10 @@ class LgWebOsClient {
       }
       if (_closed || generation != _generation) throw StateError('Cancelled');
       _retries = 0;
+      if (_moved) {
+        _moved = false;
+        onMoved?.call();
+      }
     } catch (error) {
       if (generation == _generation) {
         if (identical(_socket, socket)) _socket = null;
@@ -164,6 +183,7 @@ class LgWebOsClient {
         _promptSeen = null;
         _paired = false;
         await _describeFailure(error, step, port);
+        await _followMovedTv(error, port, generation);
       }
       await socket?.close();
       rethrow;
@@ -174,6 +194,41 @@ class LgWebOsClient {
         _changes.add(null);
       }
     }
+  }
+
+  /// A paired TV that no longer answers may have a new address (a restarted
+  /// router hands them out anew). It is recognised by its certificate alone, so
+  /// an unencrypted pairing is not followed, and nothing is guessed when two
+  /// TVs show the same one. The reconnect timer then uses the new address.
+  Future<void> _followMovedTv(Object error, int port, int generation) async {
+    final fingerprint = certificateFingerprint;
+    final last = _lastScan;
+    if (_closed ||
+        !secure ||
+        clientKey == null ||
+        fingerprint == null ||
+        !(error is IOException || error is TimeoutException) ||
+        (last != null &&
+            DateTime.now().difference(last) < LanScan.retryInterval)) {
+      return;
+    }
+    _lastScan = DateTime.now();
+    final matches = <String>[];
+    for (final address in await scanPort(port)) {
+      if (address == host) continue;
+      if (_closed || generation != _generation) return;
+      try {
+        if (await inspect(address, port) == fingerprint) matches.add(address);
+      } catch (_) {
+        // Not a TV, or it did not answer.
+      }
+    }
+    if (_closed || generation != _generation || matches.length != 1) return;
+    host = matches.single;
+    _moved = true;
+    _retries = 0;
+    lastError = null;
+    lastErrorCode = null;
   }
 
   Future<WebSocket> _open(Uri uri) async {

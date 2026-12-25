@@ -102,6 +102,7 @@ fun menuLayoutHits(lines: List<String>): Boolean = lines.sumOf(::legendLabelCoun
  * - two buttons' labels side by side at the frame's bottom ([bottomButtonLabels]: "SHOW PREVIEW ⊗ EQUIP   ◯ CLOSE",
  *   "Select … Back"). One above the other they are the GTA 6 phone's ("SCROLL" over "EXIT"), no menu;
  * - the two answers of a question side by side ("YES   NO");
+ * - two pad letters, each before its own label ("B BACK", "Y MORE...", Mafia III);
  * - a list ([menuListHits]: Far Cry 5's tutorials, FF7 Remake's manual);
  * - headings in capitals, each over its own sentence ([headingHits]: Far Cry 6's amigo page).
  */
@@ -120,6 +121,8 @@ fun menuPlacedHits(lines: List<Pair<String, CoverBox>>): Boolean {
     if (legend.any { (label, box) -> legend.any { (other, beside) ->
             other != label && abs(box.centerY - beside.centerY) <= maxOf(box.height, beside.height) * 0.5f } }) return true
     if (menuListHits(lines) || headingHits(lines) >= MENU_HEADINGS) return true
+    if (lines.mapNotNull { (text, _) -> padLetterLabel(text) }.let { pads ->
+            pads.distinctBy { it.first }.size >= 2 && pads.distinctBy { it.second }.size >= 2 }) return true
     fun answer(word: String) = lines.filter { (text, _) -> menuKey(text) == word }.map { it.second }
     return answer("yes").any { yes -> answer("no").any { no -> abs(yes.centerY - no.centerY) <= yes.height * 0.5f } }
 }
@@ -156,6 +159,13 @@ private fun menuListHits(lines: List<Pair<String, CoverBox>>): Boolean {
         }
         longest >= LIST_ROWS
     }
+}
+
+/** The Xbox pad's letter and the known label behind it, a line of nothing else: "B BACK" is B and "back". */
+private fun padLetterLabel(text: String): Pair<Char, String>? {
+    val words = text.trim().split(Regex("\\s+"))
+    if (words.size !in 2..4 || words[0].length != 1 || words[0][0] !in "ABXY") return null
+    return uiCommandKey(words.drop(1).joinToString(" "))?.let { words[0][0] to it }
 }
 
 /** How many headings in capitals stand right over a sentence that starts at their left edge. */
@@ -300,7 +310,10 @@ private val MONEY = Regex("""^[$€£]\d""")
 /** An icon glued to the first word ("YAttack", "UKids on Patrol", "aRoche"): cut off by the letters' widths, or null. */
 private fun withoutGluedIcon(line: CoverWordLine): CoverWordLine? {
     val first = line.words.firstOrNull() ?: return null
-    if (!GLUED_ICON.matches(first.text) || first.text.first() in "iIeE" || line.words.size == 1 && first.text.length < 5) return null
+    // A lock before a known tab ("aMAP").
+    val lock = line.words.size == 1 && first.text.length > 3 && first.text.first().isLowerCase() &&
+        first.text.drop(1).all(Char::isUpperCase) && isUiCommand(first.text)
+    if (!lock && (!GLUED_ICON.matches(first.text) || first.text.first() in "iIeE" || line.words.size == 1 && first.text.length < 5)) return null
     val label = first.text.drop(1)
     val icon = ICON_WIDTH / (ICON_WIDTH + ScreenLabelRoom.textWidth(label) - ScreenLabelRoom.textWidth(""))
     val kept = listOf(CoverWord(label, first.box.run { copy(left = left + width * icon) })) + line.words.drop(1)

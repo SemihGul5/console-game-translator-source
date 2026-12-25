@@ -180,22 +180,24 @@ class NormalizedRect {
 
 /// Where OCR area 1 starts: centred at the bottom (the subtitle strip).
 /// x 0.21-0.79 holds the widest GTA 6 subtitle lines measured (0.221-0.776)
-/// and stops where the second area (the bottom-right corner) begins, so the
-/// two do not overlap.
+/// and stops where the text of the second area (the bottom-right corner) begins.
+/// From y 0.76: with three speakers at once the top line starts at about 0.775,
+/// and from 0.78 it was cut ("Lourists: Yo, youre tuckin", iPad, 23 Dec 2026).
 const defaultOcrRegion = NormalizedRect(
   left: 0.21,
-  top: 0.78,
+  top: 0.76,
   width: 0.58,
-  height: 0.22,
+  height: 0.24,
 );
 
 /// Where a newly added OCR area starts: the second in the bottom-right corner
 /// (a phone), the third in the top-left corner (notices, tips), later ones in
 /// the middle above the subtitles.
 NormalizedRect defaultAddedOcrRegion(int index) => switch (index) {
-  // From x 0.79, where OCR area 1 ends: GTA 6's notification card starts at
-  // about 0.79 (its text at 0.80).
-  1 => const NormalizedRect(left: 0.79, top: 0.72, width: 0.21, height: 0.28),
+  // From x 0.775, right of the widest subtitles: GTA 6's notifications start
+  // left of 0.79, where their first letters were cut ("ley Lu" for "Hey Lu",
+  // iPad, 23 Dec 2026).
+  1 => const NormalizedRect(left: 0.775, top: 0.72, width: 0.225, height: 0.28),
   2 => const NormalizedRect(left: 0.0, top: 0.0, width: 0.328, height: 0.20),
   _ => const NormalizedRect(left: 0.28, top: 0.72, width: 0.44, height: 0.12),
 };
@@ -227,6 +229,7 @@ class SubtitleSettings {
     this.centered = true,
     this.bold = false,
     this.backgroundFitToText = true,
+    this.speakerNames = true,
     this.speakerColors = false,
     this.speakerFixedColor = 0,
     this.dubbingMode,
@@ -243,6 +246,7 @@ class SubtitleSettings {
     this.screenTextOther = true,
     this.screenTextMenu = true,
     this.screenTextMenuBeside = false,
+    this.gameOcrState = '',
   });
 
   final NormalizedRect ocrRegion;
@@ -324,6 +328,10 @@ class SubtitleSettings {
   final bool bold;
   final bool backgroundFitToText;
 
+  /// "Lucia:" in front of what she says, as the game shows it. Off: subtitle
+  /// areas show only the words; dubbing still knows who speaks.
+  final bool speakerNames;
+
   /// Speaker names ("Lucia:") in the colour the game paints them in. Off by
   /// default: no frame is sampled and every name keeps the text colour.
   final bool speakerColors;
@@ -403,6 +411,10 @@ class SubtitleSettings {
   /// "Menülerde Türkçeyi yanına yaz": a menu label's translation stands next
   /// to its English instead of over it, where there is room.
   final bool screenTextMenuBeside;
+
+  /// Which game the OCR areas belong to and the areas kept for the other games
+  /// (JSON, game_ocr_areas.dart); empty until a game was chosen.
+  final String gameOcrState;
 
   bool get screenTextActive =>
       screenText &&
@@ -582,6 +594,7 @@ class SubtitleSettings {
     bool? centered,
     bool? bold,
     bool? backgroundFitToText,
+    bool? speakerNames,
     bool? speakerColors,
     int? speakerFixedColor,
     DubbingMode? dubbingMode,
@@ -598,6 +611,7 @@ class SubtitleSettings {
     bool? screenTextOther,
     bool? screenTextMenu,
     bool? screenTextMenuBeside,
+    String? gameOcrState,
   }) => SubtitleSettings(
     ocrRegion: ocrRegion ?? this.ocrRegion,
     ocrRegions: ocrRegions ?? this.ocrRegions,
@@ -627,6 +641,7 @@ class SubtitleSettings {
     centered: centered ?? this.centered,
     bold: bold ?? this.bold,
     backgroundFitToText: backgroundFitToText ?? this.backgroundFitToText,
+    speakerNames: speakerNames ?? this.speakerNames,
     speakerColors: speakerColors ?? this.speakerColors,
     speakerFixedColor: speakerFixedColor ?? this.speakerFixedColor,
     dubbingMode: dubbingMode ?? this.dubbingMode,
@@ -643,6 +658,7 @@ class SubtitleSettings {
     screenTextOther: screenTextOther ?? this.screenTextOther,
     screenTextMenu: screenTextMenu ?? this.screenTextMenu,
     screenTextMenuBeside: screenTextMenuBeside ?? this.screenTextMenuBeside,
+    gameOcrState: gameOcrState ?? this.gameOcrState,
   );
 
   factory SubtitleSettings.fromMap(Object? value) {
@@ -750,6 +766,7 @@ class SubtitleSettings {
       backgroundFitToText: value['backgroundFitToText'] is bool
           ? value['backgroundFitToText'] as bool
           : defaults.backgroundFitToText,
+      speakerNames: value['speakerNames'] != false,
       speakerColors: value['speakerColors'] == true,
       speakerFixedColor: value['speakerFixedColor'] is num
           ? (value['speakerFixedColor'] as num).toInt() & 0xFFFFFFFF
@@ -786,6 +803,9 @@ class SubtitleSettings {
       screenTextOther: value['screenTextOther'] != false,
       screenTextMenu: value['screenTextMenu'] != false,
       screenTextMenuBeside: value['screenTextMenuBeside'] == true,
+      gameOcrState: value['gameOcrState'] is String
+          ? value['gameOcrState'] as String
+          : '',
     );
   }
 
@@ -819,6 +839,7 @@ class SubtitleSettings {
     'centered': centered,
     'bold': bold,
     'backgroundFitToText': backgroundFitToText,
+    'speakerNames': speakerNames,
     'speakerColors': speakerColors,
     'speakerFixedColor': speakerFixedColor,
     'backgroundStyle': backgroundStyle.name,
@@ -839,6 +860,7 @@ class SubtitleSettings {
     'screenTextOther': screenTextOther,
     'screenTextMenu': screenTextMenu,
     'screenTextMenuBeside': screenTextMenuBeside,
+    'gameOcrState': gameOcrState,
   };
 }
 

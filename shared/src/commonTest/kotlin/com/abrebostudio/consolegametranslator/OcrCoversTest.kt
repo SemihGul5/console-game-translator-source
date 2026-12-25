@@ -77,6 +77,36 @@ class OcrCoversTest {
         assertEquals(listOf("hud-label:select/true"), host.asked)
     }
 
+    @Test fun aCoverShowsTheNameOnlyWhenTheUserWantsIt() {
+        for (names in listOf(true, false)) for (text in listOf("Joel: We should leave before nightfall.",
+            "Joel: We should leave before nightfall. We should leave before nightfall.")) {
+            val host = Host(1000)
+            host.speakerColours.namesShown = names
+            host.updateCovers(0, listOf(unit(text, 0.8f)), pack, emptyList(), null)
+            assertEquals(names, "Joel: Gece" in host.sent.single(), host.sent.single())
+            assertTrue("Gece çökmeden gitmeliyiz." in host.sent.single(), host.sent.single())
+        }
+    }
+
+    @Test fun thePacksNameIsNotWrittenUnderTheGamesOwn() {
+        val named = GameTranslationMemory.parse("test-game", "en", "tr", """{"game":"test-game","source":"en","target":"tr",
+            "entries":[{"id":"1","english":"Ah, I feel better. Stronger.","turkish":"Ah, daha iyiyim.","speaker":"Eivor"},
+            {"id":"2","english":"What now?","turkish":"Şimdi ne olacak?","speaker":"Jason"},
+            {"id":"3","english":"Let's not go.","turkish":"Gitmeyelim.","speaker":"Cal"},
+            {"id":"4","english":"This door is locked.","turkish":"Kapı kilitli.","speaker":"Enzo"}]}""")
+        fun cover(text: String, sender: String?) = Host(1000).also {
+            it.updateCovers(0, listOf(unit(text, 0.8f)), named, emptyList(), null, sender) }.sent.single()
+        // AC Valhalla: "EIVOR" stands above the line on the screen.
+        cover("Ah, I feel better. Stronger.", "EIVOR").let { assertTrue(":Ah, daha iyiyim.@" in it, it) }
+        // GTA 6: the name is in the line, and in its cover.
+        cover("Jason: What now?", null).let { assertTrue(":Jason: Şimdi ne olacak?@" in it, it) }
+        // The name's last letter lost.
+        cover("Ca: Let's not go.", null).let { assertTrue(":Cal: Gitmeyelim.@" in it, it) }
+        // A menu's words are spoken by nobody.
+        val menu = Host(1000).also { it.updateCovers(3, listOf(unit("This door is locked.", 0.4f)), named, emptyList(), null) }
+        assertTrue(":Kapı kilitli.@" in menu.sent.single(), menu.sent.single())
+    }
+
     /** Each read cuts a hint's button anew: a blurred picture, two of them, the button recognised (23 Dec log). */
     @Test fun aHintsIconLooksTheSameInEveryAreaAndEveryTime() {
         ButtonGlyphs.remember("up-1", ButtonGlyph.DPAD_UP)

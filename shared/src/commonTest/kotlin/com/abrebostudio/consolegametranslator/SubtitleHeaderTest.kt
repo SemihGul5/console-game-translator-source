@@ -34,6 +34,30 @@ class SubtitleHeaderTest {
         assertEquals("You can become a real human. Come to me, my son.", text(read))
     }
 
+    @Test fun aNameInCapitalsRightOverTheLineIsTheSpeaker() {
+        // AC Valhalla: "EIVOR" close above the line, centred.
+        fun read(name: String, said: String, left: Int = 540) = subtitleHeadedRead(listOf(block(
+            line(name, left, 100, left + 70, 127), line(said, 420, 133, 730, 160))), w, h, region)
+        val eivor = read("EIVOR", "Ah, I feel better. Stronger.")
+        assertEquals("EIVOR", eivor.speaker)
+        assertEquals("Ah, I feel better. Stronger.", text(eivor))
+        // A shout before more of the same subtitle, a line in capitals, a word at the left, an interface word.
+        assertNull(read("STOP!", "You can't go in there, sir.").speaker)
+        assertNull(read("LUCIA", "WE GOTTA GO RIGHT NOW").speaker)
+        assertNull(read("EIVOR", "Ah, I feel better. Stronger.", left = 425).speaker)
+        assertNull(read("PAUSED", "Ah, I feel better. Stronger.").speaker)
+    }
+
+    @Test fun atAFixedPlaceTheNameJoinsItsLine() {
+        val blocks = listOf(block(line("EIVOR", 540, 100, 610, 127), line("Ah, I feel better. Stronger.", 420, 133, 730, 160)))
+        val joined = withNameInLine(subtitleHeadedRead(blocks, w, h, region), blocks)
+        assertNull(joined.speaker)
+        assertEquals("EIVOR: Ah, I feel better. Stronger.", text(joined))
+        // GTA 6's own form is not touched.
+        val gta = listOf(block(line("Jason: What now?", 400, 100, 700, 127)))
+        assertEquals("Jason: What now?", text(withNameInLine(subtitleHeadedRead(gta, w, h, region), gta)))
+    }
+
     @Test fun aCounterGoesEvenWithoutAName() {
         val read = subtitleHeadedRead(listOf(
             block(line("You can become a real human.", 330, 100, 830, 127)),

@@ -41,6 +41,13 @@ enum RegisteredConsoleStore {
                    serverMac: (json["serverMac"] as? String).flatMap { Data(base64Encoded: $0) })
   }
 
+  /// The console got a new network address; a pairing removed or replaced meanwhile is left alone.
+  static func updateHost(_ console: Console, host: String) throws {
+    guard let current = load(), current.registrationKey == console.registrationKey else { return }
+    try save(.init(host: host, nickname: current.nickname, registrationKey: current.registrationKey,
+                   morning: current.morning, serverMac: current.serverMac))
+  }
+
   /// Removes the console and the PSN account ID, as Android's clear() empties its whole store.
   static func clear() throws {
     guard SecureStore.delete(consoleAccount), SecureStore.delete(accountIdAccount) else {
@@ -83,6 +90,7 @@ final class RemotePlayController: NSObject, FlutterStreamHandler {
   private var activeRegistration: ChiakiRegistration?
   private var pendingRegistrationResult: FlutterResult?
   private var registrationHost = ""
+  private var activeDiscovery: Discovery?
   private var psnExchangeInFlight = false
   private var psnTurnstile: PsnTurnstileViewController?
 
@@ -150,6 +158,10 @@ final class RemotePlayController: NSObject, FlutterStreamHandler {
       result(true)
     case "getSavedConsole":
       result(RegisteredConsoleStore.load().map { ["host": $0.host, "nickname": $0.nickname] })
+    case "startDiscovery": startDiscovery(result)
+    case "stopDiscovery":
+      stopDiscovery()
+      result(true)
     case "getPsnAccountIdState": result(RegisteredConsoleStore.loadAccountId() != nil)
     case "exchangePsnCode": exchangePsnCode(call.arguments as? [String: Any], result)
     case "deleteSavedConsole":
@@ -350,6 +362,47 @@ final class RemotePlayController: NSObject, FlutterStreamHandler {
     }
   }
 
+  // MARK: - "Ağda PS5 ara" (RemotePlayController.kt startDiscovery / stopDiscovery)
+
+  private final class Discovery {
+    private let lock = NSLock()
+    private var stopped = false
+    /// Dart stops it after 8 s; this holds should that never come.
+    private let end = Date(timeIntervalSinceNow: 30)
+
+    var isStopped: Bool {
+      lock.lock(); defer { lock.unlock() }
+      return stopped || Date() > end
+    }
+
+    func stop() {
+      lock.lock(); defer { lock.unlock() }
+      stopped = true
+    }
+  }
+
+  private func startDiscovery(_ result: FlutterResult) {
+    if let running = activeDiscovery, !running.isStopped { return result(true) }
+    let discovery = Discovery()
+    activeDiscovery = discovery
+    DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+      ConsoleLocator.discover(isStopped: { discovery.isStopped }) { consoles in
+        let hosts = consoles.map { ["host": $0.host, "nickname": $0.nickname, "state": $0.state] }
+        DispatchQueue.main.async {
+          guard let self, self.activeDiscovery === discovery else { return }
+          self.emit(["type": "discovery", "hosts": hosts])
+        }
+      }
+    }
+    result(true)
+    emit(["type": "discovering"])
+  }
+
+  private func stopDiscovery() {
+    activeDiscovery?.stop()
+    activeDiscovery = nil
+  }
+
   // MARK: - Session (RemotePlayController.kt startSession / handleSessionEvent / stopSession)
 
   private func startSession(_ result: @escaping FlutterResult) {
@@ -366,9 +419,9 @@ final class RemotePlayController: NSObject, FlutterStreamHandler {
                                             codec: CHIAKI_CODEC_H264)
     NSLog("GameTranslateRemotePlay: SESSION_VIDEO_PROFILE profile=%ux%u@%ufps bitrate=%u",
           profile.width, profile.height, profile.maxFps, profile.bitrate)
-    let info = ChiakiConnectionInfo(ps5: true, host: console.host, registKey: console.registrationKey,
-                                    morning: console.morning, videoProfile: profile)
     worker.async { [weak self] in
+      let info = ChiakiConnectionInfo(ps5: true, host: Self.locateConsole(console), registKey: console.registrationKey,
+                                      morning: console.morning, videoProfile: profile)
       let created: ChiakiStreamSession
       do {
         created = try ChiakiStreamSession(info)
@@ -417,6 +470,17 @@ final class RemotePlayController: NSObject, FlutterStreamHandler {
         }
       }
     }
+  }
+
+  /// Where the paired PS5 is now; a new address is kept. The saved one when it does not answer.
+  private static func locateConsole(_ console: RegisteredConsoleStore.Console) -> String {
+    let found = ConsoleLocator.find(savedHost: console.host, mac: console.serverMac, nickname: console.nickname)
+    NSLog("GameTranslateRemotePlay: CONSOLE_LOOKUP answered=%@ moved=%@", found != nil ? "true" : "false",
+          found != nil && found != console.host ? "true" : "false")
+    guard let found, found != console.host else { return console.host }
+    // The session can use the new address even if it cannot be stored now.
+    try? RegisteredConsoleStore.updateHost(console, host: found)
+    return found
   }
 
   private func sessionStartFailed(_ result: FlutterResult) {

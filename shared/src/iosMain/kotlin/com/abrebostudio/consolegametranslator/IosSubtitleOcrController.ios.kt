@@ -238,7 +238,7 @@ class IosSubtitleOcrController(
      * `autoHideAfterSeconds`, `sourceLanguageCode`, `targetLanguageCode`, `ocrPreprocessingModes`, `gtaPhone`,
      * `gtaPhoneBeside`, `screenText…`), the selected [engine], whether OCR runs ([isEnabled]: a Remote Play session
      * is up), whether a game is selected and its id ([gameId]: the GTA 6 phone is read only with GTA 6), and the
-     * speaker name colours (`speakerColors`, `speakerFixedColor`).
+     * speaker names (`speakerNames`) and their colours (`speakerColors`, `speakerFixedColor`).
      */
     fun configure(settings: Map<Any?, *>, engine: String, isEnabled: Boolean, hasSelectedGame: Boolean,
         gameId: String? = null) {
@@ -250,6 +250,7 @@ class IosSubtitleOcrController(
         val regions: List<FloatArray>, val settings: List<OcrRegionSettings>, val source: String, val target: String,
         val gtaPhone: Boolean, val gtaPhoneBeside: Boolean, val screenText: Boolean, val screenOptions: ScreenTextOptions,
         val screenMenuBeside: Boolean, val speakerColors: Boolean, val speakerFixedColor: Int?,
+        val speakerNames: Boolean,
         val deepLApiKey: String, val geminiApiKeys: List<String>,
     )
 
@@ -288,6 +289,7 @@ class IosSubtitleOcrController(
             // RemotePlayController.kt configureSubtitleOcr → setSpeakerColorOptions; 0 is "no fixed colour".
             speakerColors = flag("speakerColors", false),
             speakerFixedColor = (settings["speakerFixedColor"] as? Number)?.toLong()?.takeIf { it != 0L }?.toInt(),
+            speakerNames = flag("speakerNames", true),
             // Read from the Keychain by Swift for each configuration (Android: the credential stores).
             deepLApiKey = settings["deepLApiKey"] as? String ?: "",
             geminiApiKeys = (settings["geminiApiKeys"] as? List<*>).orEmpty().mapNotNull { it as? String }
@@ -394,6 +396,7 @@ class IosSubtitleOcrController(
             regionStates.forEach { resetState(it) }
         }
         if (turnedOn) regionStates.forEach { resetState(it) }
+        speakerColours.namesShown = config.speakerNames
         speakerColours.setSpeakerColorOptions(config.speakerColors, config.speakerFixedColor)
         if (cloudChanged) {
             cloudRetry.clear()

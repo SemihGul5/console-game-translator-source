@@ -1,6 +1,7 @@
 package com.abrebostudio.consolegametranslator
 
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 
@@ -15,7 +16,7 @@ object ScreenLabelGroups {
     /** Boxes, texts and colours as they are sent. [words]: every word read on the screen, never covered by a wider box. */
     fun evened(read: List<CoverItem>, measured: Map<Int, TextColours>, words: List<CoverBox>):
         Pair<List<CoverItem>, Map<Int, TextColours>> {
-        val items = raised(centredTogether(endingTogether(read)))
+        val items = evenParagraphs(raised(centredTogether(endingTogether(read))))
         // Nor does the free room beside such a label reach past that edge: the letters seen there are the button's.
         val cut = items.filterIndexed { index, item -> item.box.right < read[index].box.right }.associateBy { it.id }
         val colours = if (cut.isEmpty()) measured else measured.mapValues { (id, look) ->
@@ -69,6 +70,46 @@ object ScreenLabelGroups {
             if (item.text.startsWith(NO_BREAK_SPACE) || !startsLeft(items[index], labels, lines[lines.size / 2], items)) item
             else item.copy(text = startingLeft(item.text, room))
         }
+    }
+
+    /**
+     * Paragraphs of one text, one under the other at one left edge, in one size: OCR's lines without a "g" or a "p" are
+     * lower, and a prayer's two parts came out at 20 and 17 px (Mafia: The Old Country). The largest one all have room for.
+     */
+    private fun evenParagraphs(items: List<CoverItem>): List<CoverItem> {
+        val texts = items.filter { !isLabel(it) && it.icons.isEmpty() }.sortedBy { it.box.top }
+        if (texts.size < 2) return items
+        val lines = HashMap<Int, Float>()
+        var part = ArrayList<CoverItem>()
+        fun close() {
+            if (part.size > 1) {
+                val low = part.minOf { it.lineHeight }
+                var line = part.maxOf { it.lineHeight }
+                while (line > low && part.any { !hasRoom(it, line) }) line = max(low, line * 0.97f)
+                part.forEach { lines[it.id] = line }
+            }
+            part = ArrayList()
+        }
+        for (first in texts) {
+            if (first.id in lines) continue
+            part += first
+            for (next in texts) {
+                val last = part.last()
+                val high = max(last.lineHeight, next.lineHeight)
+                if (next.box.top >= last.box.bottom && next.box.top - last.box.bottom <= high * PARAGRAPH_GAP_LINES &&
+                    abs(next.box.left - last.box.left) <= high * FRAME_HEIGHT_TO_WIDTH * LEFT_EDGE_LINES &&
+                    high <= min(last.lineHeight, next.lineHeight) * SAME_PARAGRAPH) part += next
+            }
+            close()
+        }
+        return items.map { item -> lines[item.id]?.let { item.copy(lineHeight = it) } ?: item }
+    }
+
+    /** Whether [item]'s wrapped translation fits its box at the size of a line [line] high (a share of the frame). */
+    private fun hasRoom(item: CoverItem, line: Float): Boolean {
+        val font = min(line * ScreenLabelRoom.FONT_SHARE, ScreenLabelRoom.MAX_FONT_SHARE)
+        val rows = ceil(ScreenLabelRoom.textWidth(item.text) * font * FRAME_HEIGHT_TO_WIDTH / (item.box.width * WRAPPED_SHARE))
+        return rows * font * WRAPPED_LINE <= item.box.height
     }
 
     private fun isLabel(item: CoverItem) = item.box.height < item.lineHeight * MAX_LABEL_LINES && item.icons.isEmpty()
@@ -305,6 +346,12 @@ object ScreenLabelGroups {
     private const val MAX_LABEL_WORDS = 7
     /** OCR's boxes of one font differ this much ("Off" and "[Mounted / Vehicle]"). */
     private const val LINK_SIZE = 1.8f
+    /** Paragraphs of one text: this far apart and this different in size at most. */
+    private const val PARAGRAPH_GAP_LINES = 2.5f
+    private const val SAME_PARAGRAPH = 1.3f
+    /** A wrapped line fills this much of the width; its height in font sizes. */
+    private const val WRAPPED_SHARE = 0.88f
+    private const val WRAPPED_LINE = 1.2f
     private const val SAME_SIZE = 1.5f
     /** Two labels on one row, their middles this many line heights apart at most… */
     private const val ROW_LINES = 0.4f

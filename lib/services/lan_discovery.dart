@@ -1,8 +1,9 @@
 import 'package:flutter/foundation.dart';
 
-/// Finding the PS5 and the TV receiver uses UDP broadcast, which on iPhone needs
-/// Apple's multicast networking entitlement. Until Apple approves it, iPhone
-/// users type the address in by hand.
+/// Finding the PS5 and the TV receiver with a UDP broadcast needs Apple's
+/// multicast networking entitlement on iPhone. There every address is asked by
+/// itself instead: LanScan for the TV, ConsoleLocator.swift for the PS5.
 abstract final class LanDiscovery {
-  static bool get available => defaultTargetPlatform != TargetPlatform.iOS;
+  static bool get broadcastAvailable =>
+      defaultTargetPlatform != TargetPlatform.iOS;
 }

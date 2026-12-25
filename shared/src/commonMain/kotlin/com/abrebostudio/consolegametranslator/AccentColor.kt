@@ -126,7 +126,11 @@ fun accentSpans(translation: String, runs: List<AccentRun>, translate: (String) 
     for (run in runs) {
         val candidates = (stems(translate(run.phrase).orEmpty()) + stems(run.phrase)).distinct()
         if (candidates.isEmpty()) continue
-        val strength = words.map { word -> matchStrength(stem(word.value), candidates) }
+        val found = words.map { word -> matchStrength(stem(word.value), candidates) }
+        // The game colours the term in capitals and writes it plainly after that ("MEDALLIONS and BEADS. Medallions
+        // are rarer…", Mafia: The Old Country): so does the translation when it has it in capitals too.
+        val capitals = isCapitals(run.phrase) && words.indices.any { found[it] == SURE && isCapitals(words[it].value) }
+        val strength = if (!capitals) found else found.mapIndexed { index, value -> if (isCapitals(words[index].value)) value else NONE }
         var index = 0
         while (index < words.size) {
             if (strength[index] == 0) { index++; continue }
@@ -151,6 +155,8 @@ fun mergeColorSpans(vararg lists: List<Map<String, Int>>): List<Map<String, Int>
     }
     return merged
 }
+
+private fun isCapitals(text: String) = text.count(Char::isUpperCase) >= 2 && text.none(Char::isLowerCase)
 
 private const val NONE = 0
 private const val WEAK = 1

@@ -172,18 +172,13 @@ class TvOutputService {
   }
 
   Future<void> activateLg(LgWebOsClient client) async {
-    await _save({
-      'kind': 'lg',
-      'host': client.host,
-      'key': client.clientKey,
-      'secure': client.secure,
-      'fingerprint': client.certificateFingerprint,
-    });
+    await _saveLg(client);
     await _android.disconnect();
     await samsung.stop();
     await _lgSubscription?.cancel();
     await _lg?.disconnect();
     _lg = client;
+    client.onMoved = () => _lgMoved(client);
     kind = TvOutputKind.lg;
     _lgSubscription = client.changes.listen((_) => _emit());
     _emit();
@@ -233,6 +228,7 @@ class TvOutputService {
       kind = TvOutputKind.lg;
       final client = LgWebOsClient();
       _lg = client;
+      client.onMoved = () => _lgMoved(client);
       _lgSubscription = client.changes.listen((_) => _emit());
       unawaited(
         client
@@ -253,6 +249,21 @@ class TvOutputService {
     } on FormatException {
       return false;
     }
+  }
+
+  Future<void> _saveLg(LgWebOsClient client) => _save({
+    'kind': 'lg',
+    'host': client.host,
+    'key': client.clientKey,
+    'secure': client.secure,
+    'fingerprint': client.certificateFingerprint,
+  });
+
+  /// The TV was found at a new address: the next start uses it at once.
+  void _lgMoved(LgWebOsClient client) {
+    if (kind != TvOutputKind.lg || !identical(_lg, client)) return;
+    // The live connection stays even if the new address cannot be saved.
+    unawaited(_saveLg(client).catchError((Object _) {}));
   }
 
   Future<void> _save(Map<String, Object?>? value) async {

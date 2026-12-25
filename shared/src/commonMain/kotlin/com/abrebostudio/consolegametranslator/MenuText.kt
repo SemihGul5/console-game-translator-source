@@ -73,10 +73,14 @@ private val UI_COMMANDS: Map<String, String> = mapOf(
     "journal" to "Günlük",
     "arsenal" to "Cephanelik",
     "collection" to "Koleksiyon",
+    "collections" to "Koleksiyonlar",
     "rides" to "Araçlar",
     "quests" to "Görevler",
     "missions" to "Görevler",
     "objectives" to "Hedefler",
+    // Mafia III (24 Dec test bench).
+    "assets" to "Varlıklar",
+    "kill list" to "Hedef Listesi",
     "gallery" to "Galeri",
     "online" to "Çevrimiçi",
     "story" to "Hikâye",
@@ -119,6 +123,8 @@ private val UI_COMMANDS: Map<String, String> = mapOf(
     "server browser" to "Sunucu Tarayıcısı",
     "map select" to "Harita Seçimi",
     "character" to "Karakter",
+    // Spider-Man's tabs: one letter from the singular.
+    "characters" to "Karakterler",
     "weapon" to "Silah",
     "weapons" to "Silahlar",
     "outfit" to "Kıyafet",
@@ -201,6 +207,11 @@ private val UI_COMMANDS: Map<String, String> = mapOf(
     "restore default" to "Varsayılanı Geri Yükle",
     "switch view" to "Görünümü Değiştir",
     "reset camera" to "Kamerayı Sıfırla",
+    // Mafia: The Old Country's shops (24 Dec test bench).
+    "switch camera" to "Kamerayı Değiştir",
+    "full view" to "Tam Görünüm",
+    "purchase" to "Satın Al",
+    "customize" to "Özelleştir",
     "free camera" to "Serbest Kamera",
     "track waypoint" to "Hedefi Takip Et",
     "open journal" to "Günlüğü Aç",
@@ -265,17 +276,20 @@ private val WEAK_MENU_WORDS = setOf(
     // A phone call's buttons are no menu.
     "decline", "answer", "hang up",
     // Signs, prompts and everyday words too.
-    "arsenal", "collection", "rides", "sort", "center",
-    "store", "home", "more", "match", "lobby", "character", "weapon", "weapons", "outfit", "outfits", "technique",
+    "arsenal", "collection", "collections", "rides", "sort", "center",
+    "store", "home", "more", "match", "lobby", "character", "characters", "weapon", "weapons", "outfit", "outfits", "technique",
     "upgrade", "upgrades", "game", "interface", "none", "both", "hold", "toggle", "change", "rotate", "expand",
-    "collapse", "crosshair", "reminders", "goods", "jewelry",
+    "collapse", "crosshair", "reminders", "goods", "jewelry", "purchase", "customize", "assets",
 )
 
 /** Interface words a sign or a badge in the world shows as well: no proof of a button there ([isButtonWord]). */
 private val SIGN_WORDS = setOf("store", "home", "more", "match", "lobby", "weapon", "weapons", "outfit", "outfits", "game", "goods", "jewelry")
 
 /** One letter off these is another everyday word ("chance", "charge"): only an exact read counts. */
-private val EXACT_COMMANDS = setOf("change", "rotate", "toggle", "expand", "collapse", "upgrade", "weapon", "outfit", "campaign")
+private val EXACT_COMMANDS = setOf("change", "rotate", "toggle", "expand", "collapse", "upgrade", "weapon", "outfit", "campaign", "purchase", "customize", "assets",
+    "controller",
+    // "COLLECTORS" on GTA 6's map is no "collections".
+    "collections", "characters")
 
 /** Shoulder buttons read as one token ("L2)/(R2", "L1/R1"). */
 private val SHOULDER_PAIR = Regex("^[^\\p{L}\\p{N}]*L[123BTS][^\\p{L}\\p{N}]+R[123BTS][^\\p{L}\\p{N}]*$", RegexOption.IGNORE_CASE)
@@ -312,6 +326,8 @@ fun uiCommandKey(text: String): String? {
     val key = menuKey(text)
     if (key.isEmpty()) return null
     if (key in UI_COMMANDS) return key
+    // A lock before a tab that is not open yet, read as a small letter ("aMAP", Mafia: The Old Country).
+    if (GLUED_LOCK.matches(text.trim())) key.drop(1).takeIf { it in UI_COMMANDS }?.let { return it }
     val unglued = key.takeIf { k -> k.substringAfterLast(' ').length >= 4 && (k.endsWith('o') || k.endsWith('0')) }
         ?.takeIf { it !in NOT_GLUED }?.dropLast(1)
     if (unglued != null && unglued in UI_COMMANDS) return unglued
@@ -341,6 +357,7 @@ fun uiCommandKey(text: String): String? {
 }
 
 private const val FUZZY_MIN_LENGTH = 6
+private val GLUED_LOCK = Regex("""\p{Ll}\p{Lu}{3,}""")
 /** Words of their own, no command with a button behind it (a region of Far Cry 6). */
 private val NOT_GLUED = setOf("quito")
 private val DIGIT_IN_WORD = Regex("\\p{L}{2}[0158]|[0158]\\p{L}{2}")
@@ -450,6 +467,9 @@ private val COPYRIGHT_WORDS = Regex("(?i)©|\\(c\\)|rights reserved")
 fun isMeasureOrTime(text: String): Boolean =
     Regex("(?i)^[\\s$€£¥+\\-−.,:/%#x×0-9]*[0-9][\\s$€£¥+\\-−.,:/%#x×0-9]*(ft|m|km|mi|yd|kg|lb|lbs|am|pm|k|mph|kmh|km/h|hp|%)?\\s*$")
         .matches(text.trim())
+
+/** A waypoint's distance with the arrow behind it read as a letter ("788 m A": 788 m ▲, AC Valhalla). */
+fun isWaypointDistance(text: String): Boolean = Regex("(?i)^\\d[\\d.,]*\\s?(m|km|mi|ft)\\s\\S$").matches(text.trim())
 
 /** A label line of a menu: a few words or all capitals; longer lower-case lines form a description. */
 fun isMenuLabelLine(text: String): Boolean {
@@ -681,6 +701,11 @@ fun isPlaceName(text: String): Boolean {
     // A list icon read as a letter or two in front ("O Pelican Valley Outpost") is no part of the name.
     val all = plainWords(text)
     val words = if (all.size >= 3 && all.first().length <= 2) all.drop(1) else all
+    // The end of a card's sentence ("on Waxman Island.").
+    if (text.trim().let { it.endsWith('.') && it.first().isLowerCase() }) return false
+    // "Go to Waxman Island" is what to do.
+    if (words !== all && all.first().equals("go", ignoreCase = true)) return false
+    if (all.size >= 3 && all.first().lowercase() in PLACE_TASK_VERBS) return false
     if (words.size !in 2..4 || isUiCommand(text)) return false
     // "NW 4th Ave" is a street too.
     if (!words.all { word -> word.any(Char::isLetter) && word.all { it.isLetter() || it in "'’-." } || STREET_NUMBER.matches(word) }) return false
@@ -696,6 +721,10 @@ fun isPlaceName(text: String): Boolean {
     if (last == "point" && first in GAME_POINTS) return false
     return last in PLACE_WORDS || first in PLACE_FIRST_WORDS
 }
+
+/** "Explore Waxman Island", "Visit the…": what to do there. None of them starts a place's name. */
+val PLACE_TASK_VERBS = setOf("explore", "visit", "leave", "reach", "find", "enter", "search", "travel", "go", "drive", "escape", "return",
+    "rob", "steal", "meet", "follow", "help", "get", "buy", "sell")
 
 private val STREET_NUMBER = Regex("(?i)\\d{1,3}(st|nd|rd|th)")
 
@@ -760,6 +789,27 @@ fun mapLabels(lines: List<Pair<String, CoverBox>>): Set<Int> {
         } && !inList(lines, index)
     }
 }
+
+/**
+ * Whether line [index] stands alone on a page whose tab bar has the map: no other text near it nor at its left edge,
+ * and it is neither a tab nor a button of the legend. With an uneven picture behind it, it is the name of a town
+ * ("SAN CELESTE", read "SANNCELESTE", Mafia: The Old Country), on a map without the buttons [isMapPage] knows.
+ */
+fun standsAloneOnMapTab(lines: List<Pair<String, CoverBox>>, index: Int): Boolean {
+    val (text, box) = lines[index]
+    if (box.top <= TAB_ROW || box.bottom >= MAP_LEGEND_ROW || isUiCommand(text)) return false
+    if (lines.none { (tab, at) -> at.bottom <= TAB_ROW && plainWords(tab).any { uiCommandKey(it) == "map" } }) return false
+    return lines.indices.none { other ->
+        val at = lines[other].second
+        val height = maxOf(box.height, at.height)
+        other != index && (kotlin.math.abs(at.left - box.left) <= height * COLUMN_LINES ||
+            maxOf(at.top - box.bottom, box.top - at.bottom) <= height * LIST_GAP_LINES &&
+            maxOf(at.left - box.right, box.left - at.right) <= height * LIST_GAP_LINES)
+    }
+}
+
+/** A page's buttons stand below this. */
+private const val MAP_LEGEND_ROW = 0.88f
 
 /** Line [index] starts exactly where several others do: an entry of the list at the map's left ("Visit Andy's New House", GTA 6). */
 private fun inList(lines: List<Pair<String, CoverBox>>, index: Int): Boolean {
@@ -842,11 +892,15 @@ fun isPlaceTitle(text: String): Boolean {
     if (words.isEmpty() || words.size > longest || startsWithVerb(words)) return false
     // "DOWN BY THE DOCKS" is a mission's title.
     if (isPhrase(words)) return false
+    // A heading over a list of missions ("THE CARTEL HEIST", "RANDY'S WISH LIST", GTA 6's map).
+    if (words.last() in TASK_NOUNS) return false
     if (words.any { it == "-" || it == "–" || it == "&" || it == "'n'" || it == "’n’" }) return true
     if (words.any { it.endsWith("'s") || it.endsWith("’s") }) return true
     // An interface word alone is a menu's tab ("STORE", COD WWII).
     return (words.last() in BUSINESS_WORDS && !(words.size == 1 && isUiCommand(text))) || (words.first() == "the" && words.size in 2..4)
 }
+
+private val TASK_NOUNS = setOf("heist", "heists", "list", "job", "jobs", "plan", "score", "robbery", "car")
 
 /** Names only ("JASON & LUCIA", "Bonnie & Clyde"): never translated. */
 fun isNamePair(text: String): Boolean {

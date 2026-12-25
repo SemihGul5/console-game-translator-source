@@ -167,7 +167,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
     private var voicePackId: String? = null
     /** Dart'ın şu an kullandığı mod (setVoicePack): kullanıcının seçimi ya da indirilmiş paketin varsayılanı. */
     @Volatile private var dubbingModeFromDart: DubbingMode? = null
-    private var normalizedOcrRegions = listOf(floatArrayOf(0.21f, 0.78f, 0.58f, 0.22f))
+    private var normalizedOcrRegions = listOf(floatArrayOf(0.21f, 0.76f, 0.58f, 0.24f))
     private var multicastLock: WifiManager.MulticastLock? = null
     private var registrationHost: String = ""
     @Volatile private var videoPlatformView: ChiakiVideoPlatformView? = null
@@ -899,16 +899,16 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         val prefs = subtitleSettingsPrefs
         val fallbackRegion = mapOf(
             "left" to prefs.getFloat("ocr_left", 0.21f).toDouble(),
-            "top" to prefs.getFloat("ocr_top", 0.78f).toDouble(),
+            "top" to prefs.getFloat("ocr_top", 0.76f).toDouble(),
             "width" to prefs.getFloat("ocr_width", 0.58f).toDouble(),
-            "height" to prefs.getFloat("ocr_height", 0.22f).toDouble(),
+            "height" to prefs.getFloat("ocr_height", 0.24f).toDouble(),
         )
         val regions = try {
             val parsed = JSONArray(prefs.getString("ocr_regions_json", "[]"))
             (0 until parsed.length()).map { index ->
                 val rect = parsed.getJSONObject(index)
-                mapOf("left" to rect.optDouble("left", 0.21), "top" to rect.optDouble("top", 0.78),
-                    "width" to rect.optDouble("width", 0.58), "height" to rect.optDouble("height", 0.22))
+                mapOf("left" to rect.optDouble("left", 0.21), "top" to rect.optDouble("top", 0.76),
+                    "width" to rect.optDouble("width", 0.58), "height" to rect.optDouble("height", 0.24))
             }.ifEmpty { listOf(fallbackRegion) }
         } catch (_: Exception) { listOf(fallbackRegion) }
         val subtitleRegions = try {
@@ -967,6 +967,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                 "coverVoicedLines" to prefs.getBoolean("cover_voiced_lines", false),
                 "dubbingAudioOnTv" to prefs.getBoolean("dubbing_audio_on_tv", true),
                 "dubbingVolume" to prefs.getFloat("dubbing_volume", 1f).toDouble(),
+                "speakerNames" to prefs.getBoolean("speaker_names", true),
                 "speakerColors" to prefs.getBoolean("speaker_colors", false),
                 "speakerFixedColor" to prefs.getLong("speaker_fixed_color", 0L),
                 // Eski "Türkçe seslendirme" anahtarı yalnız taşıma için okunur (Dart: Altyazı + Dublaj).
@@ -981,6 +982,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                 "screenTextOther" to prefs.getBoolean("screen_text_other", true),
                 "screenTextMenu" to prefs.getBoolean("screen_text_menu", true),
                 "screenTextMenuBeside" to prefs.getBoolean("screen_text_menu_beside", false),
+                "gameOcrState" to prefs.getString("game_ocr_state_json", ""),
             ),
         )
     }
@@ -1122,9 +1124,9 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             "left" to firstRegion["left"], "top" to firstRegion["top"],
             "width" to firstRegion["width"], "height" to firstRegion["height"],
         ) else settings["ocrRegion"]
-        saveRectValue(firstMap, "ocr", listOf(0.21f, 0.78f, 0.58f, 0.22f), editor)
+        saveRectValue(firstMap, "ocr", listOf(0.21f, 0.76f, 0.58f, 0.24f), editor)
         editor.putString("ocr_regions_json", if (regionsJson.length() == 0) "[]" else regionsJson.toString())
-        saveRect("subtitleBounds", "subtitle", listOf(0.21f, 0.78f, 0.58f, 0.22f), editor)
+        saveRect("subtitleBounds", "subtitle", listOf(0.21f, 0.76f, 0.58f, 0.24f), editor)
         val subtitleRegions = JSONArray()
         (settings["subtitleRegions"] as? List<*>)?.take(12)?.forEach { raw ->
             val rect = raw as? Map<*, *> ?: return@forEach
@@ -1199,6 +1201,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         (settings["backgroundFitToText"] as? Boolean)?.let {
             editor.putBoolean("background_fit_text", it)
         }
+        (settings["speakerNames"] as? Boolean)?.let { editor.putBoolean("speaker_names", it) }
         (settings["speakerColors"] as? Boolean)?.let { editor.putBoolean("speaker_colors", it) }
         (settings["backgroundGlass"] as? Boolean)?.let { editor.putBoolean("background_glass", it) }
         (settings["backgroundStyle"] as? String)?.let { editor.putString("background_style", it) }
@@ -1224,6 +1227,8 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         (settings["screenTextOther"] as? Boolean)?.let { editor.putBoolean("screen_text_other", it) }
         (settings["screenTextMenu"] as? Boolean)?.let { editor.putBoolean("screen_text_menu", it) }
         (settings["screenTextMenuBeside"] as? Boolean)?.let { editor.putBoolean("screen_text_menu_beside", it) }
+        // Oyunlara göre OCR alanları: yalnız Dart okur (game_ocr_areas.dart).
+        (settings["gameOcrState"] as? String)?.let { editor.putString("game_ocr_state_json", it) }
 
         if (!editor.commit()) {
             result.error("SUBTITLE_SETTINGS_SAVE_FAILED", "Altyazı ayarları kaydedilemedi.", null)
@@ -1469,13 +1474,13 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             val parsed = JSONArray(prefs.getString("ocr_regions_json", "[]"))
             (0 until parsed.length()).map { index ->
                 val rect = parsed.getJSONObject(index)
-                floatArrayOf(rect.optDouble("left", 0.21).toFloat(), rect.optDouble("top", 0.78).toFloat(),
-                    rect.optDouble("width", 0.58).toFloat(), rect.optDouble("height", 0.22).toFloat())
+                floatArrayOf(rect.optDouble("left", 0.21).toFloat(), rect.optDouble("top", 0.76).toFloat(),
+                    rect.optDouble("width", 0.58).toFloat(), rect.optDouble("height", 0.24).toFloat())
             }
         } catch (_: Exception) { emptyList() }
         normalizedOcrRegions = regions.ifEmpty {
-            listOf(floatArrayOf(prefs.getFloat("ocr_left", 0.21f), prefs.getFloat("ocr_top", 0.78f),
-                prefs.getFloat("ocr_width", 0.58f), prefs.getFloat("ocr_height", 0.22f)))
+            listOf(floatArrayOf(prefs.getFloat("ocr_left", 0.21f), prefs.getFloat("ocr_top", 0.76f),
+                prefs.getFloat("ocr_width", 0.58f), prefs.getFloat("ocr_height", 0.24f)))
         }
     }
 
@@ -1576,6 +1581,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             selectedGeminiApiKeys = runCatching { geminiCredentials.readAll() }.getOrDefault(emptyList()),
             hasSelectedGame = !prefs.getString("selected_game_id", null).isNullOrBlank() || selectedGameMemory != null,
         )
+        subtitleOcr.setSpeakerNamesShown(prefs.getBoolean("speaker_names", true))
         subtitleOcr.setSpeakerColorOptions(
             prefs.getBoolean("speaker_colors", false),
             prefs.getLong("speaker_fixed_color", 0L).takeIf { it != 0L }?.toInt(),
@@ -1601,7 +1607,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         val dialogueFilters = List(regions.size.coerceIn(1, 12)) { index ->
             rawDialogueFilters?.getOrNull(index) as? Boolean ?: fallbackDialogueFilter
         }
-        normalizedOcrRegions = regions.ifEmpty { listOf(floatArrayOf(0.21f, 0.78f, 0.58f, 0.22f)) }
+        normalizedOcrRegions = regions.ifEmpty { listOf(floatArrayOf(0.21f, 0.76f, 0.58f, 0.24f)) }
         applyGtaPhone(
             settings["gtaPhone"] as? Boolean ?: subtitleSettingsPrefs.getBoolean("gta_phone", true),
             settings["gtaPhoneBeside"] as? Boolean ?: subtitleSettingsPrefs.getBoolean("gta_phone_beside", false),
@@ -1627,6 +1633,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             selectedGeminiApiKeys = runCatching { geminiCredentials.readAll() }.getOrDefault(emptyList()),
             hasSelectedGame = !subtitleSettingsPrefs.getString("selected_game_id", null).isNullOrBlank() || selectedGameMemory != null,
         )
+        subtitleOcr.setSpeakerNamesShown(settings["speakerNames"] != false)
         subtitleOcr.setSpeakerColorOptions(
             settings["speakerColors"] == true,
             (settings["speakerFixedColor"] as? Number)?.toLong()?.takeIf { it != 0L }?.toInt(),

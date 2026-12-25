@@ -117,7 +117,8 @@ fun chooseOcrRead(
         memory == null || previous == null -> null
         found == null -> previous.takeIf { isNoisyRereadOf(it.text, rawText) || isFragmentOf(it.text, rawText) }
         found.entryId == previous.match.entryId -> null
-        showsSameLine(previous.match, found) || isCutRereadOf(previous.text, rawText) -> previous
+        showsSameLine(previous.match, found) || isCutRereadOf(previous.text, rawText) ||
+            isHintWithoutVerb(previous.match.source, found.source) -> previous
         else -> null
     }
     if (held != null) lastPackReads[regionIndex] = held.copy(at = now)

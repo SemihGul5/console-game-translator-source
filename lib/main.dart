@@ -12,6 +12,7 @@ import 'l10n/app_language.dart';
 import 'l10n/app_localizations.dart';
 import 'widgets/game_cover_card.dart';
 import 'widgets/background_pip_card.dart';
+import 'models/game_ocr_areas.dart';
 import 'models/subtitle_settings.dart';
 import 'models/game_catalog_entry.dart';
 import 'screens/psn_login_screen.dart';
@@ -1332,6 +1333,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final addressController = TextEditingController(
       text: _savedTvAddress ?? '',
     );
+    unawaited(LanTvAddress.prefill(addressController));
     final codeController = TextEditingController();
     var busy = false;
     var discovering = false;
@@ -1364,16 +1366,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     'TV ve telefon aynı Wi-Fi ağında olsun; TV uygulamasını aç.',
                   ),
                   context.tr(
-                    TvSubtitleClient.lanDiscoveryAvailable
-                        ? 'TV’yi ağda bul’a dokun ya da TV ekranındaki adresi yaz.'
-                        : 'TV ekranındaki adresi yaz.',
+                    'TV’yi ağda bul’a dokun ya da TV ekranındaki adresi yaz.',
                   ),
                   context.tr('TV ekranındaki 6 haneli kodu girip eşleştir.'),
                 ].indexed)
                   _pairStep(index + 1, step),
                 const SizedBox(height: 8),
-                // Without Apple's multicast entitlement the address is typed in.
-                if (TvSubtitleClient.lanDiscoveryAvailable)
                 OutlinedButton.icon(
                   onPressed: busy || discovering
                       ? null
@@ -1926,6 +1924,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         }
       }
       if (mounted) setState(() => _selectedGameId = game!.id);
+      await _applyGameOcrAreas(game.gameId);
       final generation = ++_gameSelectionGeneration;
       await _loadGameMemory(
         game,
@@ -2381,6 +2380,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         'setGameTranslationMemory',
         const {'gameId': null, 'json': null},
       );
+      await _applyGameOcrAreas(null);
       if (mounted) {
         setState(() {
           _selectedGameId = null;
@@ -2401,6 +2401,41 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       // Older preview hosts have no native index cache.
     }
     await _gameCatalog.deleteDownloadedPack(game);
+  }
+
+  /// The selected game's own OCR areas (or the user's for it) before anything
+  /// is read. A failed save keeps the areas in use; the game itself still works.
+  Future<void> _applyGameOcrAreas(String? gameId) async {
+    try {
+      final hub = SubtitleSettingsHub.instance;
+      final before = await hub.load();
+      final after = await hub.applyGame(gameId);
+      // Said once, when the game's areas come in place of others; not when the
+      // user's own for the game come back.
+      if (after.usesGameOcrAreas && !before.sameOcrAreas(after)) {
+        _tellGameOcrAreas();
+      }
+    } on PlatformException {
+      // The next start of the app tries again.
+    }
+  }
+
+  void _tellGameOcrAreas() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        key: const ValueKey('game-ocr-areas-note'),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 8),
+        // With a button a snack bar would otherwise stay until closed.
+        persist: false,
+        content: Text(context.tr("Bu oyun için OCR alanları hazır.")),
+        action: SnackBarAction(
+          label: context.tr("Göster"),
+          onPressed: () => _openSubtitleEditor(SubtitleEditor.ocrAreas),
+        ),
+      ),
+    );
   }
 
   Future<void> _applyGameSelection(
@@ -2424,6 +2459,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           'targetLanguage': game.targetLanguage,
           'contentKey': game.contentKey,
         });
+        await _applyGameOcrAreas(game.gameId);
         if (mounted && generation == _gameSelectionGeneration) {
           setState(() {
             sourceLanguageCode = game.sourceLanguage;
@@ -2441,6 +2477,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           'setGameTranslationMemory',
           const {'gameId': null, 'json': null},
         );
+        await _applyGameOcrAreas(null);
         if (mounted && generation == _gameSelectionGeneration) {
           GameFonts.active.value = null;
           setState(() {
@@ -4014,6 +4051,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         "Oyundaki yazıların okunduğu yerler",
                       ),
                       onTap: () => _openSubtitleEditor(SubtitleEditor.ocrAreas),
+                    ),
+                    SettingsToggleEntry(
+                      switchKey: const ValueKey('speaker-names'),
+                      icon: Icons.record_voice_over_outlined,
+                      color: const Color(0xFF80CBC4),
+                      title: context.tr("Konuşmacı adını göster"),
+                      subtitle: context.tr("Altyazının başında, örneğin Joel:"),
+                      value: settings.speakerNames,
+                      onChanged: toggle(
+                        (value) => settings.copyWith(speakerNames: value),
+                      ),
                     ),
                     if (speakerColorsAvailable)
                       SettingsToggleEntry(

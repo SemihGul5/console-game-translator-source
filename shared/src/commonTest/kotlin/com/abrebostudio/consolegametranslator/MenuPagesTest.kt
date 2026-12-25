@@ -3,6 +3,7 @@ package com.abrebostudio.consolegametranslator
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** Menu pages of other games on the test bench (22 Dec 2026: Wolverine, COD WWII, Dark Souls III, RDR 1). */
@@ -46,6 +47,49 @@ class MenuPagesTest {
         // One letter off is another word.
         assertFalse(isUiCommand("CHANCE"))
         assertFalse(isUiCommand("charge"))
+    }
+
+    @Test fun aShopsButtonsAreAMenuAndALockIsNoLetter() {
+        fun at(text: String, left: Float, top: Float) = text to CoverBox(left, top, left + 0.06f, top + 0.014f)
+        // Mafia: The Old Country's stable.
+        assertTrue(menuPlacedHits(listOf(at("O sWITCH CAMERA", 0.7f, 0.943f), at("FULL VIEW", 0.83f, 0.943f), at("EXIT", 0.93f, 0.941f))))
+        assertEquals("TAM GÖRÜNÜM", uiCommandTurkish("FULL VIEW"))
+        assertEquals("SATIN AL", uiCommandTurkish("X) PURCHASE"))
+        assertNull(uiCommandKey("PURCHASED"))
+        // "Purchase" alone, on a sign or a prompt, is none.
+        assertEquals(0, menuCommandHits(listOf("Purchase", "Exit")))
+        assertEquals("HARİTA", uiCommandTurkish("aMAP"))
+        assertNull(uiCommandKey("iPAD"))
+        val word = CoverWord("aMAP", CoverBox(0.493f, 0.048f, 0.53f, 0.07f))
+        val tab = withoutLeadingIcon(CoverWordLine(CoverLine(word.text, word.box), listOf(word)), menu = true)
+        assertEquals("MAP", tab.line.text)
+        assertTrue(tab.line.box.left > 0.5f, "${tab.line.box}")
+    }
+
+    @Test fun aTownAloneOnTheMapsPageIsFound() {
+        // Both axes in shares of the frame's height, as screenBlocks gives them.
+        fun at(text: String, left: Float, top: Float, width: Float = 0.1f) = text to CoverBox(left, top, left + width, top + 0.02f)
+        val tabs = listOf(at("JOURNAL", 0.74f, 0.05f), at("MAP", 0.9f, 0.05f), at("CLOSE", 1.63f, 0.94f))
+        val town = at("SANNCELESTE", 0.66f, 0.59f, 0.2f)
+        assertTrue(standsAloneOnMapTab(tabs + town, 3))
+        assertFalse(standsAloneOnMapTab(tabs + town, 2))
+        // An entry of a list, a card's title, and a page without that tab.
+        assertFalse(standsAloneOnMapTab(tabs + town + at("Lupara", 0.66f, 0.8f), 3))
+        assertFalse(standsAloneOnMapTab(tabs + town + at("A quiet town.", 0.7f, 0.63f), 3))
+        assertFalse(standsAloneOnMapTab(tabs.filter { it.first != "MAP" } + town, 2))
+    }
+
+    @Test fun twoPadLettersBeforeTheirLabelsAreAMenu() {
+        fun at(text: String, left: Float, top: Float) = text to CoverBox(left, top, left + 0.04f, top + 0.02f)
+        // Mafia III's page of an underboss.
+        val page = listOf(at("B BACK", 0.07f, 0.886f), at("Y MORE.", 0.19f, 0.556f), at("Cassandra", 0.19f, 0.304f))
+        assertTrue(menuPlacedHits(page))
+        assertFalse(menuPlacedHits(page.drop(1)))
+        assertFalse(menuPlacedHits(listOf(at("B BACK", 0.07f, 0.5f), at("B MORE", 0.19f, 0.556f))))
+        assertFalse(menuPlacedHits(listOf(at("A man", 0.07f, 0.5f), at("I back", 0.19f, 0.556f))))
+        assertEquals("VARLIKLAR", uiCommandTurkish("ASSETS"))
+        // "DISTRICTS CONTROLLED" is no controller.
+        assertNull(uiCommandTurkish("CONTROLLED"))
     }
 
     @Test fun aLoneInterfaceWordIsNoShop() {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/app_links.dart';
+import '../services/lan_tv_address.dart';
 import '../services/tv_app_update.dart';
 import '../services/tv_output_service.dart';
 
@@ -44,6 +45,7 @@ class _TvAppUpdateScreenState extends State<TvAppUpdateScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(LanTvAddress.prefill(_address));
     unawaited(TvAppUpdates.instance.refresh());
     // An update started earlier may still be running.
     unawaited(_readStatus());
@@ -100,7 +102,8 @@ class _TvAppUpdateScreenState extends State<TvAppUpdateScreen> {
   Future<void> _start() async {
     final text = _address.text.trim();
     final match = RegExp(r'^([A-Za-z0-9.\-]+)(?::(\d{1,5}))?$').firstMatch(text);
-    if (match == null) {
+    // The filled-in start alone ("192.168.1.") is not an address yet.
+    if (match == null || match.group(1)!.endsWith('.')) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.tr("TV adresini kontrol et."))),
       );

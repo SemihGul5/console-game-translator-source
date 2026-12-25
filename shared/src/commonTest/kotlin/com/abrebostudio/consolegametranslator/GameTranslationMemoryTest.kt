@@ -278,6 +278,17 @@ class GameTranslationMemoryTest {
     private fun memory(vararg rows: Pair<String, String>): GameTranslationMemory =
         GameTranslationMemory.parse("test-game", "en", "tr", testPack(*rows))
 
+    @Test fun aLabelIsNotSomebodyAskingTheSameWord() {
+        fun label(memory: GameTranslationMemory, read: String) = memory.labelOr(memory.findExact(read) ?: memory.find(read), read)?.target
+        // "FISHING" on Red Dead Redemption 2's page took Jack's "Fishing?".
+        val both = memory("Fishing?" to "Balığa mı?", "Fishing" to "Balık Avı")
+        assertEquals("Balık Avı", label(both, "FISHING"))
+        val asked = memory("Horses?" to "At mı?", "Come here." to "Buraya gel.")
+        assertNull(label(asked, "HORSES"))
+        assertEquals("At mı?", label(asked, "Horses?"))
+        assertEquals("Buraya gel.", label(asked, "Come here"))
+    }
+
     @Test fun omittedNegationCannotSelectOppositeMeaning() {
         val memory = memory("You must not open the northern gate." to "Kuzey kapısını açmamalısın.")
         assertNull(memory.find("You must open the northern gate."))

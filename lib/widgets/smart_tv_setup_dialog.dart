@@ -47,6 +47,7 @@ class _SmartTvSetupDialogState extends State<SmartTvSetupDialog> {
   @override
   void initState() {
     super.initState();
+    unawaited(LanTvAddress.prefill(_ip));
     _samsungChanges = _output.samsung.changes.listen((_) {
       if (mounted) setState(() {});
     });

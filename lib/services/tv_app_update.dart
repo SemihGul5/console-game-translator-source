@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'app_links.dart';
+import 'lan_scan.dart';
 import 'tv_output_service.dart';
 
 /// One downloadable TV app build from the website's `downloads/android-tv.json`.
@@ -259,67 +260,5 @@ class TvAppUpdates extends ChangeNotifier {
   static Future<List<String>> findDebuggableTvs({
     int port = 5555,
     void Function(double progress)? progress,
-  }) async {
-    final own = <String>{};
-    final prefixes = <String>{};
-    try {
-      for (final interface in await NetworkInterface.list(
-        type: InternetAddressType.IPv4,
-      )) {
-        for (final address in interface.addresses) {
-          final parts = address.address.split('.');
-          if (parts.length != 4 || !_isPrivate(parts)) continue;
-          own.add(address.address);
-          prefixes.add('${parts[0]}.${parts[1]}.${parts[2]}');
-        }
-      }
-    } on Exception {
-      return const [];
-    }
-    final hosts = [
-      for (final prefix in prefixes)
-        for (var last = 1; last < 255; last++)
-          if (!own.contains('$prefix.$last')) '$prefix.$last',
-    ];
-    final found = <String>[];
-    var done = 0;
-    var next = 0;
-    Future<void> worker() async {
-      while (next < hosts.length) {
-        final host = hosts[next++];
-        try {
-          final socket = await Socket.connect(
-            host,
-            port,
-            timeout: const Duration(milliseconds: 600),
-          );
-          socket.destroy();
-          found.add(host);
-        } on Exception {
-          // Nothing listening there.
-        }
-        done++;
-        progress?.call(hosts.isEmpty ? 1 : done / hosts.length);
-      }
-    }
-
-    await Future.wait([for (var i = 0; i < 48; i++) worker()]);
-    found.sort((a, b) {
-      final left = a.split('.').map(int.parse).toList();
-      final right = b.split('.').map(int.parse).toList();
-      for (var i = 0; i < 4; i++) {
-        if (left[i] != right[i]) return left[i].compareTo(right[i]);
-      }
-      return 0;
-    });
-    return found;
-  }
-
-  static bool _isPrivate(List<String> parts) {
-    final first = int.tryParse(parts[0]) ?? 0;
-    final second = int.tryParse(parts[1]) ?? 0;
-    return first == 10 ||
-        (first == 192 && second == 168) ||
-        (first == 172 && second >= 16 && second <= 31);
-  }
+  }) => LanScan.openHosts(port, progress: progress);
 }

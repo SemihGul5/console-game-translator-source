@@ -174,6 +174,20 @@ void main() {
     expect(both(beside).takesGameColours(1), isFalse);
   });
 
+  test('the default areas hold the texts GTA 6 shows there', () {
+    // Measured on the iPad: a notification's first letters and the top line of
+    // three speakers at once were cut (23 Dec 2026).
+    final notices = defaultAddedOcrRegion(1);
+    expect(notices.left, lessThan(0.78));
+    // Right of the widest subtitle line, up to the screen's edge.
+    expect(notices.left, greaterThan(0.77));
+    expect(notices.left + notices.width, closeTo(1, 1e-9));
+    expect(notices.top + notices.height, closeTo(1, 1e-9));
+    expect(defaultOcrRegion.top, lessThan(0.775));
+    expect(defaultOcrRegion.top + defaultOcrRegion.height, closeTo(1, 1e-9));
+    expect(const SubtitleSettings().effectiveOcrRegions, [defaultOcrRegion]);
+  });
+
   test('an area away from the subtitles is written at the English size', () {
     const box = NormalizedRect(left: 0.7, top: 0.7, width: 0.28, height: 0.2);
     const strip = NormalizedRect(left: 0.2, top: 0.8, width: 0.6, height: 0.15);
@@ -379,6 +393,16 @@ void main() {
     final styled = restored.withSubtitleStyle(0, restored.copyWith(fontSize: 30));
     expect(styled.speakerColors, isTrue);
     expect(styled.speakerFixedColor, 0xFFFFEB3B);
+  });
+  test('speaker names are shown until the user hides them, and are saved', () {
+    expect(const SubtitleSettings().speakerNames, isTrue);
+    // Settings saved before the switch existed keep the names.
+    expect(SubtitleSettings.fromMap(const {}).speakerNames, isTrue);
+    final hidden = const SubtitleSettings().copyWith(speakerNames: false);
+    final restored = SubtitleSettings.fromMap(hidden.toMap());
+    expect(restored.speakerNames, isFalse);
+    final styled = restored.withSubtitleStyle(0, restored.copyWith(fontSize: 30));
+    expect(styled.speakerNames, isFalse);
   });
   test('Dublaj mode is subtitles by default, is saved, and the old voice switch moves', () {
     const defaults = SubtitleSettings();

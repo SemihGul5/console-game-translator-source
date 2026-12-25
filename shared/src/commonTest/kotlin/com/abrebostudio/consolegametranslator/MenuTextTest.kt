@@ -53,6 +53,8 @@ class MenuTextTest {
         listOf("124 ft", "$233", "12:00 pm", "2:38 pm", "9.33 km", "350 m", "\$2,900 - \$3,500").forEach {
             assertTrue(isMeasureOrTime(it), it)
         }
+        listOf("788 m A", "1.2 km A").forEach { assertTrue(isWaypointDistance(it), it) }
+        listOf("788 m", "5 m away", "2 mi North", "BOLT 5 A").forEach { assertFalse(isWaypointDistance(it), it) }
         listOf("Bolt x5", "Sunbelt Hwy", "STYLE", "2D VIEW").forEach { assertFalse(isMeasureOrTime(it), it) }
     }
 
@@ -223,5 +225,8 @@ class MenuTextTest {
         assertNull(uiCommandTurkish("Bank"))
         assertNull(uiCommandTurkish("Go"))
         assertNull(uiCommandTurkish("Gambit Bay"))
+        assertEquals("KARAKTERLER", uiCommandTurkish("CHARACTERS"))
+        assertEquals("KOLEKSİYONLAR", uiCommandTurkish("COLLECTIONS"))
+        assertNull(uiCommandTurkish("COLLECTORS"))
     }
 }

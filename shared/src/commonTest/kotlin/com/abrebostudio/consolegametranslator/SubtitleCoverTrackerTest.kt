@@ -264,6 +264,49 @@ class SubtitleCoverTrackerTest {
         }
     }
 
+    @Test fun aPhoneMessageReadWholeReplacesItsPiecesAtOnce() {
+        // GTA 6 on the iPad, 23 Dec log: the phone came up, the message was read in two cut pieces, then whole.
+        val top = CoverUnit("Yo might h wanna pro", CoverBox(.396f, .459f, .448f, .524f), .0224f)
+        val bottom = CoverUnit("get you set up here. Hold tight on", CoverBox(.394f, .538f, .478f, .596f), .0224f)
+        val whole = CoverUnit("Yo might have something. Don't wanna promise too much just yet. You got my word tho. Ima get you set up " +
+            "when you get here. Hold tight ok.", CoverBox(.391f, .461f, .549f, .608f), .0224f)
+        val pieces = listOf(seen(top, CoverMatch("label:yo", "Profesyonel olmak isteyebilirsin", true)),
+            seen(bottom, CoverMatch("g:set", "Burada seni hazırladım.", true, line = "I got you set up here.")))
+        val message = CoverMatch("g:msg", "Bak, bir şey bulmuş olabilirim.", true, line = whole.text)
+        for (phone in listOf(true, false)) {
+            val tracker = SubtitleCoverTracker(missMillis = 1300L).apply { dropCovered = phone }
+            tracker.observe(pieces, 0)
+            val items = tracker.observe(listOf(seen(whole, message)), 220)
+            if (!phone) { assertNull(items); continue }
+            assertEquals(listOf("Bak, bir şey bulmuş olabilirim."), items!!.map { it.text })
+            // The pieces read once more do not bring their own translation back.
+            tracker.observe(pieces.take(1), 450)
+            assertEquals(listOf("Bak, bir şey bulmuş olabilirim."), tracker.current().map { it.text })
+        }
+        // An uncertain match of the whole message still waits for a second read.
+        val tracker = SubtitleCoverTracker(missMillis = 1300L).apply { dropCovered = true }
+        tracker.observe(pieces.take(1), 0)
+        assertNull(tracker.observe(listOf(seen(whole, message.copy(immediate = false))), 220))
+    }
+
+    @Test fun aMessageTypedOutGrowsItsCover() {
+        // GTA 6 on the iPad, 23 Dec log: one pack line, read sentence by sentence as the game typed it.
+        val first = "Selam Lu, bir haber vereyim dedim."
+        val second = "$first Keys'teydim."
+        val third = "$second Kenton kötü işlere bulaştı, onu kurtarmam gerekti."
+        val english = mapOf(first to "ley Lu, checking in.", second to "ley Lu, checking in. Been down in he Keys.",
+            third to "ley Lu, checking in. Been down in he Keys. Kenton got caught up in ome bad shit, had to get him out.")
+        fun read(text: String, top: Float) = listOf(seen(CoverUnit(english.getValue(text), CoverBox(.03f, top, .22f, .91f), .025f),
+            CoverMatch("gta6:4u3d:-1", text, true, line = "Hey Lu, checking in.")))
+        val tracker = SubtitleCoverTracker()
+        assertEquals(listOf(first), tracker.observe(read(first, .857f), 0)?.map { it.text })
+        assertEquals(listOf(second), tracker.observe(read(second, .857f), 200)?.map { it.text })
+        assertEquals(listOf(third), tracker.observe(read(third, .805f), 2_000)?.map { it.text })
+        // A read that misses its end does not take the end away.
+        assertNull(tracker.observe(read(second, .805f), 2_200))
+        assertEquals(listOf(third), tracker.current().map { it.text })
+    }
+
     @Test fun hudNumbersBesideAnObjectiveDoNotMoveItsCover() {
         // GTA 6, 30 Nov: a speedometer ("65 70") and a counter ("2") read with "Drive to the office".
         val units = groupCoverUnits(listOf(line("2", .90f, left = .48f, right = .50f), line("Drive to the office", .942f)))

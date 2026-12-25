@@ -125,7 +125,8 @@ fun CoverHost.updateCovers(
         // A pack line that only repeats the English ("SELECT" -> "SELECT")
         // is no translation for a label; ask the live engine instead.
         val match = if (joinedUnit != null && unit === joinedUnit) certainArea
-            else memory?.let { it.findExact(unit.text) ?: it.find(unit.text) }
+            else memory?.let { pack ->
+                (pack.findExact(unit.text) ?: pack.find(unit.text)).let { if (screen || unit.prompt) pack.labelOr(it, unit.text) else it } }
                 ?.takeUnless { alone && isUntranslatedEcho(unit.text, it.target) }
         if (match == null && alone) {
             // A message in a HUD area holding several pack lines is joined
@@ -159,7 +160,12 @@ fun CoverHost.updateCovers(
         }
         if (match == null) return@map CoverObservation(unit, subtitleCoverWithoutWholeMatch(index, unit, memory, labelsBefore))
         CoverObservation(unit, match?.let {
-            val text = subtitleTextEvent(index, it.target, "none", it)["text"] as String
+            val text = (subtitleTextEvent(index, it.target, "none", it)["text"] as String).let { shown ->
+                // The game's own name stays above a subtitle's cover ("EIVOR", SubtitleHeader): not a second time in it.
+                // A menu's words are spoken by nobody ("LOCKED": not "Enzo: Kilitli.", Mafia's pack), unless a name is written.
+                val named = !(screen && splitSpeakerLabel(unit.text).label == null)
+                if (namesHidden(index) || !hudArea && sender != null || !named) withoutSpeakerNames(shown, unit.text, it.speaker)
+                else shown }
             // The game's own buttons stay visible beside a prompt label.
             val unitIcons = if (unit.prompt) emptyList() else iconsInside(unit, icons)
             val key = "${it.gameId}:${it.entryId}:${it.segmentIndex ?: -1}"
@@ -195,7 +201,8 @@ fun CoverHost.updateCovers(
     // A menu read misses a line now and then (a misread, the map dragged): its
     // covers stay longer, so they do not blink; they all go when the menu closes.
     if (screen) {
-        tracker.missMillis = if (screenMenuHolds(elapsedRealtime())) SCREEN_MENU_MISS_MILLIS else SCREEN_MISS_MILLIS
+        tracker.onPage = screenMenuHolds(elapsedRealtime())
+        tracker.missMillis = if (tracker.onPage) SCREEN_MENU_MISS_MILLIS else SCREEN_MISS_MILLIS
         // A still page's label that went and came back: the area waits longer before the next goes (CouchSubs' idea).
         tracker.reboundPatience = true
     }
@@ -262,15 +269,16 @@ fun CoverHost.subtitleCoverWithoutWholeMatch(
     memory: GameTranslationMemory?,
     labelsBefore: Set<String>,
 ): CoverMatch? {
+    fun shown(text: String) = if (namesHidden(index)) withoutSpeakerNames(text, unit.text, null) else text
     composeFromPack(memory, unit.text)
-        ?.let { composed -> return CoverMatch("composed:${composed.key}", composed.text, immediate = true) }
+        ?.let { composed -> return CoverMatch("composed:${composed.key}", shown(composed.text), immediate = true) }
     // Only while the area shows a pack line: a box with no pack line at all is
     // already being translated by the area's own live path (no second request).
     if (coverTracker(index).hasLiveText() || !showsPackLine(index)) return null
     val line = spokenLine(unit.text)
     val key = canonicalTranslationKey(line.body)
     return coverLabelTranslation(key, line.body, request = key in labelsBefore, hudContext = false)
-        ?.let { translated -> CoverMatch("live-box:$key", line.withSpeaker(translated), immediate = true) }
+        ?.let { translated -> CoverMatch("live-box:$key", shown(line.withSpeaker(translated)), immediate = true) }
 }
 
 /** A pack line that starts with the sender's name, without it ("Donnie, az önce …" -> "Az önce …"). */

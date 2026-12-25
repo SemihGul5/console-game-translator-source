@@ -28,6 +28,7 @@
 		7175D173969FEA0687296E30 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 56EBAFF85EBCDCE83C0DA7E3 /* Pods_RunnerTests.framework */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		771EF151EF020F9EC5859567 /* PsnAccount.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77081E6A56B2F69295BF86C3 /* PsnAccount.swift */; };
+		C05E10CA70A0000000000001 /* ConsoleLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C05E10CA70A0000000000002 /* ConsoleLocator.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		8BC71D8F795BE1931F6563D9 /* SecureStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32A59924C8ACFBBCBA75F41 /* SecureStore.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
@@ -81,6 +82,7 @@
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		77081E6A56B2F69295BF86C3 /* PsnAccount.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PsnAccount.swift; sourceTree = "<group>"; };
+		C05E10CA70A0000000000002 /* ConsoleLocator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ConsoleLocator.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		81A3A8E055492DC1822682C7 /* SystemConfiguration.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SystemConfiguration.framework; path = System/Library/Frameworks/SystemConfiguration.framework; sourceTree = SDKROOT; };
@@ -229,6 +231,7 @@
 				B639837CF0DA63FA96E20A73 /* ChiakiBridge.swift */,
 				ECCAD85923B3015C9A6DC329 /* RemotePlayController.swift */,
 				77081E6A56B2F69295BF86C3 /* PsnAccount.swift */,
+				C05E10CA70A0000000000002 /* ConsoleLocator.swift */,
 				F90D02B7B234F6EB8EF4B797 /* VideoOutput.swift */,
 				81A3ED1C344DF8607EA377D9 /* OcrReader.swift */,
 				4F3C0E2A1B6D47A9C8E5D103 /* AppleTranslation.swift */,
@@ -546,6 +549,7 @@
 				FCC7EF6D10CDD5A3326127A9 /* ChiakiBridge.swift in Sources */,
 				5969D011EC8853159F1561AF /* RemotePlayController.swift in Sources */,
 				771EF151EF020F9EC5859567 /* PsnAccount.swift in Sources */,
+				C05E10CA70A0000000000001 /* ConsoleLocator.swift in Sources */,
 				62093A9DD86407BA0D73985A /* VideoOutput.swift in Sources */,
 				5161DC64C2BD5176D05C9B04 /* OcrReader.swift in Sources */,
 				4F3C0E2A1B6D47A9C8E5D104 /* AppleTranslation.swift in Sources */,

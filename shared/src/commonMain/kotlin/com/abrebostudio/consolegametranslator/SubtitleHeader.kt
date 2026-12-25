@@ -1,5 +1,7 @@
 package com.abrebostudio.consolegametranslator
 
+import kotlin.math.abs
+
 /**
  * A subtitle strip's read before its text is chosen (Lies of P on the iPad, 15 Dec log):
  *
@@ -8,7 +10,8 @@ package com.abrebostudio.consolegametranslator
  *   so the same line was translated again and again.
  * - A speaker's name standing on its own line above the line, with a gap ("Nameless Puppet" over "You can become a
  *   real human."), is the speaker, not the first words: it stays as the game shows it, and only the line is
- *   translated and covered. Read as one text the cover was four lines tall, name and gap included.
+ *   translated and covered. Read as one text the cover was four lines tall, name and gap included. A name in capitals
+ *   centred over a line in small letters needs no gap ("EIVOR" over "Ah, I feel better.", AC Valhalla).
  */
 class SubtitleHeadedRead(val blocks: List<OcrTextBlock>, val speaker: String?)
 
@@ -26,14 +29,36 @@ fun subtitleHeadedRead(blocks: List<OcrTextBlock>, width: Int, height: Int, regi
     if (lines.size < 2) return SubtitleHeadedRead(withoutNumbers, null)
     val (top, topBox) = lines.first()
     val name = top.text.trim()
-    if (!isNameLike(name) || name.split(' ').size > SubtitleHeader.NAME_WORDS) return SubtitleHeadedRead(withoutNumbers, null)
+    val capitals = isCapitalName(name)
+    if (!capitals && !isNameLike(name) || name.split(' ').size > SubtitleHeader.NAME_WORDS) return SubtitleHeadedRead(withoutNumbers, null)
     // The line it names: the next one down, beside it, longer, a clear gap below the name but not far.
     val (next, nextBox) = lines.drop(1).firstOrNull { it.second.top >= topBox.centerY } ?: return SubtitleHeadedRead(withoutNumbers, null)
     val lineHeight = minOf(topBox.height, nextBox.height)
     val gap = nextBox.top - topBox.bottom
-    if (gap < lineHeight * SubtitleHeader.MIN_GAP_LINES || gap > lineHeight * SubtitleHeader.MAX_GAP_LINES ||
+    if (capitals && (next.text.none(Char::isLowerCase) || abs(topBox.centerX - nextBox.centerX) > lineHeight)) return SubtitleHeadedRead(withoutNumbers, null)
+    if (!capitals && gap < lineHeight * SubtitleHeader.MIN_GAP_LINES || gap > lineHeight * SubtitleHeader.MAX_GAP_LINES ||
         !nextBox.overlapsHorizontally(topBox) || next.text.trim().length < name.length) return SubtitleHeadedRead(withoutNumbers, null)
     return SubtitleHeadedRead(withoutNumbers.mapNotNull { block -> keepLines(block) { it !== top } }, name)
+}
+
+/** "EIVOR", "LADY MARIA": words in capitals only, none of them the interface's ("PAUSED"). */
+private fun isCapitalName(text: String): Boolean = text.count(Char::isLetter) >= 3 && !isUiCommand(text) &&
+    text.all { it.isUpperCase() || it in " '’-." } && !text.endsWith('.')
+
+/**
+ * [read] for a subtitle shown at its own fixed place: the game's name over the line is not beside the translation
+ * there, so it joins the line as games with one line write it ("EIVOR: Ah, I feel better."). From there on it is a
+ * speaker's label like any other: never translated, coloured, left out when the user wants no names.
+ */
+fun withNameInLine(read: SubtitleHeadedRead, headed: List<OcrTextBlock>): SubtitleHeadedRead {
+    val speaker = read.speaker ?: return read
+    val name = headed.flatMap { it.lines }.firstOrNull { it.text.trim() == speaker } ?: return read
+    val first = read.blocks.flatMap { it.lines }.minByOrNull { it.boundingBox?.top ?: Int.MAX_VALUE } ?: return read
+    val words = name.elements.mapIndexed { index, word ->
+        if (index == name.elements.lastIndex) OcrElement(word.text.trimEnd(':') + ":", word.boundingBox, word.confidence) else word }
+    val joined = OcrLine("${speaker.trimEnd(':')}: ${first.text.trim()}", first.boundingBox, null, words + first.elements, first.confidence, first.angle)
+    return SubtitleHeadedRead(read.blocks.map { block ->
+        if (first in block.lines) block.withLines(block.lines.map { if (it === first) joined else it }) else block }, null)
 }
 
 object SubtitleHeader {

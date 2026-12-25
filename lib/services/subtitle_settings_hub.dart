@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../models/game_ocr_areas.dart';
 import '../models/subtitle_settings.dart';
 import 'subtitle_settings_store.dart';
 
@@ -47,6 +48,14 @@ class SubtitleSettingsHub {
     external.value = settings;
     await _store.save(settings);
     return settings;
+  }
+
+  /// Puts the OCR areas of [gameId] in place: the user's own for that game,
+  /// else the ones the game starts with (game_ocr_areas.dart).
+  Future<SubtitleSettings> applyGame(String? gameId) async {
+    final before = await load();
+    final after = before.forGame(gameId);
+    return identical(before, after) ? before : saveChange(before, after);
   }
 }
 

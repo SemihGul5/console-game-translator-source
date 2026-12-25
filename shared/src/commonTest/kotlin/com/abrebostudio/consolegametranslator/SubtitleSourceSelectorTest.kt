@@ -297,6 +297,16 @@ class SubtitleSourceSelectorTest {
         assertFalse(showsSameLine(row("8z", "Evet."), row("7ki9", "Evet..", speaker = "Jason")))
     }
 
+    @Test fun aHintReadWithoutItsButtonVerbIsTheSameHint() {
+        assertTrue(isHintWithoutVerb("Press to use your phone", "to use your phone"))
+        assertTrue(isHintWithoutVerb("Press •- to use your phone", "• to use your phone"))
+        assertFalse(isHintWithoutVerb("to use your phone", "Press to use your phone"))
+        assertFalse(isHintWithoutVerb("Press to use your phone", "to use your car"))
+        // Dialogue: the missing word may turn the line around.
+        assertFalse(isHintWithoutVerb("Don't tell him about it.", "Tell him about it."))
+        assertFalse(isHintWithoutVerb("Jason: Get in the car.", "Get in the car."))
+    }
+
     @Test fun oneOrTwoWordsOfTheLineJustShownAreThatLine() {
         val line = "Jason: So really, nothing interesting at work?"
         assertTrue(isFragmentOf(line, "work?"))

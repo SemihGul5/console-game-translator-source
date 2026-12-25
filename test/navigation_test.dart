@@ -97,6 +97,7 @@ Future<GameTranslationCatalog> _downloadedTestCatalog(
   bool reverseOrder = false,
   Map<String, String> displayNames = const {},
   List<String> gameNames = const ['Alpha', 'Beta'],
+  String idPrefix = 'downloaded-',
   Directory? packDirectory,
 }) async {
   late GameTranslationCatalog catalog;
@@ -110,7 +111,7 @@ Future<GameTranslationCatalog> _downloadedTestCatalog(
       final entries = <Map<String, Object>>[];
       final files = <String, List<int>>{};
       for (final name in reverseOrder ? gameNames.reversed : gameNames) {
-        final id = 'downloaded-${name.toLowerCase()}';
+        final id = '$idPrefix${name.toLowerCase()}';
         final data = utf8.encode(
           jsonEncode({
             'game': id,
@@ -821,6 +822,47 @@ void main() {
   }
 
   testWidgets(
+    'choosing a game with ready OCR areas says so once',
+    (tester) async {
+      final catalog = await _downloadedTestCatalog(
+        tester,
+        gameNames: ['GTA6', 'Alpha'],
+        idPrefix: '',
+      );
+      await _openApp(tester, gameCatalog: catalog);
+      await _selectTab(tester, 'Oyunlar');
+      Future<void> choose(String name) async {
+        await tester.ensureVisible(find.text(name));
+        await tester.tap(find.text(name));
+        await tester.pump();
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      int areas() => (storedSubtitles?['ocrRegions'] as List?)?.length ?? 1;
+      final note = find.text('Bu oyun için OCR alanları hazır.');
+      await choose('Downloaded Alpha');
+      expect(savedGameId, 'alpha');
+      expect(note, findsNothing);
+      await choose('Downloaded GTA6');
+      expect(savedGameId, 'gta6');
+      expect(areas(), 3);
+      expect(note, findsOneWidget);
+      expect(find.widgetWithText(SnackBarAction, 'Göster'), findsOneWidget);
+      await _capture(tester, 'ocr-alanlari-notu');
+      // It goes by itself.
+      await tester.pump(const Duration(seconds: 9));
+      await tester.pumpAndSettle();
+      expect(note, findsNothing);
+      await choose('Downloaded Alpha');
+      expect(areas(), 1);
+      expect(note, findsNothing);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
+  testWidgets(
     'incomplete setup never interrupts stopping a running translation',
     (tester) async {
       consoleSaved = true;
@@ -872,6 +914,34 @@ void main() {
       await tester.tap(find.text('Altyazı görünümü'));
       await tester.pumpAndSettle();
       expect(find.byType(Ps5StreamScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
+  testWidgets(
+    'the speaker name switch is on, and hiding the name is saved',
+    (tester) async {
+      await _openApp(tester);
+      await _selectTab(tester, 'Ayarlar');
+      final toggle = find.byKey(const ValueKey('speaker-names'));
+      await tester.scrollUntilVisible(
+        toggle,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const PageStorageKey('settings-scroll')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Konuşmacı adını göster'), findsOneWidget);
+      expect(tester.widget<Switch>(toggle).value, isTrue);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Switch>(toggle).value, isFalse);
+      expect(storedSubtitles!['speakerNames'], isFalse);
       expect(tester.takeException(), isNull);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),

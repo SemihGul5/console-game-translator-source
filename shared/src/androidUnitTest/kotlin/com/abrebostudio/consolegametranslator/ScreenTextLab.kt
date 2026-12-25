@@ -110,6 +110,10 @@ class ScreenTextLab {
             // "Oyundaki renkleri koru" on: speaker names and coloured words keep the game's colours.
             speakerColours.setSpeakerColorOptions(true, null)
         }
+        val pack get() = GAME_PACK
+        /** "ustunde": false in alanlar.json = the user's subtitles stand at their fixed place, not over the English. */
+        val overEnglish = System.getProperty("screenTextLabAreas")?.let(::File)?.takeIf { it.isFile }
+            ?.let { JSONObject(it.readText()).optBoolean("ustunde", true) } ?: true
         val report = StringBuilder()
         val ocrCache = HashMap<List<Int>, OcrText>()
 
@@ -347,6 +351,8 @@ class ScreenTextLab {
             @Suppress("UNCHECKED_CAST")
             val icons = (item["icons"] as? List<String>).orEmpty()
             val multiLine = box.height >= lineHeight * 1.6f
+            /** A subtitle keeps its size: its box grows and wraps (SubtitleCoverLayout.maxWidth); only labels shrink. */
+            val fit = item["fit"] == true
             val px = pixels(box)
             var fontSize = 0f
             var shrunk = 1f
@@ -369,6 +375,15 @@ class ScreenTextLab {
                         fontSize *= 0.95f
                     }
                     shrunk = fontSize / start
+                } else if (!fit) {
+                    fontSize = max(6f, min(MAX_FONT, px.height * 0.95f))
+                    wrapped = wrap(g, text, fontSize, min(frame.width * 0.92f, max(px.width * 1.6f, frame.width * 0.5f)))
+                    val w = max(px.width + 4f, wrapped.maxOf { measure(g, it, fontSize) } + 8)
+                    val h = max(px.height + 4f, wrapped.size * fontSize * LINE_SPACING + 4)
+                    val cx = (px.left + px.right) / 2f
+                    val cy = (px.top + px.bottom) / 2f
+                    val top = min(cy - h / 2, frame.height - h)
+                    rect = Rect((cx - w / 2).roundToInt(), top.roundToInt(), (cx + w / 2).roundToInt(), (top + h).roundToInt())
                 } else {
                     fontSize = max(6f, min(MAX_FONT, px.height * 0.95f))
                     val start = fontSize
@@ -388,7 +403,7 @@ class ScreenTextLab {
             }
 
             /** Text still wider than its box after the half-size limit: it spills over what is beside it. */
-            val overflow get() = !multiLine && rect.width > px.width * 1.15f + 6
+            val overflow get() = fit && !multiLine && rect.width > px.width * 1.15f + 6
 
             fun describe() = "#${item["id"]} [${fmt(box)}] font=${fontSize.roundToInt()}px" +
                 (if (shrunk < 0.99f) " küçültme=%${(shrunk * 100).roundToInt()}" else "") +
@@ -550,8 +565,8 @@ class ScreenTextLab {
             override val areaColours: MutableMap<Int, SteadyCoverColours> = HashMap()
             override var screenUnitColours: List<Pair<CoverBox, TextColours>> = emptyList()
             override val screenMenuHoldsAt: (Long) -> Boolean = { screenMenuHolds(it) }
-            override val hasGameCheck: () -> Boolean = { false }
-            override fun matchingGameMemory(): GameTranslationMemory? = null
+            override val hasGameCheck: () -> Boolean = { pack != null }
+            override fun matchingGameMemory(): GameTranslationMemory? = pack
             override val regionStates = mutableListOf<RegionState>()
             override val regions = areas + (if (phoneOn) listOf(GtaPhone.CAPTURE) else emptyList()) + listOf(ScreenText.REGION)
             override val regionSettings = areas.map { OcrRegionSettings(gameColours = gameColours) } +
@@ -615,11 +630,12 @@ class ScreenTextLab {
             override val screenMapPanel get() = scan.mapPanel
             override fun screenMenuHolds(now: Long) = screenTextOptions.menu && screenMenu.active(now)
             override fun elapsedRealtime() = now
-            override fun showsPackLine(index: Int) = false
+            override fun showsPackLine(index: Int) = pack != null && regionStates.getOrNull(index)?.memoryMatchedKey != null
             override fun coverColoursOutdated(index: Int) = false
-            override fun coverEnabled(index: Int) = true
+            override fun coverEnabled(index: Int) = overEnglish || index >= areas.size
             override fun partialHold(index: Int) = PartialReadHold()
             override fun sendEvent(event: Map<String, Any?>) {
+                if (event["type"] == "subtitleText") ocrLog.info("ALTYAZI alan=${event["regionIndex"]} «${event["text"]}» renk=${event["speakerColors"]}")
                 if (event["type"] == "subtitleCovers") lastCovers[event["regionIndex"]] = (event["items"] as List<*>).filterIsInstance<Map<*, *>>()
             }
         }
@@ -732,4 +748,13 @@ class ScreenTextLab {
         fun fmt(box: CoverBox) = "%.3f,%.3f→%.3f,%.3f".format(box.left, box.top, box.right, box.bottom)
         fun hex(color: Int) = "#%06X".format(color and 0xFFFFFF)
     }
+}
+
+/** The chosen game's pack (-Paket, or paket.json in the frames' folder), read once for all frames; .json or .json.gz. */
+private val GAME_PACK: GameTranslationMemory? by lazy {
+    val file = System.getProperty("screenTextLabPack")?.takeIf { it.isNotBlank() }?.let(::File)?.also { require(it.isFile) { "Paket yok: $it" } }
+        ?: System.getProperty("screenTextLabDict")?.let { File(File(it).parentFile, "paket.json") }?.takeIf { it.isFile }
+        ?: return@lazy null
+    val input = file.inputStream().buffered().let { if (file.extension == "gz") java.util.zip.GZIPInputStream(it) else it }
+    input.reader(Charsets.UTF_8).buffered().use { GameTranslationMemory.parse("paket", "en", "tr", packJsonReader(it)) }
 }

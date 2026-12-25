@@ -32,6 +32,37 @@ private val SPEAKER_LABEL = Regex("""^\s*(?:[^\p{L}\p{N}\s]{1,2}\s*)?(\p{Lu}[\p{
     RegexOption.DOT_MATCHES_ALL)
 
 /**
+ * [shown] (the translation of [source] as it would be displayed) without the names of who speaks, for
+ * "Konuşmacı adını göster" switched off. [speaker]: the pack match's speaker, whose name is in front. Without one
+ * only a line whose English starts with a name loses it, so "Dikkat: …" of a line without a speaker stays. Several
+ * speakers shown together are told apart by dashes. Words of the interface ("Objective:") are no names.
+ */
+fun withoutSpeakerNames(shown: String, source: String, speaker: String?): String {
+    val name = speaker?.trim()?.takeIf(String::isNotEmpty)
+    if (name != null) {
+        val text = shown.trimStart()
+        if (name.lowercase() in INTERFACE_LABELS || !text.startsWith("$name:", ignoreCase = true)) return shown
+        return text.substring(name.length + 1).trim().ifEmpty { shown }
+    }
+    val turns = speakerTurns(source)
+    if (turns.none { splitSpeakerLabel(it).label != null }) return shown
+    if (turns.size == 1) return withoutLeadingLabel(shown) ?: shown
+    return shown.split('\n').joinToString("\n") { line ->
+        speakerTurns(line).joinToString(" ") { turn -> withoutLeadingLabel(turn)?.let { "- $it" } ?: turn }
+    }
+}
+
+/** [text] after the name and colon it starts with, or null without one; Arabic, Persian and Thai have no capitals. */
+private fun withoutLeadingLabel(text: String): String? {
+    splitSpeakerLabel(text).takeIf { it.label != null }?.let { return it.body }
+    val match = CASELESS_LABEL.find(text) ?: return null
+    if (match.groupValues[1].any { it.isUpperCase() || it.isLowerCase() }) return null
+    return match.groupValues[2].trim()
+}
+
+private val CASELESS_LABEL = Regex("""^\s*(\p{L}[^\s:]*(?: [^\s:]+){0,2}):\s+(.+)$""", RegexOption.DOT_MATCHES_ALL)
+
+/**
  * A button prompt's verb read with a colon ("Pres: to use your phone" for
  * "Press ◯ to use your phone": the button read as ":", iPad 21 Dec 2026), also
  * one letter off. It is no speaker.

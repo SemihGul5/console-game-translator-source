@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 import '../models/subtitle_settings.dart';
 import 'game_fonts.dart';
 import 'lan_discovery.dart';
+import 'lan_scan.dart';
+import 'lan_tv_address.dart';
 import 'subtitle_presentation.dart';
 import 'tv_secure_transport.dart';
 
@@ -18,8 +20,10 @@ enum TvSubtitleConnectionState { disconnected, connecting, connected }
 class TvSubtitleClient {
   static const int discoveryPort = 43821;
 
-  /// See [LanDiscovery]: the TV address is typed in by hand on iPhone for now.
-  static bool get lanDiscoveryAvailable => LanDiscovery.available;
+  /// The ports of the TV app (TvReceiverService.kt).
+  static const int receiverPort = 43822;
+  static const int secureReceiverPort = 43823;
+
   static const int _maxReconnectDelaySeconds = 30;
   static const MethodChannel _pairingChannel = MethodChannel(
     'com.abrebostudio.consolegametranslator/ps5_registration',
@@ -59,6 +63,15 @@ class TvSubtitleClient {
   Timer? _reconnectTimer;
   int _reconnectAttempts = 0;
   bool _connecting = false;
+
+  /// The last look for the TV on the network; null: look at the next failure.
+  DateTime? _lastScan;
+
+  /// The addresses with a port open ([LanScan.openHosts]).
+  @visibleForTesting
+  Duration portSearchTime = const Duration(seconds: 6);
+  @visibleForTesting
+  Future<List<String>> Function(int port) scanPort = LanScan.openHosts;
   final StreamController<bool> _statusController =
       StreamController<bool>.broadcast();
   final StreamController<TvSubtitleConnectionState> _connectionStateController =
@@ -137,6 +150,7 @@ class TvSubtitleClient {
     _reconnectAttempts = 0;
     _reconnectExhausted = false;
     _restoreCancelled = false;
+    _lastScan = null;
     _reconnectGeneration++;
     await _attemptReconnect();
   }
@@ -155,6 +169,7 @@ class TvSubtitleClient {
     _reconnectExhausted = false;
     _restoreCancelled = false;
     _manuallyDisconnected = false;
+    _lastScan = null;
     _reconnectGeneration++;
     await _attemptReconnect();
   }
@@ -183,6 +198,9 @@ class TvSubtitleClient {
     Duration timeout = const Duration(seconds: 4),
     bool preferSecure = true,
   }) async {
+    if (!LanDiscovery.broadcastAvailable) {
+      return _findReceiversByPort(preferSecure: preferSecure);
+    }
     final socket = await RawDatagramSocket.bind(
       InternetAddress.anyIPv4,
       0,
@@ -238,12 +256,26 @@ class TvSubtitleClient {
     }
   }
 
+  /// The TV shows `wss://192.168.1.25:43823`; the IP address alone is enough.
+  /// The encrypted port is meant then, never the plain one.
+  static String completeAddress(String value) {
+    final text = value.trim();
+    final match = RegExp(r'^(?:wss://)?([0-9.]+)(?::(\d+))?$').firstMatch(text);
+    final port = match?[2];
+    if (match == null ||
+        !LanTvAddress.isPrivateIpv4(match[1]!) ||
+        (port != null && port != '$secureReceiverPort')) {
+      return text;
+    }
+    return 'wss://${match[1]}:$secureReceiverPort';
+  }
+
   Future<void> connect(
     String address,
     String code, {
     Future<bool> Function(String verificationCode)? verifyCertificate,
   }) async {
-    final endpoint = _parseAddress(address);
+    final endpoint = _parseAddress(completeAddress(address));
     final cleanCode = code.trim();
     if (endpoint == null || !RegExp(r'^\d{6}$').hasMatch(cleanCode)) {
       throw const FormatException('TV adresi veya 6 haneli kod geçersiz.');
@@ -603,6 +635,7 @@ class TvSubtitleClient {
     _emitConnectionState();
     if (!_manuallyDisconnected && _hasPaired && _sessionToken != null) {
       if (wasPaired) {
+        _lastScan = null;
         _reconnectAttempts = 0;
         _reconnectExhausted = false;
         _restoreCancelled = false;
@@ -662,10 +695,12 @@ class TvSubtitleClient {
       final candidates = <String>{};
       try {
         candidates.addAll(
-          await discoverReceivers(
-            timeout: const Duration(seconds: 2),
-            preferSecure: _certificateFingerprint != null,
-          ),
+          LanDiscovery.broadcastAvailable
+              ? await discoverReceivers(
+                  timeout: const Duration(seconds: 2),
+                  preferSecure: _certificateFingerprint != null,
+                )
+              : await _scanForReceivers(savedAddress),
         );
       } catch (_) {
         // The saved endpoint can still work when UDP discovery is unavailable.
@@ -700,6 +735,54 @@ class TvSubtitleClient {
       _connecting = false;
       _emitConnectionState();
     }
+  }
+
+  /// The same on iPhone, where the broadcast is not allowed: the devices with
+  /// the TV app's ports open. iOS asks the user for the local network
+  /// permission at the first try, and only a later one gets through.
+  Future<List<String>> _findReceiversByPort({required bool preferSecure}) async {
+    final started = DateTime.now();
+    while (true) {
+      var [secure, plain] = await Future.wait([
+        preferSecure
+            ? scanPort(secureReceiverPort)
+            : Future.value(const <String>[]),
+        scanPort(receiverPort),
+      ]);
+      // The permission may have come between the two: a TV is offered without
+      // encryption only when its encrypted port really does not answer.
+      if (preferSecure && plain.any((host) => !secure.contains(host))) {
+        secure = {...secure, ...await scanPort(secureReceiverPort)}.toList();
+      }
+      final found = {
+        for (final host in secure) 'wss://$host:$secureReceiverPort',
+        for (final host in plain)
+          if (!secure.contains(host)) '$host:$receiverPort',
+      };
+      if (found.isNotEmpty ||
+          DateTime.now().difference(started) >= portSearchTime) {
+        return found.toList()..sort();
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+  }
+
+  /// iPhone, where the broadcast is not allowed: the TV may have a new address,
+  /// so every device listening on the saved port is a candidate. The TV's
+  /// certificate and session token tell whether it is the paired one.
+  Future<List<String>> _scanForReceivers(String? savedAddress) async {
+    final saved = savedAddress == null ? null : _parseAddress(savedAddress);
+    final last = _lastScan;
+    if (saved == null ||
+        (last != null &&
+            DateTime.now().difference(last) < LanScan.retryInterval)) {
+      return const [];
+    }
+    _lastScan = DateTime.now();
+    return [
+      for (final host in await scanPort(saved.port))
+        _Endpoint(host, saved.port, secure: saved.secure).address,
+    ];
   }
 
   Future<bool> _tryReconnectAddress(String address, int generation) async {

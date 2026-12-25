@@ -42,8 +42,8 @@ enum OcrFrameReader {
     let bytesPerRow = CVPixelBufferGetBytesPerRow(frame)
     let plan = IosOcrFrame_iosKt.iosOcrCrop(
       frameWidth: Int32(frameWidth), frameHeight: Int32(frameHeight),
-      left: Float(region["left"] ?? 0.21), top: Float(region["top"] ?? 0.78),
-      width: Float(region["width"] ?? 0.58), height: Float(region["height"] ?? 0.22),
+      left: Float(region["left"] ?? 0.21), top: Float(region["top"] ?? 0.76),
+      width: Float(region["width"] ?? 0.58), height: Float(region["height"] ?? 0.24),
       captureScale: captureScale)
     let x = min(max(Int(plan.sourceLeft.rounded(.down)), 0), frameWidth - 1)
     let y = min(max(Int(plan.sourceTop.rounded(.down)), 0), frameHeight - 1)

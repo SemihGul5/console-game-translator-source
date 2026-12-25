@@ -397,6 +397,60 @@ class GameTranslationMemory private constructor(
     }
 
     /**
+     * A label on screen ("FISHING") by the pack's own labels: whole rows of the same words without a sentence's
+     * end. [found], what a subtitle's lookup gave, may be somebody asking "Fishing?" («Balığa mı?», Red Dead
+     * Redemption 2), or nothing because labels and speech disagree. Any other text keeps [found].
+     */
+    fun labelOr(found: GameTranslationMatch?, read: String): GameTranslationMatch? = synchronized(lookupCache) {
+        if (found != null && !found.source.trimEnd().endsWith('?')) return@synchronized found
+        val query = normalize(read)
+        if (found == null && query.count { it == ' ' } >= MAX_LABEL_WORDS) return@synchronized writtenRow(query)
+        if (query.isEmpty() || query.count { it == ' ' } >= MAX_LABEL_WORDS || endMarks(read).isNotEmpty()) return@synchronized found
+        val labels = exactEntries(query).filter { entry ->
+            (entry.segmentCount ?: 1) == 1 && endMarks(entry.source).isEmpty() && entry.normalizedSpeaker.isEmpty()
+        }
+        val target = labels.groupBy { normalize(it.target) }.values.maxByOrNull { it.size }?.first()
+        // Asked by somebody and written nowhere as a label: not this label's meaning.
+        target?.toMatch(1.0, "exact")
+    }
+
+    /**
+     * A description on screen whose rows disagree on the translation ("Pawn shop that buys collectibles, like cards, doubloons,
+     * and meteorites." twice in GTA 6's pack, 25 Dec log): every one of them says it, so the one most rows give. A symbol
+     * drawn into the sentence may be read as a letter ("cards e doubloons").
+     */
+    private fun writtenRow(query: String): GameTranslationMatch? {
+        val words = query.split(' ')
+        val plain = words.filterNot { it.length == 1 && it[0].isLetter() && it != "a" && it != "i" }
+        for (text in listOf(query, plain.joinToString(" ")).distinct()) {
+            val rows = exactEntries(text).filter { (it.segmentCount ?: 1) == 1 && it.normalizedSpeaker.isEmpty() }
+            rows.groupBy { normalize(it.target) }.values.maxByOrNull { it.size }?.let { return it.first().toMatch(1.0, "exact") }
+        }
+        return null
+    }
+
+    /**
+     * The label a list has no room for ("Meditate Around Leor", cut in the middle of "Leonida"): the pack's only label that
+     * starts with the same words and goes on with the last one's letters, of which the very last may be half a letter.
+     */
+    fun cutLabel(read: String): String? {
+        val words = normalize(read).split(' ')
+        val last = words.last()
+        if (words.size !in 3..MAX_CUT_LABEL_WORDS || last.length < 4 || endMarks(read).isNotEmpty() || knowsWord(last)) return null
+        val slot = words.dropLast(1).map { store.words.find(it).also { slot -> if (slot < 0) return null } }.minByOrNull { store.words.count(it) }!!
+        if (store.words.count(slot) > MAX_CUT_LABEL_ROWS) return null
+        var found: Entry? = null
+        for (index in store.words.postings(slot)) {
+            val entry = entry(index)
+            if ((entry.segmentCount ?: 1) != 1 || entry.normalizedSpeaker.isNotEmpty() || entry.words.size != words.size) continue
+            if (!entry.words.last().startsWith(last.dropLast(1)) || entry.words.dropLast(1) != words.dropLast(1) || endMarks(entry.source).isNotEmpty()) continue
+            if (found != null && found.normalizedSource != entry.normalizedSource) return null
+            found = entry
+        }
+        return found?.source?.trim()
+    }
+
+    /**
      * A subtitle whose "Name:" label was read without the colon ("Saga Hey,
      * kid."; Alan Wake 2, 9 Dec log): one of the pack's speakers at the start,
      * then a whole pack row found exactly (a row of that speaker or of none; the
@@ -471,6 +525,13 @@ class GameTranslationMemory private constructor(
     private fun isCaseMismatchedScrap(read: String, match: GameTranslationMatch): Boolean {
         val letters = read.filter(Char::isLetter)
         return letters.length <= MAX_SCRAP_LETTERS && letters != match.source.filter(Char::isLetter)
+    }
+
+    /** Whether the pack leaves the label [read] as it is: a name ("Pfister Growler", "Hamlet"), not a word nobody translated ("SHOP"). */
+    fun keepsName(read: String): Boolean {
+        val match = labelOr(findExact(read), read) ?: return false
+        return endMarks(match.source).isEmpty() && isUntranslatedEcho(match.source, match.target) &&
+            (' ' in match.source.trim() || match.source.any(Char::isLowerCase))
     }
 
     /** Whether [word] occurs in any pack line (as the matcher normalizes it). */
@@ -629,7 +690,9 @@ class GameTranslationMemory private constructor(
         val cleaned = withoutLabelScraps(read)
         fun knownSpeaker(label: String) = if (speakerTranslations.containsKey(label)) label else {
             speakerTranslations.keys.filter { candidate ->
-                label.length >= 3 && kotlin.math.abs(candidate.length - label.length) <= 1 &&
+                // "Ca:" for "Cal:": of a two-letter read only the lost last letter is put back.
+                if (label.length == 2) candidate.length == 3 && candidate.startsWith(label)
+                else label.length >= 3 && kotlin.math.abs(candidate.length - label.length) <= 1 &&
                     editDistance(candidate, label, 1) <= 1
             }.singleOrNull()
         }
@@ -2588,8 +2651,8 @@ class GameTranslationMemory private constructor(
                     throw IllegalArgumentException("JSON entries[$index]: yinelenen ID $id.")
                 }
                 require(if (schemaVersion == 2) !value.has("english") && !value.has("turkish") else !value.has("sourceText") && !value.has("targetText")) { "Oyun JSON biçimleri karıştırılamaz." }
-                val entrySource = value.requiredText(if (schemaVersion == 2) "sourceText" else "english").replace(DELAY_DIRECTIVE, "")
-                val entryTarget = value.requiredText(if (schemaVersion == 2) "targetText" else "turkish").replace(DELAY_DIRECTIVE, "")
+                val entrySource = withoutPackMarkup(value.requiredText(if (schemaVersion == 2) "sourceText" else "english"))
+                val entryTarget = withoutPackMarkup(value.requiredText(if (schemaVersion == 2) "targetText" else "turkish"))
                 require(!value.has("speaker") || value.value("speaker") == null || value.value("speaker") is String) {
                     "JSON entries[$index]: speaker metin olmalı."
                 }
@@ -2755,14 +2818,16 @@ class GameTranslationMemory private constructor(
                 for ((name, translated) in names) {
                     require((translated as? String)?.isNotBlank() == true) { "Oyun JSON: $name dolu metin olmalı." }
                     val key = normalize(name)
-                    require(key.isNotEmpty()) { "Oyun JSON: konuşmacı adı boş olamaz." }
-                    speakerTranslations[key] = translated as String
+                    require(name.isNotBlank()) { "Oyun JSON: konuşmacı adı boş olamaz." }
+                    // "???" (somebody not known yet: Final Fantasy VII, Resident Evil Requiem) has no letter to look up
+                    // by; it must not refuse the whole pack. Its lines carry the name themselves.
+                    if (key.isNotEmpty()) speakerTranslations[key] = translated as String
                 }
             }
             for (speaker in checks.speakers) {
                 // java.util.Map.putIfAbsent: stores when the key is missing (no value here is null).
                 val key = normalize(speaker)
-                if (speakerTranslations[key] == null) speakerTranslations[key] = speaker
+                if (key.isNotEmpty() && speakerTranslations[key] == null) speakerTranslations[key] = speaker
             }
             return Triple(stream?.rows ?: values!!.size, speakerTranslations,
                 (profile as? ProfileJson)?.text)
@@ -2905,7 +2970,6 @@ class GameTranslationMemory private constructor(
                 (right.length >= 4 && left.contains(right))
         }
 
-        private val DELAY_DIRECTIVE = Regex("""\[delay:\s*-?\d+(?:\.\d+)?\]""", RegexOption.IGNORE_CASE)
         private const val MAX_OCR_SPLIT_WORDS = 2
         /** Rows the fingerprint prefilter hands to the exact comparison. */
         private const val PREFILTER_ROWS = 96
@@ -2962,6 +3026,10 @@ class GameTranslationMemory private constructor(
         }
         private const val INLINE_LABEL_BYTES = 48
         private const val CONTEXT_EXACT = "context_exact"
+        /** The most words of a label [labelOr] looks up. */
+        private const val MAX_LABEL_WORDS = 3
+        private const val MAX_CUT_LABEL_WORDS = 7
+        private const val MAX_CUT_LABEL_ROWS = 4000
         private const val COMMON_EXACT = "common_exact"
         private const val COMMON_EXACT_SCORE = 0.99
         /** Picked among several translations: not cached, a later scene may pick another. */

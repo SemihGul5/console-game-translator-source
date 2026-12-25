@@ -4,7 +4,7 @@ import os
 
 // Swift counterpart of android/app/src/main/cpp/chiaki-jni.c and com.metallic.chiaki.lib.Chiaki.kt, limited to what
 // RemotePlayController uses: session lifecycle, IDR requests, session events and registration. Discovery (UDP
-// broadcast) waits for Apple's multicast entitlement; the PS5 address is typed in until then.
+// broadcast) needs Apple's multicast entitlement; ConsoleLocator.swift asks every address by itself instead.
 
 private let remotePlayLog = Logger(subsystem: "com.abrebostudio.consolegametranslator", category: "GameTranslateRemotePlay")
 

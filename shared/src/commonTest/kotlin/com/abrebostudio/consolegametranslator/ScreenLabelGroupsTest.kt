@@ -213,6 +213,34 @@ class ScreenLabelGroupsTest {
         assertTrue((ink shr 16) > (ink and 0xFF) + 60, ink.toString(16))
     }
 
+    // Mafia: The Old Country, 24 Dec 2026.
+
+    @Test fun aDisabledEntryOverAPictureStaysFaint() {
+        val text = intArrayOf(100, 90, 300, 110)
+        // The ground between the letters is even, the picture right round the box is not.
+        val locked = { x: Int, y: Int -> when {
+            x in 100..300 && y in 90..110 -> if (y in 92..108 && x % 10 < 2) 0x5A5856 else 0x14110F
+            else -> if ((x / 6 + y / 3) % 2 == 0) 0x14110F else 0x4A3830
+        } }
+        val ink = ScreenColours.read(400, 200, text, menu = true, rgb = locked)!!.text and 0xFF
+        assertTrue(ink in 0x50..0x70, ink.toString(16))
+    }
+
+    @Test fun paragraphsOfOneTextAreWrittenInOneSize() {
+        fun part(id: Int, words: Int, top: Float, height: Float, line: Float, left: Float = 0.694f) = CoverItem(id = id,
+            text = "kelime ".repeat(words).trim(), box = CoverBox(left, top, left + 0.254f, top + height), lineHeight = line, source = "text")
+        fun lines(vararg items: CoverItem) =
+            ScreenLabelGroups.evened(items.toList(), emptyMap(), emptyList()).first.map { it.lineHeight }
+        // Room for both at the larger size.
+        assertEquals(listOf(0.02f, 0.02f), lines(part(1, 6, 0.326f, 0.042f, 0.02f), part(2, 9, 0.397f, 0.066f, 0.017f)))
+        // The second is full at its own size: the first comes down to it.
+        val full = lines(part(1, 6, 0.326f, 0.042f, 0.02f), part(2, 40, 0.397f, 0.066f, 0.017f))
+        assertEquals(listOf(0.017f, 0.017f), full)
+        // A heading's size, or another column, is not evened.
+        assertEquals(listOf(0.03f, 0.017f), lines(part(1, 3, 0.316f, 0.052f, 0.03f), part(2, 9, 0.397f, 0.066f, 0.017f)))
+        assertEquals(listOf(0.02f, 0.017f), lines(part(1, 6, 0.326f, 0.042f, 0.02f), part(2, 9, 0.397f, 0.066f, 0.017f, left = 0.3f)))
+    }
+
     private val travel = listOf("Important Places", "Ashina Outskirts", "Ashina Castle", "Sunken Valley", "Ashina Depths", "Hirata Estate")
 
     @Test fun aPlaceInAListIsTranslatedLikeTheRest() {

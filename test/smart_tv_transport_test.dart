@@ -97,6 +97,27 @@ void main() {
     addTearDown(() => HttpOverrides.global = overrides);
   });
 
+  test('the address start comes from the home network', () {
+    expect(
+      LanTvAddress.prefixOf([
+        (interface: 'rmnet0', address: '10.20.30.40'),
+        (interface: 'wlan0', address: '192.168.1.5'),
+      ]),
+      '192.168.1.',
+    );
+    expect(
+      LanTvAddress.prefixOf([
+        (interface: 'utun3', address: '10.8.0.2'),
+        (interface: 'en0', address: '10.0.0.7'),
+      ]),
+      '10.0.0.',
+    );
+    expect(
+      LanTvAddress.prefixOf([(interface: 'pdp_ip0', address: '100.64.1.2')]),
+      isNull,
+    );
+  });
+
   test('TV addresses accept only literal RFC1918 IPv4', () {
     for (final address in [
       '192.168.1.25',
@@ -273,6 +294,82 @@ void main() {
     );
     expect(client.lastError, contains('“Şifreli bağlantı” seçeneğini açıp'));
     expect(client.lastErrorCode, '3000 kapalı, 3001 açık');
+  });
+
+  group('an LG TV with a new address', () {
+    final paired = List.filled(64, 'a').join();
+    final other = List.filled(64, 'b').join();
+
+    Future<(LgWebOsClient, List<int>, List<String?>)> start(
+      Map<String, String> network, {
+      bool encrypted = true,
+    }) async {
+      final tv = FakeLg();
+      await tv.start();
+      final scans = <int>[];
+      final moves = <String?>[];
+      final client = LgWebOsClient.forTesting(
+        openSocket: (uri, fingerprint) {
+          if (uri.host == '192.168.1.25') throw const SocketException('gone');
+          expect(fingerprint, paired);
+          expect(network[uri.host], paired);
+          return WebSocket.connect('ws://127.0.0.1:${tv.server.port}');
+        },
+        probePort: (_, _) async => false,
+        scanPort: (port) async {
+          scans.add(port);
+          return network.keys.toList();
+        },
+        inspect: (host, _) async => network[host]!,
+      );
+      client.onMoved = () => moves.add(client.host);
+      addTearDown(() async {
+        await client.disconnect();
+        await tv.close();
+      });
+      await expectLater(
+        client.connect(
+          '192.168.1.25',
+          encrypted: encrypted,
+          savedKey: 'private-lg-key',
+          fingerprint: encrypted ? paired : null,
+        ),
+        throwsA(isA<SocketException>()),
+      );
+      return (client, scans, moves);
+    }
+
+    test('is recognised by its certificate and saved', () async {
+      final (client, scans, moves) = await start({
+        '192.168.1.30': other,
+        '192.168.1.40': paired,
+      });
+      expect(scans, [3001]);
+      // Saved only once the TV really accepted the connection there.
+      expect(moves, isEmpty);
+      await client.retry();
+      expect(client.isConnected, isTrue);
+      expect(moves, ['192.168.1.40']);
+    });
+
+    test('is not replaced by another TV, nor guessed between two', () async {
+      final (stranger, _, _) = await start({'192.168.1.30': other});
+      expect(stranger.host, '192.168.1.25');
+      final (twins, _, moves) = await start({
+        '192.168.1.30': paired,
+        '192.168.1.40': paired,
+      });
+      expect(twins.host, '192.168.1.25');
+      expect(moves, isEmpty);
+    });
+
+    test('is not looked for without encryption', () async {
+      final (client, scans, _) = await start({
+        '192.168.1.40': paired,
+      }, encrypted: false);
+      expect(scans, isEmpty);
+      expect(client.host, '192.168.1.25');
+    });
   });
 
   test('LG cancellation closes a socket that finishes opening late', () async {

@@ -133,7 +133,7 @@ internal class SubtitleOcrController(
     private val compareResults = LinkedHashMap<String, MutableMap<String, String>>(64, 0.75f, true)
     private val compareInFlight = mutableSetOf<Pair<String, String>>()
 
-    @Volatile override var regions = listOf(floatArrayOf(0.21f, 0.78f, 0.58f, 0.22f))
+    @Volatile override var regions = listOf(floatArrayOf(0.21f, 0.76f, 0.58f, 0.24f))
         private set
     // "GTA 6 telefonunu çevir": an OCR area of its own after the user's areas
     // while GTA 6 is selected and the setting is on (-1: none). See GtaPhone.
@@ -494,7 +494,7 @@ internal class SubtitleOcrController(
         deepLConfigTarget = targetLanguage
         val previousRegions = regions
         val userRegions = normalizedRegions.filter { it.size >= 4 }.take(12).map { it.copyOfRange(0, 4) }
-            .ifEmpty { listOf(floatArrayOf(0.21f, 0.78f, 0.58f, 0.22f)) }
+            .ifEmpty { listOf(floatArrayOf(0.21f, 0.76f, 0.58f, 0.24f)) }
         // The GTA 6 phone's own area comes after the user's areas.
         val previousPhone = phoneIndex
         val nextPhone = if (gtaPhoneWanted && userRegions.size <= GtaPhone.MAX_USER_REGIONS) userRegions.size else -1
@@ -2112,6 +2112,9 @@ internal class SubtitleOcrController(
     override val lastPackReads: MutableMap<Int, PackRead> = ConcurrentHashMap()
     /** Speaker names' colours as the game paints them, and the user's options (OcrSubtitleEvent.kt). */
     override val speakerColours = SpeakerColours()
+
+    /** "Konuşmacı adını göster". */
+    fun setSpeakerNamesShown(shown: Boolean) { speakerColours.namesShown = shown }
 
     /**
      * [enabled] off: no frame is sampled and no name is coloured. [fixedColor]

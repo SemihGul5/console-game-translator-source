@@ -2,6 +2,7 @@ import 'support/turkish_test_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gametranslate/models/game_ocr_areas.dart';
 import 'package:gametranslate/models/subtitle_settings.dart';
 import 'package:gametranslate/screens/ps5_stream_screen.dart';
 import 'package:gametranslate/widgets/normalized_rect_editor.dart';
@@ -416,6 +417,54 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     final saved = SubtitleSettings.fromMap(savedSettings).effectiveOcrSettings;
     expect(saved.map((area) => area.coverGameColours), [true, false]);
+  });
+
+  testWidgets('a game with ready OCR areas offers the way back to them', (
+    tester,
+  ) async {
+    final ready = const SubtitleSettings().forGame('gta6');
+    savedSettings = Map<Object?, Object?>.from(ready.toMap());
+    await _openSettings(tester);
+    Future<void> tap(Finder target) async {
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    List<Object> areas() => SubtitleSettings.fromMap(
+      savedSettings,
+    ).effectiveOcrRegions.map((rect) => rect.toMap()).toList();
+
+    await tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('settings-panel-mode')),
+        matching: find.text('OCR alanları'),
+      ),
+    );
+    final back = find.byKey(const ValueKey('game-ocr-areas'));
+    // Nothing to go back to yet.
+    expect(back, findsNothing);
+    final start = areas();
+    expect(start.length, 3);
+    await tap(find.text('OCR 3'));
+    await tap(find.text('Seçili OCR alanını sil'));
+    expect(areas().length, 2);
+    expect(back, findsOneWidget);
+    await tap(back);
+    expect(areas(), start);
+    expect(back, findsNothing);
+    await tester.tap(find.text('Geri al'));
+    await tester.pumpAndSettle();
+    expect(areas().length, 2);
+    expect(back, findsOneWidget);
+    // A game without ready areas has no such button.
+    await tester.pumpWidget(const SizedBox.shrink());
+    savedSettings = Map<Object?, Object?>.from(
+      const SubtitleSettings().forGame('elden-ring').toMap(),
+    );
+    await _openSettings(tester);
+    expect(back, findsNothing);
   });
 
   testWidgets('a previously disabled overlay is restored without a toggle', (

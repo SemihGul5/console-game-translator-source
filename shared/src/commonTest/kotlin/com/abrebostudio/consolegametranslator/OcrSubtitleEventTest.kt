@@ -123,6 +123,46 @@ class OcrSubtitleEventTest {
         assertEquals("Buraya gel.", host.events.single()["text"])
     }
 
+    /** A game file without any speaker, and a name in front of the line on screen. */
+    private val nameless = GameTranslationMemory.parse("tlou", "en", "tr", """{"game":"tlou","source":"en","target":"tr",
+        "entries":[{"id":"1","english":"Hey, can I get your number?","turkish":"Hey, numaranı alabilir miyim?"},
+        {"id":"2","english":"We should leave before nightfall.","turkish":"Gece çökmeden gitmeliyiz."}]}""")
+
+    private fun shown(host: Host, read: String): String {
+        val match = requireNotNull(selectSubtitleSource(read, 0f, nameless) { error("not in the pack: $read") }.memoryMatch)
+        host.emitSubtitleText(0, read, match.target, "game_memory", "none", match)
+        return host.events.last()["text"] as String
+    }
+
+    @Test fun aNameTheGameFileDoesNotKnowIsShownOrHiddenAsTheUserChose() {
+        val host = Host()
+        val reads = listOf("Joel: Hey, can I get your number?", "JOEL: Hey, can I get your number?", "Joel: Hey, can l get your numher?")
+        for (read in reads) assertEquals("${read.substringBefore(':')}: Hey, numaranı alabilir miyim?", shown(host, read))
+        assertFalse(LABELLED_TEXT_KEY in host.events.last())
+        host.speakerColours.namesShown = false
+        for (read in reads) assertEquals("Hey, numaranı alabilir miyim?", shown(host, read))
+        // Dubbing is told who speaks.
+        assertEquals("Joel: Hey, numaranı alabilir miyim?", host.events.last()[LABELLED_TEXT_KEY])
+        assertEquals("Joel", host.events.last()["speaker"])
+        // A live translation, a line without a speaker, an interface word and another area.
+        host.emitSubtitleText(0, "Joel: Come here.", "Joel: Buraya gel.", "live_translation", "opus")
+        assertEquals("Buraya gel.", host.events.last()["text"])
+        host.emitSubtitleText(0, "Watch out, come here.", "Dikkat: buraya gel.", "live_translation", "opus")
+        assertEquals("Dikkat: buraya gel.", host.events.last()["text"])
+        host.emitSubtitleText(1, "Joel: Come here.", "Joel: Buraya gel.", "live_translation", "opus")
+        assertEquals("Joel: Buraya gel.", host.events.last()["text"])
+    }
+
+    @Test fun hiddenNamesLeaveInterfaceWordsAndTellSpeakersApart() {
+        assertEquals("Hedef: Kaç.", withoutSpeakerNames("Hedef: Kaç.", "Objective: Run away.", null))
+        assertEquals("Objective: Kaç.", withoutSpeakerNames("Objective: Kaç.", "Objective: Run away.", "Objective"))
+        assertEquals("- Nereye?\n- Eve gidiyoruz.",
+            withoutSpeakerNames("Joel: Nereye?\nEllie: Eve gidiyoruz.", "Joel: Where to? Ellie: We go home.", null))
+        // Names written in Arabic, and only the first name of a line goes.
+        assertEquals("تعال إلى هنا.", withoutSpeakerNames("جويل: تعال إلى هنا.", "Joel: Come here.", null))
+        assertEquals("Dikkat: Kaç.", withoutSpeakerNames("Joel: Dikkat: Kaç.", "Joel: Careful: Run.", "Joel"))
+    }
+
     @Test fun everyStepGivesTheSameResultsAsBeforeTheMove() {
         val actual = results(::readTestResource)
         val expected = parseJsonObject(readTestResource(GOLDEN))["steps"] as List<*>

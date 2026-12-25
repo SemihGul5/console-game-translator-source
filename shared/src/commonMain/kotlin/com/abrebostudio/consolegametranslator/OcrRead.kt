@@ -138,7 +138,9 @@ fun OcrReadHost.evaluateRead(
     // A subtitle strip: counters ("1,320") out, a speaker's name on its own line above the line kept apart
     // (SubtitleHeader): it stays as the game shows it and only helps find the pack line.
     val headed = if (!debugOnly && region != null && !screenArea && !phoneArea && (subtitleRegion || regionIndex == 0))
-        subtitleHeadedRead(textBlocks, pixels.width, pixels.height, region) else null
+        subtitleHeadedRead(textBlocks, pixels.width, pixels.height, region).let { read ->
+            // Over the English the game's own name stays above the cover; elsewhere the subtitle needs it.
+            if (coverEnabled(regionIndex)) read else withNameInLine(read, textBlocks) } else null
     val readBlocks = headed?.blocks ?: textBlocks
     // Over-the-English mode: the kept lines, split into one subtitle per
     // speaker; a row of button prompts into one label per button.

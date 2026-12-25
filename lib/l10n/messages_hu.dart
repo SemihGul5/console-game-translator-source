@@ -1681,6 +1681,15 @@ const hungarianMessages = <String, String>{
   "OCR {0} ile birlikte taşı": "Mozgatás az OCR {0} területtel",
   "OCR {0} tarama sıklığı": "OCR {0} olvasási gyakoriság",
   "Oyundaki yazıların okunduğu yerler": "Ahol a játék szövegét olvassa",
+  "Bu oyun için OCR alanları hazır.":
+      "Az OCR-területek készen állnak ehhez a játékhoz.",
+  "Göster": "Megnézem",
+  "Oyunun hazır yerleşimine dön": "Kész elrendezés",
+  "Oyunun hazır OCR alanları yerleştirildi.":
+      "A játék kész OCR-területei a helyükre kerültek.",
+  "Geri al": "Visszavonás",
+  "Konuşmacı adını göster": "Beszélő nevének megjelenítése",
+  "Altyazının başında, örneğin Joel:": "A felirat elején, például Joel:",
   "Oyundaki renkler": "Játékbeli színek",
   "Adlar ve renkli kelimeler oyundaki gibi": "Nevek és színes szavak, mint a játékban",
   "Ekran": "Képernyő",
@@ -1727,7 +1736,6 @@ const hungarianMessages = <String, String>{
   "Model C iPhone'da kullanılamıyor.": "A Model C iPhone-on nem érhető el.",
   "Deneme için Google veya Apple hesabınla giriş yap.": "A próbaidőhöz jelentkezz be Google- vagy Apple-fiókkal.",
   "Deneme durumu alınamadı. Hesap girişini ve internet bağlantını kontrol et.": "Nem sikerült lekérni a próbaidő állapotát. Ellenőrizd a bejelentkezést és az internetkapcsolatot.",
-  "TV ekranındaki adresi yaz.": "Írd be a tévé képernyőjén látható címet.",
   "Güvenlik doğrulaması açılamadı. Uygulamayı yeniden açıp tekrar dene.": "Nem sikerült megnyitni a biztonsági ellenőrzést. Nyisd meg újra az alkalmazást, és próbáld újra.",
   "Remote Play karesi bekleniyor": "Várakozás a Remote Play képére",
   "Ekranı açmak için dokun": "Koppints a képernyő visszakapcsolásához",

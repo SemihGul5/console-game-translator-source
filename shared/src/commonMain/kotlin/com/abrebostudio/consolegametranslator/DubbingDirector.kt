@@ -93,7 +93,7 @@ class DubbingDirector(private val now: () -> Long) {
         return decideLine(
             region = region,
             dubbingArea = dubbingArea,
-            text = event["text"] as? String,
+            text = (event[LABELLED_TEXT_KEY] ?: event["text"]) as? String,
             eventSpeaker = event["speaker"] as? String,
             entryId = memory?.get("id") as? String,
             matchType = memory?.get("matchType") as? String,

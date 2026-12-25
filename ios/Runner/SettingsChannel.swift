@@ -297,7 +297,6 @@ final class SettingsChannel {
       result(true)
 
     // Remote Play sessions arrive later in stage 2: report an idle app.
-    case "stopDiscovery": result(true)
     case "startTranslationForeground":
       do {
         try OcrService.shared.startTranslation()
@@ -311,8 +310,7 @@ final class SettingsChannel {
     case "isTranslationForegroundRunning": result(OcrService.shared.translationRunning)
     case "reportSubtitlePresentation": result(nil)
 
-    case "startDiscovery",
-         "downloadOpusModel", "selectOfflineTranslationTarget":
+    case "downloadOpusModel", "selectOfflineTranslationTarget":
       result(error("IOS_NOT_AVAILABLE", "Bu özellik iPhone sürümünde henüz yok."))
     default:
       result(FlutterMethodNotImplemented)
@@ -433,8 +431,8 @@ final class SettingsChannel {
   }
 
   private func subtitleSettings() -> [String: Any] {
-    let fallbackRegion = rect("ocr", [0.21, 0.78, 0.58, 0.22])
-    var regions = rects("ocr_regions_json", [0.21, 0.78, 0.58, 0.22])
+    let fallbackRegion = rect("ocr", [0.21, 0.76, 0.58, 0.24])
+    var regions = rects("ocr_regions_json", [0.21, 0.76, 0.58, 0.24])
     if regions.isEmpty { regions = [fallbackRegion] }
     let regionCount = min(max(regions.count, 1), 12)
     let preprocessingFallback = min(max(int("ocr_preprocessing_mode", 0), 0), 9)
@@ -484,6 +482,7 @@ final class SettingsChannel {
       "coverVoicedLines": bool("cover_voiced_lines", false),
       "dubbingAudioOnTv": bool("dubbing_audio_on_tv", true),
       "dubbingVolume": double("dubbing_volume", 1),
+      "speakerNames": bool("speaker_names", true),
       "speakerColors": bool("speaker_colors", false),
       "speakerFixedColor": Int64(truncating: prefs.object(forKey: "speaker_fixed_color") as? NSNumber ?? 0),
       // The old "Türkçe seslendirme" switch is read only to move it (Dart: Altyazı + Dublaj).
@@ -498,6 +497,7 @@ final class SettingsChannel {
       "screenTextOther": bool("screen_text_other", true),
       "screenTextMenu": bool("screen_text_menu", true),
       "screenTextMenuBeside": bool("screen_text_menu_beside", false),
+      "gameOcrState": prefs.string(forKey: "game_ocr_state_json") ?? "",
     ]
   }
 
@@ -533,9 +533,9 @@ final class SettingsChannel {
     let inputRegions = (settings["ocrRegions"] as? [Any] ?? []).prefix(12).compactMap { $0 as? [String: Any] }
     let regions = inputRegions.map { Self.normalizedRect($0, [0.20, 0.78, 0.60, 0.22]) }
     let firstRegion: Any? = inputRegions.first ?? settings["ocrRegion"]
-    putRect(Self.normalizedRect(firstRegion, [0.21, 0.78, 0.58, 0.22]), prefix: "ocr")
+    putRect(Self.normalizedRect(firstRegion, [0.21, 0.76, 0.58, 0.24]), prefix: "ocr")
     prefs.set(Self.json(regions), forKey: "ocr_regions_json")
-    putRect(Self.normalizedRect(settings["subtitleBounds"], [0.21, 0.78, 0.58, 0.22]), prefix: "subtitle")
+    putRect(Self.normalizedRect(settings["subtitleBounds"], [0.21, 0.76, 0.58, 0.24]), prefix: "subtitle")
     let subtitleRegions = (settings["subtitleRegions"] as? [Any] ?? []).prefix(12)
       .compactMap { $0 as? [String: Any] }.map { Self.normalizedRect($0, [0.10, 0.78, 0.80, 0.22]) }
     prefs.set(Self.json(subtitleRegions), forKey: "subtitle_regions_json")
@@ -583,6 +583,7 @@ final class SettingsChannel {
     }
     for (field, key) in [("useGameFont", "use_game_font"), ("centered", "centered"), ("bold", "bold"),
                          ("backgroundFitToText", "background_fit_text"), ("speakerColors", "speaker_colors"),
+                         ("speakerNames", "speaker_names"),
                          ("backgroundGlass", "background_glass"), ("coverVoicedLines", "cover_voiced_lines"),
                          ("dubbingAudioOnTv", "dubbing_audio_on_tv"),
                          ("gtaPhone", "gta_phone"), ("gtaPhoneChosen", "gta_phone_chosen"),
@@ -594,6 +595,8 @@ final class SettingsChannel {
       if let value = settings[field] as? Bool { prefs.set(value, forKey: key) }
     }
     if let style = settings["backgroundStyle"] as? String { prefs.set(style, forKey: "background_style") }
+    // The OCR areas of each game: only Dart reads them (game_ocr_areas.dart).
+    if let areas = settings["gameOcrState"] as? String { prefs.set(areas, forKey: "game_ocr_state_json") }
     if let mode = settings["dubbingMode"] as? String {
       prefs.set(DubbingMode.companion.fromId(id: mode).id, forKey: VoicePackPlayer.modeDefaultsKey)
       // Moved: the old voice switches are no longer read.

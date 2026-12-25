@@ -62,6 +62,8 @@ fun screenCoverUnits(
     // Every line with its block: a map legend line ("2D VIEW") is no plate in a block of other lines.
     // A button legend row ("Ⓐ:OK Ⓑ:Back") gives one label per button, the buttons left out (ScreenLegend);
     // an icon read in front of a heading ("R Character Status") is no part of it.
+    val memory = if (menu) gameMemory else null
+    val mapPage = menu && context.any { block -> block.lines.any { isMapCommand(it.text) } }
     val legendLabels = ArrayList<CoverUnit>()
     val iconLed = HashSet<CoverWordLine>()
     val whole = HashMap<CoverWordLine, CoverWordLine>()
@@ -91,13 +93,16 @@ fun screenCoverUnits(
                 line.text.trim().split(' ').dropLast(1).lastOrNull() == "of"
             val unnumbered = if (menu && inText) wordLine else withoutEdgeNumbers(wordLine)
             val bare = withoutLeadingIcon(unnumbered, menu)
-            val kept = if (menu) withWholeFirstWord(bare) else bare
-            if (bare !== unnumbered) { part++; iconLed += kept }
+            val completed = if (menu) withWholeFirstWord(bare) else bare
+            // The pack tells what of the line is the label (PackLabels).
+            val kept = if (memory == null) completed else asPackLabel(completed, memory, mapPage)
+            if (bare !== unnumbered || kept.line.box.left > completed.line.box.left) { part++; iconLed += kept }
             // The line with its numbers, for when it turns out to be a sentence's ("…larger than" / "2 lbs.").
             if (unnumbered !== wordLine) whole[kept] = withoutLeadingIcon(wordLine, menu)
             blockIndex * BLOCK_PARTS + part to kept
         }.let { found -> if (menu) joinedRows(found) else found }
-    }.let { found -> withInlineIcons(if (menu) withoutListIcons(found) else found, whole, menu) }
+    }.let { found -> if (mapPage) withoutMapInFront(found, FRAME_ASPECT) else found }
+    .let { found -> withInlineIcons(if (menu) withoutListIcons(found) else found, whole, menu) }
     // A description's lines form one text even when each line came as a block of its own.
     val startsItem = BooleanArray(wordLines.size) { wordLines[it].second in iconLed }
     fun wholeOf(line: CoverWordLine) = (whole[line] ?: line).line
@@ -133,10 +138,8 @@ fun screenCoverUnits(
             splitCoverPrompts(buttons, everyRowIsLabel = true).prompts + split.prompts + groupCoverUnits(split.rest)
         }
     }
-    val memory = if (menu) gameMemory else null
     val units = (labelUnits + legendLabels + descriptions).let { if (menu) withListStarts(withSlidingRows(it)) else it }
         .map { unit -> if (menu) zeroAsLetter(unit.text).let { if (it == unit.text) unit else unit.copy(text = it) } else unit }
-    val mapPage = menu && context.any { block -> block.lines.any { isMapCommand(it.text) } }
     // Entries of a list with a place's word in them; both axes in shares of the frame's height.
     val listed = if (menu && !mapPage)
         listedPlaces(units.map { unit -> unit.text to unit.box.run { copy(left = left * FRAME_ASPECT, right = right * FRAME_ASPECT) } })
@@ -152,6 +155,13 @@ fun screenCoverUnits(
             isButtonCode(entry.text) -> null
             // Roads that look like letters ("De" on GTA 6's golf course).
             mapPage && entry.text.count(Char::isLetter) <= 2 && !known(entry.text) -> null
+            // The map's own writing, misread, and names the pack keeps in English ("Pfister Growler"): the engine would
+            // make words of them ("Pfister hırlamak").
+            mapPage && (isMapPiece(entry.text) && !isUiCommand(entry.text) || isMapPlaceName(entry.text) || isVehicleName(entry.text) || memory?.keepsName(entry.text) == true || memory?.namesABusiness(entry.text) == true) -> null
+            // "Citv" of "Vice City".
+            mapPage && isMapNameWord(entry.text) && !isUiCommand(entry.text) -> null
+            // A place's name the frame's edge cuts off ("Cat" of "Catalan Bay").
+            mapPage && ' ' !in entry.text && entry.box.right > MAP_EDGE -> null
             // Two capitals are a value's short name or a button misread ("HP", "SP", "RE" for RB).
             entry.text.filter(Char::isLetter).let { it.length == 2 && it.all(Char::isUpperCase) } && !known(entry.text) -> null
             // Names stay as the game shows them: map places, "JASON & LUCIA", a shop's or place card's name.
@@ -227,6 +237,7 @@ private fun withoutListIcons(lines: List<Pair<Int, CoverWordLine>>): List<Pair<I
     else part to words.drop(1).let { kept -> CoverWordLine(CoverLine(kept.joinToString(" ") { it.text }, kept.map { it.box }.reduce(CoverBox::union)), kept) }
 }
 
+private const val MAP_EDGE = 0.985f
 private const val LIST_STARTS = 3
 private const val LIST_START_LINES = 0.4f
 

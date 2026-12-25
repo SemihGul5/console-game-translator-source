@@ -1,9 +1,22 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'support/turkish_test_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gametranslate/screens/ps5_registration_screen.dart';
 import 'package:gametranslate/screens/psn_login_screen.dart';
+import 'package:gametranslate/services/lan_tv_address.dart';
+
+class _Wifi implements NetworkInterface {
+  @override
+  String get name => 'en0';
+  @override
+  int get index => 1;
+  @override
+  List<InternetAddress> get addresses => [InternetAddress('192.168.1.5')];
+}
 
 const _accountChannel = MethodChannel(
   'com.abrebostudio.consolegametranslator/ps5_registration',
@@ -125,6 +138,67 @@ void main() {
       messenger.setMockMethodCallHandler(channel, null);
     }
   });
+
+  testWidgets('the PS5 address starts with the home network, once', (
+    tester,
+  ) async {
+    final original = LanTvAddress.listInterfaces;
+    addTearDown(() => LanTvAddress.listInterfaces = original);
+    final asked = Completer<List<NetworkInterface>>();
+    LanTvAddress.listInterfaces = () => asked.future;
+    await tester.pumpWidget(
+      const TurkishTestApp(home: Ps5RegistrationScreen()),
+    );
+    await tester.pumpAndSettle();
+    asked.complete([_Wifi()]);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, '192.168.1.'), findsOneWidget);
+
+    // What the user typed, or a saved address, stays.
+    final typed = TextEditingController(text: '10.0.0.5');
+    addTearDown(typed.dispose);
+    await LanTvAddress.prefill(typed);
+    expect(typed.text, '10.0.0.5');
+    // A screen closed before the answer does no harm.
+    final late = Completer<List<NetworkInterface>>();
+    LanTvAddress.listInterfaces = () => late.future;
+    final closed = TextEditingController();
+    final filling = LanTvAddress.prefill(closed);
+    closed.dispose();
+    late.complete([_Wifi()]);
+    await filling;
+  });
+
+  testWidgets('a PS5 found on the network fills in the address', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const TurkishTestApp(home: Ps5RegistrationScreen()),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ağda PS5 ara'));
+    await tester.pump();
+    expect(find.text('Yerel ağ taranıyor…'), findsOneWidget);
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      _eventsChannel.name,
+      const StandardMethodCodec().encodeSuccessEnvelope({
+        'type': 'discovery',
+        'hosts': [
+          {'host': '192.168.1.8', 'nickname': 'Salon PS5', 'state': 'READY'},
+        ],
+      }),
+      (_) {},
+    );
+    await tester.pump();
+    await tester.tap(find.text('Salon PS5'));
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pumpAndSettle();
+    expect(find.text('Ağda PS5 ara'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, '192.168.1.8'), findsOneWidget);
+  }, variant: const TargetPlatformVariant({
+    TargetPlatform.iOS,
+    TargetPlatform.android,
+  }));
 
   testWidgets('paste and verify advances from account step to console step', (
     tester,

@@ -191,7 +191,7 @@ fun screenBlocks(
     val wanted = blocks.filter { block ->
         val text = block.lines.joinToString(" ") { it.text }
         // Clock, money, distances: never translated.
-        if (isMeasureOrTime(text)) return@filter false
+        if (isMeasureOrTime(text) || isWaypointDistance(text)) return@filter false
         // Nor is the publisher's line at the page's foot.
         if (isCopyright(text)) return@filter false
         // In a menu everything is the menu's (tabs, lists, cards, legend).
@@ -199,7 +199,7 @@ fun screenBlocks(
             else screenTextKind(block.lines.map { it.text }, findButtonIcons(listOf(block), bitmap, region).isNotEmpty())
         var keep = options.allows(kind)
         // A place name on the map is never translated (word list; the pixel test below too).
-        if (keep && menu && block.lines.all { line -> isPlaceName(line.text) && listed.none { it === line } }) {
+        if (keep && menu && block.lines.all { line -> (isPlaceName(line.text) || mapPage && isMapPlaceName(line.text)) && listed.none { it === line } }) {
             keep = false
             log("place|${canonicalTranslationKey(text)}", "SCENE_TEXT_REJECTED area=${regionIndex + 1} reason=place_name text=${logText(text)}")
         }
@@ -228,8 +228,11 @@ fun screenBlocks(
             // So does a bright label a frame crosses; and an entry of a card's list ("- Vehicles for use") is no name.
             val bright = stats != null && !mapPage && stats.ground <= DARK_PANEL_GROUND && abs(stats.ink) >= BRIGHT_INK
             val entry = block.lines.all { line -> LIST_BULLET.containsMatchIn(line.text) }
-            if (stats != null && !faint && !quiet && !bright && !entry && (!(stats.spread <= MENU_PANEL_SPREAD && abs(stats.ink) >= ScreenText.MENU_PANEL_INK) ||
-                    (stats.ground >= MAP_GROUND && stats.spread > MAP_GROUND_SPREAD))) {
+            // A town's name on a map whose page is known by its tab alone.
+            val town = stats != null && stats.spread >= MAP_PICTURE_SPREAD &&
+                block.lines.all { line -> written.indexOfFirst { it.first === line }.let { it >= 0 && standsAloneOnMapTab(placed, it) } }
+            if (stats != null && (town || !faint && !quiet && !bright && !entry && (!(stats.spread <= MENU_PANEL_SPREAD && abs(stats.ink) >= ScreenText.MENU_PANEL_INK) ||
+                    (stats.ground >= MAP_GROUND && stats.spread > MAP_GROUND_SPREAD)))) {
                 keep = false
                 log("map|${canonicalTranslationKey(text)}", "SCENE_TEXT_REJECTED area=${regionIndex + 1} reason=map_label " +
                     "ground=${stats.ground} spread=${stats.spread} ink=${stats.ink} text=${logText(text)}")
@@ -248,6 +251,8 @@ private const val KNOWN_SETTLE_WORDS = 3
 private const val HUD_VOCABULARY_ENTRIES = 20_000
 /** A short menu label's panel: ground no less even than this (as HudEvidence's panel rule). */
 private const val MENU_PANEL_SPREAD = 60
+/** The picture of a map behind a name is at least this uneven. */
+private const val MAP_PICTURE_SPREAD = 40
 /** A panel this even… */
 private const val EVEN_PANEL_SPREAD = 6
 /** …and dark (a map's land and sea are light)… */

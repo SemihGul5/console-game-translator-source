@@ -153,6 +153,19 @@ fun isCutRereadOf(previous: String, reread: String): Boolean {
 }
 
 /**
+ * [reread] is the control hint [previous] without its first word ("to use your phone" for "Press [up] to use your
+ * phone"): the pack has a row of its own for the rest, and the hint's subtitle went back and forth between the two
+ * eight times in six seconds (GTA 6 on the iPad, 23 Dec log). Given the two pack rows, not the reads: those carry
+ * words of the panel beside the hint ("CO"). Only a button verb may be missing, so dialogue ("Don't do it." /
+ * "Do it.") is never held.
+ */
+fun isHintWithoutVerb(previous: String, reread: String): Boolean {
+    val old = selectorWords(previous)
+    val new = selectorWords(reread)
+    return new.size >= MIN_REREAD_WORDS && old.size == new.size + 1 && namesAButton(old.first()) && old.drop(1) == new
+}
+
+/**
  * Two pack rows the viewer sees as the same line: one speaker, one translation
  * but for punctuation ("Lucia: Evet." / "Lucia: Evet.." for OCR's "Yeah." and
  * "Yeah.."). Swapping between them only redraws the cover.

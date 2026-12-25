@@ -1,5 +1,6 @@
 package com.abrebostudio.consolegametranslator
 
+import kotlin.concurrent.Volatile
 import kotlin.math.abs
 import kotlin.math.max
 

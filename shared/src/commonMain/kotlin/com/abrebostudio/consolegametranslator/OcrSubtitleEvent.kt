@@ -20,6 +20,9 @@ class SpeakerColours {
         private set
     @Volatile private var speakerFixedColor: Int? = null
 
+    /** "Konuşmacı adını göster" off: subtitle areas show what is said without "Name:" in front ([namesHidden]). */
+    @Volatile var namesShown = true
+
     /**
      * [enabled] off: no frame is sampled and no name is coloured. [fixedColor]
      * (RGB) colours the names the game writes without a colour; null leaves them.
@@ -235,6 +238,12 @@ class IconReads(private val iconReads: MutableMap<Int, LinkedHashMap<String, Lis
     }
 }
 
+/** A "subtitleText" event's text with its speakers' names, when "text" is shown without them. */
+const val LABELLED_TEXT_KEY = "labelledText"
+
+/** Names are left out in subtitle areas only: "Price: 50" on a phone or in a menu is no speaker. */
+fun CoverHost.namesHidden(index: Int) = !speakerColours.namesShown && !hudCoverArea(index)
+
 fun CoverHost.emitSubtitleText(
     index: Int,
     sourceText: String,
@@ -263,8 +272,12 @@ fun CoverHost.emitSubtitleText(
         if (coverEnabled(index)) coverTracker(index).setLiveText(null)
         return
     }
-    val namedEvent = subtitleTextEvent(index, translatedText, engine, match, speakerColours::speakerColorFor)
-    val displayText = namedEvent["text"] as String
+    val labelledEvent = subtitleTextEvent(index, translatedText, engine, match, speakerColours::speakerColorFor)
+    val labelledText = labelledEvent["text"] as String
+    val displayText = if (namesHidden(index)) withoutSpeakerNames(labelledText, sourceText, match?.speaker) else labelledText
+    // Dubbing still reads who speaks from the text with the names.
+    val namedEvent = if (displayText == labelledText) labelledEvent
+        else labelledEvent - "speakerColors" + mapOf("text" to displayText, LABELLED_TEXT_KEY to labelledText)
     // Coloured words of the English (AccentBook) beside the speaker's name.
     val accents = accentColorSpans(sourceText, displayText)
     @Suppress("UNCHECKED_CAST")

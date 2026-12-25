@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gametranslate/models/subtitle_settings.dart';
@@ -295,6 +296,113 @@ void main() {
       expect(await resent, ['Askıdan önce']);
     },
   );
+
+  test('on iPhone a TV with a new address is found by its port and saved', () async {
+    final previousHttpOverrides = HttpOverrides.current;
+    HttpOverrides.global = null;
+    addTearDown(() => HttpOverrides.global = previousHttpOverrides);
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    const channel = MethodChannel(
+      'com.abrebostudio.consolegametranslator/ps5_registration',
+    );
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final saved = <Map>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'saveTvPairing') saved.add(call.arguments as Map);
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    final token = List.filled(48, 't').join();
+    final sockets = <WebSocket>[];
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final connections = server.transform(WebSocketTransformer()).listen((
+      socket,
+    ) {
+      sockets.add(socket);
+      socket.listen((data) {
+        final message = jsonDecode(data as String) as Map;
+        if (message['type'] == 'resume' && message['sessionToken'] == token) {
+          socket.add(jsonEncode({'type': 'paired', 'sessionToken': token}));
+        }
+      });
+    });
+    final client = TvSubtitleClient.forTesting();
+    addTearDown(() async {
+      await client.disconnect();
+      for (final socket in sockets) {
+        await socket.close();
+      }
+      await connections.cancel();
+      await server.close(force: true);
+    });
+
+    final scans = <int>[];
+    var network = <String>[];
+    client.scanPort = (port) async {
+      scans.add(port);
+      return network;
+    };
+    // Nothing listens at the saved address (IPv6 loopback). A TV that is off
+    // is looked for once, not at every retry.
+    await client.restorePairing('[::1]:${server.port}', token);
+    expect(client.isConnected, isFalse);
+    expect(scans, [server.port]);
+    await Future<void>.delayed(const Duration(milliseconds: 2300));
+    expect(scans, hasLength(1));
+
+    network = ['127.0.0.1'];
+    await client.retrySavedPairing();
+    expect(client.isConnected, isTrue);
+    expect(client.address, '127.0.0.1:${server.port}');
+    expect(saved.single['address'], '127.0.0.1:${server.port}');
+    expect(saved.single['sessionToken'], token);
+  });
+
+  test('the IP address alone is enough for a TV', () {
+    const full = 'wss://192.168.1.9:43823';
+    for (final typed in [
+      '192.168.1.9',
+      ' 192.168.1.9:43823 ',
+      'wss://192.168.1.9',
+      full,
+    ]) {
+      expect(TvSubtitleClient.completeAddress(typed), full);
+    }
+    // An older TV app's own address, and anything that is not a home address.
+    for (final typed in ['192.168.1.9:43822', '192.168.1.', '8.8.8.8', 'tv:1']) {
+      expect(TvSubtitleClient.completeAddress(typed), typed);
+    }
+  });
+
+  test('on iPhone the first pairing finds TVs by the TV app ports', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final client = TvSubtitleClient.forTesting();
+    var round = 0;
+    client.scanPort = (port) async {
+      // Nothing gets through before the local network permission is given.
+      if (port == TvSubtitleClient.receiverPort) round++;
+      if (round < 2) return const [];
+      return port == TvSubtitleClient.secureReceiverPort
+          ? ['192.168.1.9']
+          : ['192.168.1.9', '192.168.1.12'];
+    };
+    // A TV app without the encrypted port is offered with the plain one; the
+    // other keeps its encrypted one although the permission came in between.
+    expect(await client.discoverReceivers(), [
+      '192.168.1.12:43822',
+      'wss://192.168.1.9:43823',
+    ]);
+    expect(round, 2);
+
+    client
+      ..scanPort = ((_) async => const [])
+      ..portSearchTime = Duration.zero;
+    expect(await client.discoverReceivers(), isEmpty);
+  });
 
   test('a client that was not connected does nothing after a suspension', () async {
     final client = TvSubtitleClient.forTesting();

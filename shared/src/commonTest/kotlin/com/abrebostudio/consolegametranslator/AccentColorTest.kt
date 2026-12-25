@@ -100,6 +100,15 @@ class AccentColorTest {
             coloured(station, accentSpans(station, listOf(AccentRun("station", 0xe6423d))) { "İstasyon" }))
     }
 
+    @Test fun aTermColouredInCapitalsIsNotColouredWhereItIsWrittenPlainly() {
+        val runs = listOf(AccentRun("MEDALLIONS", 0xf0e080))
+        val tip = "MADALYONLAR ve BONCUKLAR. Madalyonlar daha nadirdir."
+        assertEquals(listOf("MADALYONLAR"), coloured(tip, accentSpans(tip, runs) { "MADALYONLAR" }))
+        // The translation has it in small letters only: there it is.
+        val plain = "Madalyonlar ve boncuklar."
+        assertEquals(listOf("Madalyonlar"), coloured(plain, accentSpans(plain, runs) { "MADALYONLAR" }))
+    }
+
     @Test fun nothingIsColouredWithoutASureMatch() {
         val runs = listOf(AccentRun("the car", 0xe6423d))
         // Only a short word in common ("bir"): no colour rather than a wrong one.

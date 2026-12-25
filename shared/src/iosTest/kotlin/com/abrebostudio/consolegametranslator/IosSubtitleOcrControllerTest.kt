@@ -398,9 +398,11 @@ class IosSubtitleOcrControllerTest {
             controller.configure(settings + mapOf("speakerColors" to true, "speakerFixedColor" to 0xFF33CC99L), "mlkit",
                 isEnabled = false, hasSelectedGame = false)
             assertTrue(waitFor { controller.speakerColours.speakerColorsEnabled })
-            controller.configure(settings + mapOf("speakerColors" to false, "speakerFixedColor" to 0L), "mlkit",
+            assertTrue(controller.speakerColours.namesShown)
+            controller.configure(settings + mapOf("speakerColors" to false, "speakerFixedColor" to 0L, "speakerNames" to false), "mlkit",
                 isEnabled = false, hasSelectedGame = false)
             assertTrue(waitFor { !controller.speakerColours.speakerColorsEnabled })
+            assertFalse(controller.speakerColours.namesShown)
         }
     }
 

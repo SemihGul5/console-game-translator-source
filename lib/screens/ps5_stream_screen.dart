@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../models/subtitle_cover.dart';
+import '../models/game_ocr_areas.dart';
 import '../models/subtitle_settings.dart';
 import '../services/subtitle_presentation.dart';
 import '../services/subtitle_settings_hub.dart';
@@ -692,7 +693,18 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     }
     _subtitleSettingsSaveTimer?.cancel();
     _subtitleSettingsDirty = false;
-    setState(() => _subtitleSettings = settings);
+    setState(() {
+      _subtitleSettings = settings;
+      // Another game may have fewer areas.
+      _selectedOcrIndex = _selectedOcrIndex.clamp(
+        0,
+        settings.effectiveOcrRegions.length - 1,
+      );
+      _selectedSubtitleIndex = _selectedSubtitleIndex.clamp(
+        0,
+        settings.effectiveSubtitleRegions.length - 1,
+      );
+    });
     _tvSubtitleClient.updateSettings(settings);
     // "Dublaj sesi TV'den gelsin" and the volume live on the Ayarlar tab.
     _syncVoiceOutput();
@@ -860,7 +872,9 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
           : _subtitleSettings.effectiveOcrRegions[_selectedOcrIndex],
       ocrRegions: _editingSubtitleBounds
           ? _subtitleSettings.ocrRegions
-          : _replaceOcrRegion(defaults.ocrRegion),
+          : _replaceOcrRegion(
+              _subtitleSettings.startingOcrRegion(_selectedOcrIndex),
+            ),
       subtitleBounds: _editingSubtitleBounds
           ? _subtitleSettings.effectiveSubtitleRegions.first
           : _subtitleSettings.subtitleBounds,
@@ -1269,11 +1283,45 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     );
   }
 
+  /// Every OCR area back where the game starts with it, with a way back.
+  Future<void> _restoreGameOcrAreas() async {
+    final before = _subtitleSettings;
+    _showOcrAreas(before.withGameOcrAreas());
+    if (!await _persistSubtitleSettings() || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        persist: false,
+        content: Text(context.tr("Oyunun hazır OCR alanları yerleştirildi.")),
+        action: SnackBarAction(
+          label: context.tr("Geri al"),
+          onPressed: () {
+            if (!mounted) return;
+            _showOcrAreas(_subtitleSettings.withOcrAreasOf(before));
+          },
+        ),
+      ),
+    );
+  }
+
+  void _showOcrAreas(SubtitleSettings settings) {
+    _updateSubtitleSettings(settings);
+    setState(() {
+      _selectedOcrIndex = _selectedOcrIndex.clamp(
+        0,
+        settings.effectiveOcrRegions.length - 1,
+      );
+      _selectedSubtitleIndex = _selectedSubtitleIndex.clamp(
+        0,
+        settings.effectiveSubtitleRegions.length - 1,
+      );
+    });
+  }
+
   void _addOcrRegion() {
     if (_subtitleSettings.effectiveOcrRegions.length >= 12) return;
     final existing = _subtitleSettings.effectiveOcrRegions;
     final regions = List<NormalizedRect>.of(existing)
-      ..add(defaultAddedOcrRegion(existing.length));
+      ..add(_subtitleSettings.startingOcrRegion(existing.length));
     // A new OCR area gets its subtitle area in the same place, which follows
     // it until the user moves the subtitle somewhere else.
     final index = regions.length - 1;
@@ -2066,6 +2114,15 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
                     avatar: const Icon(Icons.remove_circle_outline, size: 18),
                     label: Text(context.tr("Seçili OCR alanını sil")),
                     onPressed: _removeSelectedOcrRegion,
+                  ),
+                // Only while there is something to go back to.
+                if (_subtitleSettings.hasGameOcrAreas &&
+                    !_subtitleSettings.usesGameOcrAreas)
+                  ActionChip(
+                    key: const ValueKey('game-ocr-areas'),
+                    avatar: const Icon(Icons.restart_alt, size: 18),
+                    label: Text(context.tr("Oyunun hazır yerleşimine dön")),
+                    onPressed: _restoreGameOcrAreas,
                   ),
               ],
       ),

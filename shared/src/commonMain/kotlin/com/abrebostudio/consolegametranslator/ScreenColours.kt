@@ -150,8 +150,16 @@ object ScreenColours {
             if (!menu) return null
             ground = closeGround()
             ink = inkOn(ground)
+            // A disabled entry's faint letters on the even ground between them, whatever the picture round the box does
+            // (Mafia: The Old Country's locked beads: one of three equal rows came out white).
+            val faint = luma(ink) - luma(ground) >= MIN_FAINT_CONTRAST &&
+                inside.count { channelContrast(it.second, ground) <= PANEL_WINDOW } * 100 >= inside.size * FAINT_GROUND_PERCENT
             // Still too near the ground to be the letters: plain ones that can be read on it.
-            if (!standsOut(ink, ground)) ink = if (luma(ground) < READABLE_DARK) PLAIN_LIGHT else PLAIN_DARK
+            if (!standsOut(ink, ground)) ink = when {
+                faint -> brightened(ink, luma(ground) + READABLE_FAINT)
+                luma(ground) < READABLE_DARK -> PLAIN_LIGHT
+                else -> PLAIN_DARK
+            }
         }
         // On a bright blue highlight the letters' shaded sides differ most in one colour ("Difficulty", FF7 Remake): light
         // letters are the light points.
@@ -276,6 +284,8 @@ object ScreenColours {
     private const val MIN_COLOURED_CONTRAST = 45
     private const val MIN_COLOURED_CHROMA = 60
     private const val READABLE_COLOURED = 50
+    /** A disabled entry's letters are this much brighter than their ground at least. */
+    private const val READABLE_FAINT = 80
     private const val MIN_INSIDE_POINTS = 12
     /** The letters are this share of the points inside the box (thin strokes). */
     private const val INK_SHARE_PERCENT = 12
@@ -284,6 +294,7 @@ object ScreenColours {
     /** …or this much where nearly the whole ring ([EVEN_SHARE_PERCENT]) is one brightness (a disabled setting). */
     private const val MIN_FAINT_CONTRAST = 28
     private const val EVEN_SHARE_PERCENT = 90
+    private const val FAINT_GROUND_PERCENT = 65
     private const val MIN_CHANNEL_CONTRAST = 90
     /** A letter point below this is white or grey… */
     private const val PLAIN_CHROMA = 40

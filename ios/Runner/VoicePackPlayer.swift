@@ -122,7 +122,9 @@ final class VoicePackPlayer {
       func share(_ key: String) -> Double { (memory?[key] as? NSNumber)?.doubleValue ?? -1 }
       let area = OcrService.shared.isDubbingArea(index)
       let decision = director.decideLine(
-        region: Int32(index), dubbingArea: area, text: event["text"] as? String,
+        // "labelledText": the text with the names, when the user hides them (OcrSubtitleEvent.kt).
+        region: Int32(index), dubbingArea: area,
+        text: (event["labelledText"] as? String) ?? (event["text"] as? String),
         eventSpeaker: event["speaker"] as? String, entryId: memory?["id"] as? String,
         matchType: memory?["matchType"] as? String, memorySpeaker: memory?["speaker"] as? String,
         segmentIndex: number("segmentIndex"), segmentCount: number("segmentCount"),

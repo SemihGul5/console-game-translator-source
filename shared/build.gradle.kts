@@ -77,11 +77,13 @@ android {
 // Ekran yazıları test tezgâhı (tool/screen_text_lab/run.sh): ScreenTextLab yalnız bu özelliklerle bir şey yapar.
 tasks.withType<Test>().configureEach {
     listOf("screenTextLab", "screenTextLabOcr", "screenTextLabOut", "screenTextLabDict", "screenTextLabAreas",
-        "screenTextLabPhone", "screenTextLabMoving").forEach { name ->
+        "screenTextLabPhone", "screenTextLabMoving", "screenTextLabPack").forEach { name ->
         providers.gradleProperty(name).orNull?.let { value ->
             systemProperty(name, value)
             outputs.upToDateWhen { false }
         }
     }
     systemProperty("java.awt.headless", "true")
+    // GTA 6's pack takes several hundred MB in memory.
+    if (providers.gradleProperty("screenTextLabPack").isPresent) maxHeapSize = "4g"
 }

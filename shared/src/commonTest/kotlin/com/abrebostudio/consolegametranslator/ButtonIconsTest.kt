@@ -59,6 +59,10 @@ class ButtonIconsTest {
             insertButtonIcons("Oltayı geriye çekmek için basılı tut.", 1, turkish = true))
         assertEquals("Seçmek için $icon $icon düğmesine bas",
             insertButtonIcons("Seçmek için bu düğmeye bas", 2, turkish = true))
+        // Spider-Man's pack writes the button itself.
+        assertEquals("Hızlı Seyahat için $ICON_PLACEHOLDER tuşunu basılı tutun",
+            insertButtonIcons("Hızlı Seyahat için ✕ tuşunu basılı tutun", 1, turkish = true))
+        assertEquals("Uçmak için △ + ○ tuşuna bas", insertButtonIcons("Uçmak için △ + ○ tuşuna bas", 1, turkish = true))
     }
 
     @Test fun withoutAButtonWordTheIconGoesFirstAfterTheSpeaker() {

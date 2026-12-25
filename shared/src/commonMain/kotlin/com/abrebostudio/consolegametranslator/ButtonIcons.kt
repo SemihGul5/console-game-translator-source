@@ -177,9 +177,13 @@ fun iconInk(pixels: IntArray, area: IconArea, lineHeight: Int): IconArea? {
  * the button is meant: a pack's "bu tuşa" becomes "[icon] tuşuna", otherwise
  * it goes before the button verb ("… için [icon] basılı tut"). Elsewhere, and
  * when no such word is found, it goes at the start, after any speaker label.
+ * A translation that writes the buttons itself ("için ✕ tuşunu basılı tut", about 25 packs) shows none twice: the
+ * icons take the place of the written ones, or stay out when their number differs (which is which is not known).
  */
 fun insertButtonIcons(text: String, count: Int, turkish: Boolean): String {
     if (count <= 0 || text.isBlank()) return text
+    val written = WRITTEN_BUTTON.findAll(text).count()
+    if (written > 0) return if (written == count) WRITTEN_BUTTON.replace(text, ICON_PLACEHOLDER.toString()) else text
     val icons = List(count.coerceAtMost(MAX_ICONS)) { ICON_PLACEHOLDER }.joinToString(" ")
     val speaker = ICON_SPEAKER_LABEL.find(text)
     val bodyStart = speaker?.range?.last?.plus(1) ?: 0
@@ -241,6 +245,7 @@ private const val MAX_INLINE_ICONS = 64
 private val ARTICLES = setOf("a", "an", "the", "your", "this", "that")
 private val ICON_GAP_SPEAKER = Regex("""\p{Lu}[\p{L}’'.-]{1,20}:""")
 private val ICON_SPEAKER_LABEL = Regex("""^\s*\p{Lu}[\p{L}\p{N} .’'&-]{0,24}:\s*""")
+private val WRITTEN_BUTTON = Regex("[✕✖○◯□△]")
 private val BUTTON_REFERENCE = Regex("""(?<![\p{L}])[Bb]u (tuş|düğme)(a|u|la|un|ye|yi|yle|nin)?(?![\p{L}])""")
 private val BUTTON_VERB = Regex(
     """(?<![\p{L}])(?:basılı tut|bas|tut|dokun|tıkla|kaydır|çevir|kullan|sürükle|it|çek)\p{L}*""",
