@@ -123,7 +123,7 @@
     var symbol = BUTTON_GLYPHS[glyph];
     if (symbol === undefined) return null;
     var dpad = typeof symbol === 'number';
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' +
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">' +
       '<circle cx="12" cy="12" r="12" fill="#202226" fill-opacity="0.9"/>' +
       '<circle cx="12" cy="12" r="11.04" fill="none" stroke="#BFC3C8" stroke-width="1.44"/>' +
       (dpad ? dpadSvg(symbol) :
@@ -158,6 +158,15 @@
     if (!withIcons && !spans.length) return null;
     return {text: rich.text.slice(0, 12000), icons: withIcons ? icons : [], spans: spans,
       glyphs: withIcons ? glyphList(rich.iconGlyphs, icons.length) : []};
+  }
+
+  // A TV browser that cannot draw the sharp button shows the icon's own picture, as receivers before 1.1.1 did.
+  function pictureOnError(image, icon) {
+    image.onerror = function () {
+      image.onerror = null;
+      image.style.width = '';
+      image.src = 'data:image/png;base64,' + icon;
+    };
   }
 
   // Appends text[from, to) to `parent`: speaker names in their colour, icon
@@ -198,10 +207,13 @@
       var icon = icons[iconIndex++];
       if (icon || glyph) {
         var image = doc.createElement('img');
+        if (glyph && icon) pictureOnError(image, icon);
         image.src = glyph || 'data:image/png;base64,' + icon;
         image.alt = '';
         image.className = 'icon';
         image.style.height = Math.max(1, Math.round(iconHeight)) + 'px';
+        // The sharp button is square; an old browser may not take that from the drawing itself.
+        if (glyph) image.style.width = image.style.height;
         image.style.verticalAlign = 'middle';
         parent.appendChild(image);
       }

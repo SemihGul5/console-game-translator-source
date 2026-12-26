@@ -38,6 +38,17 @@ internal object AppUiLanguage {
     }
 
     private val persian = mapOf(
+        "Samsung girişi" to "ورود به Samsung",
+        "Tarayıcıda aç" to "باز کردن در مرورگر",
+        "Tekrar dene" to "تلاش دوباره",
+        "Samsung'un giriş sayfası açılıyor…" to "صفحه ورود Samsung در حال باز شدن است…",
+        "Samsung'un giriş sayfası açılamadı. Tekrar dene ya da Tarayıcıda aç'a dokun; giriş bitince uygulamaya dön, kurulum kendiliğinden sürer." to "صفحه ورود Samsung باز نشد. دوباره تلاش کنید یا روی «باز کردن در مرورگر» بزنید؛ پس از ورود به برنامه برگردید، نصب خودکار ادامه می‌یابد.",
+        "Yeni oyunlar" to "بازی‌های جدید",
+        "Ücretsiz deneme" to "دوره آزمایشی رایگان",
+        "Ücretsiz denemen bitiyor" to "دوره آزمایشی رایگان شما رو به پایان است",
+        "{0} dakika kaldı. Paketlere bakmak için dokun." to "{0} دقیقه باقی مانده است. برای دیدن طرح‌ها ضربه بزنید.",
+        "Ücretsiz denemen sona erdi" to "دوره آزمایشی رایگان شما تمام شد",
+        "Çeviriye devam etmek için dokun ve bir paket seç." to "ضربه بزنید و برای ادامه ترجمه یک طرح انتخاب کنید.",
         "Güvenli bağlantı" to "اتصال امن",
         "İptal" to "لغو",
         "Ekran kapalıyken çeviri" to "ترجمه با صفحه خاموش",
@@ -62,6 +73,17 @@ internal object AppUiLanguage {
     )
 
     private val hungarian = mapOf(
+        "Samsung girişi" to "Samsung-bejelentkezés",
+        "Tarayıcıda aç" to "Megnyitás böngészőben",
+        "Tekrar dene" to "Újra",
+        "Samsung'un giriş sayfası açılıyor…" to "A Samsung bejelentkezési oldala megnyílik…",
+        "Samsung'un giriş sayfası açılamadı. Tekrar dene ya da Tarayıcıda aç'a dokun; giriş bitince uygulamaya dön, kurulum kendiliğinden sürer." to "A Samsung bejelentkezési oldala nem nyílt meg. Próbáld újra, vagy koppints a Megnyitás böngészőben gombra; bejelentkezés után térj vissza az alkalmazásba, a telepítés magától folytatódik.",
+        "Yeni oyunlar" to "Új játékok",
+        "Ücretsiz deneme" to "Ingyenes próba",
+        "Ücretsiz denemen bitiyor" to "Hamarosan lejár az ingyenes próba",
+        "{0} dakika kaldı. Paketlere bakmak için dokun." to "Még {0} perc. Koppints a csomagok megtekintéséhez.",
+        "Ücretsiz denemen sona erdi" to "Az ingyenes próba lejárt",
+        "Çeviriye devam etmek için dokun ve bir paket seç." to "Koppints, és válassz csomagot a fordítás folytatásához.",
         "Güvenli bağlantı" to "Biztonságos kapcsolat",
         "İptal" to "Mégse",
         "Ekran kapalıyken çeviri" to "Fordítás kikapcsolt képernyővel",
@@ -83,6 +105,17 @@ internal object AppUiLanguage {
     )
 
     private val thai = mapOf(
+        "Samsung girişi" to "ลงชื่อเข้าใช้ Samsung",
+        "Tarayıcıda aç" to "เปิดในเบราว์เซอร์",
+        "Tekrar dene" to "ลองอีกครั้ง",
+        "Samsung'un giriş sayfası açılıyor…" to "กำลังเปิดหน้าลงชื่อเข้าใช้ของ Samsung…",
+        "Samsung'un giriş sayfası açılamadı. Tekrar dene ya da Tarayıcıda aç'a dokun; giriş bitince uygulamaya dön, kurulum kendiliğinden sürer." to "เปิดหน้าลงชื่อเข้าใช้ของ Samsung ไม่ได้ ลองอีกครั้งหรือแตะ “เปิดในเบราว์เซอร์” เมื่อลงชื่อเข้าใช้เสร็จให้กลับมาที่แอป การติดตั้งจะดำเนินต่อเอง",
+        "Yeni oyunlar" to "เกมใหม่",
+        "Ücretsiz deneme" to "ทดลองใช้ฟรี",
+        "Ücretsiz denemen bitiyor" to "ช่วงทดลองใช้ฟรีใกล้หมดแล้ว",
+        "{0} dakika kaldı. Paketlere bakmak için dokun." to "เหลืออีก {0} นาที แตะเพื่อดูแพ็กเกจ",
+        "Ücretsiz denemen sona erdi" to "ช่วงทดลองใช้ฟรีสิ้นสุดแล้ว",
+        "Çeviriye devam etmek için dokun ve bir paket seç." to "แตะแล้วเลือกแพ็กเกจเพื่อแปลต่อ",
         "Güvenli bağlantı" to "การเชื่อมต่อที่ปลอดภัย",
         "İptal" to "ยกเลิก",
         "Ekran kapalıyken çeviri" to "แปลขณะปิดหน้าจอ",
@@ -104,6 +137,17 @@ internal object AppUiLanguage {
     )
 
     private val arabic = mapOf(
+        "Samsung girişi" to "تسجيل الدخول إلى Samsung",
+        "Tarayıcıda aç" to "فتح في المتصفح",
+        "Tekrar dene" to "إعادة المحاولة",
+        "Samsung'un giriş sayfası açılıyor…" to "جارٍ فتح صفحة تسجيل الدخول من Samsung…",
+        "Samsung'un giriş sayfası açılamadı. Tekrar dene ya da Tarayıcıda aç'a dokun; giriş bitince uygulamaya dön, kurulum kendiliğinden sürer." to "تعذّر فتح صفحة تسجيل الدخول من Samsung. أعد المحاولة أو اضغط على «فتح في المتصفح»؛ بعد تسجيل الدخول عد إلى التطبيق وسيستمر التثبيت تلقائيًا.",
+        "Yeni oyunlar" to "ألعاب جديدة",
+        "Ücretsiz deneme" to "التجربة المجانية",
+        "Ücretsiz denemen bitiyor" to "تجربتك المجانية على وشك الانتهاء",
+        "{0} dakika kaldı. Paketlere bakmak için dokun." to "بقي {0} دقيقة. اضغط لعرض الباقات.",
+        "Ücretsiz denemen sona erdi" to "انتهت تجربتك المجانية",
+        "Çeviriye devam etmek için dokun ve bir paket seç." to "اضغط واختر باقة لمواصلة الترجمة.",
         "Güvenli bağlantı" to "اتصال آمن",
         "İptal" to "إلغاء",
         "Ekran kapalıyken çeviri" to "الترجمة والشاشة مغلقة",
@@ -128,6 +172,17 @@ internal object AppUiLanguage {
     )
 
     private val english = mapOf(
+        "Samsung girişi" to "Samsung sign-in",
+        "Tarayıcıda aç" to "Open in browser",
+        "Tekrar dene" to "Try again",
+        "Samsung'un giriş sayfası açılıyor…" to "Opening Samsung's sign-in page…",
+        "Samsung'un giriş sayfası açılamadı. Tekrar dene ya da Tarayıcıda aç'a dokun; giriş bitince uygulamaya dön, kurulum kendiliğinden sürer." to "Samsung's sign-in page didn't open. Try again or tap Open in browser; when you have signed in, come back to the app and the install goes on by itself.",
+        "Yeni oyunlar" to "New games",
+        "Ücretsiz deneme" to "Free trial",
+        "Ücretsiz denemen bitiyor" to "Your free trial is ending",
+        "{0} dakika kaldı. Paketlere bakmak için dokun." to "{0} min left. Tap to see the plans.",
+        "Ücretsiz denemen sona erdi" to "Your free trial has ended",
+        "Çeviriye devam etmek için dokun ve bir paket seç." to "Tap and choose a plan to keep translating.",
         "Güvenli bağlantı" to "Secure connection",
         "İptal" to "Cancel",
         "Ekran kapalıyken çeviri" to "Translate with screen off",

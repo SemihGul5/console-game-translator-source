@@ -12,6 +12,7 @@ class LabelledText(val label: String?, val body: String) {
 }
 
 fun splitSpeakerLabel(text: String): LabelledText {
+    unknownSpeakerBody(text)?.let { return LabelledText(UNKNOWN_SPEAKER, it) }
     val match = SPEAKER_LABEL.find(text) ?: return LabelledText(null, text)
     val words = match.groupValues[1].split(' ').filter(String::isNotEmpty).toMutableList()
     // A scrap of scene text read before the name ("AYHO Lucia:") is no part of it.
@@ -23,6 +24,15 @@ fun splitSpeakerLabel(text: String): LabelledText {
         return LabelledText(null, text)
     return LabelledText(label, body)
 }
+
+/** Somebody the player does not know yet, as games write it (Resident Evil Requiem, Final Fantasy VII). */
+const val UNKNOWN_SPEAKER = "???"
+
+/** What is said in "???: It hasn't been easy.", or null without that label. OCR may read a "?" as "7", "2" or "Z". */
+fun unknownSpeakerBody(text: String): String? = UNKNOWN_SPEAKER_LABEL.find(text)?.groupValues?.get(1)?.trim()
+    ?.takeIf { it.count(Char::isLetter) >= 2 }
+
+private val UNKNOWN_SPEAKER_LABEL = Regex("""^\s*(?=[^:]*\?)[?72Z](?:\s?[?72Z]){1,3}\s?:\s*(\S.*)$""", RegexOption.DOT_MATCHES_ALL)
 
 /**
  * One to four words, each starting with a capital, then ":" and the line. A mark

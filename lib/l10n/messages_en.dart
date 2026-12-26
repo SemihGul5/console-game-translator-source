@@ -503,6 +503,12 @@ const englishMessages = <String, String>{
   "PS5’i listeden kaldır": "Remove PS5 from list",
   "Android TV": "Android TV",
   "TV’ye bağlantı kuruluyor": "Connecting to TV",
+  "TV’deki uygulamamız kapalı görünüyor. TV’de bir kez aç, kendiliğinden bağlanır.":
+      "Our app on the TV seems to be closed. Open it once on the TV and it connects by itself.",
+  "TV’ye ulaşılamıyor. TV açık ve telefonla aynı ağda mı bak, sonra TV’deki uygulamamızı bir kez aç.":
+      "The TV can’t be reached. Check that it is on and on the same network as the phone, then open our app once on the TV.",
+  "TV bu telefonu artık tanımıyor. “TV’yi eşleştir”e dokunup yeniden eşleştir.":
+      "The TV no longer recognises this phone. Tap “Pair TV” and pair again.",
   "Bağlı • {0}": "Connected • {0}",
   "Şifreli": "Encrypted",
   "Şifresiz": "Unencrypted",
@@ -584,6 +590,10 @@ const englishMessages = <String, String>{
       "You're signed in with Google. Your free trial starts when you press Start translation and Remote Play connects.",
   'Deneme henüz hazır değil. İnternet bağlantını kontrol edip tekrar dene.':
       'Your trial is not ready yet. Check your internet connection and try again.',
+  "Ücretsiz denemenin bitmesine {0} dakika kaldı. Paketler mobil uygulamada.":
+      "Your free trial ends in {0} min. See the plans in the mobile app.",
+  "Ücretsiz denemen sona erdi. Devam etmek için mobil uygulamada bir paket seç.":
+      "Your free trial has ended. Choose a plan in the mobile app to continue.",
   "Ücretsiz denemen sona erdi. Çeviriye devam etmek için bir paket seçebilirsin.":
       "Your free trial has ended. Choose a plan to keep translating.",
   "Ücretsiz çeviriyi dene": "Try translation for free",
@@ -1592,6 +1602,7 @@ const englishMessages = <String, String>{
   "Oyun oynarken uygulamayı ekranda açık tut ya da bu ayarı aç. iOS, uygulama arka plana geçince bağlantıyı durdurur.": "Keep the app open on the screen while you play, or turn this setting on. iOS stops the connection when the app goes to the background.",
   "Küçük pencereyi aç": "Open small window",
   "Ekranı karart": "Dim screen",
+  "En hızlı çeviri için ekranı karart. Telefon biraz daha ısınır, pil daha çabuk azalır. Kilitlersen çeviri sürer ama yavaşlayabilir.": "For the fastest translation, dim the screen. The phone gets a little warmer and the battery drains faster. If you lock it, translation keeps going but may slow down.",
   "Ekran kilitlenirse iOS çeviriyi durdurur. Ekranı karartınca çeviri sürer; dokununca ekran açılır.": "If the screen locks, iOS stops translation. With the screen dimmed, translation keeps going; tap to turn it back on.",
   "Uygulama arka plandayken ya da ekran kilitliyken iOS çeviriyi durdurdu. Remote Play yeniden bağlanıyor.": "iOS stopped translation while the app was in the background or the screen was locked. Remote Play is reconnecting.",
   // iPhone: no Model A, so the local model is "Yerel - Hızlı" (2026-12-06).
@@ -1722,4 +1733,147 @@ const englishMessages = <String, String>{
       "Sign in",
   "Uygulama":
       "App",
+  // Xbox (Beta) and problem reports.
+  "BETA":
+      "BETA",
+  "Xbox (Beta)":
+      "Xbox (Beta)",
+  "Xbox bağlantısı (Beta)":
+      "Xbox connection (Beta)",
+  "Xbox desteği yeni. Sorun yaşarsan bize bildir.":
+      "Xbox support is new. If something goes wrong, let us know.",
+  "Kendi Microsoft hesabınla, evdeki Xbox’ından":
+      "From your Xbox at home, with your own Microsoft account",
+  "Xbox bağlı":
+      "Xbox connected",
+  "Xbox hazır":
+      "Xbox ready",
+  "Xbox’a bağlanılıyor":
+      "Connecting to Xbox",
+  "Xbox’a bağlanılıyor…":
+      "Connecting to Xbox…",
+  "Xbox’a bağlan":
+      "Connect to Xbox",
+  "Xbox bağlantısı kapatılıyor…":
+      "Closing the Xbox connection…",
+  "Xbox bağlantısı kesildi.":
+      "Xbox disconnected.",
+  "Xbox’ı kur":
+      "Set up Xbox",
+  "Görüntüye dön":
+      "Back to the picture",
+  "Görüntüyü aç":
+      "Open the picture",
+  "Xbox ayarları":
+      "Xbox settings",
+  "Yeniden bağlanılıyor…":
+      "Reconnecting…",
+  "Önce Xbox kurulumunu tamamla":
+      "Finish the Xbox setup first",
+  "Xbox’a bağlanır ve altyazılar TV’de başlar":
+      "Connects to Xbox and starts subtitles on the TV",
+  "Bağlantı açık":
+      "Connection is open",
+  "Konsolu değiştirmek için önce çeviriyi ve bağlantıyı durdur.":
+      "To switch consoles, stop the translation and the connection first.",
+  "Xbox bağlantısı ve devam eden çeviri durur. İstediğin zaman yeniden bağlanabilirsin.":
+      "The Xbox connection and the running translation will stop. You can reconnect at any time.",
+  "Xbox, uzaktan oynatma açıkken TV’nin sesini kesip oyun sesini telefona gönderir. Oyunu Xbox’ta kendi kumandanla oynamaya devam et.":
+      "While remote play is on, the Xbox mutes the TV and sends the game sound to the phone. Keep playing on the Xbox with your own controller.",
+  "Microsoft hesabınla giriş yap":
+      "Sign in with your Microsoft account",
+  "Xbox’ta oyun oynadığın hesabı kullan; ikinci bir hesap gerekmez. Giriş, Microsoft’un kendi sayfasında yapılır, şifreni uygulama görmez.":
+      "Use the account you play with on the Xbox; no second account is needed. You sign in on Microsoft’s own page, so the app never sees your password.",
+  "Microsoft ile giriş yap":
+      "Sign in with Microsoft",
+  "Microsoft sayfasına bu kodu yaz":
+      "Enter this code on Microsoft’s page",
+  "Kodu kopyala":
+      "Copy code",
+  "Kod kopyalandı":
+      "Code copied",
+  "Sayfa: {0}\nGirişi bitirince buraya dön, gerisi kendiliğinden tamamlanır.":
+      "Page: {0}\nCome back here when you have signed in; the rest completes by itself.",
+  "Microsoft sayfasını aç":
+      "Open Microsoft’s page",
+  "Girişin tamamlanması bekleniyor…":
+      "Waiting for the sign-in to finish…",
+  "Xbox’ını seç":
+      "Choose your Xbox",
+  "Xbox’ta Ayarlar › Cihazlar ve bağlantılar › Uzak özellikler’i aç ve uzaktan oynatmayı etkinleştir. Xbox ile telefon aynı ağda olsun.":
+      "On the Xbox, open Settings › Devices & connections › Remote features and turn on remote play. Keep the Xbox and the phone on the same network.",
+  "Xbox’lar aranıyor…":
+      "Looking for your Xbox consoles…",
+  "Bu hesapta Xbox bulunamadı. Xbox’ta aynı hesapla oturum açıp yeniden ara.":
+      "No Xbox was found on this account. Sign in on the Xbox with the same account and search again.",
+  "Yeniden ara":
+      "Search again",
+  "Oyun sesini telefonda çal":
+      "Play the game sound on the phone",
+  "Xbox, uzaktan oynatma açıkken TV’nin sesini kesip oyun sesini telefona gönderir. Sesi daha iyi duymak için telefona kulaklık ya da hoparlör bağlayabilirsin.":
+      "While remote play is on, the Xbox mutes the TV and sends the game sound to the phone. Connect headphones or a speaker to the phone to hear it better.",
+  "Microsoft hesabından çık":
+      "Sign out of Microsoft",
+  "Uzaktan oynatma açık":
+      "Remote play is on",
+  "Uzaktan oynatma kapalı":
+      "Remote play is off",
+  "Microsoft girişinin süresi doldu. Xbox ayarlarından yeniden giriş yap.":
+      "Your Microsoft sign-in has expired. Sign in again in the Xbox settings.",
+  "Kodun süresi doldu. Yeni kod al.":
+      "The code has expired. Get a new one.",
+  "Microsoft sayfasında izin verilmedi. Tekrar dene.":
+      "Permission was not given on Microsoft’s page. Try again.",
+  "Bu Microsoft hesabının Xbox profili yok. Xbox’ta kullandığın hesapla giriş yap.":
+      "This Microsoft account has no Xbox profile. Sign in with the account you use on the Xbox.",
+  "Xbox’a ulaşılamadı. Xbox’ta Ayarlar › Cihazlar ve bağlantılar › Uzak özellikler’i aç ve uzaktan oynatmayı etkinleştir.":
+      "The Xbox could not be reached. On the Xbox, open Settings › Devices & connections › Remote features and turn on remote play.",
+  "Xbox şu an başka bir cihaza yayın yapıyor. Oradaki uzaktan oynatmayı kapatıp yeniden dene.":
+      "The Xbox is streaming to another device right now. Close remote play there and try again.",
+  "Xbox yanıt vermedi.":
+      "The Xbox did not respond.",
+  "İnternet bağlantısı kurulamadı ya da koptu.":
+      "There is no internet connection, or it was lost.",
+  "Xbox’tan gelen görüntü kesildi.":
+      "The picture from the Xbox stopped.",
+  "Xbox’tan görüntü gelmedi. Oyunu tamamen kapatıp yeniden aç. Düzelmezse Xbox’ı güç düğmesine 10 saniye basılı tutarak kapat, sonra tekrar aç.":
+      "No picture came from the Xbox. Quit the game completely and open it again. If that does not help, hold the Xbox’s power button for 10 seconds to turn it off, then turn it on again.",
+  "Xbox ses gönderdi ama görüntü göndermedi. Oyunu tamamen kapatıp yeniden aç. Düzelmezse Xbox’ı güç düğmesine 10 saniye basılı tutarak kapat, sonra tekrar aç.":
+      "The Xbox sent sound but no picture. Quit the game completely and open it again. If that does not help, hold the Xbox’s power button for 10 seconds to turn it off, then turn it on again.",
+  "Xbox uzaktan oynatmayı başlatamadı. Xbox’ı güç düğmesine 10 saniye basılı tutarak kapat, tekrar açıp yeniden dene.":
+      "The Xbox could not start remote play. Hold its power button for 10 seconds to turn it off, turn it on again and retry.",
+  "Xbox bağlantısı koptu. Sık oluyorsa Xbox’ı modeme kabloyla bağla.":
+      "The Xbox connection was lost. If this happens often, connect the Xbox to the router with a cable.",
+  "Xbox hizmeti beklenmedik bir yanıt verdi. Biraz sonra yeniden dene.":
+      "The Xbox service gave an unexpected answer. Try again a little later.",
+  "Sorun bildir":
+      "Report a problem",
+  "Sorunu bize bildir":
+      "Report the problem to us",
+  "E-posta uygulaman açılır; hazırlanan e-postayı göndermen yeterli. İçinde bağlantı adımları, telefon modeli ve uygulama sürümü bulunur. Şifren, hesap adın ve oyundaki yazılar bulunmaz.":
+      "Your e-mail app opens; just send the e-mail that is ready. It holds the connection steps, phone model and app version. It does not hold your password, account name or any text from the game.",
+  "E-postayı aç":
+      "Open the e-mail",
+  "Sorun bildirimi":
+      "Problem report",
+  "Ne oldu?":
+      "What happened?",
+  "Örneğin: görüntü donuyor, çeviri gecikiyor":
+      "For example: the picture freezes, translations are late",
+  "Ne olduğunu yaz, teknik kayıtla birlikte bize ulaşsın":
+      "Tell us what happened; the technical record goes with it",
+  "Premium’un bu telefonda doğrulanamadı. Satın alımlarını geri yükle ya da Premium’un hesabındaysa giriş yap.":
+      "Your Premium could not be verified on this phone. Restore your purchases, or sign in if Premium is on your account.",
+  "Geri yükle":
+      "Restore",
+  "Satın alımların geri yüklendi. Oyunu yeniden seç.":
+      "Your purchases were restored. Choose the game again.",
+  "Satın alımlar geri yüklenemedi":
+      "Purchases could not be restored",
+  "Yeni oyun bildirimleri":
+      "New game notifications",
+  "Telefonda bildirim izni kapalı, açmak için dokun":
+      "Notifications are blocked on this phone, tap to allow them",
+  "Dilinde yeni oyunlar eklenince sessizce haber verir":
+      "Quietly tells you when games are added in your language",
 };

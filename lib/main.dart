@@ -3,6 +3,11 @@ import 'dart:async';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'screens/xbox_setup_screen.dart';
+import 'services/xbox_service.dart';
+import 'widgets/console_tabs.dart';
+import 'widgets/problem_report.dart';
+import 'widgets/tv_link_hint.dart';
 import 'services/game_fonts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -12,6 +17,7 @@ import 'l10n/app_language.dart';
 import 'l10n/app_localizations.dart';
 import 'widgets/game_cover_card.dart';
 import 'widgets/background_pip_card.dart';
+import 'widgets/dim_screen_card.dart';
 import 'models/game_ocr_areas.dart';
 import 'models/subtitle_settings.dart';
 import 'models/game_catalog_entry.dart';
@@ -21,6 +27,7 @@ import 'screens/help_screen.dart';
 import 'screens/setup_guide_screen.dart';
 import 'services/subtitle_settings_store.dart';
 import 'services/game_translation_catalog.dart';
+import 'services/new_game_notices.dart';
 import 'services/game_library_search.dart';
 import 'services/app_links.dart';
 import 'services/tv_output_service.dart';
@@ -39,6 +46,7 @@ import 'screens/profile_tab.dart';
 import 'widgets/settings_section.dart';
 import 'widgets/live_subtitle_settings.dart';
 import 'widgets/subtitle_option_cards.dart';
+import 'widgets/account_help_buttons.dart';
 import 'widgets/app_settings_entries.dart';
 import 'services/subtitle_settings_hub.dart';
 import 'widgets/setup_notice.dart';
@@ -468,6 +476,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _ps5Channel.setMethodCallHandler(_onNativeCall);
     AccessService.instance.addListener(_accessChanged);
+    AccessService.instance.plansRequests.addListener(_openRequestedPlans);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openRequestedPlans());
+    NewGameNotices.instance.openRequests.addListener(_openNewGames);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openNewGames());
     VoicePackService.instance.addListener(_voicePacksChanged);
     unawaited(_refreshAccessStatus());
     _translationRunning = widget.translationRunningOnOpen;
@@ -501,6 +513,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       );
     }
     _loadSavedPs5();
+    XboxService.instance.addListener(_accessChanged);
+    unawaited(XboxService.instance.load());
     _initializeTranslationPreferences();
     _loadTranslationModels();
     _loadTvPairingAddress();
@@ -534,6 +548,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final scope = AppLanguageScope.maybeOf(context);
     if (scope == null || !scope.ready) return;
     final language = scope.interfaceLocale.languageCode;
+    _syncNewGameNotices();
     if (_lastInterfaceLanguage == language) return;
     _lastInterfaceLanguage = language;
     if (_translationPreferencesReady && !_changingAppLanguage) {
@@ -573,6 +588,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     _preferredSourceLanguage = await read('getPreferredSourceLanguage');
     _preferredTargetLanguage = await read('getPreferredTargetLanguage');
+    _syncNewGameNotices();
   }
 
   Future<void> _savePreferredLanguage({
@@ -583,6 +599,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _preferredSourceLanguage = code;
     } else {
       _preferredTargetLanguage = code;
+      _syncNewGameNotices();
     }
     try {
       await _ps5Channel.invokeMethod<void>(
@@ -719,6 +736,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _loadSavedPs5();
+      unawaited(XboxService.instance.load());
       _refreshTranslationState();
       if (_selectedTab == _AppTab.home &&
           ModalRoute.of(context)?.isCurrent == true) {
@@ -1050,17 +1068,26 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     AccessService.instance.removeListener(_accessChanged);
+    AccessService.instance.plansRequests.removeListener(_openRequestedPlans);
+    NewGameNotices.instance.openRequests.removeListener(_openNewGames);
     VoicePackService.instance.removeListener(_voicePacksChanged);
     _translationStateTimer?.cancel();
     _gameRefreshCooldownTimer?.cancel();
     _tvStatusSubscription?.cancel();
+    XboxService.instance.removeListener(_accessChanged);
     TvAppUpdates.instance.removeListener(_tvAppUpdatesChanged);
     _gameSearchController.dispose();
     super.dispose();
   }
 
   void _accessChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {
+      // Signed in meanwhile: the game can be chosen again.
+      if (_packNeedsAccountHelp && AccessService.instance.user != null) {
+        _gameMemoryError = null;
+      }
+    });
   }
 
   bool _tvUpdatePromptOpen = false;
@@ -1172,6 +1199,44 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     } finally {
       _refreshingAccess = false;
     }
+  }
+
+  /// The plans, from the free trial's notification. A second home screen lies
+  /// over this one during a translation: the first to ask opens them.
+  Future<void> _openRequestedPlans() async {
+    final requested = await AccessService.instance.takePlansRequest();
+    if (requested && mounted && !AccessScreen.isOpen) await _openAccess();
+  }
+
+  /// A tapped "new games" notice: the library, with the game searched for when
+  /// the notice was about one.
+  Future<void> _openNewGames() async {
+    final game = await NewGameNotices.instance.takeOpened();
+    if (game == null || !mounted) return;
+    _selectTab(_AppTab.games);
+    setState(() => _gameSearchController.text = game);
+  }
+
+  void _syncNewGameNotices() {
+    if (!mounted || _loadingGames) return;
+    final scope = AppLanguageScope.maybeOf(context);
+    if (scope?.ready == false) return;
+    final locale = scope?.libraryLocale ?? Localizations.localeOf(context);
+    final selected = _games
+        .where((game) => game.id == _selectedGameId)
+        .firstOrNull;
+    // The saved game may only be known once the server's list has arrived.
+    if (_selectedGameId != null && selected == null) return;
+    unawaited(
+      NewGameNotices.instance.setLanguage(
+        newGameNoticeLanguage(
+          interfaceLanguage: locale.languageCode,
+          libraryLanguage: _libraryTargetLanguage,
+          selectedGameLanguage: selected?.targetLanguage,
+          preferredTargetLanguage: _preferredTargetLanguage,
+        ),
+      ),
+    );
   }
 
   Future<void> _openAccess() async {
@@ -1291,7 +1356,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   int get _setupGuideCompletedCount => SetupGuideScreen.completedCount(
     _setupGuideChecklist,
-    ps5Ready: _savedPs5 != null,
+    ps5Ready: _savedPs5 != null || _xboxReady,
     tvReady: _tvPairing || _hasSavedTvPairing,
     modelReady: _translationModelReady,
   );
@@ -1310,7 +1375,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => SetupGuideScreen(
-          ps5Ready: _savedPs5 != null,
+          ps5Ready: _savedPs5 != null || _xboxReady,
           tvReady: _tvPairing || _hasSavedTvPairing,
           modelReady: _translationModelReady,
           onSetupPs5: _openPs5FromSetup,
@@ -1889,6 +1954,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       } on MissingPluginException {
         // Preview hosts have no native preferences.
       }
+      _syncNewGameNotices();
       // Start the server check early; a first install has no packaged games.
       final refresh = _refreshGames();
       unawaited(refresh);
@@ -1924,6 +1990,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         }
       }
       if (mounted) setState(() => _selectedGameId = game!.id);
+      _syncNewGameNotices();
       await _applyGameOcrAreas(game.gameId);
       final generation = ++_gameSelectionGeneration;
       await _loadGameMemory(
@@ -2290,6 +2357,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         _selectingGame = false;
       }
       if (generation == _gameSelectionGeneration) unawaited(_syncDubbing());
+      _syncNewGameNotices();
     }
   }
 
@@ -2662,15 +2730,54 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
+  static const _packPremiumNotHere =
+      'Premium’un bu telefonda doğrulanamadı. Satın alımlarını geri yükle ya da Premium’un hesabındaysa giriş yap.';
+  static const _packNeedsAccount =
+      "Oyun çevirileri Premium ya da ücretsiz deneme ile indirilir. Denemeyi başlatmak için hesabınla giriş yap.";
+
+  /// The pack was refused and nobody is signed in: [AccountHelpButtons] help.
+  bool get _packNeedsAccountHelp =>
+      _gameMemoryError == _packPremiumNotHere ||
+      _gameMemoryError == _packNeedsAccount;
+
+  bool _restoringForPack = false;
+
+  Future<void> _restoreForPack() async {
+    if (_restoringForPack) return;
+    setState(() => _restoringForPack = true);
+    try {
+      await AccessService.instance.restore();
+      if (!mounted) return;
+      setState(() => _gameMemoryError = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr('Satın alımların geri yüklendi. Oyunu yeniden seç.'),
+          ),
+        ),
+      );
+    } catch (error) {
+      final message = AccessService.errorMessage(error);
+      if (message.isNotEmpty) {
+        showMessage('Satın alımlar geri yüklenemedi', message);
+      }
+    } finally {
+      if (mounted) setState(() => _restoringForPack = false);
+    }
+  }
+
+  void _signInForPack() => _selectTab(_AppTab.profile);
+
   String _gameMemoryErrorText(Object error) {
     if (error is GamePackAccessException) {
       // Premium here, refused there: never tell a paying account its trial is over.
       if (AccessService.instance.status.premium) {
+        if (AccessService.instance.user == null) return _packPremiumNotHere;
         return 'Satın alma yanıtı doğrulanamadı. Satın alımları geri yüklemeyi dene.';
       }
       return error.reason == GamePackAccess.accessRequired
           ? "Ücretsiz denemen bitti. Oyun çevirilerini indirmek için Premium al."
-          : "Oyun çevirileri Premium ya da ücretsiz deneme ile indirilir. Denemeyi başlatmak için hesabınla giriş yap.";
+          : _packNeedsAccount;
     }
     if (error is PlatformException &&
         error.code == 'GAME_TRANSLATION_MEMORY_TOO_LARGE') {
@@ -3370,7 +3477,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       return;
     }
 
-    if (_savedPs5 == null) {
+    if (XboxService.instance.selected) {
+      if (!_xboxReady) {
+        await _openXboxSetup();
+        return;
+      }
+    } else if (_savedPs5 == null) {
       showMessage("PS5 gerekli", "Önce PlayStation 5’i kurup kaydet.");
       return;
     }
@@ -3394,6 +3506,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         showMessage(
           'Oyun çevirileri yüklenemedi',
           _gameMemoryError ?? 'Oyun çeviri verisi belleğe alınamadı.',
+          accountHelp: _packNeedsAccountHelp,
         );
         return;
       }
@@ -3472,6 +3585,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         showMessage(
           'Oyun çevirileri yüklenemedi',
           _gameMemoryError ?? 'Oyun çeviri verisi belleğe alınamadı.',
+          accountHelp: _packNeedsAccountHelp,
         );
         return;
       }
@@ -3590,6 +3704,45 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
+  /// Xbox (Beta) is the chosen console, signed in and picked.
+  bool get _xboxReady =>
+      XboxService.instance.selected && XboxService.instance.ready;
+
+  Future<void> _selectConsole(bool xbox) async {
+    if (_translationRunning || _remotePlayActive || _openingPs5) {
+      showMessage(
+        'Bağlantı açık',
+        'Konsolu değiştirmek için önce çeviriyi ve bağlantıyı durdur.',
+      );
+      return;
+    }
+    await XboxService.instance.select(xbox);
+  }
+
+  Future<void> _openXboxSetup() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const XboxSetupScreen()),
+    );
+    await XboxService.instance.load();
+  }
+
+  Future<void> _openXbox() async {
+    if (!_xboxReady) return _openXboxSetup();
+    if (_openingPs5) return;
+    setState(() => _openingPs5 = true);
+    try {
+      await Navigator.push<void>(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => const Ps5StreamScreen(autoConnect: true),
+        ),
+      );
+      await _loadSavedPs5();
+    } finally {
+      if (mounted) setState(() => _openingPs5 = false);
+    }
+  }
+
   Future<void> _managePs5Connection() async {
     Map<String, dynamic>? sessionState;
     try {
@@ -3650,7 +3803,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         title: Text(context.tr("Remote Play bağlantısı kesilsin mi?")),
         content: Text(
           context.tr(
-            "PS5’teki Remote Play oturumu ve devam eden çeviri durur. PS5 kaydın korunur; daha sonra yeniden bağlanabilirsin.",
+            XboxService.instance.selected
+                ? 'Xbox bağlantısı ve devam eden çeviri durur. İstediğin zaman yeniden bağlanabilirsin.'
+                : "PS5’teki Remote Play oturumu ve devam eden çeviri durur. PS5 kaydın korunur; daha sonra yeniden bağlanabilirsin.",
           ),
           style: TextStyle(color: muted, height: 1.5),
         ),
@@ -3682,7 +3837,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(context.tr("Remote Play kesildi. PS5 kaydı korundu.")),
+          content: Text(
+            context.tr(
+              XboxService.instance.selected
+                  ? 'Xbox bağlantısı kesildi.'
+                  : "Remote Play kesildi. PS5 kaydı korundu.",
+            ),
+          ),
         ),
       );
     } on PlatformException catch (error) {
@@ -3752,7 +3913,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  void showMessage(String title, String message) {
+  void showMessage(String title, String message, {bool accountHelp = false}) {
     if (!mounted) return;
     showDialog<void>(
       context: context,
@@ -3764,6 +3925,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           style: const TextStyle(color: muted, height: 1.5),
         ),
         actions: [
+          if (accountHelp)
+            AccountHelpButtons(
+              onRestore: () {
+                Navigator.pop(context);
+                unawaited(_restoreForPack());
+              },
+              onSignIn: () {
+                Navigator.pop(context);
+                _signInForPack();
+              },
+            ),
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(context.tr("Tamam")),
@@ -4187,6 +4359,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           : _changeAppLanguage,
                     ),
                     const TranslationCacheEntry(),
+                    if (NewGameNotices.supported) const NewGameNoticesEntry(),
                   ],
                 ),
               ],
@@ -4233,85 +4406,27 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 const SizedBox(height: 16),
                 const BackgroundPipCard(),
               ],
+              if (_translationRunning &&
+                  defaultTargetPlatform == TargetPlatform.android) ...[
+                const SizedBox(height: 12),
+                const DimScreenCard(),
+              ],
               if (_setupGuideCompletedCount < SetupGuideScreen.totalSteps) ...[
                 const SizedBox(height: 16),
                 _buildHelp(),
               ],
               const SizedBox(height: 20),
-              _buildConnectionCard(
-                icon: Icons.sports_esports_rounded,
-                title: 'PlayStation 5',
-                subtitle: _savedPs5 == null
-                    ? context.tr("Yeni veya kullanılmamış PSN hesabı gerekli")
-                    : '${_remotePlayConnected
-                          ? context.tr("Remote Play bağlı")
-                          : _translationRunning && _remotePlaySessionConnected
-                          ? context.tr("Çeviri açık • görüntü yenileniyor")
-                          : _translationRunning
-                          ? context.tr("Çeviri açık • PS5 yeniden bağlanıyor, lütfen bekleyin")
-                          : _remotePlayActive
-                          ? context.tr("PS5’e bağlanılıyor")
-                          : context.tr("PS5 kaydı hazır")}${_savedPs5?['nickname'] == null ? '' : ' • ${_savedPs5!['nickname']}'}',
-                connected: _remotePlayConnected,
-                statusConnected:
-                    _remotePlayConnected ||
-                    (_savedPs5 != null &&
-                        !_translationRunning &&
-                        !_remotePlayActive),
-                statusText: _savedPs5 == null
-                    ? context.tr("Kurulu değil")
-                    : _remotePlayConnected
-                    ? context.tr("Bağlı")
-                    : _translationRunning
-                    ? context.tr("Yeniden bağlanıyor")
-                    : _remotePlayActive
-                    ? context.tr("Bağlanıyor")
-                    : context.tr("Hazır"),
-                loading:
-                    _loadingPs5 ||
-                    _openingPs5 ||
-                    (_remotePlayActive && !_remotePlayConnected) ||
-                    (_translationRunning && !_remotePlayConnected),
-                loadingStatusText: _translationRunning
-                    ? _remotePlaySessionConnected
-                          ? context.tr("Görüntü yenileniyor")
-                          : context.tr("Lütfen bekleyin")
-                    : context.tr("Bağlanıyor"),
-                accent: purple,
-                buttonText: _loadingPs5
-                    ? context.tr("PS5 kaydı kontrol ediliyor…")
-                    : _openingPs5
-                    ? context.tr("PS5 açılıyor…")
-                    : _translationRunning && !_remotePlayConnected
-                    ? _remotePlaySessionConnected
-                          ? context.tr("Görüntü yenileniyor…")
-                          : context.tr("PS5 yeniden bağlanıyor…")
-                    : _remotePlayActive && !_remotePlayConnected
-                    ? context.tr("PS5’e bağlanıyor…")
-                    : _savedPs5 == null
-                    ? context.tr("PS5’i kur")
-                    : _remotePlayConnected
-                    ? context.tr("Remote Play’e dön")
-                    : context.tr("Remote Play’i aç"),
-                onTap: _openPs5,
-                secondaryButtonText: _savedPs5 == null || _loadingPs5
-                    ? null
-                    : (_remotePlayActive || _translationRunning) &&
-                          !_remotePlayConnected
-                    ? context.tr("Bağlanıyor…")
-                    : _remotePlayConnected
-                    ? context.tr("Bağlantıyı kes")
-                    : context.tr("PS5’i listeden kaldır"),
-                secondaryIcon: _remotePlayConnected
-                    ? Icons.link_off_rounded
-                    : Icons.delete_outline_rounded,
-                onSecondaryTap:
-                    _savedPs5 == null ||
-                        ((_remotePlayActive || _translationRunning) &&
-                            !_remotePlayConnected)
-                    ? null
-                    : _managePs5Connection,
-              ),
+              if (XboxService.instance.enabled)
+                ConsoleTabs(
+                  xbox: XboxService.instance.selected,
+                  onChanged: _selectConsole,
+                  color: panel.withValues(alpha: 0.92),
+                  border: const Color(0xFF293249),
+                ),
+              if (XboxService.instance.selected)
+                _buildXboxCard()
+              else
+                _buildPs5Card(),
               const SizedBox(height: 12),
               _buildConnectionCard(
                 icon: Icons.tv_rounded,
@@ -4338,6 +4453,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ? context.tr("Bağlanıyor")
                     : context.tr("Kontrol ediliyor"),
                 showProgress: _tvConnecting,
+                footer: switch (TvOutputService.instance.problem) {
+                  final problem? => TvLinkHint(problem),
+                  null => null,
+                },
                 accent: cyan,
                 secondaryActionWhileLoading: _tvConnecting,
                 buttonText: _tvConnecting
@@ -4396,6 +4515,161 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  Widget _buildPs5Card() => _buildConnectionCard(
+    icon: Icons.sports_esports_rounded,
+    title: 'PlayStation 5',
+    subtitle: _savedPs5 == null
+        ? context.tr("Yeni veya kullanılmamış PSN hesabı gerekli")
+        : '${_remotePlayConnected
+              ? context.tr("Remote Play bağlı")
+              : _translationRunning && _remotePlaySessionConnected
+              ? context.tr("Çeviri açık • görüntü yenileniyor")
+              : _translationRunning
+              ? context.tr("Çeviri açık • PS5 yeniden bağlanıyor, lütfen bekleyin")
+              : _remotePlayActive
+              ? context.tr("PS5’e bağlanılıyor")
+              : context.tr("PS5 kaydı hazır")}${_savedPs5?['nickname'] == null ? '' : ' • ${_savedPs5!['nickname']}'}',
+    connected: _remotePlayConnected,
+    statusConnected:
+        _remotePlayConnected ||
+        (_savedPs5 != null &&
+            !_translationRunning &&
+            !_remotePlayActive),
+    statusText: _savedPs5 == null
+        ? context.tr("Kurulu değil")
+        : _remotePlayConnected
+        ? context.tr("Bağlı")
+        : _translationRunning
+        ? context.tr("Yeniden bağlanıyor")
+        : _remotePlayActive
+        ? context.tr("Bağlanıyor")
+        : context.tr("Hazır"),
+    loading:
+        _loadingPs5 ||
+        _openingPs5 ||
+        (_remotePlayActive && !_remotePlayConnected) ||
+        (_translationRunning && !_remotePlayConnected),
+    loadingStatusText: _translationRunning
+        ? _remotePlaySessionConnected
+              ? context.tr("Görüntü yenileniyor")
+              : context.tr("Lütfen bekleyin")
+        : context.tr("Bağlanıyor"),
+    accent: purple,
+    buttonText: _loadingPs5
+        ? context.tr("PS5 kaydı kontrol ediliyor…")
+        : _openingPs5
+        ? context.tr("PS5 açılıyor…")
+        : _translationRunning && !_remotePlayConnected
+        ? _remotePlaySessionConnected
+              ? context.tr("Görüntü yenileniyor…")
+              : context.tr("PS5 yeniden bağlanıyor…")
+        : _remotePlayActive && !_remotePlayConnected
+        ? context.tr("PS5’e bağlanıyor…")
+        : _savedPs5 == null
+        ? context.tr("PS5’i kur")
+        : _remotePlayConnected
+        ? context.tr("Remote Play’e dön")
+        : context.tr("Remote Play’i aç"),
+    underTabs: XboxService.instance.enabled,
+    onTap: _openPs5,
+    secondaryButtonText: _savedPs5 == null || _loadingPs5
+        ? null
+        : (_remotePlayActive || _translationRunning) &&
+              !_remotePlayConnected
+        ? context.tr("Bağlanıyor…")
+        : _remotePlayConnected
+        ? context.tr("Bağlantıyı kes")
+        : context.tr("PS5’i listeden kaldır"),
+    secondaryIcon: _remotePlayConnected
+        ? Icons.link_off_rounded
+        : Icons.delete_outline_rounded,
+    onSecondaryTap:
+        _savedPs5 == null ||
+            ((_remotePlayActive || _translationRunning) &&
+                !_remotePlayConnected)
+        ? null
+        : _managePs5Connection,
+  );
+
+  /// Xbox (Beta), in the PS5 card's place and look.
+  Widget _buildXboxCard() {
+    final xbox = XboxService.instance;
+    final problem = _remotePlayConnected ? null : xbox.problem;
+    final connecting =
+        (_remotePlayActive || _translationRunning) && !_remotePlayConnected;
+    final name = xbox.console?.name ?? '';
+    final state = !xbox.ready
+        ? context.tr('Kendi Microsoft hesabınla, evdeki Xbox’ından')
+        : _remotePlayConnected
+        ? context.tr('Xbox bağlı')
+        : connecting
+        ? context.tr('Xbox’a bağlanılıyor')
+        : context.tr('Xbox hazır');
+    return _buildConnectionCard(
+      underTabs: true,
+      icon: Icons.sports_esports_rounded,
+      title: 'Xbox',
+      subtitle: xbox.ready && name.isNotEmpty ? '$state • $name' : state,
+      connected: _remotePlayConnected,
+      statusConnected: _remotePlayConnected || (xbox.ready && !connecting),
+      statusText: !xbox.ready
+          ? context.tr("Kurulu değil")
+          : _remotePlayConnected
+          ? context.tr("Bağlı")
+          : context.tr("Hazır"),
+      loading: _openingPs5 || connecting,
+      loadingStatusText: context.tr("Bağlanıyor"),
+      accent: ConsoleTabs.xboxGreen,
+      footer: problem != null
+          ? _buildXboxProblem(problem)
+          : Text(
+              context.tr('Xbox desteği yeni. Sorun yaşarsan bize bildir.'),
+              style: const TextStyle(color: muted, fontSize: 12, height: 1.4),
+            ),
+      buttonText: connecting || _openingPs5
+          ? context.tr('Xbox’a bağlanılıyor…')
+          : !xbox.ready
+          ? context.tr('Xbox’ı kur')
+          : _remotePlayConnected
+          ? context.tr('Görüntüye dön')
+          : context.tr('Görüntüyü aç'),
+      onTap: _openXbox,
+      secondaryActionWhileLoading: _remotePlayActive || _translationRunning,
+      secondaryButtonText: !xbox.ready
+          ? null
+          : _remotePlayActive || _translationRunning
+          ? context.tr("Bağlantıyı kes")
+          : context.tr('Xbox ayarları'),
+      secondaryIcon: _remotePlayActive || _translationRunning
+          ? Icons.link_off_rounded
+          : Icons.tune_rounded,
+      secondaryColor: _remotePlayActive || _translationRunning
+          ? null
+          : ConsoleTabs.xboxGreen,
+      onSecondaryTap: _remotePlayActive || _translationRunning
+          ? _confirmAndDisconnectRemotePlay
+          : _openXboxSetup,
+    );
+  }
+
+  Widget _buildXboxProblem(XboxProblem problem) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        problem.isFinal
+            ? context.tr(problem.text)
+            : '${context.tr(problem.text)} ${context.tr('Yeniden bağlanılıyor…')}',
+        style: const TextStyle(
+          color: Colors.orangeAccent,
+          fontSize: 13,
+          height: 1.45,
+        ),
+      ),
+      if (ProblemReportButton.supported && problem.isFinal)
+        ProblemReportButton(problem: problem.reportLabel),
+    ],
+  );
+
   Widget _buildHeader() {
     return Row(
       children: [
@@ -4444,13 +4718,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     IconData secondaryIcon = Icons.link_off_rounded,
     Color? secondaryColor,
     VoidCallback? onSecondaryTap,
+    bool underTabs = false,
+    Widget? footer,
   }) {
     return Container(
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
         color: panel.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFF293249)),
+        // Under the PS5 / Xbox tabs the card continues the chosen tab.
+        borderRadius: underTabs
+            ? const BorderRadius.vertical(bottom: Radius.circular(22))
+            : BorderRadius.circular(22),
+        border: underTabs
+            ? const Border(
+                left: BorderSide(color: Color(0xFF293249)),
+                right: BorderSide(color: Color(0xFF293249)),
+                bottom: BorderSide(color: Color(0xFF293249)),
+              )
+            : Border.all(color: const Color(0xFF293249)),
       ),
       child: Column(
         children: [
@@ -4517,6 +4802,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           if (showProgress) ...[
             const SizedBox(height: 12),
             const LinearProgressIndicator(minHeight: 3),
+          ],
+          if (footer != null) ...[
+            const SizedBox(height: 12),
+            Align(alignment: AlignmentDirectional.centerStart, child: footer),
           ],
           const SizedBox(height: 16),
           if (secondaryButtonText == null)
@@ -4844,12 +5133,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     (_gamesError != null || _gameMemoryError != null))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(
-                      context.trMessage(_gamesError ?? _gameMemoryError!),
-                      style: const TextStyle(
-                        color: Color(0xFFFF9B8F),
-                        fontSize: 12,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.trMessage(_gamesError ?? _gameMemoryError!),
+                          style: const TextStyle(
+                            color: Color(0xFFFF9B8F),
+                            fontSize: 12,
+                          ),
+                        ),
+                        if (_gamesError == null && _packNeedsAccountHelp)
+                          AccountHelpButtons(
+                            onRestore: _restoringForPack
+                                ? null
+                                : _restoreForPack,
+                            onSignIn: _signInForPack,
+                          ),
+                      ],
                     ),
                   )
                 else if (!_loadingGames &&
@@ -4895,6 +5196,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                   !mounted)
                                 return;
                               setState(() => _libraryTargetLanguage = code);
+                              _syncNewGameNotices();
                               try {
                                 await _ps5Channel.invokeMethod<void>(
                                   'saveGameLibraryTargetLanguage',
@@ -5601,12 +5903,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             ? context.tr(
                                 "Remote Play ve altyazı akışı durdurulur",
                               )
-                            : _savedPs5 == null
+                            : XboxService.instance.selected && !_xboxReady
+                            ? context.tr('Önce Xbox kurulumunu tamamla')
+                            : !XboxService.instance.selected &&
+                                  _savedPs5 == null
                             ? context.tr("Önce PS5 kurulumunu tamamla")
                             : !_tvPairing
                             ? context.tr("Başlamak için TV’yi eşleştir")
                             : context.tr(
-                                "PS5’e bağlanır ve altyazılar TV’de başlar",
+                                XboxService.instance.selected
+                                    ? 'Xbox’a bağlanır ve altyazılar TV’de başlar'
+                                    : "PS5’e bağlanır ve altyazılar TV’de başlar",
                               ),
                       ),
                     ],

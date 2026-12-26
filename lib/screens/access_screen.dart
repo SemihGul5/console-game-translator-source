@@ -20,6 +20,11 @@ class AccessScreen extends StatefulWidget {
   /// Dublaj exists in the user's language: the plans say which include it, and
   /// a weekly subscriber is offered the longer plans.
   final bool offersDubbing;
+
+  static int _open = 0;
+
+  /// Whether the plans are already open somewhere.
+  static bool get isOpen => _open > 0;
   @override
   State<AccessScreen> createState() => _AccessScreenState();
 }
@@ -32,6 +37,7 @@ class _AccessScreenState extends State<AccessScreen> {
   @override
   void initState() {
     super.initState();
+    AccessScreen._open++;
     _service.addListener(_updated);
     _run(_refresh);
   }
@@ -42,6 +48,7 @@ class _AccessScreenState extends State<AccessScreen> {
 
   @override
   void dispose() {
+    AccessScreen._open--;
     _service.removeListener(_updated);
     super.dispose();
   }

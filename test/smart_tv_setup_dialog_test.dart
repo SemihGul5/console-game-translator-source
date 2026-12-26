@@ -40,6 +40,8 @@ Future<void> open(
 }
 
 void main() {
+  tearDown(() => SmartTvSetupDialog.lastSamsungInstalled = null);
+
   testWidgets(
     'LG option explains limitations and cannot accept before the physical sample test',
     (tester) async {
@@ -78,47 +80,40 @@ void main() {
   );
 
   testWidgets(
-    'Samsung option requires a separate receiver and does not claim connected on open',
+    'Samsung first asks whether the TV app is installed, then shows only that part',
     (tester) async {
       await open(tester, TvOutputKind.samsung, english: true);
-      expect(
-        find.widgetWithText(ChoiceChip, 'Samsung Tizen • Beta'),
-        findsOneWidget,
-      );
+      expect(find.text('Is our app on your TV?'), findsOneWidget);
       expect(find.text('Subtitles anywhere'), findsOneWidget);
-      expect(find.text('Menus and map'), findsOneWidget);
       expect(find.textContaining('Dubbing'), findsNothing);
-      expect(
-        find.text('Setup guide • Windows computer needed'),
-        findsOneWidget,
-      );
-      expect(find.textContaining('Download the TV app'), findsNothing);
       expect(find.text('Get TV connection support'), findsOneWidget);
-      expect(find.textContaining('Experimental'), findsNothing);
-      expect(
-        find.textContaining('Open our “Console Game Translator TV” app'),
-        findsOneWidget,
-      );
-      expect(find.textContaining('README'), findsNothing);
-      expect(find.textContaining('receiver.zip'), findsNothing);
-      await tester.ensureVisible(find.text('TV app not installed yet?'));
-      await tester.tap(find.text('TV app not installed yet?'));
+      // Neither part is shown before the answer.
+      expect(find.text('Install from this phone • Beta'), findsNothing);
+      expect(find.text('Create pairing code'), findsNothing);
+      expect(find.text('Use connection'), findsNothing);
+
+      await tester.tap(find.text('Not installed yet'));
       await tester.pumpAndSettle();
+      expect(find.text('Install from this phone • Beta'), findsOneWidget);
+      expect(find.text('Create pairing code'), findsNothing);
+      expect(find.text('Use connection'), findsNothing);
+      expect(find.text('Copy link'), findsNothing, reason: 'the way around');
+      await tester.ensureVisible(find.byType(ExpansionTile));
+      await tester.tap(find.byType(ExpansionTile));
+      await tester.pumpAndSettle();
+      expect(find.text('Copy link'), findsOneWidget);
+      expect(find.text('Open the guide'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Installed'));
+      await tester.tap(find.text('Installed'));
+      await tester.pumpAndSettle();
+      expect(find.text('Install from this phone • Beta'), findsNothing);
       expect(
-        find.textContaining('installed on the TV once from a Windows computer'),
+        find.textContaining('Open the “Console Game Translator TV” app'),
         findsOneWidget,
       );
-      for (final step in [
-        '1. Install Samsung’s free Tizen Studio',
-        '2. On the TV Apps screen, enter 12345',
-        '3. In Tizen Studio, sign in to Samsung',
-        '4. Install the app on the TV with the Samsung-TV-Kurulum',
-      ]) {
-        expect(find.textContaining(step), findsOneWidget, reason: step);
-      }
-      expect(find.text('Copy link'), findsOneWidget);
-      expect(find.textContaining('Updating: if the TV app'), findsOneWidget);
-      expect(find.textContaining('unencrypted LAN'), findsOneWidget);
+      expect(find.text('Create pairing code'), findsOneWidget);
+      expect(find.textContaining('unencrypted'), findsOneWidget);
       expect(
         tester
             .widget<FilledButton>(
@@ -131,6 +126,73 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
+
+      // The answer is remembered while the app runs.
+      await open(tester, TvOutputKind.samsung, english: true);
+      expect(find.text('Create pairing code'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
     },
   );
+
+  testWidgets(
+    'on iPhone the Samsung app is still installed from a computer only',
+    (tester) async {
+      await open(tester, TvOutputKind.samsung, english: true);
+      await tester.tap(find.text('Not installed yet'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('from this phone'), findsNothing);
+      expect(find.textContaining('Needs a Windows computer'), findsOneWidget);
+      expect(find.text('Copy link'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets('both Samsung parts fit a small phone in every language', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final language in ['tr', 'en', 'ar', 'fa', 'hu', 'th']) {
+      for (final installed in [false, true]) {
+        SmartTvSetupDialog.lastSamsungInstalled = installed;
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: Locale(language),
+            supportedLocales: [Locale(language)],
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            home: const Scaffold(
+              body: SmartTvSetupDialog(kind: TvOutputKind.samsung),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '$language installed: $installed',
+        );
+        if (language != 'tr') {
+          expect(
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is Text &&
+                  RegExp('[ğışİ]').hasMatch(widget.data ?? ''),
+            ),
+            findsNothing,
+            reason: '$language installed: $installed',
+          );
+        }
+      }
+    }
+  });
 }

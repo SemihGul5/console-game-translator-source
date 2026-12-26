@@ -5,15 +5,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../l10n/app_localizations.dart';
+import '../screens/samsung_tv_install_screen.dart';
 import '../services/app_links.dart';
 import '../services/lan_tv_address.dart';
 import '../services/lg_webos_client.dart';
+import '../services/samsung_tv_install.dart';
 import '../services/tv_output_service.dart';
 import 'tv_feature_summary.dart';
 import 'tv_platform_selector.dart';
 import 'tv_setup_frame.dart';
 
+const _accent = Color(0xFF4DE2D0);
+const _muted = Color(0xFF929DB4);
+const _choice = Color(0xFF1A2236);
+
 class SmartTvSetupDialog extends StatefulWidget {
+  /// What the user last said about our Samsung TV app, while the app runs.
+  @visibleForTesting
+  static bool? lastSamsungInstalled;
+
   const SmartTvSetupDialog({
     super.key,
     required this.kind,
@@ -41,6 +51,12 @@ class _SmartTvSetupDialogState extends State<SmartTvSetupDialog> {
   bool _accepted = false;
   bool _startedSamsung = false;
   bool _guideCopied = false;
+
+  /// "Kurulu" or "Kurulu değil" for our Samsung TV app; null until the user
+  /// says which.
+  late bool? _samsungInstalled = _output.samsung.isRunning
+      ? true
+      : SmartTvSetupDialog.lastSamsungInstalled;
   String? _error;
   String? _errorCode;
 
@@ -120,6 +136,19 @@ class _SmartTvSetupDialogState extends State<SmartTvSetupDialog> {
     if (mounted) setState(() => _guideCopied = true);
   }
 
+  void _chooseSamsungInstalled(bool installed) => setState(() {
+    _samsungInstalled = SmartTvSetupDialog.lastSamsungInstalled = installed;
+    _error = null;
+    _errorCode = null;
+  });
+
+  Future<void> _installFromPhone() async {
+    final installed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const SamsungTvInstallScreen()),
+    );
+    if (installed == true && mounted) _chooseSamsungInstalled(true);
+  }
+
   Future<void> _startSamsung() async {
     setState(() {
       _busy = true;
@@ -169,6 +198,275 @@ class _SmartTvSetupDialogState extends State<SmartTvSetupDialog> {
     }
   }
 
+  /// One question first, then only what that answer needs.
+  List<Widget> _samsungContent(BuildContext context) => [
+    Text(
+      context.tr('TV’nde uygulamamız kurulu mu?'),
+      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+    ),
+    const SizedBox(height: 10),
+    IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _samsungChoice(
+              installed: false,
+              title: context.tr('Henüz kurulu değil'),
+              subtitle: context.tr('İlk kurulum veya güncelleme'),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _samsungChoice(
+              installed: true,
+              title: context.tr('Kurulu'),
+              subtitle: context.tr('TV’yi telefonla eşleştir'),
+            ),
+          ),
+        ],
+      ),
+    ),
+    ...switch (_samsungInstalled) {
+      null => const [],
+      false => _samsungInstall(context),
+      true => _samsungPairing(context),
+    },
+  ];
+
+  Widget _samsungChoice({
+    required bool installed,
+    required String title,
+    required String subtitle,
+  }) {
+    final selected = _samsungInstalled == installed;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? _accent.withValues(alpha: 0.14) : _choice,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: selected ? _accent : const Color(0xFF293249),
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: _busy ? null : () => _chooseSamsungInstalled(installed),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  installed
+                      ? Icons.connected_tv_rounded
+                      : Icons.install_mobile_rounded,
+                  color: selected ? _accent : _muted,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: const TextStyle(color: _muted, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _samsungInstall(BuildContext context) {
+    // TODO: Offer the Samsung store instead once the app is published there.
+    final computer = [
+      Text(
+        context.tr(
+          'Windows bilgisayar gerekir, ilk kurulum 30–45 dakika sürer. Bütün adımlar rehberde; bağlantıyı bilgisayarına gönder.',
+        ),
+        style: const TextStyle(height: 1.4),
+      ),
+      const SizedBox(height: 4),
+      Wrap(
+        spacing: 8,
+        children: [
+          TextButton.icon(
+            onPressed: _copySamsungGuide,
+            icon: Icon(_guideCopied ? Icons.check_rounded : Icons.link_rounded),
+            label: Text(
+              context.tr(
+                _guideCopied ? 'Bağlantı kopyalandı' : 'Bağlantıyı kopyala',
+              ),
+            ),
+          ),
+          TextButton.icon(
+            onPressed: () => AppLinks.openTvSetup(context, 'samsung'),
+            icon: const Icon(Icons.open_in_browser),
+            label: Text(context.tr('Rehberi aç')),
+          ),
+        ],
+      ),
+    ];
+    if (!SamsungTvInstall.supported) {
+      return [const SizedBox(height: 14), ...computer];
+    }
+    return [
+      const SizedBox(height: 14),
+      FilledButton.icon(
+        onPressed: _busy ? null : _installFromPhone,
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+        icon: const Icon(Icons.install_mobile_rounded),
+        label: Text(context.tr('Bu telefondan kur • Beta')),
+      ),
+      const SizedBox(height: 6),
+      Text(
+        context.tr(
+          'Bilgisayar gerekmez. TV’de üç kısa adım var, gerisini telefon yapar.',
+        ),
+        style: const TextStyle(color: _muted, fontSize: 13, height: 1.4),
+      ),
+      const SizedBox(height: 4),
+      ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: const EdgeInsets.only(bottom: 8),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        shape: const Border(),
+        title: Text(
+          context.tr('Olmazsa: bilgisayardan kur'),
+          style: const TextStyle(color: _muted, fontSize: 14),
+        ),
+        children: computer,
+      ),
+    ];
+  }
+
+  List<Widget> _samsungPairing(BuildContext context) {
+    final session = _output.samsung;
+    final endpoints = session.endpoints;
+    return [
+      const SizedBox(height: 14),
+      _samsungStep(
+        1,
+        context.tr('TV’de “Console Game Translator TV” uygulamasını aç.'),
+      ),
+      _samsungStep(
+        2,
+        context.tr(
+          _startedSamsung
+              ? 'Bu adresi ve kodu TV’ye gir:'
+              : 'Eşleştirme kodu oluştur ve TV’ye gir.',
+        ),
+      ),
+      if (_startedSamsung)
+        Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: _choice,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _samsungLabel(context.tr('Telefonun adresi')),
+              for (final endpoint in endpoints)
+                SelectableText(
+                  endpoint,
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              if (endpoints.length > 1)
+                _samsungLabel(context.tr('TV ile aynı ağdaki adresi kullan.')),
+              const SizedBox(height: 10),
+              _samsungLabel(context.tr('Eşleştirme kodu')),
+              SelectableText(
+                session.pairingCode ?? context.tr('Kod kullanıldı'),
+                style: const TextStyle(
+                  color: _accent,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              _samsungLabel(context.tr('Kod 2 dakika geçerli.')),
+            ],
+          ),
+        ),
+      if (_startedSamsung)
+        OutlinedButton(
+          onPressed: _busy ? null : _startSamsung,
+          child: Text(context.tr('Yeni eşleştirme kodu oluştur')),
+        )
+      else
+        FilledButton(
+          onPressed: _busy ? null : _startSamsung,
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+          child: Text(context.tr('Eşleştirme kodu oluştur')),
+        ),
+      const SizedBox(height: 10),
+      _samsungStep(
+        3,
+        context.tr(
+          'TV’de konsolunun HDMI girişini seç ve örnek altyazıyı onayla.',
+        ),
+      ),
+      if (_startedSamsung)
+        Text(
+          context.tr(
+            session.isConnected
+                ? 'HDMI ve örnek altyazı TV’de onaylandı.'
+                : session.hasReceiver
+                ? 'TV bağlandı. TV’de HDMI girişini seçip oyun + örnek altyazı testini onayla.'
+                : 'TV uygulamasının bağlanması bekleniyor…',
+          ),
+          style: const TextStyle(color: _accent),
+        ),
+      const SizedBox(height: 8),
+      _samsungLabel(
+        context.tr(
+          'Oyun sırasında TV uygulaması açık kalsın. Yazılar ev ağında şifresiz gider.',
+        ),
+      ),
+    ];
+  }
+
+  Widget _samsungLabel(String text) => Text(
+    text,
+    style: const TextStyle(color: _muted, fontSize: 12, height: 1.4),
+  );
+
+  Widget _samsungStep(int number, String text) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CircleAvatar(
+          radius: 11,
+          backgroundColor: _accent.withValues(alpha: 0.18),
+          child: Text(
+            '$number',
+            style: const TextStyle(
+              color: _accent,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text, style: const TextStyle(height: 1.4))),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final lg = widget.kind == TvOutputKind.lg;
@@ -184,14 +482,16 @@ class _SmartTvSetupDialogState extends State<SmartTvSetupDialog> {
           onSelected: _busy ? null : widget.onKindSelected,
         ),
         const SizedBox(height: 12),
-        TvFeatureSummary(kind: widget.kind, dubbing: widget.offersDubbing),
-        const SizedBox(height: 12),
-        Text(
-          context.tr('Önce TV bağlantısını kontrol edelim.'),
-          style: const TextStyle(color: Color(0xFF4DE2D0)),
-        ),
-        const SizedBox(height: 12),
+        if (lg || _samsungInstalled == null) ...[
+          TvFeatureSummary(kind: widget.kind, dubbing: widget.offersDubbing),
+          const SizedBox(height: 12),
+        ],
         if (lg) ...[
+          Text(
+            context.tr('Önce TV bağlantısını kontrol edelim.'),
+            style: const TextStyle(color: Color(0xFF4DE2D0)),
+          ),
+          const SizedBox(height: 12),
           Text(
             context.tr(
               'Telefon ve TV aynı yerel ağda olsun. TV ayarlarındaki ağ bölümünden yerel IPv4 adresini bul. Bağlanırken TV’de çıkan izin isteğini kumandayla onayla. TV’ye uygulama yüklemek gerekmez.',
@@ -254,132 +554,22 @@ class _SmartTvSetupDialogState extends State<SmartTvSetupDialog> {
                 'PS5’in HDMI görüntüsü açıkken örnek bildirimi gördüysen aşağıdan onayla. Göremediysen bu modu kullanma.',
               ),
             ),
-        ] else ...[
+        ] else
+          ..._samsungContent(context),
+        const SizedBox(height: 12),
+        if (lg) ...[
           Text(
             context.tr(
-              'Samsung TV’de “Console Game Translator TV” uygulamamızın açık olması gerekiyor. Telefonda oluşturduğun kodu bu TV uygulamasına girerek eşleştireceksin.',
+              'Sorun mu yaşıyorsun? TV modelini, sorunun kısa açıklamasını ve ekran görüntüsünü bize gönder; birlikte çözelim.',
             ),
           ),
-          const SizedBox(height: 8),
-          // TODO: Remove the website setup action after store release.
-          // The app cannot be installed from the phone, so the button
-          // says a computer is needed instead of promising a download.
-          OutlinedButton.icon(
-            onPressed: () => AppLinks.openTvSetup(context, 'samsung'),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            ),
-            icon: const Icon(Icons.computer_rounded),
-            label: Text(
-              context.tr('Kurulum rehberi • Windows bilgisayar gerekir'),
-            ),
-          ),
-          const SizedBox(height: 12),
-          ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            childrenPadding: const EdgeInsets.only(bottom: 12),
-            expandedCrossAxisAlignment: CrossAxisAlignment.start,
-            title: Text(context.tr('TV uygulaması henüz kurulu değil mi?')),
-            children: [
-              Text(
-                context.tr(
-                  'Samsung TV uygulamamız henüz Samsung mağazasında yok. Bu yüzden TV’ye bir kez Windows bilgisayardan kurulur; telefondan veya TV’den kurulamaz. İlk kurulum yaklaşık 30–45 dakika sürer:',
-                ),
-              ),
-              for (final step in const [
-                '1. Bilgisayara Samsung’un ücretsiz Tizen Studio programını kur.',
-                '2. TV’de Apps ekranında kumandayla 12345 gir, Developer Mode’u aç ve bilgisayarın IP adresini yaz.',
-                '3. Tizen Studio’da Samsung hesabınla bu TV için sertifika profili oluştur.',
-                '4. Sitemizden indirdiğin Samsung-TV-Kurulum yardımcısıyla uygulamayı TV’ye kur.',
-              ])
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 8, top: 6),
-                  child: Text(context.tr(step)),
-                ),
-              const SizedBox(height: 10),
-              Text(
-                context.tr(
-                  'Menü adlarıyla ayrıntılı adımlar sitemizdeki rehberde. Bağlantıyı kopyalayıp bilgisayarına gönderebilirsin.',
-                ),
-              ),
-              TextButton.icon(
-                onPressed: _copySamsungGuide,
-                icon: Icon(
-                  _guideCopied ? Icons.check_rounded : Icons.link_rounded,
-                ),
-                label: Text(
-                  context.tr(
-                    _guideCopied ? 'Bağlantı kopyalandı' : 'Bağlantıyı kopyala',
-                  ),
-                ),
-              ),
-              Text(
-                context.tr(
-                  'Güncelleme: TV uygulamasının başlığında sürüm yazmıyorsa eski sürüm kuruludur. Yeni paketi indirip yardımcıyı aynı sertifika profiliyle yeniden çalıştır.',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: _busy ? null : _startSamsung,
-            child: Text(
-              context.tr(
-                _startedSamsung
-                    ? 'Yeni eşleştirme kodu oluştur'
-                    : 'TV uygulamam kurulu • Eşleştir',
-              ),
-            ),
-          ),
-          if (_startedSamsung) ...[
-            Text(context.tr('Telefonun adresi')),
-            for (final endpoint in session.endpoints)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: SelectableText(
-                  endpoint,
-                  textDirection: TextDirection.ltr,
-                ),
-              ),
-            Text(
-              context.tr(
-                'TV’de uygulamamızı aç. Buradaki telefon adresini ve eşleştirme kodunu TV ekranına gir. Birden fazla adres varsa TV ile aynı ağdakini seç. Kod 2 dakika geçerlidir.',
-              ),
-            ),
-            Text(context.tr('Eşleştirme kodu')),
-            SelectableText(
-              session.pairingCode ?? context.tr('Kod kullanıldı'),
-              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              context.tr(
-                session.isConnected
-                    ? 'HDMI ve örnek altyazı TV’de onaylandı.'
-                    : session.hasReceiver
-                    ? 'TV bağlandı. TV’de HDMI girişini seçip oyun + örnek altyazı testini onayla.'
-                    : 'TV uygulamasının bağlanması bekleniyor…',
-              ),
-            ),
-          ],
-          const SizedBox(height: 12),
-          Text(
-            context.tr(
-              'Altyazılar için TV uygulamamızı açık tut. Kumandadan Home’a basarsan veya başka bir girişe geçersen altyazılar durur. Bu bağlantıda metinler ev ağında şifresiz iletilir.',
-            ),
+          TextButton.icon(
+            onPressed: () =>
+                AppLinks.openTvSetup(context, lg ? 'lg' : 'samsung'),
+            icon: const Icon(Icons.open_in_browser),
+            label: Text(context.tr('TV kurulum rehberini aç')),
           ),
         ],
-        const SizedBox(height: 12),
-        Text(
-          context.tr(
-            'Sorun mu yaşıyorsun? TV modelini, sorunun kısa açıklamasını ve ekran görüntüsünü bize gönder; birlikte çözelim.',
-          ),
-        ),
-        TextButton.icon(
-          onPressed: () => AppLinks.openTvSetup(context, lg ? 'lg' : 'samsung'),
-          icon: const Icon(Icons.open_in_browser),
-          label: Text(context.tr('TV kurulum rehberini aç')),
-        ),
         TextButton.icon(
           onPressed: () => AppLinks.contactTvSupport(
             context,
@@ -404,12 +594,15 @@ class _SmartTvSetupDialogState extends State<SmartTvSetupDialog> {
           onPressed: () => Navigator.pop(context, false),
           child: Text(context.tr('İptal')),
         ),
-        FilledButton(
-          onPressed: _busy || !canAccept ? null : _accept,
-          child: Text(
-            context.tr(lg ? 'TV’de örnek yazıyı gördüm' : 'Bağlantıyı kullan'),
+        if (lg || _samsungInstalled == true)
+          FilledButton(
+            onPressed: _busy || !canAccept ? null : _accept,
+            child: Text(
+              context.tr(
+                lg ? 'TV’de örnek yazıyı gördüm' : 'Bağlantıyı kullan',
+              ),
+            ),
           ),
-        ),
       ],
     );
   }

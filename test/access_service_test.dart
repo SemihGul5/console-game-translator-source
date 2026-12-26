@@ -98,6 +98,7 @@ void main() {
   String verification = 'VERIFIED';
   String entitlementVerification = 'VERIFIED';
   var activatePurchase = true;
+  var plansRequested = false;
   Map<String, dynamic>? currentOffering;
 
   setUpAll(() {
@@ -172,7 +173,13 @@ void main() {
         _ => null,
       };
     });
+    plansRequested = false;
     messenger.setMockMethodCallHandler(_access, (call) async {
+      if (call.method == 'takePlansRequest') {
+        final requested = plansRequested;
+        plansRequested = false;
+        return requested;
+      }
       accessCalls.add(call);
       if (call.method == 'configuration') {
         return {
@@ -342,6 +349,50 @@ void main() {
       await service.refresh(force: true);
     },
   );
+
+  testWidgets('a tap on the trial notification opens the plans once', (
+    tester,
+  ) async {
+    Future<void> tapNotification() async {
+      plansRequested = true;
+      await messenger.handlePlatformMessage(
+        _access.name,
+        const StandardMethodCodec().encodeMethodCall(
+          const MethodCall('plansRequested'),
+        ),
+        (_) {},
+      );
+      await tester.pumpAndSettle();
+    }
+
+    nativeStatus = {
+      'state': 'expired',
+      'source': 'free_trial',
+      'freeTrialMinutes': 60,
+    };
+    await openHome(tester);
+    expect(find.byType(AccessScreen), findsNothing);
+    await tapNotification();
+    expect(find.byType(AccessScreen), findsOneWidget);
+    expect(
+      find.textContaining('Ücretsiz denemen sona erdi.'),
+      findsOneWidget,
+    );
+    // Again while the plans are open: not a second page.
+    await tapNotification();
+    expect(find.byType(AccessScreen, skipOffstage: false), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(AccessScreen.isOpen, isFalse);
+  });
+
+  testWidgets('a notification tap that starts the app opens the plans', (
+    tester,
+  ) async {
+    plansRequested = true;
+    await openHome(tester);
+    expect(find.byType(AccessScreen), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets(
     'view plans opens live store prices without starting a trial or purchasing',

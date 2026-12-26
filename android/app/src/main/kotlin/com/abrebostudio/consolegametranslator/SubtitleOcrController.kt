@@ -196,6 +196,19 @@ internal class SubtitleOcrController(
     /** OCR 1 (index 0) is the dialogue: it slows later and less than the other areas. */
     private fun thermalFloor(index: Int): Long = ocrThermalFloorMillis(thermalStatus, dialogue = index == 0)
     private val thermalListener: Any? = watchThermal()
+    /** The other areas give way while OCR 1's reads are slow (phone's screen off). */
+    private val areaRest = OcrAreaRest()
+    /** Not in a menu: OCR 1 rests there itself and the areas are what the player reads. */
+    private fun areasGiveWay() = areaRest.active && !screenMenuHolds(SystemClock.elapsedRealtime())
+    /**
+     * Whose turn is next then: an open GTA 6 phone first; during dialogue the whole screen's text (it stays put a
+     * while) last. An area whose text went missing or waits for a second read comes sooner.
+     */
+    private fun areaWeight(index: Int, now: Long): Int = when (index) {
+        screenIndex -> if (areaRest.dialogueUp(now)) 1 else 2
+        phoneIndex -> if (phone.seenScreen(now) != null) 4 else 2
+        else -> 2
+    } * (if (coverTrackers[index]?.unsettled == true) 2 else 1)
 
     private fun watchThermal(): Any? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
@@ -304,7 +317,9 @@ internal class SubtitleOcrController(
                 inFlight = false
                 handler.removeCallbacks(watchdog)
                 handler.removeCallbacks(sampleRunnable)
-                scheduleNext(schedule.nextDelay(SystemClock.elapsedRealtime(), regionSettings, ::thermalFloor))
+                val now = SystemClock.elapsedRealtime()
+                val rest = if (!dialogue && areasGiveWay()) areaRest.restAfter(now - startedAt, now) else 0L
+                scheduleNext(maxOf(rest, schedule.nextDelay(now, regionSettings, ::thermalFloor)))
             }
         }
 
@@ -747,6 +762,7 @@ internal class SubtitleOcrController(
         val settingsSnapshot = regionSettings
         val indices = if (debugOnly) listOf(debugRegionIndex.coerceIn(0, allRegions.lastIndex))
             else turn.schedule.dueIndices(copyStartedAt, settingsSnapshot, ::thermalFloor).filter { it < allRegions.size }
+                .let { if (!turn.dialogue && areasGiveWay()) turn.schedule.longestWaiting(it, copyStartedAt) { area -> areaWeight(area, copyStartedAt) } else it }
         if (indices.isEmpty()) return
         val regionSnapshot = indices.map { allRegions[it] }
         var captured: CroppedVideoFrame? = null
@@ -1023,6 +1039,7 @@ internal class SubtitleOcrController(
                 completion?.invoke(text.ifEmpty { "Seçili alanda metin bulunamadı" }, details)
                 return
             }
+            if (regionIndex != 0) coverTrackers[regionIndex]?.sparseReads = areasGiveWay()
             if (!closed && enabled && deepLRevision.get() == frameRevision)
                 deliverRead(regionIndex, current, selected, reused = visualReuse)
             completion?.invoke(text, details)
@@ -1082,6 +1099,7 @@ internal class SubtitleOcrController(
         turn.recognizer.process(if (partBitmap == null) ocrInput(bitmap) else InputImage.fromBitmap(partBitmap, 0))
             .addOnSuccessListener(recognitionExecutor) {
                 val text = it.toOcrText()
+                if (regionIndex == 0 && !debugOnly) SystemClock.elapsedRealtime().let { now -> areaRest.dialogueRead(now - ocrStartedAt, now, text.text.isNotBlank()) }
                 recognized(if (partBitmap == null) text else ScreenPart.merged(partOf!!, text, partAt), false)
             }
             .addOnFailureListener(recognitionExecutor) { error ->
@@ -1977,7 +1995,7 @@ internal class SubtitleOcrController(
                 "copyMsAvg=${window.copyMs / count} ocrMsAvg=${window.ocrMs / count} lookupMsAvg=${window.lookupMs / count}" +
                 (visualOcrCaches[index]?.takeStats()?.let { gate ->
                     " gateOcr=${gate.reads} gateSame=${gate.same} gateIdle=${gate.idle} legacyExactSkip=${gate.legacyWouldSkip}"
-                } ?: "") + " thermal=$thermalStatus")
+                } ?: "") + " thermal=$thermalStatus areasGiveWay=${areaRest.active}")
             performanceWindows[index] = PerformanceWindow(now)
         }
     }
@@ -1992,8 +2010,9 @@ internal class SubtitleOcrController(
     override fun partialHold(index: Int) = partialHolds.getOrPut(index) { PartialReadHold() }
     override fun sendEvent(event: Map<String, Any?>) = emit(event)
 
-    /** Areas Turkish dubbing reads aloud: subtitle strips, when the translation is Turkish. */
-    fun isDubbingArea(index: Int) = targetIsTurkish() && !hudCoverArea(index)
+    /** Areas dubbing reads aloud: subtitle strips, when [dubbing]'s pack speaks the target language. */
+    fun isDubbingArea(index: Int, dubbing: DubbingDirector) =
+        dubbing.speaksLanguage(targetLanguageCode) && !hudCoverArea(index)
 
     /** An OCR area that is not a subtitle strip (HUD prompts, a phone, a mission box). */
     // The phone's copied area is wide and centred now (either hand) but is no subtitle strip.

@@ -36,6 +36,7 @@ fun subtitleTextEvent(
             // The part's stretch of the row's recording (shares of 0..1): only that stretch is played.
             match.segmentFrom?.let { put("segmentFrom", it) }
             match.segmentTo?.let { put("segmentTo", it) }
+            match.segmentCuts?.takeIf { match.segmentFrom != null }?.let { put("segmentCuts", it) }
             // Several speakers together: each one's recording is chosen on its own.
             match.turns?.let { put("turns", it) }
         })

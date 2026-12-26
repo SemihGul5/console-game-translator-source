@@ -274,7 +274,7 @@ internal class VoicePackPlayer {
     private fun remoteClip(item: Item, bytes: ByteArray): Pair<Map<String, Any>, Double>? {
         val base = mapOf("type" to "voiceClip", "volume" to playerVolume.toDouble())
         val clip = item.clip
-        val pcm = if (remotePcm) VoicePcm.decode(bytes, clip.from, clip.to, gain = volume) else null
+        val pcm = if (remotePcm) VoicePcm.decode(bytes, clip.from, clip.to, volume, clip.cuts) else null
         if (pcm != null) {
             bytes.fill(0)
             return base + mapOf("data" to pcm, "format" to "pcm16", "sampleRate" to VoicePcm.SAMPLE_RATE,
@@ -299,7 +299,8 @@ internal class VoicePackPlayer {
     /** Starts [item] from its decrypted [bytes]; false when it cannot (the next one is tried). */
     private fun start(item: Item, bytes: ByteArray): Boolean {
         // A part of a row shown on its own: only its stretch, found in the decoded sound.
-        val part = if (item.clip.isPart) VoicePcm.partMs(bytes, item.clip.from, item.clip.to) ?: return false else null
+        val part = if (item.clip.isPart) VoicePcm.partMs(bytes, item.clip.from, item.clip.to, item.clip.cuts)
+            ?: return false else null
         val token = ++counter
         val media = MediaPlayer()
         try {

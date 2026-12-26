@@ -51,6 +51,18 @@ class SubtitleCoverTrackerTest {
         assertEquals(0, changes)
     }
 
+    @Test fun anAreaReadSeldomKeepsItsTextThroughOneMissedRead() {
+        // Reads 1.2 s apart (the phone's screen is off): 800 ms had passed with the first miss and the box blinked.
+        fun run(sparse: Boolean, vararg reads: Boolean) = SubtitleCoverTracker(missMillis = 800).run {
+            sparseReads = sparse
+            reads.mapIndexed { i, found -> observe(if (found) listOf(seen(calUnit(), calLong)) else emptyList(), i * 1_200L)?.size to unsettled }
+        }
+        assertEquals(listOf(1 to false, 0 to false, 1 to false), run(false, true, false, true))
+        assertEquals(listOf(1 to false, null to true, null to false), run(true, true, false, true))
+        // Really gone: down with the second read, which the area gets first.
+        assertEquals(listOf(1 to false, null to true, 0 to false), run(true, true, false, false))
+    }
+
     @Test fun aRealNextLineReplacesTheCoverAfterTwoFrames() {
         val tracker = SubtitleCoverTracker()
         tracker.observe(listOf(seen(calUnit(), calLong)), 0)

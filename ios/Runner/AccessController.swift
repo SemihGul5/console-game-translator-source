@@ -4,6 +4,7 @@ import FirebaseFirestore
 import Flutter
 import Foundation
 import RevenueCat
+import UserNotifications
 
 /// Monotonic milliseconds that keep counting while the phone sleeps
 /// (Android: SystemClock.elapsedRealtime).
@@ -261,6 +262,69 @@ final class RemotePlayTrialGate {
   func reset() { phase = .idle }
 }
 
+/// "Your free trial is ending": due once per trial, in its last ten minutes (TrialEndingNotice.kt).
+final class TrialEndingNotice {
+  private var noticedExpiresAtMs: Int64?
+
+  func take(expiresAtMs: Int64?, remainingMs: Int64) -> Int? {
+    let minute: Int64 = 60_000
+    guard let expiresAtMs, expiresAtMs != noticedExpiresAtMs,
+          remainingMs >= minute, remainingMs <= 10 * minute else { return nil }
+    noticedExpiresAtMs = expiresAtMs
+    return Int((remainingMs + minute - 1) / minute)
+  }
+}
+
+/// The free trial is ending or has ended; a tap opens the plans (TrialNotifications.kt).
+final class TrialNotifications: NSObject, UNUserNotificationCenterDelegate {
+  static let shared = TrialNotifications()
+  private static let identifier = "free_trial"
+  private var center: UNUserNotificationCenter { .current() }
+
+  /// Before the app finished launching, so a tap that starts the app arrives too.
+  func start() { center.delegate = self }
+
+  /// iOS asks the user once.
+  func askPermission() {
+    center.requestAuthorization(options: [.alert, .sound]) { _, _ in }
+  }
+
+  func showEnding(minutes: Int) {
+    show("Ücretsiz denemen bitiyor",
+         NativeText.text("{0} dakika kaldı. Paketlere bakmak için dokun.")
+           .replacingOccurrences(of: "{0}", with: String(minutes)))
+  }
+
+  func showEnded() {
+    show("Ücretsiz denemen sona erdi", NativeText.text("Çeviriye devam etmek için dokun ve bir paket seç."))
+  }
+
+  func cancel() { center.removeDeliveredNotifications(withIdentifiers: [Self.identifier]) }
+
+  private func show(_ title: String, _ text: String) {
+    let content = UNMutableNotificationContent()
+    content.title = NativeText.text(title)
+    content.body = text
+    content.sound = .default
+    center.add(UNNotificationRequest(identifier: Self.identifier, content: content, trigger: nil))
+  }
+
+  func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                              withCompletionHandler completionHandler:
+                                @escaping (UNNotificationPresentationOptions) -> Void) {
+    completionHandler([.banner, .list, .sound])
+  }
+
+  func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                              withCompletionHandler completionHandler: @escaping () -> Void) {
+    if response.notification.request.identifier == Self.identifier,
+       response.actionIdentifier == UNNotificationDefaultActionIdentifier {
+      DispatchQueue.main.async { AccessController.shared.requestPlans() }
+    }
+    completionHandler()
+  }
+}
+
 /// iOS side of `com.abrebostudio.consolegametranslator/access`
 /// (TranslationAccessController.kt). Runs on the main thread.
 final class AccessController {
@@ -283,6 +347,14 @@ final class AccessController {
   var onChanged: (() -> Void)?
   var onStatusChanged: (() -> Void)?
   var onDenied: (() -> Void)?
+  /// The free trial ends in this many minutes; once per trial.
+  var onTrialEnding: ((Int) -> Void)?
+  /// The free trial's time ran out while translation was running (instead of `onDenied`).
+  var onTrialEnded: (() -> Void)?
+  private let endingNotice = TrialEndingNotice()
+  private var channel: FlutterMethodChannel?
+  /// The trial notification was tapped; Dart takes it once (it may still be starting).
+  private var plansRequested = false
 
   private func uid() -> String? { FirebaseApp.app() == nil ? nil : Auth.auth().currentUser?.uid }
   private func eligible() -> Bool {
@@ -316,6 +388,7 @@ final class AccessController {
   func configure(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "com.abrebostudio.consolegametranslator/access",
                                        binaryMessenger: messenger)
+    self.channel = channel
     channel.setMethodCallHandler { [weak self] call, result in
       guard let self else { return result(FlutterMethodNotImplemented) }
       switch call.method {
@@ -330,6 +403,9 @@ final class AccessController {
           "termsUrl": AppConfig.termsUrl,
         ])
       case "status": result(status())
+      case "takePlansRequest":
+        result(plansRequested)
+        plansRequested = false
       case "prepare":
         let force = (call.arguments as? [String: Any])?["force"] as? Bool == true
         refresh(force: force, result: result)
@@ -350,11 +426,19 @@ final class AccessController {
 
   // MARK: - Translation arming (used from stage 2, when Remote Play connects)
 
+  /// Opens the plans in the app (trial notification).
+  func requestPlans() {
+    plansRequested = true
+    channel?.invokeMethod("plansRequested", arguments: nil)
+  }
+
   func arm() throws {
     guard configured() && (eligible() || unusedTrialVerified()) else {
       throw FirestoreTrialStore.Failure.message("Çeviri için aktif deneme veya Premium gerekiyor.")
     }
     armed = true
+    if accessSource == "free_trial" { TrialNotifications.shared.askPermission() }
+    TrialNotifications.shared.cancel()
     onChanged?()
     if remotePlayConnected {
       connectionTrial.connected()
@@ -394,12 +478,18 @@ final class AccessController {
 
   /// Local expiry check only. Fetch again when the known store period ends.
   func tick() {
+    if hasAccess && accessSource == "free_trial",
+       let minutes = endingNotice.take(expiresAtMs: access.expiresAtMs,
+                                       remainingMs: access.deadlineElapsedMs - elapsedMs()) {
+      onTrialEnding?(minutes)
+    }
     if !armed || hasAccess || unusedTrialVerified() || inFlight { return }
     onChanged?()
     if accessSource == "free_trial" {
+      let ranOut = access.state == "trial" && accessOwnerUid == uid()
       access = SubscriptionAccess(state: "expired", expiresAtMs: access.expiresAtMs)
       disarm()
-      onDenied?()
+      if ranOut { onTrialEnded?() } else { onDenied?() }
     } else {
       refresh(force: true, result: nil)
     }

@@ -24,11 +24,17 @@ internal object VoicePcm {
 
     /**
      * The PCM bytes of [from]..[to] of the recording (a part of a row shown on its own, [VoiceClip.from]; the whole
-     * by default), or null when the recording cannot be decoded (the Ogg file is sent instead).
+     * by default; [cuts]: [VoiceClip.cuts]), or null when the recording cannot be decoded (the Ogg file is sent instead).
      */
-    fun decode(recording: ByteArray, from: Double = 0.0, to: Double = 1.0, gain: Float = 1f): ByteArray? = runCatching {
+    fun decode(
+        recording: ByteArray,
+        from: Double = 0.0,
+        to: Double = 1.0,
+        gain: Float = 1f,
+        cuts: List<Double> = emptyList(),
+    ): ByteArray? = runCatching {
         val (samples, sampleRate) = decodeMono(recording) ?: return null
-        val (start, end) = partRange(samples, sampleRate, from, to) ?: return null
+        val (start, end) = partRange(samples, sampleRate, from, to, cuts) ?: return null
         toPcm16(resample(boost(samples.copyOfRange(start, end), gain), sampleRate, SAMPLE_RATE))
     }.getOrNull()
 
@@ -50,9 +56,9 @@ internal object VoicePcm {
     }
 
     /** Where [from]..[to] of the recording starts and ends, in ms of the file (MediaPlayer plays it from there). */
-    fun partMs(recording: ByteArray, from: Double, to: Double): Pair<Long, Long>? = runCatching {
+    fun partMs(recording: ByteArray, from: Double, to: Double, cuts: List<Double>): Pair<Long, Long>? = runCatching {
         val (samples, sampleRate) = decodeMono(recording) ?: return null
-        val (start, end) = partRange(samples, sampleRate, from, to) ?: return null
+        val (start, end) = partRange(samples, sampleRate, from, to, cuts) ?: return null
         start * 1000L / sampleRate to end * 1000L / sampleRate
     }.getOrNull()
 
@@ -60,11 +66,11 @@ internal object VoicePcm {
      * The samples to play: the speech, its silence cut; for a part only its stretch of the speech, cut at the
      * pauses between sentences ([VoiceCut]) and its edges' silence cut again. Null when all is silence.
      */
-    private fun partRange(samples: FloatArray, sampleRate: Int, from: Double, to: Double): Pair<Int, Int>? {
+    private fun partRange(samples: FloatArray, sampleRate: Int, from: Double, to: Double, cuts: List<Double>): Pair<Int, Int>? {
         val (first, last) = speech(samples, sampleRate, 0, samples.size) ?: return null
         if (from <= 0.0 && to >= 1.0) return first to last
         val spoken = samples.copyOfRange(first, last)
-        val (start, end) = VoiceCut.frames(VoiceCut.levels(spoken, sampleRate), spoken.size, from, to)
+        val (start, end) = VoiceCut.frames(VoiceCut.levels(spoken, sampleRate), spoken.size, from, to, cuts)
         return speech(samples, sampleRate, first + start, first + end)
     }
 

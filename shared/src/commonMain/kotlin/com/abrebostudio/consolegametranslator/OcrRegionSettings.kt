@@ -52,6 +52,10 @@ class OcrRegionSchedule(private val include: (Int) -> Boolean = { true }) {
             last == null || now - last >= maxOf(settings[index].sampleIntervalMillis, floorMillis(index))
         }
 
+    /** Of these [due] areas only the one that waited longest, its wait counted [weight] times ([OcrAreaRest]). */
+    fun longestWaiting(due: List<Int>, now: Long, weight: (Int) -> Int = { 1 }): List<Int> =
+        listOfNotNull(due.maxByOrNull { index -> lastSamples[index]?.let { (now - it) * weight(index) } ?: Long.MAX_VALUE })
+
     fun sampled(indices: List<Int>, now: Long) {
         indices.forEach { lastSamples[it] = now }
     }

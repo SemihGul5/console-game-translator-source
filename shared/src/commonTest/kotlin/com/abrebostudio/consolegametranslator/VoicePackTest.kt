@@ -233,8 +233,10 @@ class VoicePackTest {
         // The first part was missed: the part on screen is silent (the recording would say the whole row).
         assertIs<VoiceChoice.Silent>(
             selector.choose(memory("aw2:map:16:91107080c337", segmentIndex = 1, segmentCount = 2), line))
-        // A line whose start was already read aloud is not played again from its start.
-        assertIs<VoiceChoice.Silent>(selector.choose(memory("aw2:map:16:91107080c337"), listOf(DubLine("devamı", grown = true))))
+        // Another recording said the line's start: only the rest is played.
+        val rest = assertIs<VoiceChoice.Pack>(selector.choose(memory("aw2:map:16:91107080c337"),
+            listOf(DubLine("devamı", grown = true, start = 0.4)))).clips.single()
+        assertEquals(0.4 to 1.0, rest.from to rest.to)
     }
 
     @Test fun aRowShownInPartsPlaysEachPartsStretchOfItsRecording() {
@@ -270,6 +272,114 @@ class VoicePackTest {
         assertEquals(0.5, missed.clips.single().from)
     }
 
+    // 26 Dec: a quarter of Innocence's lines were recorded but silent. One letter misread in a row shown in parts.
+    @Test fun aPartReadWithAMisreadLetterPlaysItsStretch() {
+        val row = "aw2:map:2:98b815e9f669"
+        val line = listOf(DubLine("Satır."))
+        for (type in listOf("fuzzy", "full_row_fuzzy", "partial", "one_word_context", "sentence_span_fuzzy",
+            "sentence_prefix", "sentence_sequence", "sentence_partial", "sentence_partial_tail")) {
+            val selector = VoicePackSelector(pack, { 0L })
+            val clip = assertIs<VoiceChoice.Pack>(selector.choose(
+                memory(row, type, segmentIndex = 1, segmentCount = 3, share = 0.3 to 0.7), line), type).clips.single()
+            assertEquals("2e8b8f6b4ac7cf11", clip.key)
+            assertEquals(0.3 to 0.7, clip.from to clip.to)
+            // Read cleanly a moment later: already said.
+            assertIs<VoiceChoice.AlreadySaid>(selector.choose(
+                memory(row, segmentIndex = 1, segmentCount = 3, share = 0.3 to 0.7), line), type)
+            // Its place in the row unknown: silent, the recording would say more than the screen.
+            assertIs<VoiceChoice.Silent>(VoicePackSelector(pack, { 0L }).choose(
+                memory(row, type, segmentIndex = 1, segmentCount = 3), line), type)
+        }
+        // A sentence many characters say names no row of its own: the voice could be anyone's.
+        assertIs<VoiceChoice.Silent>(VoicePackSelector(pack, { 0L }).choose(
+            memory(row, "common_exact", segmentIndex = 1, segmentCount = 3, share = 0.3 to 0.7), line))
+    }
+
+    @Test fun aShortSentenceOfALongRowIsSaid() {
+        val selector = VoicePackSelector(pack, { 0L })
+        val row = "aw2:map:2:98b815e9f669"
+        val line = listOf(DubLine("Eve git."))
+        fun said(share: Pair<Double, Double>) =
+            selector.choose(memory(row, segmentIndex = 1, segmentCount = 12, share = share), line)
+        assertIs<VoiceChoice.Pack>(said(0.60 to 0.62))
+        // An earlier sentence shown after a later one was not heard yet.
+        val earlier = assertIs<VoiceChoice.Pack>(said(0.40 to 0.42)).clips.single()
+        assertEquals(0.40 to 0.42, earlier.from to earlier.to)
+        assertIs<VoiceChoice.AlreadySaid>(said(0.40 to 0.42))
+    }
+
+    @Test fun aRowSeenWholeAfterItsFirstPartSaysTheRest() {
+        val selector = VoicePackSelector(pack, { 0L })
+        val row = "aw2:map:2:98b815e9f669"
+        selector.choose(memory(row, segmentIndex = 0, segmentCount = 2, share = 0.0 to 0.4), listOf(DubLine("Satır.")))
+        val rest = assertIs<VoiceChoice.Pack>(selector.choose(memory(row),
+            listOf(DubLine("devamı", grown = true, start = 0.5)))).clips.single()
+        assertEquals(0.4 to 1.0, rest.from to rest.to)
+    }
+
+    @Test fun rowsReadTogetherPlayOnlyTheirShownPart() {
+        val selector = VoicePackSelector(pack, { 0L })
+        val event = mapOf("type" to "subtitleText", "text" to "Pat: Bir şey. Satır.", "translationMemory" to mapOf(
+            "id" to "aw2:map:16:91107080c337+aw2:map:2:98b815e9f669", "matchType" to "sentence_exact", "speaker" to "Pat",
+            "turns" to "exact aw2:map:16:91107080c337\nexact aw2:map:2:98b815e9f669 0.000000-0.076412:0.076412,0.500000"))
+        val clips = assertIs<VoiceChoice.Pack>(selector.choose(event, listOf(DubLine("Bir şey. Satır.")))).clips
+        assertEquals(listOf("d324207d807c679a", "2e8b8f6b4ac7cf11"), clips.map { it.key })
+        assertEquals(listOf(1.0, 0.076412), clips.map { it.to })
+        assertEquals(listOf(0.076412, 0.5), clips.last().cuts)
+    }
+
+    @Test fun aShortSentencesCutIsNeverTheWholeRecording() {
+        // Three sentences; the short one in the middle (1.4-1.7 s) stands between two pauses.
+        val levels = FloatArray(300) { 0.8f }
+        for (i in 120 until 140) levels[i] = 0f
+        for (i in 170 until 200) levels[i] = 0f
+        assertEquals(130 to 185, VoiceCut.windows(levels, 0.50, 0.53))
+        // No pause at all: the stretch itself.
+        assertEquals(150 to 159, VoiceCut.windows(FloatArray(300) { 0.8f }, 0.50, 0.53))
+    }
+
+    /** Speech and pauses in turn, in 10 ms windows. */
+    private fun sound(vararg runs: Int) = FloatArray(runs.sum()).also { levels ->
+        var at = 0
+        runs.forEachIndexed { index, length ->
+            if (index % 2 == 0) levels.fill(0.8f, at, at + length)
+            at += length
+        }
+    }
+
+    @Test fun aRowsSentencesAreFittedToItsPausesTogether() {
+        // Four sentences of 200, 40, 60 and 200 windows with long pauses: on its own the second one's share (0.4-0.48
+        // of the text) lies far from it in the file.
+        val levels = sound(200, 150, 40, 180, 60, 170, 200)
+        val cuts = listOf(0.4, 0.48, 0.6)
+        assertEquals(275 to 480, VoiceCut.windows(levels, 0.4, 0.48, cuts))
+        assertEquals(480 to 715, VoiceCut.windows(levels, 0.48, 0.6, cuts))
+        assertEquals(0 to 275, VoiceCut.windows(levels, 0.0, 0.4, cuts))
+        assertEquals(480 to 1_000, VoiceCut.windows(levels, 0.48, 1.0, cuts))
+        // A breath inside the first sentence is not a cut, and two sentences said without a pause are parted by length.
+        val breath = sound(100, 20, 100, 150, 100, 170, 200)
+        assertEquals(0 to 295, VoiceCut.windows(breath, 0.0, 0.4, cuts))
+        val (from, to) = VoiceCut.windows(breath, 0.4, 0.48, cuts)
+        assertEquals(295, from)
+        assertTrue(to in 405..415, "$to")
+        // Silence only.
+        assertEquals(0 to 0, VoiceCut.windows(FloatArray(0), 0.4, 0.48, cuts))
+        VoiceCut.windows(FloatArray(50), 0.4, 0.48, cuts)
+    }
+
+    @Test fun aPartCarriesWhereTheRowsSentencesMeet() {
+        val selector = VoicePackSelector(pack, { 0L })
+        val row = "aw2:map:2:98b815e9f669"
+        val part = memory(row, segmentIndex = 0, segmentCount = 3, share = 0.0 to 0.3).toMutableMap()
+        part["translationMemory"] = part["translationMemory"] as Map<*, *> + ("segmentCuts" to "0.300000,0.700000")
+        val line = listOf(DubLine("Satır."))
+        assertEquals(listOf(0.3, 0.7), assertIs<VoiceChoice.Pack>(selector.choose(part, line)).clips.single().cuts)
+        // The whole row right after it: the rest, cut at the same places.
+        val rest = assertIs<VoiceChoice.Pack>(selector.choose(memory(row), line)).clips.single()
+        assertEquals(0.3, rest.from)
+        assertEquals(listOf(0.3, 0.7), rest.cuts)
+    }
+
     @Test fun aCutFallsInThePauseBetweenSentences() {
         // 3 s: speech, a 300 ms pause at 1.2 s, speech, a short gap between words at 2.2 s, speech.
         val levels = FloatArray(300) { 0.8f }
@@ -277,8 +387,8 @@ class VoicePackTest {
         for (i in 220 until 225) levels[i] = 0.0f
         // The text puts the end of the first sentence at 42 %: the cut is the pause's middle, not the share.
         assertEquals(135, VoiceCut.cut(levels, 0.42))
-        // No pause within reach: the share itself; a gap between words is not a pause.
-        assertEquals(222, VoiceCut.cut(levels, 0.74))
+        // No pause within reach: the share itself, of the speech; a gap between words is not a pause.
+        assertEquals(230, VoiceCut.cut(levels, 0.74))
         val noPause = FloatArray(1_000) { 0.8f }
         assertEquals(400, VoiceCut.cut(noPause, 0.4))
         // The ends of the recording are not cut.

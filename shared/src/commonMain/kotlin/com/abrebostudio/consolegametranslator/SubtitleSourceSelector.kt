@@ -107,16 +107,16 @@ fun combineSpeakerTurns(turns: List<String>, matches: List<GameTranslationMatch>
         matchType = matches.firstOrNull { it.matchType != "exact" }?.matchType ?: "exact",
         segmentIndex = null,
         segmentCount = null,
-        turns = matches.joinToString("\n") { "${it.matchType} ${it.entryId}" },
+        turns = matches.joinToString("\n", transform = GameTranslationMatch::turnText),
     )
 }
 
-private val SPEAKER_TURN = Regex("""(?<=[.!?…]["'’”)]?)\s+(?=\p{Lu}[\p{L}\p{N}'’.-]{0,20}(?: (?:& )?\p{Lu}[\p{L}\p{N}'’.-]{0,20}){0,2}:\s)""")
+private val SPEAKER_TURN = Regex("""(?<=[.!?…]["'’”)]?)\s+(?=(?:\p{Lu}[\p{L}\p{N}'’.-]{0,20}(?: (?:& )?\p{Lu}[\p{L}\p{N}'’.-]{0,20}){0,2}|\?{2,4}):\s)""")
 /** A title written before a name ("Dr. Bill", "Mr. Fontaine"), at the end of the text before a label. */
 private val NAME_TITLE_BEFORE = Regex(
     """(?:^|[\s(\["'“])(?:Dr|Mr|Mrs|Ms|Mx|Mt|St|Jr|Sr|Prof|Capt|Cpt|Sgt|Lt|Det|Gen|Col|Maj|Cmdr|Adm|Rev|Fr|Sen|Rep|Gov|Pres|Ofc|Insp|Supt)\.\s*$""",
     RegexOption.IGNORE_CASE)
-private val TURN_LABEL = Regex("""^\s*(\p{Lu}[\p{L}\p{N}'’. &-]{0,24}):\s""")
+private val TURN_LABEL = Regex("""^\s*(\p{Lu}[\p{L}\p{N}'’. &-]{0,24}|\?{2,4}):\s""")
 
 /**
  * [reread] is [previous] spoiled by OCR, not a new line: its words (two letters

@@ -236,6 +236,42 @@ void main() {
   );
 
   test(
+    'LG keeps the connection when a notification is refused, not when it goes silent',
+    () async {
+      final tv = FakeLg();
+      await tv.start();
+      final client = tv.client();
+      addTearDown(() async {
+        await client.disconnect();
+        await tv.close();
+      });
+      await client.connect('192.168.1.25', encrypted: false);
+      tv.rejectToasts = true;
+      for (var i = 1; i <= 4; i++) {
+        client.updateSubtitles(['reddedilen $i']);
+        await eventually(() => tv.toasts.length == i);
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+      }
+      expect(client.isConnected, isTrue);
+      tv.rejectToasts = false;
+      client.updateSubtitles(['sonraki']);
+      await eventually(() => tv.toasts.length == 5);
+      expect(client.isConnected, isTrue);
+      // One lost answer is not a drop, three in a row are.
+      tv.acknowledgeToasts = false;
+      client.updateSubtitles(['cevapsız 1']);
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      expect(client.isConnected, isTrue);
+      client.updateSubtitles(['cevapsız 2']);
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      expect(client.isConnected, isTrue);
+      client.updateSubtitles(['cevapsız 3']);
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      expect(tv.sockets.first.closeCode, isNotNull);
+    },
+  );
+
+  test(
     'LG retries with the signed manifest when the TV refuses the unsigned one',
     () async {
       final tv = FakeLg()
@@ -608,7 +644,7 @@ void main() {
   );
 
   test(
-    'Samsung rejects bad PIN, malformed data, and a second receiver',
+    'Samsung rejects bad PIN, malformed data, and a second receiver without its token',
     () async {
       final session = await samsung();
       final (bad, badMessages) = await receiver(session);
@@ -621,12 +657,39 @@ void main() {
       final (socket, messages) = await receiver(session);
       socket.add(jsonEncode({'type': 'pair', 'code': session.pairingCode}));
       final paired = await next(messages);
+      expect(paired['sessionToken'], isNotEmpty);
       final (other, otherMessages) = await receiver(session);
-      other.add(
-        jsonEncode({'type': 'resume', 'sessionToken': paired['sessionToken']}),
-      );
+      other.add(jsonEncode({'type': 'pair', 'code': session.pairingCode}));
       expect(await otherMessages.moveNext(), isFalse);
       expect(other.closeCode, WebSocketStatus.policyViolation);
+      final (guess, guessMessages) = await receiver(session);
+      guess.add(jsonEncode({'type': 'resume', 'sessionToken': 'x' * 32}));
+      expect(await guessMessages.moveNext(), isFalse);
+      expect(guess.closeCode, WebSocketStatus.policyViolation);
+      expect(session.hasReceiver, isTrue);
+    },
+  );
+
+  test(
+    'Samsung back before its dead connection is noticed replaces it',
+    () async {
+      final session = await samsung();
+      final (old, oldMessages) = await receiver(session);
+      old.add(jsonEncode({'type': 'pair', 'code': session.pairingCode}));
+      final token = (await next(oldMessages))['sessionToken'];
+      old.add('{"type":"ready","hdmiVisible":true}');
+      await next(oldMessages);
+      // The Wi-Fi dropped and came back: the phone still holds the old socket.
+      final (back, backMessages) = await receiver(session);
+      back.add(jsonEncode({'type': 'resume', 'sessionToken': token}));
+      expect((await next(backMessages))['type'], 'paired');
+      back.add('{"type":"ready","hdmiVisible":true}');
+      expect((await next(backMessages))['type'], 'clear');
+      expect(await oldMessages.moveNext(), isFalse);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(session.isConnected, isTrue);
+      session.updateSubtitles(['devam'], const SubtitleSettings());
+      expect((await next(backMessages))['texts'], ['devam']);
     },
   );
 

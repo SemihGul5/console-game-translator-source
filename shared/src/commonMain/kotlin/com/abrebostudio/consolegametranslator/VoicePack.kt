@@ -11,7 +11,8 @@ package com.abrebostudio.consolegametranslator
  * screen (no record id points at it).
  *
  * [from]..[to]: the stretch to play, as shares of the recording (0..1). A multi-sentence row shown in parts
- * plays each part's sentences only; the player cuts at the pause nearest each end ([VoiceCut]).
+ * plays each part's sentences only; the player cuts at the pauses between them ([VoiceCut]). [cuts]: where all the
+ * row's sentences meet (shares), when known.
  */
 data class VoiceClip(
     val key: String,
@@ -23,6 +24,7 @@ data class VoiceClip(
     val extra: Boolean = false,
     val from: Double = 0.0,
     val to: Double = 1.0,
+    val cuts: List<Double> = emptyList(),
 ) {
     /** Only a stretch of the recording is played. */
     val isPart: Boolean get() = from > 0.0 || to < 1.0
@@ -105,6 +107,9 @@ class VoicePack private constructor(
         return entries[entryId.trim()]?.let(lines::get)?.takeIf { says(it, target) }
     }
 
+    /** [clip] is the recording of the row [entryId] itself. */
+    fun isRowClip(entryId: String, clip: VoiceClip): Boolean = entries[entryId.trim()] == clip.key
+
     /** [clip] says [target]: the line's hash is the key's, without a tone ("-amused"). */
     private fun says(clip: VoiceClip, target: String): Boolean =
         lineKey(target, clip.speaker.orEmpty()) == baseKey(clip.key)
@@ -119,10 +124,18 @@ class VoicePack private constructor(
          * Match types whose record is the line on screen word for word: plain, spacing-only, the conversation's
          * pick among identical sources, sentences found one by one (ids joined with '+'), and one usual OCR
          * misreading undone ("ocr_variant": the fixed read is the row exactly; a part of a row read so stayed
-         * silent, 16 Dec Mafia log). Other matches (fuzzy, "full_row_fuzzy", "common_exact") play only when the
-         * recording says the shown line ([clipSaying]); the rest are silent so a wrong recording is never played.
+         * silent, 16 Dec Mafia log). Other matches play when the recording says the shown line ([clipSaying]), or as
+         * [PART_MATCH_TYPES]; the rest are silent so a wrong recording is never played.
          */
         val EXACT_MATCH_TYPES = setOf("exact", "spacing_exact", "context_exact", "sentence_exact", "ocr_variant")
+
+        /**
+         * Match types that found one row though its English was not read letter for letter. When the shown part's
+         * place in the row is known, its stretch of the recording is what the screen says (26 Dec: a quarter of
+         * Innocence's lines stayed silent though recorded).
+         */
+        val PART_MATCH_TYPES = setOf("fuzzy", "full_row_fuzzy", "partial", "one_word_context", "sentence_span_fuzzy",
+            "sentence_prefix", "sentence_sequence", "sentence_partial", "sentence_partial_tail")
 
         /**
          * Reads the decrypted index.bin (guvenli-paket.tr.md, "Şifreli dizin"). [packId], when given, must be
@@ -249,10 +262,8 @@ sealed class VoiceChoice {
 
 /**
  * Picks pack recordings for subtitle events. A recording is a whole pack row, while the game may show a
- * multi-sentence row in parts (an aligned-sentence match with segmentIndex/segmentCount): the first part
- * plays the whole recording, as the game's own voice would, and the later parts stay silent while it was
- * played within [repeatAfterMs]. A later part whose recording was not played (its first part was missed)
- * goes to the phone's voice, which reads only what is shown.
+ * multi-sentence row in parts (segmentFrom..segmentTo): each part plays its own stretch, and what was heard in the
+ * last [repeatAfterMs] is not said again when the line grows or is read again.
  *
  * Used from one thread (Android main thread, iOS main queue).
  */
@@ -261,15 +272,12 @@ class VoicePackSelector(
     private val now: () -> Long,
     private val repeatAfterMs: Long = 20_000L,
 ) {
-    private val said = HashMap<String, Long>()
+    private class Heard(val from: Double, val to: Double, val cuts: List<Double>, var at: Long)
 
-    /** How far each recording was played (share, time): a row's next part starts where the last one ended. */
-    private val reached = HashMap<String, Pair<Double, Long>>()
+    /** The stretches of each recording played lately. */
+    private val heard = HashMap<String, MutableList<Heard>>()
 
-    fun reset() {
-        said.clear()
-        reached.clear()
-    }
+    fun reset() = heard.clear()
 
     /** [event]: a "subtitleText" event (subtitleTextEvent); [lines]: what the line tracker found new in it. */
     fun choose(event: Map<*, *>, lines: List<DubLine>): VoiceChoice {
@@ -282,15 +290,16 @@ class VoicePackSelector(
             speaker = speaker,
             segmentIndex = (memory["segmentIndex"] as? Number)?.toInt() ?: -1,
             segmentCount = (memory["segmentCount"] as? Number)?.toInt() ?: -1,
-            grown = lines.any(DubLine::grown),
+            spokenShare = lines.maxOfOrNull(DubLine::start) ?: 0.0,
             turns = memory["turns"] as? String,
             segmentFrom = (memory["segmentFrom"] as? Number)?.toDouble() ?: -1.0,
             segmentTo = (memory["segmentTo"] as? Number)?.toDouble() ?: -1.0,
+            segmentCuts = memory["segmentCuts"] as? String,
         )
     }
 
     companion object {
-        /** Less of a recording than this (a share) is not played on its own. */
+        /** What is left of a stretch already heard is not played when it is less than this share of the recording. */
         const val MIN_PART_SHARE = 0.03
 
         /**
@@ -307,8 +316,9 @@ class VoicePackSelector(
     }
 
     /**
-     * The same with plain values (for Swift); -1 means no segment. [grown]: a line only grew (its start was read).
-     * [turns]: several speakers shown together (GameTranslationMatch.turns), each decided on its own.
+     * The same with plain values; -1 means no segment. [spokenShare]: how much of the shown line another recording
+     * already said (the line grew after it), 0 when none. [turns]: several lines shown together
+     * (GameTranslationMatch.turns), each decided on its own.
      */
     fun choose(
         entryId: String?,
@@ -317,82 +327,108 @@ class VoicePackSelector(
         speaker: String?,
         segmentIndex: Int,
         segmentCount: Int,
-        grown: Boolean,
+        spokenShare: Double,
         turns: String?,
         segmentFrom: Double = -1.0,
         segmentTo: Double = -1.0,
+        segmentCuts: String? = null,
     ): VoiceChoice {
         if (entryId.isNullOrBlank()) return VoiceChoice.Silent
         var complete = true
+        val part = if (segmentCount > 1) stretch(segmentFrom, segmentTo, segmentCuts) else null
         val clips = when {
             !turns.isNullOrBlank() -> turnClips(turns, target)?.also { complete = it.second }?.first
-            matchType in VoicePack.EXACT_MATCH_TYPES -> pack.clipsFor(entryId, target, speaker)
-            else -> pack.clipSaying(entryId, target, speaker)?.let(::listOf)
+            else -> clipsOf(entryId, matchType, target, speaker, part)
         } ?: return VoiceChoice.Silent
         val time = now()
-        said.entries.removeAll { time - it.value > repeatAfterMs }
-        reached.entries.removeAll { time - it.value.second > repeatAfterMs }
-        val whole = clips.singleOrNull()
-        if (whole != null && turns.isNullOrBlank() && segmentCount > 1 &&
-            segmentFrom >= 0.0 && segmentTo <= 1.0 && segmentTo > segmentFrom) {
-            return part(whole, segmentFrom, segmentTo, time)
-        }
-        val fresh = clips.filter { it.key !in said }
-        if (fresh.isEmpty()) {
-            for (clip in clips) said[clip.key] = time
-            return VoiceChoice.AlreadySaid
-        }
-        // A later part of a row, or a line whose start was already read aloud: the recording would repeat it.
-        if ((segmentIndex > 0 && segmentCount > 1) || grown) return VoiceChoice.Silent
-        for (clip in clips) {
-            said[clip.key] = time
-            reached[clip.key] = 1.0 to time
-        }
-        return VoiceChoice.Pack(fresh, complete)
+        heard.values.forEach { list -> list.removeAll { time - it.at > repeatAfterMs } }
+        // A later part whose place in the row is unknown: the recording would say the whole row.
+        if (turns.isNullOrBlank() && part == null && segmentIndex > 0 && segmentCount > 1 &&
+            clips.none { !heard[it.key].isNullOrEmpty() }) return VoiceChoice.Silent
+        val single = clips.singleOrNull()
+        val fresh = clips.mapNotNull { unheard(it, if (it === single) spokenShare else 0.0, time) }
+        return if (fresh.isEmpty()) VoiceChoice.AlreadySaid else VoiceChoice.Pack(fresh, complete)
     }
 
+    /** The shown part of a row; [cuts] as in [VoiceClip.cuts]. */
+    private class Stretch(val from: Double, val to: Double, val cuts: List<Double>)
+
+    private fun stretch(from: Double, to: Double, cuts: String?): Stretch? =
+        if (from >= 0.0 && to <= 1.0 && to > from) Stretch(from, to,
+            cuts?.split(',')?.mapNotNull(String::toDoubleOrNull).orEmpty()) else null
+
     /**
-     * A part of a row shown on its own: only its stretch of the row's recording, from where the recording was
-     * last played to (the line grew, or was read again) so nothing is said twice. Said already: nothing.
+     * The recordings of one matched row (or of several joined with '+'). [part]: the stretch of the row on screen,
+     * when it is shown in parts and its place is known. The translation on screen is then that stretch of this very
+     * row, however its English was read (one letter misread, its end not read yet), so its recording says the shown
+     * words. Without a known place a match that is not exact plays only a recording of the shown line
+     * ([VoicePack.clipSaying]). "common_exact" names no row of its own (a sentence many characters say), so its part
+     * stays silent too.
      */
-    private fun part(clip: VoiceClip, from: Double, to: Double, time: Long): VoiceChoice {
-        val start = maxOf(from, reached[clip.key]?.first ?: 0.0)
-        if (to - start < MIN_PART_SHARE) {
-            reached[clip.key] = maxOf(to, reached[clip.key]?.first ?: 0.0) to time
-            return VoiceChoice.AlreadySaid
-        }
-        reached[clip.key] = to to time
-        return VoiceChoice.Pack(listOf(clip.copy(from = start, to = to)))
+    private fun clipsOf(
+        id: String,
+        matchType: String?,
+        target: String?,
+        speaker: String?,
+        part: Stretch?,
+    ): List<VoiceClip>? {
+        val exact = matchType in VoicePack.EXACT_MATCH_TYPES || (part != null && matchType in VoicePack.PART_MATCH_TYPES)
+        val clips = if (exact) pack.clipsFor(id, target, speaker) else pack.clipSaying(id, target, speaker)?.let(::listOf)
+        // Another recording than the row's (found by the shown words) says the part only: it is played whole.
+        return if (part == null) clips
+            else clips?.map { if (pack.isRowClip(id, it)) it.copy(from = part.from, to = part.to, cuts = part.cuts) else it }
     }
 
     /**
-     * Several speakers' lines shown together ("Saga: …" under "Alan: …"): each speaker's recording by that
-     * speaker's own match, in order; a speaker with none (no recording, or a match not word for word) is left
-     * out and the others still speak. [target] is the shown text, one "Name: line" per speaker. The clips and
-     * whether every speaker has one; null when none has.
+     * What of [clip]'s stretch was not heard yet: all of it, or from where the recording was last played to (the
+     * line grew, or was read again). [spokenShare] of a stretch never heard was said by another recording. Null when
+     * nothing is left to say.
+     */
+    private fun unheard(clip: VoiceClip, spokenShare: Double, time: Long): VoiceClip? {
+        val list = heard.getOrPut(clip.key) { ArrayList() }
+        val known = list.filter { it.to > clip.from + EDGE && it.from < clip.to - EDGE }
+        known.forEach { it.at = time }
+        val start = if (known.isEmpty()) clip.from + (clip.to - clip.from) * spokenShare.coerceIn(0.0, 1.0)
+            else maxOf(clip.from, known.maxOf { it.to })
+        // The row seen whole after its parts carries no places: theirs are the same row's.
+        val cuts = clip.cuts.ifEmpty { known.firstOrNull { it.cuts.isNotEmpty() }?.cuts.orEmpty() }
+        list += Heard(clip.from, clip.to, cuts, time)
+        if (start > clip.from && clip.to - start < MIN_PART_SHARE) return null
+        return clip.copy(from = start, cuts = cuts)
+    }
+
+    /**
+     * Several lines shown together ("Saga: …" under "Alan: …"): each one's recording by its own match, in order; one
+     * with none (no recording, or a match not word for word) is left out and the others still speak. [target] is the
+     * shown text, one "Name: line" per speaker. Each of [turns] is "matchType id", with "from-to:cuts" behind it
+     * when only that stretch of the row is shown. The clips and whether every line has one; null when none has.
      */
     private fun turnClips(turns: String, target: String?): Pair<List<VoiceClip>, Boolean>? {
         val parts = turns.lines().map(String::trim).filter(String::isNotEmpty)
         val shown = target?.lines()?.takeIf { it.size == parts.size }
         var complete = true
-        val clips = parts.flatMapIndexed { index, part ->
-            val type = part.substringBefore(' ')
-            val id = part.substringAfter(' ', "").trim()
+        val clips = parts.flatMapIndexed { index, turn ->
+            val type = turn.substringBefore(' ')
+            val rest = turn.substringAfter(' ', "").trim()
+            val place = TURN_PART.find(rest)
+            val id = if (place == null) rest else rest.substring(0, place.range.first)
+            val part = place?.let { stretch(it.groupValues[1].toDouble(), it.groupValues[2].toDouble(), it.groupValues[3]) }
             val label = shown?.get(index)?.let { TURN_LINE.find(it) }
             val line = label?.groupValues?.get(2) ?: shown?.get(index)?.trim()
             val name = label?.groupValues?.get(1)?.trim()
-            val found = when {
-                id.isEmpty() -> emptyList()
-                type in VoicePack.EXACT_MATCH_TYPES -> pack.clipsFor(id, line, name).orEmpty()
-                else -> listOfNotNull(pack.clipSaying(id, line, name))
-            }
+            val found = if (id.isEmpty()) emptyList() else clipsOf(id, type, line, name, part).orEmpty()
             if (found.isEmpty()) complete = false
             found
         }
         return if (clips.isEmpty()) null else clips to complete
     }
-
 }
+
+/** Two stretches that only touch do not overlap. */
+private const val EDGE = 1e-6
+
+/** The shown stretch behind a turn's row id (GameTranslationMatch.turnText). */
+private val TURN_PART = Regex("""\s(\d\.\d+)-(\d\.\d+)(?::([\d.,]+))?$""")
 
 /** "Name: line", one speaker's line of several shown together (VoicePackSelector.turnClips). */
 private val TURN_LINE = Regex("""^\s*([^:\n]{1,40}):\s*(.*)$""")

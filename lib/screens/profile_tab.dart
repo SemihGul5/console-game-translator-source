@@ -7,6 +7,7 @@ import '../services/access_action_guard.dart';
 import '../services/app_links.dart';
 import '../services/store_platform.dart';
 import '../widgets/google_logo.dart';
+import '../widgets/problem_report.dart';
 import '../widgets/settings_section.dart';
 import '../widgets/tab_page_header.dart';
 
@@ -360,6 +361,7 @@ class _ProfileTabState extends State<ProfileTab> with WidgetsBindingObserver {
                   subtitle: context.tr("Tamamladığın adımları yeniden incele"),
                   onTap: widget.onOpenSetup,
                 ),
+              if (ProblemReportButton.supported) const ProblemReportEntry(),
               SettingsEntry(
                 icon: Icons.mail_outline_rounded,
                 title: context.tr("Bize e-posta gönder"),

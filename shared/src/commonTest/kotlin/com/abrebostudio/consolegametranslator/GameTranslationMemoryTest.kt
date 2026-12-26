@@ -333,6 +333,7 @@ class GameTranslationMemoryTest {
         assertEquals(0, first.segmentIndex)
         assertEquals(0.0, first.segmentFrom)
         assertEquals(25.0 / 43.0, first.segmentTo!!, 1e-9)
+        assertEquals("0.581395", first.segmentCuts)
         val second = requireNotNull(memory.find("Wait for me at the tower."))
         assertEquals(25.0 / 43.0, second.segmentFrom!!, 1e-9)
         assertEquals(1.0, second.segmentTo)
@@ -343,6 +344,30 @@ class GameTranslationMemoryTest {
         val unsplit = memory("Open the heavy northern gate. Wait for me at the tower." to
             "Kuzey kapısını açıp kulede beni bekle.")
         assertNull(unsplit.find("Open the heavy northern gate.")?.segmentFrom)
+    }
+
+    // 26 Dec, Innocence: "Lion! Where did he go?" took the row's first "Lion!" and the whole recording played.
+    @Test fun aSentenceTheRowRepeatsIsTheOneBeforeTheNextPart() {
+        val memory = memory("Lion! Wait for me at the gate. Lion! Where did he go now?" to
+            "Lion! Beni kapıda bekle. Lion! Nereye gitti şimdi?")
+        val match = requireNotNull(memory.find("Lion! Where did he go now?"))
+        assertEquals("Lion! Nereye gitti şimdi?", match.target)
+        // 5 + 18 of the 47 letters come before it.
+        assertEquals(23.0 / 47.0, match.segmentFrom!!, 1e-9)
+        assertEquals(1.0, match.segmentTo!!, 1e-9)
+    }
+
+    @Test fun rowsReadTogetherSayWhichPartOfEachIsShown() {
+        val memory = memory("Come with me right now." to "Hemen benimle gel.",
+            "Open the heavy northern gate. Wait for me at the tower." to "Kuzeydeki ağır kapıyı aç. Kulede beni bekle.")
+        val match = requireNotNull(memory.findQuick("Come with me right now. Open the heavy northern gate."))
+        assertEquals("Hemen benimle gel. Kuzeydeki ağır kapıyı aç.", match.target)
+        val turns = requireNotNull(match.turns).lines()
+        assertEquals(2, turns.size)
+        assertFalse('-' in turns[0])
+        assertTrue(turns[1].endsWith(" 0.000000-0.581395:0.581395"), turns[1])
+        // Whole rows need no places.
+        assertNull(memory.findQuick("Come with me right now. Open the heavy northern gate. Wait for me at the tower.")?.turns)
     }
 
     @Test fun aRowThatCannotBeSplitShowsItsWholeTranslationForAShownPart() {

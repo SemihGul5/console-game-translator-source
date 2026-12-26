@@ -22,6 +22,8 @@ Application integration/modifications present in the snapshot include:
 - Flutter screens, preferences, account/access integration and game dictionary loading.
 - Safe sentence alignment, OCR matching indexes and bounded prepared-game caching.
 - SentencePiece/CTranslate2 JNI integration and pinned downloadable model metadata (Android).
+- Xbox home streaming (Beta) over libwebrtc and Samsung TV installation from the phone
+  (Beta) on Android, adapted from CouchSubs; see THIRD_PARTY_NOTICES.md.
 - An Android-specific CTranslate2 thread-pool guard excluding `pthread_setaffinity_np`.
 
 These are changes by the application project, not endorsements by upstream authors.
@@ -54,7 +56,7 @@ that release's exact code; this working-tree snapshot does not retroactively
 describe previously built binaries.
 
 
-Manual source refresh: 2026-12-25, version 1.4.2+37.
+Manual source refresh: 2026-12-26, version 1.4.4+39.
 See release/source-sync.json for the changes relative to the reviewed seed.
 
 Current Turkish display name: Oyun Çevirmeni.

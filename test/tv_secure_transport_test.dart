@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gametranslate/models/subtitle_settings.dart';
@@ -31,6 +32,8 @@ class Receiver {
   final messages = <Map<String, dynamic>>[];
   final updates = StreamController<Map<String, dynamic>>.broadcast();
   late final StreamSubscription<HttpRequest> subscription;
+  /// The TV was reset: it knows no token any more.
+  bool forgetful = false;
   static final token = List.filled(43, 'a').join();
   String get address => 'wss://127.0.0.1:${server.port}';
 
@@ -50,7 +53,10 @@ class Receiver {
             jsonDecode(data as String) as Map,
           );
           receiver.messages.add(message);
-          if (message['type'] == 'pair' || message['type'] == 'resume') {
+          if (receiver.forgetful) {
+            socket.add('{"type":"pairRejected"}');
+            socket.close(1008, 'Pairing rejected');
+          } else if (message['type'] == 'pair' || message['type'] == 'resume') {
             socket.add(
               jsonEncode({
                 'type': 'paired',
@@ -219,6 +225,101 @@ void main() {
       expect(saved, isEmpty);
     },
   );
+
+  test('a dropped connection is back at once, without the user', () async {
+    final receiver = await Receiver.start();
+    addTearDown(receiver.close);
+    await client.connect(
+      receiver.address,
+      '123456',
+      verifyCertificate: (_) async => true,
+    );
+    final log = <String>[];
+    const report = MethodChannel(
+      'com.abrebostudio.consolegametranslator/problem_report',
+    );
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(report, (call) async {
+      log.add((call.arguments as Map)['text'] as String);
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(report, null));
+    final back = client.statusChanges.firstWhere((connected) => connected);
+    await receiver.sockets.single.close(1001, 'Phone reconnected');
+    await back.timeout(const Duration(milliseconds: 1500));
+    expect(client.isConnected, isTrue);
+    expect(client.problem, isNull);
+    // What "Sorun bildir" will tell us: how it ended and that it is back.
+    expect(log.first, contains('koptu, 0 sn açıktı, kod 1001'));
+    expect(log.last, startsWith('bağlandı'));
+    expect(log.join(), isNot(contains(Receiver.token)));
+  });
+
+  test('a TV that forgot the phone is asked once, and the app says so', () async {
+    final receiver = await Receiver.start();
+    addTearDown(receiver.close);
+    await client.connect(
+      receiver.address,
+      '123456',
+      verifyCertificate: (_) async => true,
+    );
+    final fingerprint = client.certificateFingerprint;
+    await client.disconnect();
+    receiver.messages.clear();
+    receiver.forgetful = true;
+    await client.restorePairing(
+      receiver.address,
+      Receiver.token,
+      certificateFingerprint: fingerprint,
+    );
+    expect(client.isConnected, isFalse);
+    expect(client.isConnecting, isFalse);
+    expect(client.problem, TvLinkProblem.pairingLost);
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    expect(receiver.messages.where((m) => m['type'] == 'resume'), hasLength(1));
+    // "Tekrar dene" asks again: the TV may have been the wrong moment.
+    receiver.forgetful = false;
+    await client.retrySavedPairing();
+    expect(client.isConnected, isTrue);
+    expect(client.problem, isNull);
+  });
+
+  test('a TV that is starting is not called closed until it had time', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS; // No broadcast.
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final free = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    final port = free.port;
+    await free.close();
+    client.scanPort = (_) async => [];
+    final problems = <TvLinkProblem?>{};
+    final watch = Timer.periodic(
+      const Duration(milliseconds: 20),
+      (_) => problems.add(client.problem),
+    );
+    addTearDown(watch.cancel);
+    Future<void> tries() async {
+      await client.restorePairing('ws://127.0.0.1:$port', Receiver.token);
+      await Future<void>.delayed(const Duration(seconds: 6));
+    }
+
+    await tries();
+    expect(problems, {null});
+    client.appStartGrace = Duration.zero;
+    await client.disconnect();
+    await tries();
+    expect(problems, {null, TvLinkProblem.appNotRunning});
+    expect(client.isConnecting, isTrue);
+  }, timeout: const Timeout(Duration(minutes: 1)));
+
+  test('waits grow from a moment to ten seconds, then half a minute', () {
+    Duration wait(int n) => TvSubtitleClient.reconnectDelay(n);
+    expect(wait(1), const Duration(milliseconds: 250));
+    expect(wait(2), const Duration(seconds: 1));
+    expect(wait(7), const Duration(seconds: 10));
+    expect(wait(40), const Duration(seconds: 10));
+    expect(wait(41), const Duration(seconds: 30));
+  });
 
   test(
     'reconnect uses pinned TLS and resends the latest subtitle/settings',

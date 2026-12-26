@@ -79,6 +79,25 @@ class AccessService extends ChangeNotifier {
     actions.addListener(notifyListeners);
   }
   static final instance = AccessService._();
+
+  /// The user tapped the free trial's notification: whoever listens asks
+  /// [takePlansRequest] and opens the plans.
+  final plansRequests = ValueNotifier<int>(0);
+
+  /// Whether the plans should open now; true once per tap. Also right after the
+  /// app started, when the tap came before Dart was listening.
+  Future<bool> takePlansRequest() async {
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'plansRequested') plansRequests.value++;
+    });
+    try {
+      return await _channel.invokeMethod<Object?>('takePlansRequest') == true;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
   static const _channel = MethodChannel(
     'com.abrebostudio.consolegametranslator/access',
   );

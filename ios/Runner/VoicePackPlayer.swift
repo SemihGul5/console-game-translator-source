@@ -120,7 +120,7 @@ final class VoicePackPlayer {
       let memory = event["translationMemory"] as? [AnyHashable: Any]
       func number(_ key: String) -> Int32 { (memory?[key] as? NSNumber)?.int32Value ?? -1 }
       func share(_ key: String) -> Double { (memory?[key] as? NSNumber)?.doubleValue ?? -1 }
-      let area = OcrService.shared.isDubbingArea(index)
+      let area = OcrService.shared.isDubbingArea(index, dubbing: director)
       let decision = director.decideLine(
         // "labelledText": the text with the names, when the user hides them (OcrSubtitleEvent.kt).
         region: Int32(index), dubbingArea: area,
@@ -128,7 +128,8 @@ final class VoicePackPlayer {
         eventSpeaker: event["speaker"] as? String, entryId: memory?["id"] as? String,
         matchType: memory?["matchType"] as? String, memorySpeaker: memory?["speaker"] as? String,
         segmentIndex: number("segmentIndex"), segmentCount: number("segmentCount"),
-        turns: memory?["turns"] as? String, segmentFrom: share("segmentFrom"), segmentTo: share("segmentTo"))
+        turns: memory?["turns"] as? String, segmentFrom: share("segmentFrom"), segmentTo: share("segmentTo"),
+        segmentCuts: memory?["segmentCuts"] as? String)
       if area && !decision.voiced { logSilent("no recording", event) }
       #if DEBUG || TURKISH_VOICE
       if decision.voiced {
@@ -567,7 +568,8 @@ final class VoicePackPlayer {
       }
       levels.set(index: Int32(index), value: peak)
     }
-    let range = VoiceCut.shared.frames(levels: levels, frames: Int32(count), from: clip.from, to: clip.to)
+    let range = VoiceCut.shared.frames(levels: levels, frames: Int32(count), from: clip.from, to: clip.to,
+                                        cuts: clip.cuts)
     let start = (range.first as? KotlinInt)?.intValue ?? 0
     let end = (range.second as? KotlinInt)?.intValue ?? count
     guard end > start, start > 0 || end < count else { return }

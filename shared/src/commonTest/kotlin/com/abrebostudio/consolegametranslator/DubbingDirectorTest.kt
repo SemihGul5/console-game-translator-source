@@ -33,6 +33,27 @@ class DubbingDirectorTest {
         assertFalse(DubbingMode.SUBTITLE.speaks)
     }
 
+    @Test fun aPackSpeaksOnlyItsOwnLanguage() {
+        val director = director(DubbingMode.DUB)
+        assertTrue(director.speaksLanguage("tr"))
+        assertFalse(director.speaksLanguage("ar"))
+        director.setPack(VoicePack.parse("""{"schemaVersion": 1, "packId": "x.ar.voice.1", "lang": "ar", "parts": 1, "lines": {}}"""))
+        assertTrue(director.speaksLanguage("ar"))
+        assertFalse(director.speaksLanguage("tr"))
+    }
+
+    @Test fun aLineThatGrewSkipsOnlyWhatWasSaid() {
+        val long = "Göle dönelim hemen, geç kalıyoruz."
+        // Its start had no recording: the line is said from its start.
+        val silent = director(DubbingMode.DUB)
+        assertFalse(silent.decide(line("aw2:map:9:cccccccccccc", "Göle dönelim"), 0, true).voiced)
+        assertEquals(0.0, silent.decide(line("aw2:map:1:aaaaaaaaaaaa", long), 0, true).clips.single().from)
+        // Another recording said its start: the rest only.
+        val said = director(DubbingMode.DUB)
+        assertTrue(said.decide(line("aw2:map:2:bbbbbbbbbbbb", "Göle dönelim"), 0, true).voiced)
+        assertTrue(said.decide(line("aw2:map:1:aaaaaaaaaaaa", long), 0, true).clips.single().from in 0.3..0.5)
+    }
+
     @Test fun subtitlesOnlyNeitherSpeaksNorHides() {
         val decision = director(DubbingMode.SUBTITLE).decide(line("aw2:map:1:aaaaaaaaaaaa", "Göle dönelim."), 0, true)
         assertFalse(decision.voiced)

@@ -12,7 +12,8 @@ import 'samsung_tv_session.dart';
 import 'tv_subtitle_client.dart';
 import 'game_fonts.dart';
 
-export 'tv_subtitle_client.dart' show TvSubtitleConnectionState;
+export 'tv_subtitle_client.dart'
+    show TvLinkProblem, TvSubtitleConnectionState;
 
 enum TvOutputKind { android, lg, samsung }
 
@@ -102,6 +103,9 @@ class TvOutputService {
     TvOutputKind.lg => _lg?.isConnecting ?? false,
     TvOutputKind.samsung => false,
   };
+  /// Why the paired Android TV stays unconnected, for the home screen's hint.
+  TvLinkProblem? get problem =>
+      kind == TvOutputKind.android ? _android.problem : null;
   String? get address => switch (kind) {
     TvOutputKind.android => _android.address,
     TvOutputKind.lg => _lg?.host,

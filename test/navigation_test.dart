@@ -9,6 +9,7 @@ import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gametranslate/services/samsung_tv_install.dart';
 import 'package:gametranslate/main.dart';
 import 'package:gametranslate/models/subtitle_settings.dart';
 import 'package:gametranslate/screens/access_screen.dart';
@@ -627,27 +628,29 @@ void main() {
       await tester.ensureVisible(samsungChoice);
       await tester.tap(samsungChoice);
       await tester.pumpAndSettle();
-      expect(find.text('TV uygulamam kurulu • Eşleştir'), findsOneWidget);
+      expect(find.text('TV’nde uygulamamız kurulu mu?'), findsOneWidget);
       expect(find.text('Altyazı istediğin yerde'), findsOneWidget);
       expect(_tvWindowWidth(tester), androidWidth);
-      // Nothing is installed from the phone: the button says a computer is
-      // needed, and the guide link can be copied to send there.
-      expect(find.text('TV uygulamasını indir'), findsNothing);
-      final guide = find.text('Kurulum rehberi • Windows bilgisayar gerekir');
-      await tester.ensureVisible(guide);
-      await tester.tap(guide);
+      await _capture(tester, 'tv-samsung-question');
+      await tester.tap(find.text('Henüz kurulu değil'));
       await tester.pumpAndSettle();
-      expect(
-        launched.last.toString(),
-        'https://example.com/tv-setup.html?brand=samsung&lang=tr',
-      );
-      await tester.ensureVisible(
-        find.text('TV uygulaması henüz kurulu değil mi?'),
-      );
-      await tester.tap(find.text('TV uygulaması henüz kurulu değil mi?'));
+      await _capture(tester, 'tv-samsung-install');
+      SamsungTvInstall.scan = (_) async => ['192.168.1.40'];
+      SamsungTvInstall.phoneAddresses = () async => ['192.168.1.13'];
+      SamsungTvInstall.readInfo = (_) async =>
+          '{"device":{"type":"Samsung SmartTV","OS":"Tizen","name":"Salon",'
+          '"modelName":"UE55","developerMode":"1",'
+          '"developerIP":"192.168.1.13"}}';
+      await tester.tap(find.text('Bu telefondan kur • Beta'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('12345'), findsOneWidget);
-      expect(find.textContaining('Samsung-TV-Kurulum'), findsOneWidget);
+      expect(find.text('Salon • UE55'), findsOneWidget);
+      await _capture(tester, 'tv-samsung-phone-install');
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      // The computer way stays, folded, with a link to send there.
+      await tester.ensureVisible(find.text('Olmazsa: bilgisayardan kur'));
+      await tester.tap(find.text('Olmazsa: bilgisayardan kur'));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Bağlantıyı kopyala'));
       await tester.tap(find.text('Bağlantıyı kopyala'));
       await tester.pumpAndSettle();
@@ -658,12 +661,16 @@ void main() {
       expect(find.text('Bağlantı kopyalandı'), findsOneWidget);
       expect(find.textContaining('README'), findsNothing);
       expect(find.textContaining('receiver.zip'), findsNothing);
-      await tester.ensureVisible(find.text('TV kurulum rehberini aç'));
-      await tester.tap(find.text('TV kurulum rehberini aç'));
+      await tester.ensureVisible(find.text('Rehberi aç'));
+      await tester.tap(find.text('Rehberi aç'));
       await tester.pumpAndSettle();
       expect(launched.last.path, '/tv-setup.html');
       expect(launched.last.queryParameters['brand'], 'samsung');
       expect(launched.last.queryParameters['lang'], 'tr');
+      await tester.ensureVisible(find.text('Kurulu'));
+      await tester.tap(find.text('Kurulu'));
+      await tester.pumpAndSettle();
+      expect(find.text('Eşleştirme kodu oluştur'), findsOneWidget);
       await _capture(tester, 'tv-samsung-setup');
       await tester.ensureVisible(find.text('TV bağlantısı için destek al'));
       await tester.tap(find.text('TV bağlantısı için destek al'));
@@ -1056,7 +1063,11 @@ void main() {
           lang: 'ar',
           packId: 'alan-wake-2.ar.voice.0000000000000000',
           access: 'premium',
-          index: VoicePackFile(path: 'voices/x/index.bin', bytes: 1, sha256: ''),
+          index: VoicePackFile(
+            path: 'voices/x/index.bin',
+            bytes: 1,
+            sha256: '',
+          ),
           parts: [],
           totalBytes: 1,
           lines: 1,

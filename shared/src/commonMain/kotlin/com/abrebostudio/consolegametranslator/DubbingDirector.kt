@@ -59,6 +59,12 @@ class DubbingDirector(private val now: () -> Long) {
 
     val active: Boolean get() = mode.speaks && selector != null
 
+    /** The pack in use speaks the language translated into ("tr", "ar"); an index without a language is trusted. */
+    fun speaksLanguage(targetLanguage: String): Boolean {
+        val pack = selector?.pack?.lang?.substringBefore('-').orEmpty()
+        return pack.isEmpty() || pack.equals(targetLanguage.substringBefore('-'), ignoreCase = true)
+    }
+
     fun setMode(value: DubbingMode) {
         if (value == mode) return
         mode = value
@@ -86,7 +92,7 @@ class DubbingDirector(private val now: () -> Long) {
 
     /**
      * A "subtitleText" event (subtitleTextEvent) for [region]; [dubbingArea]: the area is one dubbing reads
-     * (Turkish target, not a HUD area). Lines the tracker has seen keep their decision.
+     * (the pack's language, not a HUD area). Lines the tracker has seen keep their decision.
      */
     fun decide(event: Map<*, *>, region: Int, dubbingArea: Boolean): DubbingDecision {
         val memory = event["translationMemory"] as? Map<*, *>
@@ -103,6 +109,7 @@ class DubbingDirector(private val now: () -> Long) {
             turns = memory?.get("turns") as? String,
             segmentFrom = (memory?.get("segmentFrom") as? Number)?.toDouble() ?: -1.0,
             segmentTo = (memory?.get("segmentTo") as? Number)?.toDouble() ?: -1.0,
+            segmentCuts = memory?.get("segmentCuts") as? String,
         )
     }
 
@@ -120,6 +127,7 @@ class DubbingDirector(private val now: () -> Long) {
         turns: String?,
         segmentFrom: Double,
         segmentTo: Double,
+        segmentCuts: String?,
     ): DubbingDecision {
         val selector = selector
         if (!mode.speaks || selector == null || !dubbingArea || text == null) return DubbingDecision.NONE
@@ -136,10 +144,12 @@ class DubbingDirector(private val now: () -> Long) {
             speaker = memorySpeaker,
             segmentIndex = segmentIndex,
             segmentCount = segmentCount,
-            grown = lines.any(DubLine::grown),
+            // Only what was really said is skipped: a line whose start stayed silent is said from its start.
+            spokenShare = if (last[region]?.decision?.voiced == true) lines.maxOf(DubLine::start) else 0.0,
             turns = turns,
             segmentFrom = segmentFrom,
             segmentTo = segmentTo,
+            segmentCuts = segmentCuts,
         )
         val decision = when (choice) {
             is VoiceChoice.Pack -> DubbingDecision(true, hide(choice.complete), choice.clips, choice.complete)

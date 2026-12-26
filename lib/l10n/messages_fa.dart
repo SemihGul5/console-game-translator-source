@@ -717,6 +717,12 @@ const persianMessages = <String, String>{
       "Android TV",
   "TV’ye bağlantı kuruluyor":
       "در حال اتصال به تلویزیون",
+  "TV’deki uygulamamız kapalı görünüyor. TV’de bir kez aç, kendiliğinden bağlanır.":
+      "به نظر می‌رسد برنامهٔ ما روی تلویزیون بسته است. یک بار آن را روی تلویزیون باز کن؛ خودش وصل می‌شود.",
+  "TV’ye ulaşılamıyor. TV açık ve telefonla aynı ağda mı bak, sonra TV’deki uygulamamızı bir kez aç.":
+      "تلویزیون در دسترس نیست. مطمئن شو روشن است و به همان شبکهٔ گوشی وصل است، سپس یک بار برنامهٔ ما را روی تلویزیون باز کن.",
+  "TV bu telefonu artık tanımıyor. “TV’yi eşleştir”e dokunup yeniden eşleştir.":
+      "تلویزیون دیگر این گوشی را نمی‌شناسد. روی «جفت کردن تلویزیون» بزن و دوباره جفت کن.",
   "Bağlı • {0}":
       "متصل • {0}",
   "Şifreli":
@@ -843,6 +849,10 @@ const persianMessages = <String, String>{
       "با Google وارد شده‌اید. دوره آزمایشی رایگان شما وقتی شروع می‌شود که «شروع ترجمه» را بزنید و Remote Play متصل شود.",
   "Deneme henüz hazır değil. İnternet bağlantını kontrol edip tekrar dene.":
       "دوره آزمایشی شما هنوز آماده نیست. اتصال اینترنت خود را بررسی کنید و دوباره امتحان کنید.",
+  "Ücretsiz denemenin bitmesine {0} dakika kaldı. Paketler mobil uygulamada.":
+      "دوره آزمایشی رایگان شما تا {0} دقیقه دیگر تمام می‌شود. طرح‌ها در برنامه موبایل هستند.",
+  "Ücretsiz denemen sona erdi. Devam etmek için mobil uygulamada bir paket seç.":
+      "دوره آزمایشی رایگان شما تمام شد. برای ادامه، در برنامه موبایل یک طرح انتخاب کنید.",
   "Ücretsiz denemen sona erdi. Çeviriye devam etmek için bir paket seçebilirsin.":
       "دوره آزمایشی رایگان شما تمام شده است. برای ادامه ترجمه یک طرح انتخاب کنید.",
   "Ücretsiz çeviriyi dene":
@@ -1969,8 +1979,6 @@ const persianMessages = <String, String>{
   "Dublaj telefondan": "دوبله از تلفن",
   "Destekleniyor": "پشتیبانی می‌شود",
   "Desteklenmiyor": "پشتیبانی نمی‌شود",
-  "Kurulum rehberi • Windows bilgisayar gerekir":
-      "راهنمای نصب • به رایانه Windows نیاز است",
   "TV kurulum rehberini aç":
       "باز کردن راهنمای راه‌اندازی تلویزیون",
   "TV bağlantısı için destek al":
@@ -2013,38 +2021,16 @@ const persianMessages = <String, String>{
       "اتصال و ارسال متن نمونه",
   "PS5’in HDMI görüntüsü açıkken örnek bildirimi gördüysen aşağıdan onayla. Göremediysen bu modu kullanma.":
       "اگر اعلان نمونه را در حالی که تصویر HDMI ‏PS5 نمایان بود دیدید، در زیر تأیید کنید. در غیر این صورت از این حالت استفاده نکنید.",
-  "Samsung TV’de “Console Game Translator TV” uygulamamızın açık olması gerekiyor. Telefonda oluşturduğun kodu bu TV uygulamasına girerek eşleştireceksin.":
-      "برنامه «Console Game Translator TV» ما را روی تلویزیون Samsung خود باز کنید. برای جفت کردن، کدی را که روی گوشی ساخته شده در برنامه تلویزیون وارد کنید.",
-  "TV uygulaması henüz kurulu değil mi?":
-      "برنامه تلویزیون هنوز نصب نشده؟",
-  "Samsung TV uygulamamız henüz Samsung mağazasında yok. Bu yüzden TV’ye bir kez Windows bilgisayardan kurulur; telefondan veya TV’den kurulamaz. İlk kurulum yaklaşık 30–45 dakika sürer:":
-      "برنامه تلویزیون Samsung ما هنوز در فروشگاه Samsung نیست؛ برای همین یک بار از یک رایانه Windows روی تلویزیون نصب می‌شود و از گوشی یا خود تلویزیون نصب نمی‌شود. نصب اول حدود 30 تا 45 دقیقه طول می‌کشد:",
-  "1. Bilgisayara Samsung’un ücretsiz Tizen Studio programını kur.":
-      "1. برنامه رایگان Tizen Studio از Samsung را روی رایانه نصب کنید.",
-  "2. TV’de Apps ekranında kumandayla 12345 gir, Developer Mode’u aç ve bilgisayarın IP adresini yaz.":
-      "2. در صفحه Apps تلویزیون با کنترل 12345 را وارد کنید، Developer Mode را روشن کنید و نشانی IP رایانه را بنویسید.",
-  "3. Tizen Studio’da Samsung hesabınla bu TV için sertifika profili oluştur.":
-      "3. در Tizen Studio با حساب Samsung وارد شوید و برای این تلویزیون یک نمایه گواهی بسازید.",
-  "4. Sitemizden indirdiğin Samsung-TV-Kurulum yardımcısıyla uygulamayı TV’ye kur.":
-      "4. برنامه را با دستیار Samsung-TV-Kurulum که از وب‌سایت ما دانلود کرده‌اید روی تلویزیون نصب کنید.",
-  "Menü adlarıyla ayrıntılı adımlar sitemizdeki rehberde. Bağlantıyı kopyalayıp bilgisayarına gönderebilirsin.":
-      "مراحل کامل همراه با نام منوها در راهنمای وب‌سایت ما آمده است. پیوند را کپی کنید و به رایانه‌تان بفرستید.",
   "Bağlantıyı kopyala":
       "کپی پیوند",
   "Bağlantı kopyalandı":
       "پیوند کپی شد",
-  "Güncelleme: TV uygulamasının başlığında sürüm yazmıyorsa eski sürüm kuruludur. Yeni paketi indirip yardımcıyı aynı sertifika profiliyle yeniden çalıştır.":
-      "به‌روزرسانی: اگر در عنوان برنامه تلویزیون شماره نسخه دیده نمی‌شود، نسخه قدیمی نصب است. بسته جدید را دانلود کنید و دستیار را با همان نمایه گواهی دوباره اجرا کنید.",
   "Yeni eşleştirme kodu oluştur":
       "ساخت کد جفت‌سازی جدید",
-  "TV uygulamam kurulu • Eşleştir":
-      "برنامه تلویزیون نصب شده • جفت کردن",
   "Telefonun adresi":
       "نشانی گوشی",
   "Eşleştirme kodu":
       "کد جفت‌سازی",
-  "TV’de uygulamamızı aç. Buradaki telefon adresini ve eşleştirme kodunu TV ekranına gir. Birden fazla adres varsa TV ile aynı ağdakini seç. Kod 2 dakika geçerlidir.":
-      "برنامه ما را روی تلویزیون باز کنید. نشانی گوشی و کد جفت‌سازی نمایش‌داده‌شده در اینجا را روی صفحه تلویزیون وارد کنید. اگر چند نشانی فهرست شده، نشانی‌ای را انتخاب کنید که در همان شبکه تلویزیون است. کد پس از دو دقیقه منقضی می‌شود.",
   "Kod kullanıldı":
       "کد استفاده شد",
   "HDMI ve örnek altyazı TV’de onaylandı.":
@@ -2053,8 +2039,6 @@ const persianMessages = <String, String>{
       "تلویزیون جفت شد. روی تلویزیون HDMI را انتخاب کنید و آزمون تصویر بازی + زیرنویس نمونه را تأیید کنید.",
   "TV uygulamasının bağlanması bekleniyor…":
       "در انتظار برنامه تلویزیون…",
-  "Altyazılar için TV uygulamamızı açık tut. Kumandadan Home’a basarsan veya başka bir girişe geçersen altyazılar durur. Bu bağlantıda metinler ev ağında şifresiz iletilir.":
-      "برای زیرنویس‌ها برنامه تلویزیون ما را باز نگه دارید. زدن Home یا تغییر ورودی زیرنویس‌ها را متوقف می‌کند. این حالت از اتصال LAN بدون رمزگذاری استفاده می‌کند.",
   "Sorun mu yaşıyorsun? TV modelini, sorunun kısa açıklamasını ve ekran görüntüsünü bize gönder; birlikte çözelim.":
       "مشکلی دارید؟ مدل تلویزیون، توضیح کوتاه و نماگرفتی از مشکل را برای ما بفرستید تا کمکتان کنیم.",
   "TV’de örnek yazıyı gördüm":
@@ -2300,6 +2284,7 @@ const persianMessages = <String, String>{
   "Oyun oynarken uygulamayı ekranda açık tut ya da bu ayarı aç. iOS, uygulama arka plana geçince bağlantıyı durdurur.": "هنگام بازی برنامه را روی صفحه باز نگه دارید یا این تنظیم را روشن کنید. iOS وقتی برنامه به پس‌زمینه برود اتصال را قطع می‌کند.",
   "Küçük pencereyi aç": "باز کردن پنجرهٔ کوچک",
   "Ekranı karart": "تاریک کردن صفحه",
+  "En hızlı çeviri için ekranı karart. Telefon biraz daha ısınır, pil daha çabuk azalır. Kilitlersen çeviri sürer ama yavaşlayabilir.": "برای سریع‌ترین ترجمه، صفحه را تاریک کنید. گوشی کمی گرم‌تر می‌شود و باتری زودتر خالی می‌شود. اگر آن را قفل کنید، ترجمه ادامه دارد اما ممکن است کندتر شود.",
   "Ekran kilitlenirse iOS çeviriyi durdurur. Ekranı karartınca çeviri sürer; dokununca ekran açılır.": "اگر صفحه قفل شود، iOS ترجمه را متوقف می‌کند. با تاریک کردن صفحه ترجمه ادامه دارد؛ برای روشن کردن ضربه بزنید.",
   "Uygulama arka plandayken ya da ekran kilitliyken iOS çeviriyi durdurdu. Remote Play yeniden bağlanıyor.": "iOS ترجمه را هنگامی که برنامه در پس‌زمینه بود یا صفحه قفل بود متوقف کرد. Remote Play دوباره وصل می‌شود.",
   // iPhone: no Model A, so the local model is "Yerel - Hızlı" (2026-12-06).
@@ -2430,4 +2415,267 @@ const persianMessages = <String, String>{
       "ورود",
   "Uygulama":
       "برنامه",
+  // Xbox (Beta) and problem reports.
+  "BETA":
+      "آزمایشی",
+  "Xbox (Beta)":
+      "Xbox (آزمایشی)",
+  "Xbox bağlantısı (Beta)":
+      "اتصال Xbox (آزمایشی)",
+  "Xbox desteği yeni. Sorun yaşarsan bize bildir.":
+      "پشتیبانی از Xbox جدید است. اگر مشکلی پیش آمد به ما خبر بده.",
+  "Kendi Microsoft hesabınla, evdeki Xbox’ından":
+      "از Xbox خانه‌ات و با حساب Microsoft خودت",
+  "Xbox bağlı":
+      "Xbox متصل است",
+  "Xbox hazır":
+      "Xbox آماده است",
+  "Xbox’a bağlanılıyor":
+      "در حال اتصال به Xbox",
+  "Xbox’a bağlanılıyor…":
+      "در حال اتصال به Xbox…",
+  "Xbox’a bağlan":
+      "اتصال به Xbox",
+  "Xbox bağlantısı kapatılıyor…":
+      "در حال بستن اتصال Xbox…",
+  "Xbox bağlantısı kesildi.":
+      "اتصال Xbox قطع شد.",
+  "Xbox’ı kur":
+      "راه‌اندازی Xbox",
+  "Görüntüye dön":
+      "بازگشت به تصویر",
+  "Görüntüyü aç":
+      "باز کردن تصویر",
+  "Xbox ayarları":
+      "تنظیمات Xbox",
+  "Yeniden bağlanılıyor…":
+      "در حال اتصال دوباره…",
+  "Önce Xbox kurulumunu tamamla":
+      "ابتدا راه‌اندازی Xbox را کامل کن",
+  "Xbox’a bağlanır ve altyazılar TV’de başlar":
+      "به Xbox وصل می‌شود و زیرنویس‌ها روی تلویزیون شروع می‌شوند",
+  "Bağlantı açık":
+      "اتصال باز است",
+  "Konsolu değiştirmek için önce çeviriyi ve bağlantıyı durdur.":
+      "برای تغییر کنسول، ابتدا ترجمه و اتصال را متوقف کن.",
+  "Xbox bağlantısı ve devam eden çeviri durur. İstediğin zaman yeniden bağlanabilirsin.":
+      "اتصال Xbox و ترجمهٔ در حال اجرا متوقف می‌شود. هر وقت بخواهی می‌توانی دوباره وصل شوی.",
+  "Xbox, uzaktan oynatma açıkken TV’nin sesini kesip oyun sesini telefona gönderir. Oyunu Xbox’ta kendi kumandanla oynamaya devam et.":
+      "وقتی بازی از راه دور روشن است، Xbox صدای تلویزیون را قطع می‌کند و صدای بازی را به گوشی می‌فرستد. با دستهٔ خودت روی Xbox به بازی ادامه بده.",
+  "Microsoft hesabınla giriş yap":
+      "با حساب Microsoft خود وارد شو",
+  "Xbox’ta oyun oynadığın hesabı kullan; ikinci bir hesap gerekmez. Giriş, Microsoft’un kendi sayfasında yapılır, şifreni uygulama görmez.":
+      "از همان حسابی استفاده کن که با آن روی Xbox بازی می‌کنی؛ حساب دوم لازم نیست. ورود در صفحهٔ خود Microsoft انجام می‌شود و برنامه رمزت را نمی‌بیند.",
+  "Microsoft ile giriş yap":
+      "ورود با Microsoft",
+  "Microsoft sayfasına bu kodu yaz":
+      "این کد را در صفحهٔ Microsoft وارد کن",
+  "Kodu kopyala":
+      "کپی کد",
+  "Kod kopyalandı":
+      "کد کپی شد",
+  "Sayfa: {0}\nGirişi bitirince buraya dön, gerisi kendiliğinden tamamlanır.":
+      "صفحه: {0}\nبعد از ورود به اینجا برگرد، بقیه خودکار انجام می‌شود.",
+  "Microsoft sayfasını aç":
+      "باز کردن صفحهٔ Microsoft",
+  "Girişin tamamlanması bekleniyor…":
+      "در انتظار تکمیل ورود…",
+  "Xbox’ını seç":
+      "Xbox خود را انتخاب کن",
+  "Xbox’ta Ayarlar › Cihazlar ve bağlantılar › Uzak özellikler’i aç ve uzaktan oynatmayı etkinleştir. Xbox ile telefon aynı ağda olsun.":
+      "در Xbox به تنظیمات › دستگاه‌ها و اتصال‌ها › قابلیت‌های راه دور برو و بازی از راه دور را روشن کن. Xbox و گوشی باید در یک شبکه باشند.",
+  "Xbox’lar aranıyor…":
+      "در حال جست‌وجوی Xbox…",
+  "Bu hesapta Xbox bulunamadı. Xbox’ta aynı hesapla oturum açıp yeniden ara.":
+      "در این حساب Xbox پیدا نشد. روی Xbox با همین حساب وارد شو و دوباره جست‌وجو کن.",
+  "Yeniden ara":
+      "جست‌وجوی دوباره",
+  "Oyun sesini telefonda çal":
+      "پخش صدای بازی روی گوشی",
+  "Xbox, uzaktan oynatma açıkken TV’nin sesini kesip oyun sesini telefona gönderir. Sesi daha iyi duymak için telefona kulaklık ya da hoparlör bağlayabilirsin.":
+      "وقتی بازی از راه دور روشن است، Xbox صدای تلویزیون را قطع می‌کند و صدای بازی را به گوشی می‌فرستد. برای شنیدن بهتر، هدفون یا بلندگو به گوشی وصل کن.",
+  "Microsoft hesabından çık":
+      "خروج از حساب Microsoft",
+  "Uzaktan oynatma açık":
+      "بازی از راه دور روشن است",
+  "Uzaktan oynatma kapalı":
+      "بازی از راه دور خاموش است",
+  "Microsoft girişinin süresi doldu. Xbox ayarlarından yeniden giriş yap.":
+      "ورود Microsoft منقضی شده است. از تنظیمات Xbox دوباره وارد شو.",
+  "Kodun süresi doldu. Yeni kod al.":
+      "کد منقضی شده است. کد جدید بگیر.",
+  "Microsoft sayfasında izin verilmedi. Tekrar dene.":
+      "در صفحهٔ Microsoft اجازه داده نشد. دوباره امتحان کن.",
+  "Bu Microsoft hesabının Xbox profili yok. Xbox’ta kullandığın hesapla giriş yap.":
+      "این حساب Microsoft پروفایل Xbox ندارد. با حسابی وارد شو که روی Xbox استفاده می‌کنی.",
+  "Xbox’a ulaşılamadı. Xbox’ta Ayarlar › Cihazlar ve bağlantılar › Uzak özellikler’i aç ve uzaktan oynatmayı etkinleştir.":
+      "دسترسی به Xbox ممکن نشد. در Xbox به تنظیمات › دستگاه‌ها و اتصال‌ها › قابلیت‌های راه دور برو و بازی از راه دور را روشن کن.",
+  "Xbox şu an başka bir cihaza yayın yapıyor. Oradaki uzaktan oynatmayı kapatıp yeniden dene.":
+      "Xbox الان برای دستگاه دیگری پخش می‌کند. بازی از راه دور را در آن دستگاه ببند و دوباره امتحان کن.",
+  "Xbox yanıt vermedi.":
+      "Xbox پاسخ نداد.",
+  "İnternet bağlantısı kurulamadı ya da koptu.":
+      "اتصال اینترنت برقرار نشد یا قطع شد.",
+  "Xbox’tan gelen görüntü kesildi.":
+      "تصویر Xbox قطع شد.",
+  "Xbox’tan görüntü gelmedi. Oyunu tamamen kapatıp yeniden aç. Düzelmezse Xbox’ı güç düğmesine 10 saniye basılı tutarak kapat, sonra tekrar aç.":
+      "تصویری از Xbox نیامد. بازی را کامل ببند و دوباره باز کن. اگر درست نشد، دکمهٔ روشن/خاموش Xbox را ۱۰ ثانیه نگه دار تا خاموش شود، بعد دوباره روشنش کن.",
+  "Xbox ses gönderdi ama görüntü göndermedi. Oyunu tamamen kapatıp yeniden aç. Düzelmezse Xbox’ı güç düğmesine 10 saniye basılı tutarak kapat, sonra tekrar aç.":
+      "Xbox صدا فرستاد ولی تصویر نه. بازی را کامل ببند و دوباره باز کن. اگر درست نشد، دکمهٔ روشن/خاموش Xbox را ۱۰ ثانیه نگه دار تا خاموش شود، بعد دوباره روشنش کن.",
+  "Xbox uzaktan oynatmayı başlatamadı. Xbox’ı güç düğmesine 10 saniye basılı tutarak kapat, tekrar açıp yeniden dene.":
+      "Xbox نتوانست بازی از راه دور را شروع کند. دکمهٔ روشن/خاموش را ۱۰ ثانیه نگه دار تا خاموش شود، دوباره روشنش کن و امتحان کن.",
+  "Xbox bağlantısı koptu. Sık oluyorsa Xbox’ı modeme kabloyla bağla.":
+      "اتصال Xbox قطع شد. اگر زیاد پیش می‌آید، Xbox را با کابل به مودم وصل کن.",
+  "Xbox hizmeti beklenmedik bir yanıt verdi. Biraz sonra yeniden dene.":
+      "سرویس Xbox پاسخ غیرمنتظره‌ای داد. کمی بعد دوباره امتحان کن.",
+  "Sorun bildir":
+      "گزارش مشکل",
+  "Sorunu bize bildir":
+      "مشکل را به ما گزارش بده",
+  "E-posta uygulaman açılır; hazırlanan e-postayı göndermen yeterli. İçinde bağlantı adımları, telefon modeli ve uygulama sürümü bulunur. Şifren, hesap adın ve oyundaki yazılar bulunmaz.":
+      "برنامه ایمیل باز می‌شود؛ کافی است ایمیل آماده را بفرستی. مراحل اتصال، مدل گوشی و نسخه برنامه در آن است. گذرواژه، نام حساب و نوشته‌های بازی در آن نیست.",
+  "E-postayı aç":
+      "باز کردن ایمیل",
+  "Sorun bildirimi":
+      "گزارش مشکل",
+  "Ne oldu?":
+      "چه اتفاقی افتاد؟",
+  "Örneğin: görüntü donuyor, çeviri gecikiyor":
+      "مثلاً: تصویر گیر می‌کند، ترجمه دیر می‌رسد",
+  "Ne olduğunu yaz, teknik kayıtla birlikte bize ulaşsın":
+      "بنویس چه شد تا همراه گزارش فنی به ما برسد",
+  "Premium’un bu telefonda doğrulanamadı. Satın alımlarını geri yükle ya da Premium’un hesabındaysa giriş yap.":
+      "پریمیوم در این گوشی تأیید نشد. خریدهایت را بازیابی کن یا اگر پریمیوم روی حسابت است وارد شو.",
+  "Geri yükle":
+      "بازیابی",
+  "Satın alımların geri yüklendi. Oyunu yeniden seç.":
+      "خریدهایت بازیابی شد. بازی را دوباره انتخاب کن.",
+  "Satın alımlar geri yüklenemedi":
+      "بازیابی خریدها انجام نشد",
+  "Yeni oyun bildirimleri":
+      "اعلان بازی‌های جدید",
+  "Telefonda bildirim izni kapalı, açmak için dokun":
+      "اعلان‌ها در این گوشی بسته است، برای اجازه دادن ضربه بزن",
+  "Dilinde yeni oyunlar eklenince sessizce haber verir":
+      "وقتی بازی جدیدی به زبانت اضافه شود، بی‌صدا خبر می‌دهد",
+  "Telefonun adresi bulunamadı; Wi-Fi’a bağlı mı?":
+      "نشانی گوشی پیدا نشد؛ آیا به Wi-Fi وصل است؟",
+  "TV bulunamazsa TV’de Ayarlar → Genel → Ağ → Ağ Durumu’nda yazan IP adresini gir.":
+      "اگر تلویزیون پیدا نشد، نشانی IP را از تنظیمات ← عمومی ← شبکه ← وضعیت شبکه در تلویزیون وارد کنید.",
+  "Samsung TV bulunamadı. TV açık ve aynı Wi-Fi’da mı? IP adresini aşağıya elle de yazabilirsin.":
+      "تلویزیون Samsung پیدا نشد. آیا تلویزیون روشن و در همان Wi-Fi است؟ می‌توانید نشانی IP را هم در پایین بنویسید.",
+  "Geliştirici modu açık":
+      "حالت توسعه‌دهنده روشن است",
+  "Geliştirici modu kapalı":
+      "حالت توسعه‌دهنده خاموش است",
+  "Host PC IP başka bir cihazın: {0}":
+      "‏Host PC IP برای دستگاه دیگری است: {0}",
+  "Bu adres bu telefonun; TV’nin adresini yaz.":
+      "این نشانی همین گوشی است؛ نشانی تلویزیون را وارد کنید.",
+  "TV okunuyor…":
+      "در حال خواندن اطلاعات تلویزیون…",
+  "Samsung girişi bekleniyor…":
+      "در انتظار ورود به Samsung…",
+  "Samsung’dan TV’ne özel sertifika alınıyor…":
+      "در حال دریافت گواهی تلویزیون شما از Samsung…",
+  "Uygulama imzalanıyor…":
+      "در حال امضای برنامه…",
+  "TV’ye kuruluyor… Bir dakika sürebilir, telefonun ekranı kapanmasın.":
+      "در حال نصب روی تلویزیون… ممکن است یک دقیقه طول بکشد؛ صفحه گوشی روشن بماند.",
+  "TV’deki eski kopya kaldırılıyor…":
+      "در حال حذف نسخه قدیمی از تلویزیون…",
+  "Kuruldu: TV uygulamamız ({0}) TV’de açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.":
+      "نصب شد: برنامه ما ({0}) در تلویزیون باز می‌شود. حالا برگردید و کد جفت‌سازی بسازید.",
+  "TV uygulamamız ({0}) TV’de zaten kurulu; açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.":
+      "برنامه ما ({0}) از قبل روی تلویزیون نصب است و باز می‌شود. حالا برگردید و کد جفت‌سازی بسازید.",
+  "TV ({0}) ile bu telefon ({1}) farklı ağlarda. İkisini aynı Wi-Fi’a bağla (misafir ağı değil), sonra adımları yeniden yap.":
+      "تلویزیون ({0}) و این گوشی ({1}) در شبکه‌های متفاوتی هستند. هر دو را به یک Wi-Fi وصل کنید (نه شبکه مهمان) و مراحل را تکرار کنید.",
+  "TV’de geliştirici modu kapalı. Yukarıdaki adımlarla aç, Host PC IP’ye {0} yaz ve TV’yi tam yeniden başlat.":
+      "حالت توسعه‌دهنده در تلویزیون خاموش است. با مراحل بالا روشنش کنید، {0} را در Host PC IP بنویسید و تلویزیون را کامل راه‌اندازی مجدد کنید.",
+  "TV’deki Host PC IP {0}, bu telefonun adresi ise {1}. Host PC IP’yi {1} yap ve TV’yi tam yeniden başlat.":
+      "‏Host PC IP در تلویزیون {0} است اما نشانی این گوشی {1} است. Host PC IP را {1} کنید و تلویزیون را کامل راه‌اندازی مجدد کنید.",
+  "TV’deki ayar doğru ama TV henüz tam yeniden başlamadı. Güç tuşunu Samsung logosu görünene kadar (yaklaşık 5 saniye) basılı tut ya da TV’nin fişini 30 saniye çek, sonra tekrar dene.":
+      "تنظیم تلویزیون درست است اما هنوز کامل راه‌اندازی مجدد نشده. دکمه روشن/خاموش را تا دیدن نشان Samsung (حدود ۵ ثانیه) نگه دارید یا تلویزیون را ۳۰ ثانیه از برق بکشید و دوباره تلاش کنید.",
+  "Bu Samsung TV, uygulamamız için çok eski (2016 ve sonraki modeller destekleniyor).":
+      "این تلویزیون Samsung برای برنامه ما خیلی قدیمی است (مدل‌های ۲۰۱۶ به بعد پشتیبانی می‌شوند).",
+  "Samsung girişi tamamlanmadı. Tekrar dene ve açılan sayfada girişi bitir.":
+      "ورود به Samsung کامل نشد. دوباره تلاش کنید و ورود را در صفحه‌ای که باز می‌شود تمام کنید.",
+  "Samsung sertifikayı vermedi. İnternetini kontrol et, birkaç dakika sonra tekrar dene.":
+      "Samsung گواهی را صادر نکرد. اینترنت خود را بررسی کنید و چند دقیقه دیگر دوباره تلاش کنید.",
+  "TV’deki eski kopya kaldırılamadı. TV’de Uygulamalar’dan “Console Game Translator TV”yi sil ve tekrar dene.":
+      "نسخه قدیمی تلویزیون حذف نشد. در تلویزیون از بخش برنامه‌ها «Console Game Translator TV» را حذف کنید و دوباره تلاش کنید.",
+  "TV sertifikayı kabul etmedi. TV’nin internete bağlı, tarih ve saatinin doğru olduğundan emin ol ve tekrar dene; Samsung hesabınla bir kez daha giriş yaparsın.":
+      "تلویزیون گواهی را نپذیرفت. مطمئن شوید تلویزیون به اینترنت وصل و تاریخ و ساعتش درست است و دوباره تلاش کنید؛ یک بار دیگر وارد Samsung می‌شوید.",
+  "TV’nin saati geride olduğu için sertifika henüz geçerli değil. TV’nin tarih ve saatini düzelt ya da birkaç dakika bekleyip tekrar dene.":
+      "ساعت تلویزیون عقب است و گواهی هنوز معتبر نیست. تاریخ و ساعت تلویزیون را درست کنید یا چند دقیقه صبر کنید و دوباره تلاش کنید.",
+  "TV, uygulamamızın eski bir kaydı yüzünden yenisini kabul etmiyor. TV’de Uygulamalar’da “Console Game Translator TV” varsa sil. Yoksa bilgisayardan kurulumu dene ya da bize “Sorun bildir” ile yaz.":
+      "تلویزیون به خاطر سابقه قدیمی برنامه ما نسخه تازه را نمی‌پذیرد. اگر «Console Game Translator TV» در برنامه‌های تلویزیون هست حذفش کنید. وگرنه نصب از رایانه را امتحان کنید یا مشکل را به ما گزارش دهید.",
+  "TV yeni uygulamayı kabul etmedi. TV’de uygulamamızın bilgisayardan kurulmuş bir kopyası varsa sebebi budur. Eski kopya kaldırılıp yenisi kurulabilir; bunu yaparsan TV’yi yeniden eşleştirirsin.":
+      "تلویزیون برنامه تازه را نپذیرفت. اگر برنامه ما از رایانه روی آن نصب شده، دلیلش همین است. می‌توان نسخه قدیمی را حذف و نسخه تازه را نصب کرد؛ بعد باید تلویزیون را دوباره جفت کنید.",
+  "TV’de uygulamamızın kimliğini kullanan başka bir uygulama var. Kaldırılıp bizimki kurulabilir.":
+      "برنامه دیگری در تلویزیون از شناسه برنامه ما استفاده می‌کند. می‌توان آن را حذف و برنامه ما را نصب کرد.",
+  "TV uygulaması kurulamadı. Tekrar dene; yine olmazsa “Sorun bildir” ile bize gönder.":
+      "برنامه تلویزیون نصب نشد. دوباره تلاش کنید؛ اگر باز هم نشد، مشکل را به ما گزارش دهید.",
+  "Ayrıntı: {0}":
+      "جزئیات: {0}",
+  "Eskisini kaldır ve kur":
+      "حذف نسخه قدیمی و نصب",
+  "Olmazsa: bilgisayardan kur":
+      "اگر نشد: نصب از رایانه",
+  "Samsung TV kurulumu":
+      "راه‌اندازی تلویزیون Samsung",
+  "TV bu telefonu kabul etmedi. Host PC IP’nin {0} olduğunu kontrol et ve TV’yi tam yeniden başlat (3. adım).":
+      "تلویزیون این گوشی را نپذیرفت. بررسی کنید Host PC IP برابر {0} باشد و تلویزیون را کامل راه‌اندازی مجدد کنید (مرحله ۳).",
+  "TV’nde uygulamamız kurulu mu?":
+      "برنامه ما روی تلویزیون شما نصب است؟",
+  "Kurulu":
+      "نصب است",
+  "İlk kurulum veya güncelleme":
+      "نصب اول یا به‌روزرسانی",
+  "TV’yi telefonla eşleştir":
+      "جفت کردن تلویزیون با گوشی",
+  "Bu telefondan kur • Beta":
+      "نصب از همین گوشی • بتا",
+  "Bilgisayar gerekmez. TV’de üç kısa adım var, gerisini telefon yapar.":
+      "رایانه لازم نیست. سه مرحله کوتاه در تلویزیون دارد و بقیه را گوشی انجام می‌دهد.",
+  "Windows bilgisayar gerekir, ilk kurulum 30–45 dakika sürer. Bütün adımlar rehberde; bağlantıyı bilgisayarına gönder.":
+      "رایانه Windows لازم است و نصب اول ۳۰ تا ۴۵ دقیقه طول می‌کشد. همه مراحل در راهنما هست؛ پیوندش را به رایانه خود بفرستید.",
+  "Rehberi aç":
+      "باز کردن راهنما",
+  "TV’de “Console Game Translator TV” uygulamasını aç.":
+      "برنامه «Console Game Translator TV» را در تلویزیون باز کنید.",
+  "Bu adresi ve kodu TV’ye gir:":
+      "این نشانی و کد را در تلویزیون وارد کنید:",
+  "Eşleştirme kodu oluştur ve TV’ye gir.":
+      "کد جفت‌سازی بسازید و در تلویزیون وارد کنید.",
+  "TV ile aynı ağdaki adresi kullan.":
+      "نشانی‌ای را بزنید که در همان شبکه تلویزیون است.",
+  "Kod 2 dakika geçerli.":
+      "کد ۲ دقیقه معتبر است.",
+  "Eşleştirme kodu oluştur":
+      "ساخت کد جفت‌سازی",
+  "TV’de konsolunun HDMI girişini seç ve örnek altyazıyı onayla.":
+      "در تلویزیون ورودی HDMI کنسول خود را انتخاب و زیرنویس نمونه را تأیید کنید.",
+  "Oyun sırasında TV uygulaması açık kalsın. Yazılar ev ağında şifresiz gider.":
+      "هنگام بازی برنامه تلویزیون باز بماند. نوشته‌ها در شبکه خانه بدون رمزگذاری می‌روند.",
+  "Bilgisayar gerekmez. 2016 ve sonrası Samsung TV’ler için.":
+      "رایانه لازم نیست. برای تلویزیون‌های Samsung سال ۲۰۱۶ به بعد.",
+  "TV’m listede yok":
+      "تلویزیون من در فهرست نیست",
+  "İlk kurulumda Samsung’un kendi sayfasında bir kez giriş yaparsın (ücretsiz hesap). Şifren bize gelmez.":
+      "بار اول یک بار در صفحه خود Samsung وارد می‌شوید (حساب رایگان). گذرواژه شما به ما نمی‌رسد.",
+  "TV’de Uygulamalar (Apps) ekranını aç, kumandada 1 2 3 4 5 tuşlarına bas.":
+      "در تلویزیون صفحه برنامه‌ها (Apps) را باز کنید و روی کنترل 1 2 3 4 5 را بزنید.",
+  "Developer Mode’u On yap, Host PC IP’ye şunu yaz ve OK’e bas:":
+      "Developer Mode را روی On بگذارید، این را در Host PC IP بنویسید و OK را بزنید:",
+  "Kumandada güç tuşunu Samsung logosu çıkana kadar basılı tut (yaklaşık 5 saniye).":
+      "دکمه روشن/خاموش کنترل را تا دیدن نشان Samsung نگه دارید (حدود ۵ ثانیه).",
+  "Takıldın mı?":
+      "گیر کردید؟",
+  "Kumandada rakam yoksa ekran klavyesiyle 12345 yaz. Bazı yeni modellerde pencere Uygulamalar → Uygulama Ayarları’nda açılır.":
+      "کنترل دکمه عدد ندارد؟ با صفحه‌کلید روی صفحه 12345 را بنویسید. در بعضی مدل‌های جدید پنجره در Apps → App Settings باز می‌شود.",
+  "Samsung logosu çıkmazsa TV’nin fişini 30 saniye çek.":
+      "اگر نشان Samsung دیده نشد، تلویزیون را ۳۰ ثانیه از برق بکشید.",
+  "Henüz kurulu değil":
+      "هنوز نصب نیست",
 };

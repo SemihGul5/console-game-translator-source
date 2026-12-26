@@ -1493,8 +1493,9 @@ class IosSubtitleOcrController(
         regions.getOrNull(index)?.let { !isSubtitleShapedRegion(it) } == true
     override fun targetIsTurkish() = targetLanguageCode.startsWith("tr")
 
-    /** Türkçe seslendirme bu alanı okur mu (Android SubtitleOcrController.isDubbingArea); VoicePackPlayer.swift. */
-    fun isDubbingArea(index: Int) = targetIsTurkish() && !hudCoverArea(index)
+    /** Dublaj bu alanı okur mu (Android SubtitleOcrController.isDubbingArea); VoicePackPlayer.swift. */
+    fun isDubbingArea(index: Int, dubbing: DubbingDirector) =
+        dubbing.speaksLanguage(targetLanguageCode) && !hudCoverArea(index)
     override fun removeCoverTracker(index: Int): SubtitleCoverTracker? = coverTrackers.remove(index)
     override fun applyScreenMenuSettings(regionIndex: Int, active: Boolean) {
         val current = regionSettings

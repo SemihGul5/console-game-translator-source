@@ -581,6 +581,30 @@ test('config.xml asks only for privileges on Samsung\'s TV list, all known to Ti
   assert.match(config, /background-support="disable"/);
 });
 
+test('a recognised button is drawn sharp and square, and falls back to its picture', () => {
+  const container = node('div');
+  receiver.render(container, {type: 'subtitle', texts: ['Zıplamak için  bas'], presentation: {},
+    rich: [{text: 'Zıplamak için \uFFFC bas', icons: ['iVBORw0KGgo='], iconGlyphs: ['cross']}]}, 1080, doc);
+  const image = container.children[0].children[0].children.filter((child) => child.className === 'icon')[0];
+  assert.match(image.src, /^data:image\/svg\+xml,/);
+  // Old browsers get the drawing's size from its own attributes and from the style.
+  assert.match(decodeURIComponent(image.src), /<svg [^>]*width="24" height="24"/);
+  assert.equal(image.style.width, image.style.height);
+  image.onerror();
+  assert.equal(image.src, 'data:image/png;base64,iVBORw0KGgo=');
+  assert.equal(image.style.width, '');
+  assert.equal(image.onerror, null);
+});
+
+test('an icon the phone did not name keeps its own picture', () => {
+  const container = node('div');
+  receiver.render(container, {type: 'subtitle', texts: ['Zıplamak için  bas'], presentation: {},
+    rich: [{text: 'Zıplamak için \uFFFC bas', icons: ['iVBORw0KGgo=']}]}, 1080, doc);
+  const image = container.children[0].children[0].children.filter((child) => child.className === 'icon')[0];
+  assert.equal(image.src, 'data:image/png;base64,iVBORw0KGgo=');
+  assert.equal(image.onerror, undefined);
+});
+
 test('the TV screen shows the same version as config.xml, so users can tell an old install', () => {
   const config = fs.readFileSync(path.join(__dirname, 'config.xml'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');

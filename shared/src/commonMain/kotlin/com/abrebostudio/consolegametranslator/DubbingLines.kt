@@ -5,9 +5,11 @@ package com.abrebostudio.consolegametranslator
 
 /**
  * Okunacak bir cümle; [speaker] oyunun yazdığı ad ("Lucia"), [newTurn] tireyle başlayan karşılık,
- * [grown] büyüyen bir satırın yalnız yeni kısmı (başı daha önce okundu).
+ * [grown] büyüyen bir satırın yalnız yeni kısmı (başı daha önce okundu); [start] bu kısmın satırdaki
+ * başlangıcı (0..1).
  */
-data class DubLine(val text: String, val speaker: String? = null, val newTurn: Boolean = false, val grown: Boolean = false)
+data class DubLine(val text: String, val speaker: String? = null, val newTurn: Boolean = false, val grown: Boolean = false,
+    val start: Double = 0.0)
 
 /**
  * Hangi satırların yeni olduğunu bulur: OCR aynı altyazıyı defalarca gönderir,
@@ -47,7 +49,8 @@ class DubbingLineTracker(
                 val rest = body.substring(prefixLength(body, grown.key)).trimStart(' ', ',', '.', '…', '-', '—', ';', ':')
                 grown.key = key
                 grown.at = time
-                if (rest.count(Char::isLetter) >= 2) out += DubLine(rest, name, false, grown = true)
+                if (rest.count(Char::isLetter) >= 2) out += DubLine(rest, name, false, grown = true,
+                    start = 1.0 - rest.length.toDouble() / body.length)
                 continue
             }
             recent.addLast(Seen(key, time))

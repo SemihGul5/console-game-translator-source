@@ -11,9 +11,28 @@ import 'lan_discovery.dart';
 import 'lan_scan.dart';
 import 'lan_tv_address.dart';
 import 'subtitle_presentation.dart';
+import 'tv_link_log.dart';
 import 'tv_secure_transport.dart';
 
 enum TvSubtitleConnectionState { disconnected, connecting, connected }
+
+/// Why a paired TV stays unconnected, as far as the phone can tell.
+enum TvLinkProblem {
+  /// The TV answers, but its app is not running.
+  appNotRunning,
+
+  /// Nothing answers: the TV is off or on another network.
+  unreachable,
+
+  /// The TV no longer knows this phone; only pairing again helps.
+  pairingLost,
+}
+
+/// The TV refused the saved session or the code.
+class TvPairingRejected extends WebSocketException {
+  const TvPairingRejected()
+    : super('TV eşleştirme kodunu kabul etmedi.');
+}
 
 /// Mobile-side LAN client for the TV receiver. It only sends translated text
 /// and presentation settings, never PSN credentials or video frames.
@@ -24,7 +43,41 @@ class TvSubtitleClient {
   static const int receiverPort = 43822;
   static const int secureReceiverPort = 43823;
 
-  static const int _maxReconnectDelaySeconds = 30;
+  /// The waits before each new try. A drop is tried again at once, as most are
+  /// over in a moment; a TV that stays away is asked every 10 s, and after
+  /// [_patientAttempts] tries every 30 s.
+  static const _reconnectDelays = [
+    Duration(milliseconds: 250),
+    Duration(seconds: 1),
+    Duration(seconds: 2),
+    Duration(seconds: 3),
+    Duration(seconds: 5),
+    Duration(seconds: 8),
+    Duration(seconds: 10),
+  ];
+  static const _patientAttempts = 40;
+
+  @visibleForTesting
+  static Duration reconnectDelay(int attempt) => attempt > _patientAttempts
+      ? const Duration(seconds: 30)
+      : _reconnectDelays[(attempt - 1).clamp(0, _reconnectDelays.length - 1)];
+
+  /// A connection that ends sooner does not start the waits over, so a TV that
+  /// takes the phone and drops it at once is not asked in a tight loop.
+  static const _steadyLink = Duration(seconds: 10);
+
+  /// Failed tries in a row before the user is told what may be wrong.
+  static const _problemAttempts = 3;
+
+  /// How long a TV that is on may refuse the phone before its app counts as
+  /// closed: a TV just switched on starts the app itself, some 20 s later.
+  @visibleForTesting
+  Duration appStartGrace = const Duration(seconds: 45);
+  DateTime? _refusedSince;
+
+  /// Android: how often every address is tried when the TV does not answer the
+  /// broadcast (some routers do not pass it on). Rarely, as it loads the Wi-Fi.
+  static const _androidScanInterval = Duration(minutes: 5);
   static const MethodChannel _pairingChannel = MethodChannel(
     'com.abrebostudio.consolegametranslator/ps5_registration',
   );
@@ -63,6 +116,21 @@ class TvSubtitleClient {
   Timer? _reconnectTimer;
   int _reconnectAttempts = 0;
   bool _connecting = false;
+  DateTime? _linkedAt;
+  int _attemptsBeforeLink = 0;
+  bool _pairingLost = false;
+  TvLinkProblem? _lastFailure;
+  TvLinkProblem? _lastReportedProblem;
+
+  /// What keeps the paired TV away; null while connected and during the first
+  /// tries, which a short drop needs too.
+  TvLinkProblem? get problem => isConnected
+      ? null
+      : _pairingLost
+      ? TvLinkProblem.pairingLost
+      : isConnecting && _reconnectAttempts >= _problemAttempts
+      ? _lastFailure
+      : null;
 
   /// The last look for the TV on the network; null: look at the next failure.
   DateTime? _lastScan;
@@ -150,6 +218,7 @@ class TvSubtitleClient {
     _reconnectAttempts = 0;
     _reconnectExhausted = false;
     _restoreCancelled = false;
+    _pairingLost = false;
     _lastScan = null;
     _reconnectGeneration++;
     await _attemptReconnect();
@@ -168,6 +237,7 @@ class TvSubtitleClient {
     _reconnectAttempts = 0;
     _reconnectExhausted = false;
     _restoreCancelled = false;
+    _pairingLost = false;
     _manuallyDisconnected = false;
     _lastScan = null;
     _reconnectGeneration++;
@@ -288,8 +358,9 @@ class TvSubtitleClient {
     _emitConnectionState();
     await _subscription?.cancel();
     _subscription = null;
-    await oldSocket?.close(WebSocketStatus.goingAway, 'Re-pairing');
+    await _close(oldSocket, 'Re-pairing');
     _manuallyDisconnected = false;
+    _pairingLost = false;
     _hasPaired = false;
     _socketPaired = false;
     _sessionToken = null;
@@ -362,6 +433,7 @@ class TvSubtitleClient {
     _sessionToken = null;
     _certificateFingerprint = null;
     _hasPaired = false;
+    _pairingLost = false;
     _tvDisplayHeightDp = null;
     _tvAppVersionCode = null;
     _tvAppVersionName = null;
@@ -374,8 +446,11 @@ class TvSubtitleClient {
     _emitConnectionState();
     await _subscription?.cancel();
     _subscription = null;
-    await socket?.close(WebSocketStatus.goingAway, 'User disconnected');
+    await _close(socket, 'User disconnected');
   }
+
+  static Future<void> _close(WebSocket? socket, String reason) =>
+      TvLinkLog.close(socket, WebSocketStatus.goingAway, reason);
 
   Future<void> cancelConnectionAttempt() async {
     _reconnectGeneration++;
@@ -394,7 +469,7 @@ class TvSubtitleClient {
     _socketPaired = false;
     await _subscription?.cancel();
     _subscription = null;
-    await socket?.close(WebSocketStatus.goingAway, 'Connection cancelled');
+    await _close(socket, 'Connection cancelled');
     _emitConnectionState();
   }
 
@@ -545,7 +620,7 @@ class TvSubtitleClient {
         await _subscription?.cancel();
         _subscription = null;
       }
-      await openedSocket?.close(WebSocketStatus.goingAway, 'Pairing failed');
+      await _close(openedSocket, 'Pairing failed');
       if (identical(_pairCompleter, completer)) {
         _pairCompleter = null;
       }
@@ -584,7 +659,12 @@ class TvSubtitleClient {
         }
         _hasPaired = true;
         _socketPaired = true;
+        _linkedAt = DateTime.now();
+        _attemptsBeforeLink = _reconnectAttempts;
         _reconnectAttempts = 0;
+        _lastFailure = null;
+        _refusedSince = null;
+        _pairingLost = false;
         _reconnectExhausted = false;
         _restoreCancelled = false;
         _reconnectTimer?.cancel();
@@ -603,14 +683,18 @@ class TvSubtitleClient {
         _tvAppVersionName = versionName is String && versionName.isNotEmpty
             ? versionName
             : null;
+        TvLinkLog.add(
+          _logName,
+          'bağlandı, TV uygulaması ${_tvAppVersionName ?? 'eski'}'
+          '${_attemptsBeforeLink == 0 ? '' : ', $_attemptsBeforeLink deneme sonra'}'
+          '${_tvAppLife(value)}',
+        );
         _emitConnectionState();
         _pairCompleter?.complete();
         _pairCompleter = null;
         _send(_subtitleMessage());
       } else if (value is Map && value['type'] == 'pairRejected') {
-        _pairCompleter?.completeError(
-          const WebSocketException('TV eşleştirme kodunu kabul etmedi.'),
-        );
+        _pairCompleter?.completeError(const TvPairingRejected());
         _pairCompleter = null;
       }
     } catch (_) {
@@ -636,7 +720,12 @@ class TvSubtitleClient {
     if (!_manuallyDisconnected && _hasPaired && _sessionToken != null) {
       if (wasPaired) {
         _lastScan = null;
-        _reconnectAttempts = 0;
+        final open = DateTime.now().difference(_linkedAt ?? DateTime.now());
+        TvLinkLog.add(
+          _logName,
+          'koptu, ${open.inSeconds} sn açıktı, ${TvLinkLog.ending(socket)}',
+        );
+        _reconnectAttempts = open >= _steadyLink ? 0 : _attemptsBeforeLink;
         _reconnectExhausted = false;
         _restoreCancelled = false;
       }
@@ -654,12 +743,7 @@ class TvSubtitleClient {
       return;
     }
     _reconnectAttempts++;
-    final retryDelay = Duration(
-      seconds: (_reconnectAttempts * 2)
-          .clamp(2, _maxReconnectDelaySeconds)
-          .toInt(),
-    );
-    _reconnectTimer = Timer(retryDelay, () async {
+    _reconnectTimer = Timer(reconnectDelay(_reconnectAttempts), () async {
       _reconnectTimer = null;
       await _attemptReconnect();
     });
@@ -704,6 +788,13 @@ class TvSubtitleClient {
         );
       } catch (_) {
         // The saved endpoint can still work when UDP discovery is unavailable.
+      }
+      if (candidates.isEmpty &&
+          LanDiscovery.broadcastAvailable &&
+          _reconnectAttempts >= _problemAttempts) {
+        candidates.addAll(
+          await _scanForReceivers(savedAddress, every: _androidScanInterval),
+        );
       }
       if (generation != _reconnectGeneration ||
           _reconnectExhausted ||
@@ -767,15 +858,19 @@ class TvSubtitleClient {
     }
   }
 
-  /// iPhone, where the broadcast is not allowed: the TV may have a new address,
-  /// so every device listening on the saved port is a candidate. The TV's
-  /// certificate and session token tell whether it is the paired one.
-  Future<List<String>> _scanForReceivers(String? savedAddress) async {
+  /// Where the broadcast is not allowed (iPhone) or the router does not pass it
+  /// on: the TV may have a new address, so every device listening on the saved
+  /// port is a candidate. The TV's certificate and session token tell whether it
+  /// is the paired one.
+  Future<List<String>> _scanForReceivers(
+    String? savedAddress, {
+    Duration every = LanScan.retryInterval,
+  }) async {
     final saved = savedAddress == null ? null : _parseAddress(savedAddress);
     final last = _lastScan;
     if (saved == null ||
         (last != null &&
-            DateTime.now().difference(last) < LanScan.retryInterval)) {
+            DateTime.now().difference(last) < every)) {
       return const [];
     }
     _lastScan = DateTime.now();
@@ -807,12 +902,11 @@ class TvSubtitleClient {
         _socketPaired = false;
         await _subscription?.cancel();
         _subscription = null;
-        await socket?.close(WebSocketStatus.goingAway, 'Connection cancelled');
+        await _close(socket, 'Connection cancelled');
         return false;
       }
       if (!isConnected) return false;
       _address = endpoint.address;
-      _reconnectAttempts = 0;
       try {
         await _pairingChannel.invokeMethod<void>('saveTvPairing', {
           'address': _address,
@@ -823,16 +917,64 @@ class TvSubtitleClient {
         // Keep the live connection even if its refreshed endpoint cannot be saved.
       }
       return true;
-    } catch (_) {
-      // The address can belong to another TV, or the receiver may still be starting.
+    } catch (error) {
+      if (generation != _reconnectGeneration) return false;
+      _logFailure(error);
+      // The pinned certificate says it is the paired TV: its answer is final.
+      // Without one the address can belong to another TV.
+      if (error is TvPairingRejected && endpoint.secure) {
+        _pairingLost = true;
+        _reconnectExhausted = true;
+        // The TV closes right after its answer, which has already set a new try.
+        _reconnectTimer?.cancel();
+        _reconnectTimer = null;
+      }
+      if (endpoint.address == _address) {
+        if (TvLinkLog.isRefused(error)) {
+          final since = _refusedSince ??= DateTime.now();
+          _lastFailure = DateTime.now().difference(since) >= appStartGrace
+              ? TvLinkProblem.appNotRunning
+              : null;
+        } else {
+          _refusedSince = null;
+          _lastFailure = TvLinkProblem.unreachable;
+        }
+      }
       return false;
     }
   }
 
+  /// How long the TV app has been running and why it last ended (TV app 1.0.13;
+  /// the number is Android's ApplicationExitInfo reason: 4, 5 crash, 6 not
+  /// responding, 3 low memory). It tells a dying TV app from a weak network.
+  static String _tvAppLife(Map paired) {
+    final up = paired['upSeconds'];
+    final exit = paired['lastExit'];
+    final reason = exit is Map ? exit['reason'] : null;
+    final ago = exit is Map ? exit['secondsAgo'] : null;
+    return '${up is int ? ', $up sn önce açılmış' : ''}'
+        '${reason is int && ago is int ? ', son kapanma nedeni $reason, $ago sn önce' : ''}';
+  }
+
+  static const _logName = 'android-tv';
+
+  /// The first tries and then every tenth: a TV that is off fills no log.
+  void _logFailure(Object error) {
+    final attempt = _reconnectAttempts;
+    if (attempt > _problemAttempts && attempt % 10 != 0) return;
+    TvLinkLog.add(
+      _logName,
+      'deneme $attempt olmadı: '
+      '${error is TvPairingRejected ? 'TV eşleştirmeyi tanımadı' : TvLinkLog.reason(error)}',
+    );
+  }
+
   void _emitConnectionState() {
     final state = connectionState;
-    if (state != _lastReportedConnectionState) {
+    if (state != _lastReportedConnectionState ||
+        problem != _lastReportedProblem) {
       _lastReportedConnectionState = state;
+      _lastReportedProblem = problem;
       _connectionStateController.add(state);
     }
     final connected = state == TvSubtitleConnectionState.connected;
@@ -844,7 +986,12 @@ class TvSubtitleClient {
 
   WebSocket? _fontSocket;
   String? _sentFont;
+  /// Every message for the TV, also without one.
+  @visibleForTesting
+  void Function(Map<String, Object> message)? onSend;
+
   void _send(Map<String, Object> message) {
+    onSend?.call(message);
     if (!isConnected) return;
     final socket = _socket;
     if (socket == null) return;

@@ -27,9 +27,29 @@ v3.0 only, `AGPL-3.0-only`, the same license family as the Chiaki code above):
 | `ios/Runner/VideoOutput.swift` (`AnnexB`, `H264Decoder`) | `remoteplay/Sources/RemotePlay/H264FrameDecoder.swift` | based on, modified |
 | `shared/src/commonMain/kotlin/com/abrebostudio/consolegametranslator/ScreenScan.kt` (menu backdrop, tile groups) | `couchsubs-android/app/src/main/java/com/couchsubs/mobile/core/ScreenTextDetector.kt` (commit `545fbbf`) | adapted |
 | `shared/src/commonMain/kotlin/com/abrebostudio/consolegametranslator/ScreenMapPanel.kt` | `couchsubs-android/app/src/main/java/com/couchsubs/mobile/core/ScreenTextDetector.kt` (commit `b077ade`) | adapted |
+| `android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/xbox/` (all files except `XboxStore.kt` and `XboxRemotePlay.kt`) | `couchsubs-android/app/src/main/java/com/couchsubs/mobile/xbox/` (commit `b077ade`) | Xbox (Beta): copied; `XboxStreamSession.kt`, `XboxTokens.kt`, `XboxFrameAcks.kt` and `XboxSessionHealth.kt` modified |
+| `android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/samsungtv/` (all files except `SamsungReceiverPackage.kt`) | `couchsubs-android/app/src/main/java/com/couchsubs/mobile/tv/samsung/`, `couchsubs-android/app/src/main/java/com/couchsubs/mobile/tv/TvStall.kt` (commit `b077ade`) | "Install on Samsung TV from the phone (Beta)": copied, modified |
+| `android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SamsungSignInDialog.kt`; texts in `lib/screens/samsung_tv_install_screen.dart` | `couchsubs-android/app/src/main/java/com/couchsubs/mobile/ui/TvInstallScreen.kt` (`SamsungSignIn`), `strings.xml` (`tvinstall_*`) (commit `b077ade`) | adapted |
+| `android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/xbox/`, `android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/samsungtv/` (except `SamsungInstallFlowTest.kt`), `android/app/src/test/resources/fixtures/xbox-idle-guard.json` | the tests of the same two folders (commit `b077ade`) | copied, modified |
+| `samsung_tv/receiver.test.cjs` (`TV_PRIVILEGES`) | `scripts/tv-tizen.test.js` (commit `5031881`) | table copied, extended |
 
 Copyright in that material remains with the CouchSubs authors. Comments elsewhere
 that mention CouchSubs describe ideas only; no code was taken there.
+
+### Projects behind the Xbox and Samsung code
+
+CouchSubs ported parts of these projects, so their notices apply here as well:
+
+| Project | License/notice | Used for |
+| --- | --- | --- |
+| [xal-node](https://github.com/unknownskl/xal-node), [xbox-webapi](https://github.com/unknownskl/xbox-webapi), [xbox-xcloud-player](https://github.com/unknownskl/xbox-xcloud-player), [Greenlight](https://github.com/unknownskl/greenlight) | MIT, UnknownSKL (Jim Kroon); `LICENSES/existing-notices/Xbox-protocol-projects-MIT.txt` | Microsoft sign-in, console list and home streaming protocol |
+| [TizenSdb.Core](https://github.com/PatrickSt1991/tizen-sdb) | MIT, Patrick Stel; `LICENSES/existing-notices/Samsung-install-projects-MIT.txt` | Samsung TV connection (sdb) and package signing |
+| [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) | MIT, Copyright (c) 2025 Patrick Stel (upstream is GPL-3.0-only since 11 November 2026); same file | Samsung sign-in and certificate request flow |
+
+The four Samsung developer CA certificates in `android/app/src/main/resources/samsung-ca/`
+come unmodified from Tizen Studio, solely so that the TV app can be signed for the
+user's own Samsung TV. They are the property of Samsung Electronics Co., Ltd. and
+are not covered by this repository's license.
 
 ## Native libraries
 
@@ -45,6 +65,7 @@ that mention CouchSubs describe ideas only; no code was taken there.
 | CTranslate2 (Android) | MIT; source `LICENSE` | `third_party/native/ctranslate2/` |
 | Ruy / spdlog (Android) | Their preserved upstream licenses | CTranslate2 `third_party/ruy/` and `third_party/spdlog/` |
 | Oboe 1.10.0 (Android) | Apache-2.0 | <https://github.com/google/oboe/tree/1.10.0> |
+| libwebrtc M144, `io.github.webrtc-sdk:android:144.7559.15` (Android, Xbox Beta) | BSD-3-Clause and patent grant; `LICENSES/existing-notices/WebRTC-LICENSE.txt`, `WebRTC-PATENTS.txt`; components in the binary: `WebRTC-third-party.md` | <https://github.com/webrtc-sdk/webrtc/tree/30d5e63ae91da483e06577b5c35ee91cc5e5c3db>, packaging <https://github.com/webrtc-sdk/android/tree/v144.7559.15> |
 | LiteRT 1.4.2 (Android) | Apache-2.0 and bundled notices | <https://github.com/google-ai-edge/LiteRT> |
 | Android NDK libc++ | LLVM notice | `LICENSES/existing-notices/LLVM-libcxx.txt` |
 | Kotlin standard library / Kotlin/Native runtime | Apache-2.0 | <https://github.com/JetBrains/kotlin> |
@@ -66,6 +87,21 @@ inventory is `release/maven-dependencies.json`; extracted artifact notices are i
 `LICENSES/maven/`. Some Google Play/Billing/identity/Firebase dependencies also
 declare restricted Google/Android SDK terms. They require review alongside ML
 Kit; see `release/SDK-REVIEW.tr.md`. Unknown/missing POM metadata is not a license grant.
+
+Added since that inventory was reviewed (app 1.4.4), not in `third_party/maven-sources/`:
+
+- libwebrtc, see "Native libraries".
+- `com.google.firebase:firebase-messaging:26.0.1` for new game notifications, with
+  `firebase-installations`, `firebase-datatransport` and the
+  `com.google.android.datatransport` 5.0.0 modules: Apache-2.0,
+  <https://github.com/firebase/firebase-android-sdk>. The small
+  `firebase-iid-interop` and `firebase-measurement-connector` interfaces and Google Play
+  services (`play-services-cloud-messaging`, `play-services-stats`) are under the
+  Android SDK license.
+- `androidx.documentfile`, `androidx.legacy:legacy-support-core-utils` and
+  `androidx.print` 1.0.0: Apache-2.0, <https://android.googlesource.com/platform/frameworks/support>.
+- Tests only, not in the app: Bouncy Castle `bcpkix-jdk18on` 1.78.1 (MIT) and Apache
+  Santuario `xmlsec` 3.0.4 (Apache-2.0).
 
 ## iOS pods
 

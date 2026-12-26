@@ -12,6 +12,8 @@ class MainActivity : FlutterActivity() {
         const val ACTION_STOP_TRANSLATION = "com.abrebostudio.consolegametranslator.NOTIFICATION_STOP_TRANSLATION"
         const val ACTION_OPEN_HOME_FROM_TRANSLATION_NOTIFICATION =
             "com.abrebostudio.consolegametranslator.OPEN_HOME_FROM_TRANSLATION_NOTIFICATION"
+        const val ACTION_OPEN_PLANS = "com.abrebostudio.consolegametranslator.OPEN_PLANS"
+        const val ACTION_OPEN_NEW_GAMES = "com.abrebostudio.consolegametranslator.OPEN_NEW_GAMES"
     }
 
     private val controller get() = RemotePlayController.get(applicationContext)

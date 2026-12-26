@@ -19,8 +19,8 @@
   },
   {
     "path": "ios/Runner/PsnAccount.swift",
-    "originalSha256": "4ae21a32ef41bdcbc6d3943c25d69e016162c49b6051754245dda02c1e014359",
-    "publicCopySha256": "62a35e915ddbca72214b9cc82f15da80ae507ac720291e3f2f5cf279b191dfff",
+    "originalSha256": "899e12efd787474c37c2acdce1b87405e6742a4eb0ed7baac92b9a6e86587069",
+    "publicCopySha256": "89b91b9ec01ad77572d9677d13d899d7b5bcbaa14e1054c95904ff363d3f6ba8",
     "reason": "Publisher service address replaced by a placeholder (BUILDING.md)."
   },
   {

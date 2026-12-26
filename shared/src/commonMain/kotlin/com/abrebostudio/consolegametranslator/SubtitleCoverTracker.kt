@@ -157,6 +157,16 @@ class SubtitleCoverTracker(
      */
     @Volatile var onPage: Boolean = false
 
+    /**
+     * The area is read seldom now ([OcrAreaRest]): [missMillis] can pass with one read, and a single read that missed
+     * the text took its cover down. A second one in a row must miss it too ([unsettled] areas are read first).
+     */
+    @Volatile var sparseReads: Boolean = false
+
+    /** The last read missed a shown text or found a new one that waits for a second read. */
+    @Volatile var unsettled: Boolean = false
+        private set
+
     private fun overlaps(a: CoverBox, b: CoverBox) =
         minOf(a.right, b.right) > maxOf(a.left, b.left) && minOf(a.bottom, b.bottom) > maxOf(a.top, b.top)
 
@@ -185,6 +195,8 @@ class SubtitleCoverTracker(
         var trace: IntArray? = null,
         /** Reads in a row without its text and with another picture in its place. */
         var goneReads: Int = 0,
+        /** Reads in a row that did not find its text. */
+        var misses: Int = 0,
         /** The pack line's English ([CoverMatch.line]). */
         var line: String? = null,
     ) {
@@ -382,7 +394,9 @@ class SubtitleCoverTracker(
             for (item in shown) item.goneReads = if (item in closed) item.goneReads + 1 else 0
             shown.removeAll { it.goneReads >= GONE_READS }
         }
+        for (item in shown) item.misses = if (item.lastSeen == now) 0 else item.misses + 1
         shown.removeAll { item ->
+            if (sparseReads && item.misses == 1) return@removeAll false
             // Patience only where the pixels cannot tell: a place that clearly changed (another page) goes on time.
             val judged = traces != null && item.trace != null &&
                 traces.at(item.box)?.let { CoverTrace.likeness(item.trace!!, it) != null || CoverTrace.gone(item.trace, it) } == true
@@ -404,6 +418,7 @@ class SubtitleCoverTracker(
             val read = claimed + added
             shown.removeAll { item -> item !in read && (otherScreen || read.any { overlaps(it.box, item.box) }) }
         }
+        unsettled = pendingNew.isNotEmpty() || shown.any { it.misses > 0 || it.pendingKey != null }
         return publish(shown.sortedWith(compareBy<Shown> { it.box.top }.thenBy { it.box.left })
             .map { CoverItem(it.id, it.text, it.box, it.lineHeight, it.icons, it.fit, it.sources()) })
     }

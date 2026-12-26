@@ -8,8 +8,6 @@ const tvEnglishMessages = <String, String>{
   "Dublaj telefondan": "Dubbing from phone",
   "Destekleniyor": "Supported",
   "Desteklenmiyor": "Not supported",
-  'Kurulum rehberi • Windows bilgisayar gerekir':
-      'Setup guide • Windows computer needed',
   'TV kurulum rehberini aç': 'Open TV setup guide',
   'TV bağlantısı için destek al': 'Get TV connection support',
   '{0} TV bağlantı desteği': '{0} TV connection support',
@@ -41,41 +39,19 @@ const tvEnglishMessages = <String, String>{
   'Bağlan ve örnek yazı gönder': 'Connect and send sample text',
   'PS5’in HDMI görüntüsü açıkken örnek bildirimi gördüysen aşağıdan onayla. Göremediysen bu modu kullanma.':
       'Confirm below if you saw the sample notification while the PS5 HDMI picture was visible. Otherwise, do not use this mode.',
-  'Samsung TV’de “Console Game Translator TV” uygulamamızın açık olması gerekiyor. Telefonda oluşturduğun kodu bu TV uygulamasına girerek eşleştireceksin.':
-      'Open our “Console Game Translator TV” app on your Samsung TV. Enter the code generated on your phone into the TV app to pair them.',
-  'TV uygulaması henüz kurulu değil mi?': 'TV app not installed yet?',
-  'Samsung TV uygulamamız henüz Samsung mağazasında yok. Bu yüzden TV’ye bir kez Windows bilgisayardan kurulur; telefondan veya TV’den kurulamaz. İlk kurulum yaklaşık 30–45 dakika sürer:':
-      'Our Samsung TV app is not in the Samsung store yet, so it is installed on the TV once from a Windows computer; it cannot be installed from the phone or the TV. The first setup takes about 30–45 minutes:',
-  '1. Bilgisayara Samsung’un ücretsiz Tizen Studio programını kur.':
-      '1. Install Samsung’s free Tizen Studio on the computer.',
-  '2. TV’de Apps ekranında kumandayla 12345 gir, Developer Mode’u aç ve bilgisayarın IP adresini yaz.':
-      '2. On the TV Apps screen, enter 12345 with the remote, enable Developer Mode and enter the computer’s IP address.',
-  '3. Tizen Studio’da Samsung hesabınla bu TV için sertifika profili oluştur.':
-      '3. In Tizen Studio, sign in to Samsung and create a certificate profile for this TV.',
-  '4. Sitemizden indirdiğin Samsung-TV-Kurulum yardımcısıyla uygulamayı TV’ye kur.':
-      '4. Install the app on the TV with the Samsung-TV-Kurulum assistant from our website.',
-  'Menü adlarıyla ayrıntılı adımlar sitemizdeki rehberde. Bağlantıyı kopyalayıp bilgisayarına gönderebilirsin.':
-      'The guide on our website has detailed steps with menu names. Copy the link and send it to your computer.',
   'Bağlantıyı kopyala':
       'Copy link',
   'Bağlantı kopyalandı':
       'Link copied',
-  'Güncelleme: TV uygulamasının başlığında sürüm yazmıyorsa eski sürüm kuruludur. Yeni paketi indirip yardımcıyı aynı sertifika profiliyle yeniden çalıştır.':
-      'Updating: if the TV app shows no version in its title, an old version is installed. Download the new package and run the assistant again with the same certificate profile.',
   'Yeni eşleştirme kodu oluştur': 'Create a new pairing code',
-  'TV uygulamam kurulu • Eşleştir': 'TV app installed • Pair',
   'Telefonun adresi': 'Phone address',
   'Eşleştirme kodu': 'Pairing code',
-  'TV’de uygulamamızı aç. Buradaki telefon adresini ve eşleştirme kodunu TV ekranına gir. Birden fazla adres varsa TV ile aynı ağdakini seç. Kod 2 dakika geçerlidir.':
-      'Open our app on the TV. Enter the phone address and pairing code shown here into the TV screen. If several addresses are listed, choose the one on the same network as the TV. The code expires in two minutes.',
   'Kod kullanıldı': 'Code used',
   'HDMI ve örnek altyazı TV’de onaylandı.':
       'HDMI and the sample subtitle were confirmed on the TV.',
   'TV bağlandı. TV’de HDMI girişini seçip oyun + örnek altyazı testini onayla.':
       'TV paired. Select HDMI on the TV and confirm the gameplay + sample subtitle test.',
   'TV uygulamasının bağlanması bekleniyor…': 'Waiting for the TV app…',
-  'Altyazılar için TV uygulamamızı açık tut. Kumandadan Home’a basarsan veya başka bir girişe geçersen altyazılar durur. Bu bağlantıda metinler ev ağında şifresiz iletilir.':
-      'Keep our TV app open for subtitles. Pressing Home or changing inputs stops subtitles. This mode uses an unencrypted LAN connection.',
   'Sorun mu yaşıyorsun? TV modelini, sorunun kısa açıklamasını ve ekran görüntüsünü bize gönder; birlikte çözelim.':
       'Having trouble? Send us your TV model, a short description and a screenshot of the issue so we can help.',
   'TV’de örnek yazıyı gördüm': 'I saw the sample text on the TV',
@@ -114,4 +90,124 @@ const tvEnglishMessages = <String, String>{
       'Choose LG webOS or Samsung Tizen on the TV pairing screen. LG uses notifications after IP pairing and a TV permission prompt; the TV controls placement and typography. Samsung requires a separate Tizen receiver installed from a computer and an HDMI + sample subtitle test. If you have trouble, send your TV model and a screenshot to our support team. Use the existing Android TV option for Philips and Sony Android TV / Google TV devices.',
   'Bu rehberdeki TV adımları Android TV içindir. LG webOS ve Samsung Tizen için TV eşleştirme ekranındaki ayrı seçeneği kullan ve kendi TV testini tamamla.':
       'The TV steps in this guide apply to Android TV. For LG webOS and Samsung Tizen, use the separate option on the TV pairing screen and complete its TV test.',
+  "Telefonun adresi bulunamadı; Wi-Fi’a bağlı mı?":
+      "The phone’s address wasn’t found; is it on Wi-Fi?",
+  "TV bulunamazsa TV’de Ayarlar → Genel → Ağ → Ağ Durumu’nda yazan IP adresini gir.":
+      "If the TV isn’t found, enter the IP address shown on the TV under Settings → General → Network → Network Status.",
+  "Samsung TV bulunamadı. TV açık ve aynı Wi-Fi’da mı? IP adresini aşağıya elle de yazabilirsin.":
+      "No Samsung TV found. Is the TV on and on the same Wi-Fi? You can also type its IP address below.",
+  "Geliştirici modu açık":
+      "Developer mode is on",
+  "Geliştirici modu kapalı":
+      "Developer mode is off",
+  "Host PC IP başka bir cihazın: {0}":
+      "Host PC IP is another device’s: {0}",
+  "Bu adres bu telefonun; TV’nin adresini yaz.":
+      "That is this phone’s address; enter the TV’s.",
+  "TV okunuyor…":
+      "Reading the TV…",
+  "Samsung girişi bekleniyor…":
+      "Waiting for the Samsung sign-in…",
+  "Samsung’dan TV’ne özel sertifika alınıyor…":
+      "Getting your TV’s certificate from Samsung…",
+  "Uygulama imzalanıyor…":
+      "Signing the app…",
+  "TV’ye kuruluyor… Bir dakika sürebilir, telefonun ekranı kapanmasın.":
+      "Installing on the TV… This can take a minute; keep the phone’s screen on.",
+  "TV’deki eski kopya kaldırılıyor…":
+      "Removing the old copy from the TV…",
+  "Kuruldu: TV uygulamamız ({0}) TV’de açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.":
+      "Installed: our TV app ({0}) is opening on the TV. Now go back and create a pairing code.",
+  "TV uygulamamız ({0}) TV’de zaten kurulu; açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.":
+      "Our TV app ({0}) is already on the TV and is opening. Now go back and create a pairing code.",
+  "TV ({0}) ile bu telefon ({1}) farklı ağlarda. İkisini aynı Wi-Fi’a bağla (misafir ağı değil), sonra adımları yeniden yap.":
+      "The TV ({0}) and this phone ({1}) are on different networks. Connect both to the same Wi-Fi (not a guest network), then repeat the steps.",
+  "TV’de geliştirici modu kapalı. Yukarıdaki adımlarla aç, Host PC IP’ye {0} yaz ve TV’yi tam yeniden başlat.":
+      "Developer mode is off on the TV. Turn it on with the steps above, enter {0} as Host PC IP and restart the TV fully.",
+  "TV’deki Host PC IP {0}, bu telefonun adresi ise {1}. Host PC IP’yi {1} yap ve TV’yi tam yeniden başlat.":
+      "Host PC IP on the TV is {0}, but this phone’s address is {1}. Set Host PC IP to {1} and restart the TV fully.",
+  "TV’deki ayar doğru ama TV henüz tam yeniden başlamadı. Güç tuşunu Samsung logosu görünene kadar (yaklaşık 5 saniye) basılı tut ya da TV’nin fişini 30 saniye çek, sonra tekrar dene.":
+      "The TV’s setting is right, but the TV hasn’t fully restarted yet. Hold the power button until the Samsung logo appears (about 5 seconds) or unplug the TV for 30 seconds, then try again.",
+  "Bu Samsung TV, uygulamamız için çok eski (2016 ve sonraki modeller destekleniyor).":
+      "This Samsung TV is too old for our app (2016 and later models are supported).",
+  "Samsung girişi tamamlanmadı. Tekrar dene ve açılan sayfada girişi bitir.":
+      "The Samsung sign-in wasn’t completed. Try again and finish signing in on the page that opens.",
+  "Samsung sertifikayı vermedi. İnternetini kontrol et, birkaç dakika sonra tekrar dene.":
+      "Samsung didn’t issue the certificate. Check your internet and try again in a few minutes.",
+  "TV’deki eski kopya kaldırılamadı. TV’de Uygulamalar’dan “Console Game Translator TV”yi sil ve tekrar dene.":
+      "The old copy on the TV couldn’t be removed. Delete “Console Game Translator TV” under Apps on the TV and try again.",
+  "TV sertifikayı kabul etmedi. TV’nin internete bağlı, tarih ve saatinin doğru olduğundan emin ol ve tekrar dene; Samsung hesabınla bir kez daha giriş yaparsın.":
+      "The TV didn’t accept the certificate. Make sure the TV is online and its date and time are right, then try again; you’ll sign in to Samsung once more.",
+  "TV’nin saati geride olduğu için sertifika henüz geçerli değil. TV’nin tarih ve saatini düzelt ya da birkaç dakika bekleyip tekrar dene.":
+      "The TV’s clock is behind, so the certificate isn’t valid yet. Correct the TV’s date and time, or wait a few minutes and try again.",
+  "TV, uygulamamızın eski bir kaydı yüzünden yenisini kabul etmiyor. TV’de Uygulamalar’da “Console Game Translator TV” varsa sil. Yoksa bilgisayardan kurulumu dene ya da bize “Sorun bildir” ile yaz.":
+      "The TV refuses the new app because of an old record of ours. If “Console Game Translator TV” is under Apps on the TV, delete it. If not, try installing from a computer or write to us with “Report a problem”.",
+  "TV yeni uygulamayı kabul etmedi. TV’de uygulamamızın bilgisayardan kurulmuş bir kopyası varsa sebebi budur. Eski kopya kaldırılıp yenisi kurulabilir; bunu yaparsan TV’yi yeniden eşleştirirsin.":
+      "The TV didn’t accept the new app. If our app was installed on it from a computer, that is the reason. The old copy can be removed and the new one installed; you would then pair the TV again.",
+  "TV’de uygulamamızın kimliğini kullanan başka bir uygulama var. Kaldırılıp bizimki kurulabilir.":
+      "Another app on the TV uses our app’s ID. It can be removed and ours installed.",
+  "TV uygulaması kurulamadı. Tekrar dene; yine olmazsa “Sorun bildir” ile bize gönder.":
+      "The TV app couldn’t be installed. Try again; if it still fails, send it to us with “Report a problem”.",
+  "Ayrıntı: {0}":
+      "Details: {0}",
+  "Eskisini kaldır ve kur":
+      "Remove the old one and install",
+  "Olmazsa: bilgisayardan kur":
+      "If that fails: install from a computer",
+  "Samsung TV kurulumu":
+      "Samsung TV setup",
+  "TV bu telefonu kabul etmedi. Host PC IP’nin {0} olduğunu kontrol et ve TV’yi tam yeniden başlat (3. adım).":
+      "The TV didn’t accept this phone. Check that Host PC IP is {0} and restart the TV fully (step 3).",
+  "TV’nde uygulamamız kurulu mu?":
+      "Is our app on your TV?",
+  "Kurulu":
+      "Installed",
+  "İlk kurulum veya güncelleme":
+      "First install or update",
+  "TV’yi telefonla eşleştir":
+      "Pair the TV with the phone",
+  "Bu telefondan kur • Beta":
+      "Install from this phone • Beta",
+  "Bilgisayar gerekmez. TV’de üç kısa adım var, gerisini telefon yapar.":
+      "No computer needed. There are three short steps on the TV; the phone does the rest.",
+  "Windows bilgisayar gerekir, ilk kurulum 30–45 dakika sürer. Bütün adımlar rehberde; bağlantıyı bilgisayarına gönder.":
+      "Needs a Windows computer; the first install takes 30–45 minutes. All the steps are in the guide; send its link to your computer.",
+  "Rehberi aç":
+      "Open the guide",
+  "TV’de “Console Game Translator TV” uygulamasını aç.":
+      "Open the “Console Game Translator TV” app on the TV.",
+  "Bu adresi ve kodu TV’ye gir:":
+      "Enter this address and code on the TV:",
+  "Eşleştirme kodu oluştur ve TV’ye gir.":
+      "Create a pairing code and enter it on the TV.",
+  "TV ile aynı ağdaki adresi kullan.":
+      "Use the address on the same network as the TV.",
+  "Kod 2 dakika geçerli.":
+      "The code is valid for 2 minutes.",
+  "Eşleştirme kodu oluştur":
+      "Create pairing code",
+  "TV’de konsolunun HDMI girişini seç ve örnek altyazıyı onayla.":
+      "On the TV, choose your console’s HDMI input and confirm the sample subtitle.",
+  "Oyun sırasında TV uygulaması açık kalsın. Yazılar ev ağında şifresiz gider.":
+      "Keep the TV app open while you play. Texts travel unencrypted on your home network.",
+  "Bilgisayar gerekmez. 2016 ve sonrası Samsung TV’ler için.":
+      "No computer needed. For Samsung TVs from 2016 on.",
+  "TV’m listede yok":
+      "My TV isn’t listed",
+  "İlk kurulumda Samsung’un kendi sayfasında bir kez giriş yaparsın (ücretsiz hesap). Şifren bize gelmez.":
+      "The first time you sign in once on Samsung’s own page (free account). Your password never reaches us.",
+  "TV’de Uygulamalar (Apps) ekranını aç, kumandada 1 2 3 4 5 tuşlarına bas.":
+      "Open the Apps screen on the TV and press 1 2 3 4 5 on the remote.",
+  "Developer Mode’u On yap, Host PC IP’ye şunu yaz ve OK’e bas:":
+      "Set Developer Mode to On, enter this as Host PC IP and press OK:",
+  "Kumandada güç tuşunu Samsung logosu çıkana kadar basılı tut (yaklaşık 5 saniye).":
+      "Hold the power button on the remote until the Samsung logo appears (about 5 seconds).",
+  "Takıldın mı?":
+      "Stuck?",
+  "Kumandada rakam yoksa ekran klavyesiyle 12345 yaz. Bazı yeni modellerde pencere Uygulamalar → Uygulama Ayarları’nda açılır.":
+      "No number keys on the remote? Type 12345 with the on-screen keypad. On some new models the window opens under Apps → App Settings.",
+  "Samsung logosu çıkmazsa TV’nin fişini 30 saniye çek.":
+      "If the Samsung logo doesn’t appear, unplug the TV for 30 seconds.",
+  "Henüz kurulu değil":
+      "Not installed yet",
 };

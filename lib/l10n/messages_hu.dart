@@ -289,8 +289,6 @@ const hungarianMessages = <String, String>{
   "Dublaj telefondan": "Szinkron a telefonról",
   "Destekleniyor": "Támogatott",
   "Desteklenmiyor": "Nem támogatott",
-  "Kurulum rehberi • Windows bilgisayar gerekir":
-      "Telepítési útmutató • Windows-számítógép kell",
   "TV kurulum rehberini aç": "Tévés beállítási útmutató megnyitása",
   "TV bağlantısı için destek al": "Segítség a tévé csatlakoztatásához",
   "{0} TV bağlantı desteği": "{0} tévé csatlakoztatási támogatása",
@@ -322,42 +320,19 @@ const hungarianMessages = <String, String>{
   "Bağlan ve örnek yazı gönder": "Csatlakozás és mintaszöveg küldése",
   "PS5’in HDMI görüntüsü açıkken örnek bildirimi gördüysen aşağıdan onayla. Göremediysen bu modu kullanma.":
       "Csak akkor erősítsd meg alább, ha a PS5 HDMI-képe mellett láttad a mintaértesítést. Ha nem láttad, ne használd ezt a módot.",
-  "Samsung TV’de “Console Game Translator TV” uygulamamızın açık olması gerekiyor. Telefonda oluşturduğun kodu bu TV uygulamasına girerek eşleştireceksin.":
-      "Nyisd meg a „Console Game Translator TV” alkalmazásunkat a Samsung tévén. A párosításhoz írd be a telefonon létrehozott kódot a tévés alkalmazásba.",
-  "TV uygulaması henüz kurulu değil mi?":
-      "Még nincs telepítve a tévés alkalmazás?",
-  "Samsung TV uygulamamız henüz Samsung mağazasında yok. Bu yüzden TV’ye bir kez Windows bilgisayardan kurulur; telefondan veya TV’den kurulamaz. İlk kurulum yaklaşık 30–45 dakika sürer:":
-      "A Samsung tévés alkalmazásunk még nincs a Samsung áruházban, ezért egyszer, Windows-számítógépről kell a tévére telepíteni; telefonról vagy a tévéről nem telepíthető. Az első telepítés kb. 30–45 percig tart:",
-  "1. Bilgisayara Samsung’un ücretsiz Tizen Studio programını kur.":
-      "1. Telepítsd a számítógépre a Samsung ingyenes Tizen Studio programját.",
-  "2. TV’de Apps ekranında kumandayla 12345 gir, Developer Mode’u aç ve bilgisayarın IP adresini yaz.":
-      "2. A tévé Apps képernyőjén írd be a távirányítóval: 12345, kapcsold be a Developer Mode-ot, és add meg a számítógép IP-címét.",
-  "3. Tizen Studio’da Samsung hesabınla bu TV için sertifika profili oluştur.":
-      "3. A Tizen Studióban jelentkezz be a Samsung-fiókoddal, és hozz létre tanúsítványprofilt ehhez a tévéhez.",
-  "4. Sitemizden indirdiğin Samsung-TV-Kurulum yardımcısıyla uygulamayı TV’ye kur.":
-      "4. Telepítsd az alkalmazást a tévére a webhelyünkről letöltött Samsung-TV-Kurulum segéddel.",
-  "Menü adlarıyla ayrıntılı adımlar sitemizdeki rehberde. Bağlantıyı kopyalayıp bilgisayarına gönderebilirsin.":
-      "A részletes lépések a menük nevével a webhelyünk útmutatójában vannak. Másold ki a linket, és küldd el a számítógépedre.",
   "Bağlantıyı kopyala":
       "Link másolása",
   "Bağlantı kopyalandı":
       "Link kimásolva",
-  "Güncelleme: TV uygulamasının başlığında sürüm yazmıyorsa eski sürüm kuruludur. Yeni paketi indirip yardımcıyı aynı sertifika profiliyle yeniden çalıştır.":
-      "Frissítés: ha a tévés alkalmazás címében nincs verziószám, régi verzió van telepítve. Töltsd le az új csomagot, és futtasd újra a segédet ugyanazzal a tanúsítványprofillal.",
   "Yeni eşleştirme kodu oluştur": "Új párosítási kód létrehozása",
-  "TV uygulamam kurulu • Eşleştir": "A tévés alkalmazás telepítve • Párosítás",
   "Telefonun adresi": "Telefon címe",
   "Eşleştirme kodu": "Párosítási kód",
-  "TV’de uygulamamızı aç. Buradaki telefon adresini ve eşleştirme kodunu TV ekranına gir. Birden fazla adres varsa TV ile aynı ağdakini seç. Kod 2 dakika geçerlidir.":
-      "Nyisd meg az alkalmazásunkat a tévén. Írd be a tévé képernyőjén az itt látható telefoncímet és párosítási kódot. Több cím esetén a tévével azonos hálózaton lévőt válaszd. A kód 2 percig érvényes.",
   "Kod kullanıldı": "A kód felhasználva",
   "HDMI ve örnek altyazı TV’de onaylandı.":
       "A HDMI és a mintafelirat megerősítve a tévén.",
   "TV bağlandı. TV’de HDMI girişini seçip oyun + örnek altyazı testini onayla.":
       "A tévé párosítva. Válaszd ki a HDMI-bemenetet a tévén, és erősítsd meg a játékkép + mintafelirat tesztet.",
   "TV uygulamasının bağlanması bekleniyor…": "Várakozás a tévés alkalmazásra…",
-  "Altyazılar için TV uygulamamızı açık tut. Kumandadan Home’a basarsan veya başka bir girişe geçersen altyazılar durur. Bu bağlantıda metinler ev ağında şifresiz iletilir.":
-      "A feliratokhoz tartsd nyitva az alkalmazást a tévén. A Home gomb vagy a bemenetváltás leállítja a feliratokat. Ez a mód titkosítatlan helyi hálózati kapcsolatot használ.",
   "Sorun mu yaşıyorsun? TV modelini, sorunun kısa açıklamasını ve ekran görüntüsünü bize gönder; birlikte çözelim.":
       "Problémád van? Küldd el a tévé modelljét, a hiba rövid leírását és egy képernyőképet, hogy segíthessünk.",
   "TV’de örnek yazıyı gördüm": "Láttam a mintaszöveget a tévén",
@@ -626,6 +601,12 @@ const hungarianMessages = <String, String>{
   "PS5’i listeden kaldır": "PS5 eltávolítása a listából",
   "Android TV": "Android TV",
   "TV’ye bağlantı kuruluyor": "Csatlakozás a tévéhez",
+  "TV’deki uygulamamız kapalı görünüyor. TV’de bir kez aç, kendiliğinden bağlanır.":
+      "Úgy tűnik, az alkalmazásunk nem fut a tévén. Nyisd meg egyszer a tévén, és magától csatlakozik.",
+  "TV’ye ulaşılamıyor. TV açık ve telefonla aynı ağda mı bak, sonra TV’deki uygulamamızı bir kez aç.":
+      "A tévé nem érhető el. Nézd meg, hogy be van-e kapcsolva, és a telefonnal azonos hálózaton van-e, majd nyisd meg egyszer az alkalmazásunkat a tévén.",
+  "TV bu telefonu artık tanımıyor. “TV’yi eşleştir”e dokunup yeniden eşleştir.":
+      "A tévé már nem ismeri fel ezt a telefont. Koppints a(z) „Tévé párosítása” gombra, és párosítsd újra.",
   "Bağlı • {0}": "Csatlakoztatva • {0}",
   "Şifreli": "Titkosított",
   "Şifresiz": "Titkosítatlan",
@@ -708,6 +689,10 @@ const hungarianMessages = <String, String>{
       "Bejelentkeztél a Google-lal. Az ingyenes próba a Fordítás indítása gomb megnyomása és a Remote Play csatlakozása után indul.",
   "Deneme henüz hazır değil. İnternet bağlantını kontrol edip tekrar dene.":
       "A próba még nem áll készen. Ellenőrizd az internetkapcsolatot, és próbáld újra.",
+  "Ücretsiz denemenin bitmesine {0} dakika kaldı. Paketler mobil uygulamada.":
+      "Az ingyenes próba {0} perc múlva lejár. A csomagok a mobilalkalmazásban vannak.",
+  "Ücretsiz denemen sona erdi. Devam etmek için mobil uygulamada bir paket seç.":
+      "Az ingyenes próba lejárt. A folytatáshoz válassz csomagot a mobilalkalmazásban.",
   "Ücretsiz denemen sona erdi. Çeviriye devam etmek için bir paket seçebilirsin.":
       "Az ingyenes próba véget ért. Válassz csomagot a fordítás folytatásához.",
   "Ücretsiz çeviriyi dene": "Próbáld ki ingyen a fordítást",
@@ -1745,6 +1730,7 @@ const hungarianMessages = <String, String>{
   "Oyun oynarken uygulamayı ekranda açık tut ya da bu ayarı aç. iOS, uygulama arka plana geçince bağlantıyı durdurur.": "Játék közben tartsd nyitva az alkalmazást a képernyőn, vagy kapcsold be ezt a beállítást. Az iOS leállítja a kapcsolatot, amikor az alkalmazás a háttérbe kerül.",
   "Küçük pencereyi aç": "Kis ablak megnyitása",
   "Ekranı karart": "Képernyő elsötétítése",
+  "En hızlı çeviri için ekranı karart. Telefon biraz daha ısınır, pil daha çabuk azalır. Kilitlersen çeviri sürer ama yavaşlayabilir.": "A leggyorsabb fordításhoz sötétítsd el a képernyőt. A telefon kissé jobban melegszik, és gyorsabban merül. Ha lezárod, a fordítás folytatódik, de lelassulhat.",
   "Ekran kilitlenirse iOS çeviriyi durdurur. Ekranı karartınca çeviri sürer; dokununca ekran açılır.": "Ha a képernyő lezárul, az iOS leállítja a fordítást. Elsötétített képernyővel a fordítás folytatódik; koppintásra visszakapcsol.",
   "Uygulama arka plandayken ya da ekran kilitliyken iOS çeviriyi durdurdu. Remote Play yeniden bağlanıyor.": "Az iOS leállította a fordítást, amíg az alkalmazás a háttérben volt vagy a képernyő le volt zárva. A Remote Play újracsatlakozik.",
   // iPhone: no Model A, so the local model is "Yerel - Hızlı" (2026-12-06).
@@ -1875,4 +1861,267 @@ const hungarianMessages = <String, String>{
       "Bejelentkezés",
   "Uygulama":
       "Alkalmazás",
+  // Xbox (Beta) and problem reports.
+  "BETA":
+      "BÉTA",
+  "Xbox (Beta)":
+      "Xbox (béta)",
+  "Xbox bağlantısı (Beta)":
+      "Xbox-kapcsolat (béta)",
+  "Xbox desteği yeni. Sorun yaşarsan bize bildir.":
+      "Az Xbox-támogatás új. Ha gond van, jelezd nekünk.",
+  "Kendi Microsoft hesabınla, evdeki Xbox’ından":
+      "Az otthoni Xboxodról, a saját Microsoft-fiókoddal",
+  "Xbox bağlı":
+      "Xbox csatlakoztatva",
+  "Xbox hazır":
+      "Az Xbox készen áll",
+  "Xbox’a bağlanılıyor":
+      "Csatlakozás az Xboxhoz",
+  "Xbox’a bağlanılıyor…":
+      "Csatlakozás az Xboxhoz…",
+  "Xbox’a bağlan":
+      "Csatlakozás az Xboxhoz",
+  "Xbox bağlantısı kapatılıyor…":
+      "Az Xbox-kapcsolat bontása…",
+  "Xbox bağlantısı kesildi.":
+      "Az Xbox-kapcsolat bontva.",
+  "Xbox’ı kur":
+      "Xbox beállítása",
+  "Görüntüye dön":
+      "Vissza a képhez",
+  "Görüntüyü aç":
+      "Kép megnyitása",
+  "Xbox ayarları":
+      "Xbox-beállítások",
+  "Yeniden bağlanılıyor…":
+      "Újracsatlakozás…",
+  "Önce Xbox kurulumunu tamamla":
+      "Először fejezd be az Xbox beállítását",
+  "Xbox’a bağlanır ve altyazılar TV’de başlar":
+      "Csatlakozik az Xboxhoz, és elindulnak a feliratok a tévén",
+  "Bağlantı açık":
+      "A kapcsolat aktív",
+  "Konsolu değiştirmek için önce çeviriyi ve bağlantıyı durdur.":
+      "Konzolváltáshoz előbb állítsd le a fordítást és a kapcsolatot.",
+  "Xbox bağlantısı ve devam eden çeviri durur. İstediğin zaman yeniden bağlanabilirsin.":
+      "Az Xbox-kapcsolat és a futó fordítás leáll. Bármikor újracsatlakozhatsz.",
+  "Xbox, uzaktan oynatma açıkken TV’nin sesini kesip oyun sesini telefona gönderir. Oyunu Xbox’ta kendi kumandanla oynamaya devam et.":
+      "Távoli játék közben az Xbox elnémítja a tévét, és a telefonra küldi a játék hangját. Játssz tovább az Xboxon a saját kontrollereddel.",
+  "Microsoft hesabınla giriş yap":
+      "Jelentkezz be a Microsoft-fiókoddal",
+  "Xbox’ta oyun oynadığın hesabı kullan; ikinci bir hesap gerekmez. Giriş, Microsoft’un kendi sayfasında yapılır, şifreni uygulama görmez.":
+      "Azt a fiókot használd, amellyel az Xboxon játszol; második fiók nem kell. A bejelentkezés a Microsoft saját oldalán történik, az alkalmazás nem látja a jelszavadat.",
+  "Microsoft ile giriş yap":
+      "Bejelentkezés Microsofttal",
+  "Microsoft sayfasına bu kodu yaz":
+      "Írd be ezt a kódot a Microsoft oldalán",
+  "Kodu kopyala":
+      "Kód másolása",
+  "Kod kopyalandı":
+      "Kód másolva",
+  "Sayfa: {0}\nGirişi bitirince buraya dön, gerisi kendiliğinden tamamlanır.":
+      "Oldal: {0}\nBejelentkezés után térj vissza ide, a többi magától befejeződik.",
+  "Microsoft sayfasını aç":
+      "A Microsoft oldalának megnyitása",
+  "Girişin tamamlanması bekleniyor…":
+      "Várakozás a bejelentkezés befejezésére…",
+  "Xbox’ını seç":
+      "Válaszd ki az Xboxodat",
+  "Xbox’ta Ayarlar › Cihazlar ve bağlantılar › Uzak özellikler’i aç ve uzaktan oynatmayı etkinleştir. Xbox ile telefon aynı ağda olsun.":
+      "Az Xboxon nyisd meg a Beállítások › Eszközök és kapcsolatok › Távoli funkciók menüt, és kapcsold be a távoli játékot. Az Xbox és a telefon legyen ugyanazon a hálózaton.",
+  "Xbox’lar aranıyor…":
+      "Xbox konzolok keresése…",
+  "Bu hesapta Xbox bulunamadı. Xbox’ta aynı hesapla oturum açıp yeniden ara.":
+      "Ezen a fiókon nincs Xbox. Jelentkezz be az Xboxon ugyanezzel a fiókkal, majd keress újra.",
+  "Yeniden ara":
+      "Keresés újra",
+  "Oyun sesini telefonda çal":
+      "A játék hangja a telefonon",
+  "Xbox, uzaktan oynatma açıkken TV’nin sesini kesip oyun sesini telefona gönderir. Sesi daha iyi duymak için telefona kulaklık ya da hoparlör bağlayabilirsin.":
+      "Távoli játék közben az Xbox elnémítja a tévét, és a telefonra küldi a játék hangját. Köss fejhallgatót vagy hangszórót a telefonhoz, hogy jobban halld.",
+  "Microsoft hesabından çık":
+      "Kijelentkezés a Microsoft-fiókból",
+  "Uzaktan oynatma açık":
+      "A távoli játék be van kapcsolva",
+  "Uzaktan oynatma kapalı":
+      "A távoli játék ki van kapcsolva",
+  "Microsoft girişinin süresi doldu. Xbox ayarlarından yeniden giriş yap.":
+      "Lejárt a Microsoft-bejelentkezésed. Jelentkezz be újra az Xbox-beállításokban.",
+  "Kodun süresi doldu. Yeni kod al.":
+      "A kód lejárt. Kérj újat.",
+  "Microsoft sayfasında izin verilmedi. Tekrar dene.":
+      "A Microsoft oldalán nem adtál engedélyt. Próbáld újra.",
+  "Bu Microsoft hesabının Xbox profili yok. Xbox’ta kullandığın hesapla giriş yap.":
+      "Ennek a Microsoft-fióknak nincs Xbox-profilja. Azzal a fiókkal jelentkezz be, amelyet az Xboxon használsz.",
+  "Xbox’a ulaşılamadı. Xbox’ta Ayarlar › Cihazlar ve bağlantılar › Uzak özellikler’i aç ve uzaktan oynatmayı etkinleştir.":
+      "Az Xbox nem érhető el. Az Xboxon nyisd meg a Beállítások › Eszközök és kapcsolatok › Távoli funkciók menüt, és kapcsold be a távoli játékot.",
+  "Xbox şu an başka bir cihaza yayın yapıyor. Oradaki uzaktan oynatmayı kapatıp yeniden dene.":
+      "Az Xbox most egy másik eszközre közvetít. Zárd be ott a távoli játékot, és próbáld újra.",
+  "Xbox yanıt vermedi.":
+      "Az Xbox nem válaszolt.",
+  "İnternet bağlantısı kurulamadı ya da koptu.":
+      "Nincs internetkapcsolat, vagy megszakadt.",
+  "Xbox’tan gelen görüntü kesildi.":
+      "Megszakadt az Xbox képe.",
+  "Xbox’tan görüntü gelmedi. Oyunu tamamen kapatıp yeniden aç. Düzelmezse Xbox’ı güç düğmesine 10 saniye basılı tutarak kapat, sonra tekrar aç.":
+      "Nem érkezett kép az Xboxról. Lépj ki teljesen a játékból, és indítsd el újra. Ha nem segít, tartsd nyomva az Xbox bekapcsológombját 10 másodpercig, majd kapcsold be újra.",
+  "Xbox ses gönderdi ama görüntü göndermedi. Oyunu tamamen kapatıp yeniden aç. Düzelmezse Xbox’ı güç düğmesine 10 saniye basılı tutarak kapat, sonra tekrar aç.":
+      "Az Xbox hangot küldött, képet nem. Lépj ki teljesen a játékból, és indítsd el újra. Ha nem segít, tartsd nyomva az Xbox bekapcsológombját 10 másodpercig, majd kapcsold be újra.",
+  "Xbox uzaktan oynatmayı başlatamadı. Xbox’ı güç düğmesine 10 saniye basılı tutarak kapat, tekrar açıp yeniden dene.":
+      "Az Xbox nem tudta elindítani a távoli játékot. Tartsd nyomva a bekapcsológombját 10 másodpercig, kapcsold be újra, és próbáld meg ismét.",
+  "Xbox bağlantısı koptu. Sık oluyorsa Xbox’ı modeme kabloyla bağla.":
+      "Megszakadt az Xbox-kapcsolat. Ha gyakran előfordul, kösd az Xboxot kábellel a routerhez.",
+  "Xbox hizmeti beklenmedik bir yanıt verdi. Biraz sonra yeniden dene.":
+      "Az Xbox szolgáltatása váratlan választ adott. Próbáld újra kicsit később.",
+  "Sorun bildir":
+      "Hiba jelentése",
+  "Sorunu bize bildir":
+      "Jelezd nekünk a hibát",
+  "E-posta uygulaman açılır; hazırlanan e-postayı göndermen yeterli. İçinde bağlantı adımları, telefon modeli ve uygulama sürümü bulunur. Şifren, hesap adın ve oyundaki yazılar bulunmaz.":
+      "Megnyílik az e-mail alkalmazásod; csak küldd el az elkészített levelet. A kapcsolódás lépéseit, a telefon típusát és az alkalmazás verzióját tartalmazza. A jelszavad, a fiókneved és a játék szövegei nincsenek benne.",
+  "E-postayı aç":
+      "E-mail megnyitása",
+  "Sorun bildirimi":
+      "Hibajelentés",
+  "Ne oldu?":
+      "Mi történt?",
+  "Örneğin: görüntü donuyor, çeviri gecikiyor":
+      "Például: lefagy a kép, késik a fordítás",
+  "Ne olduğunu yaz, teknik kayıtla birlikte bize ulaşsın":
+      "Írd meg, mi történt; a műszaki naplóval együtt megkapjuk",
+  "Premium’un bu telefonda doğrulanamadı. Satın alımlarını geri yükle ya da Premium’un hesabındaysa giriş yap.":
+      "A Premium nem ellenőrizhető ezen a telefonon. Állítsd vissza a vásárlásaidat, vagy jelentkezz be, ha a Premium a fiókodhoz tartozik.",
+  "Geri yükle":
+      "Visszaállítás",
+  "Satın alımların geri yüklendi. Oyunu yeniden seç.":
+      "A vásárlásaid visszaállítva. Válaszd ki újra a játékot.",
+  "Satın alımlar geri yüklenemedi":
+      "A vásárlások nem állíthatók vissza",
+  "Yeni oyun bildirimleri":
+      "Értesítések új játékokról",
+  "Telefonda bildirim izni kapalı, açmak için dokun":
+      "Az értesítések le vannak tiltva a telefonon, koppints az engedélyezéshez",
+  "Dilinde yeni oyunlar eklenince sessizce haber verir":
+      "Csendben jelzi, ha új játék érkezik a nyelveden",
+  "Telefonun adresi bulunamadı; Wi-Fi’a bağlı mı?":
+      "A telefon címe nem található; csatlakozik a Wi-Fi-hez?",
+  "TV bulunamazsa TV’de Ayarlar → Genel → Ağ → Ağ Durumu’nda yazan IP adresini gir.":
+      "Ha a tévé nem található, írd be a tévén a Beállítások → Általános → Hálózat → Hálózati állapot alatt látható IP-címet.",
+  "Samsung TV bulunamadı. TV açık ve aynı Wi-Fi’da mı? IP adresini aşağıya elle de yazabilirsin.":
+      "Nem található Samsung tévé. Be van kapcsolva, és ugyanazon a Wi-Fi-n van? Az IP-címét lent kézzel is beírhatod.",
+  "Geliştirici modu açık":
+      "A fejlesztői mód be van kapcsolva",
+  "Geliştirici modu kapalı":
+      "A fejlesztői mód ki van kapcsolva",
+  "Host PC IP başka bir cihazın: {0}":
+      "A Host PC IP egy másik eszközé: {0}",
+  "Bu adres bu telefonun; TV’nin adresini yaz.":
+      "Ez ennek a telefonnak a címe; a tévé címét írd be.",
+  "TV okunuyor…":
+      "A tévé adatainak olvasása…",
+  "Samsung girişi bekleniyor…":
+      "Várakozás a Samsung-bejelentkezésre…",
+  "Samsung’dan TV’ne özel sertifika alınıyor…":
+      "A tévéd tanúsítványának lekérése a Samsungtól…",
+  "Uygulama imzalanıyor…":
+      "Az alkalmazás aláírása…",
+  "TV’ye kuruluyor… Bir dakika sürebilir, telefonun ekranı kapanmasın.":
+      "Telepítés a tévére… Ez egy percig is tarthat; maradjon bekapcsolva a telefon képernyője.",
+  "TV’deki eski kopya kaldırılıyor…":
+      "A régi példány eltávolítása a tévéről…",
+  "Kuruldu: TV uygulamamız ({0}) TV’de açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.":
+      "Telepítve: a tévés alkalmazásunk ({0}) megnyílik a tévén. Most lépj vissza, és hozz létre párosítási kódot.",
+  "TV uygulamamız ({0}) TV’de zaten kurulu; açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.":
+      "A tévés alkalmazásunk ({0}) már telepítve van, és megnyílik. Most lépj vissza, és hozz létre párosítási kódot.",
+  "TV ({0}) ile bu telefon ({1}) farklı ağlarda. İkisini aynı Wi-Fi’a bağla (misafir ağı değil), sonra adımları yeniden yap.":
+      "A tévé ({0}) és ez a telefon ({1}) más hálózaton van. Csatlakoztasd mindkettőt ugyanahhoz a Wi-Fi-hez (ne vendéghálózathoz), majd ismételd meg a lépéseket.",
+  "TV’de geliştirici modu kapalı. Yukarıdaki adımlarla aç, Host PC IP’ye {0} yaz ve TV’yi tam yeniden başlat.":
+      "A tévén ki van kapcsolva a fejlesztői mód. Kapcsold be a fenti lépésekkel, a Host PC IP mezőbe írd be: {0}, majd indítsd újra teljesen a tévét.",
+  "TV’deki Host PC IP {0}, bu telefonun adresi ise {1}. Host PC IP’yi {1} yap ve TV’yi tam yeniden başlat.":
+      "A tévén a Host PC IP {0}, de ennek a telefonnak a címe {1}. Állítsd a Host PC IP-t erre: {1}, majd indítsd újra teljesen a tévét.",
+  "TV’deki ayar doğru ama TV henüz tam yeniden başlamadı. Güç tuşunu Samsung logosu görünene kadar (yaklaşık 5 saniye) basılı tut ya da TV’nin fişini 30 saniye çek, sonra tekrar dene.":
+      "A tévé beállítása helyes, de a tévé még nem indult újra teljesen. Tartsd nyomva a bekapcsológombot, amíg meg nem jelenik a Samsung logó (kb. 5 másodperc), vagy húzd ki a tévét 30 másodpercre, majd próbáld újra.",
+  "Bu Samsung TV, uygulamamız için çok eski (2016 ve sonraki modeller destekleniyor).":
+      "Ez a Samsung tévé túl régi az alkalmazásunkhoz (a 2016-os és újabb modellek támogatottak).",
+  "Samsung girişi tamamlanmadı. Tekrar dene ve açılan sayfada girişi bitir.":
+      "A Samsung-bejelentkezés nem fejeződött be. Próbáld újra, és fejezd be a bejelentkezést a megnyíló oldalon.",
+  "Samsung sertifikayı vermedi. İnternetini kontrol et, birkaç dakika sonra tekrar dene.":
+      "A Samsung nem adta ki a tanúsítványt. Ellenőrizd az internetkapcsolatot, és próbáld újra néhány perc múlva.",
+  "TV’deki eski kopya kaldırılamadı. TV’de Uygulamalar’dan “Console Game Translator TV”yi sil ve tekrar dene.":
+      "A tévén lévő régi példányt nem sikerült eltávolítani. Töröld a tévén az Alkalmazások között a „Console Game Translator TV” alkalmazást, és próbáld újra.",
+  "TV sertifikayı kabul etmedi. TV’nin internete bağlı, tarih ve saatinin doğru olduğundan emin ol ve tekrar dene; Samsung hesabınla bir kez daha giriş yaparsın.":
+      "A tévé nem fogadta el a tanúsítványt. Ellenőrizd, hogy a tévé csatlakozik az internethez, és helyes a dátuma és ideje, majd próbáld újra; még egyszer be kell jelentkezned a Samsung-fiókodba.",
+  "TV’nin saati geride olduğu için sertifika henüz geçerli değil. TV’nin tarih ve saatini düzelt ya da birkaç dakika bekleyip tekrar dene.":
+      "A tévé órája késik, ezért a tanúsítvány még nem érvényes. Állítsd be a tévé dátumát és idejét, vagy várj néhány percet, és próbáld újra.",
+  "TV, uygulamamızın eski bir kaydı yüzünden yenisini kabul etmiyor. TV’de Uygulamalar’da “Console Game Translator TV” varsa sil. Yoksa bilgisayardan kurulumu dene ya da bize “Sorun bildir” ile yaz.":
+      "A tévé az alkalmazásunk egy régi bejegyzése miatt nem fogadja el az újat. Ha a „Console Game Translator TV” ott van a tévén az Alkalmazások között, töröld. Ha nincs, próbáld számítógépről telepíteni, vagy jelentsd nekünk a hibát.",
+  "TV yeni uygulamayı kabul etmedi. TV’de uygulamamızın bilgisayardan kurulmuş bir kopyası varsa sebebi budur. Eski kopya kaldırılıp yenisi kurulabilir; bunu yaparsan TV’yi yeniden eşleştirirsin.":
+      "A tévé nem fogadta el az új alkalmazást. Ha az alkalmazásunkat számítógépről telepítetted rá, ez az oka. A régi példány eltávolítható, és telepíthető az új; ekkor újra párosítanod kell a tévét.",
+  "TV’de uygulamamızın kimliğini kullanan başka bir uygulama var. Kaldırılıp bizimki kurulabilir.":
+      "Egy másik alkalmazás a tévén a mi azonosítónkat használja. Eltávolítható, és telepíthető a miénk.",
+  "TV uygulaması kurulamadı. Tekrar dene; yine olmazsa “Sorun bildir” ile bize gönder.":
+      "A tévés alkalmazást nem sikerült telepíteni. Próbáld újra; ha így sem megy, jelentsd nekünk a hibát.",
+  "Ayrıntı: {0}":
+      "Részletek: {0}",
+  "Eskisini kaldır ve kur":
+      "Régi eltávolítása és telepítés",
+  "Olmazsa: bilgisayardan kur":
+      "Ha nem megy: telepítés számítógépről",
+  "Samsung TV kurulumu":
+      "Samsung tévé beállítása",
+  "TV bu telefonu kabul etmedi. Host PC IP’nin {0} olduğunu kontrol et ve TV’yi tam yeniden başlat (3. adım).":
+      "A tévé nem fogadta el ezt a telefont. Ellenőrizd, hogy a Host PC IP {0}, és indítsd újra teljesen a tévét (3. lépés).",
+  "TV’nde uygulamamız kurulu mu?":
+      "Fent van az alkalmazásunk a tévéden?",
+  "Kurulu":
+      "Telepítve van",
+  "İlk kurulum veya güncelleme":
+      "Első telepítés vagy frissítés",
+  "TV’yi telefonla eşleştir":
+      "A tévé párosítása a telefonnal",
+  "Bu telefondan kur • Beta":
+      "Telepítés erről a telefonról • Béta",
+  "Bilgisayar gerekmez. TV’de üç kısa adım var, gerisini telefon yapar.":
+      "Nem kell számítógép. A tévén három rövid lépés van, a többit a telefon elvégzi.",
+  "Windows bilgisayar gerekir, ilk kurulum 30–45 dakika sürer. Bütün adımlar rehberde; bağlantıyı bilgisayarına gönder.":
+      "Windows-számítógép kell hozzá, az első telepítés 30–45 perc. Minden lépés az útmutatóban van; küldd el a hivatkozását a számítógépedre.",
+  "Rehberi aç":
+      "Útmutató megnyitása",
+  "TV’de “Console Game Translator TV” uygulamasını aç.":
+      "Nyisd meg a tévén a „Console Game Translator TV” alkalmazást.",
+  "Bu adresi ve kodu TV’ye gir:":
+      "Írd be a tévén ezt a címet és kódot:",
+  "Eşleştirme kodu oluştur ve TV’ye gir.":
+      "Hozz létre párosítási kódot, és írd be a tévén.",
+  "TV ile aynı ağdaki adresi kullan.":
+      "Azt a címet használd, amelyik a tévével azonos hálózaton van.",
+  "Kod 2 dakika geçerli.":
+      "A kód 2 percig érvényes.",
+  "Eşleştirme kodu oluştur":
+      "Párosítási kód létrehozása",
+  "TV’de konsolunun HDMI girişini seç ve örnek altyazıyı onayla.":
+      "Válaszd ki a tévén a konzolod HDMI-bemenetét, és hagyd jóvá a mintafeliratot.",
+  "Oyun sırasında TV uygulaması açık kalsın. Yazılar ev ağında şifresiz gider.":
+      "Játék közben maradjon nyitva a tévés alkalmazás. A szövegek titkosítatlanul mennek az otthoni hálózaton.",
+  "Bilgisayar gerekmez. 2016 ve sonrası Samsung TV’ler için.":
+      "Nem kell számítógép. 2016-os és újabb Samsung tévékhez.",
+  "TV’m listede yok":
+      "A tévém nincs a listában",
+  "İlk kurulumda Samsung’un kendi sayfasında bir kez giriş yaparsın (ücretsiz hesap). Şifren bize gelmez.":
+      "Első alkalommal egyszer bejelentkezel a Samsung saját oldalán (ingyenes fiók). A jelszavad nem jut el hozzánk.",
+  "TV’de Uygulamalar (Apps) ekranını aç, kumandada 1 2 3 4 5 tuşlarına bas.":
+      "Nyisd meg a tévén az Alkalmazások (Apps) képernyőt, és nyomd meg a távirányítón: 1 2 3 4 5.",
+  "Developer Mode’u On yap, Host PC IP’ye şunu yaz ve OK’e bas:":
+      "Állítsd a Developer Mode-ot On-ra, a Host PC IP mezőbe írd be ezt, majd nyomd meg az OK-t:",
+  "Kumandada güç tuşunu Samsung logosu çıkana kadar basılı tut (yaklaşık 5 saniye).":
+      "Tartsd nyomva a távirányító bekapcsológombját, amíg meg nem jelenik a Samsung logó (kb. 5 másodperc).",
+  "Takıldın mı?":
+      "Elakadtál?",
+  "Kumandada rakam yoksa ekran klavyesiyle 12345 yaz. Bazı yeni modellerde pencere Uygulamalar → Uygulama Ayarları’nda açılır.":
+      "Nincs számgomb a távirányítón? Írd be a képernyős billentyűzettel: 12345. Néhány új modellen az ablak az Apps → App Settings alatt nyílik meg.",
+  "Samsung logosu çıkmazsa TV’nin fişini 30 saniye çek.":
+      "Ha nem jelenik meg a Samsung logó, húzd ki a tévét 30 másodpercre.",
+  "Henüz kurulu değil":
+      "Még nincs telepítve",
 };

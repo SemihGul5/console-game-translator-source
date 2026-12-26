@@ -1,5 +1,6 @@
 package com.abrebostudio.consolegametranslator
 
+import com.abrebostudio.consolegametranslator.xbox.XboxStore
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -21,6 +22,7 @@ internal class TranslationForegroundService : Service() {
     private var wifiLock: WifiManager.WifiLock? = null
     private val watchdog = Handler(Looper.getMainLooper())
     private var serviceStartedAt = 0L
+    private val heat by lazy { HeatLog(applicationContext) }
     private val access by lazy { TranslationAccessController.get(applicationContext) }
     private val accessWatchdog = object : Runnable {
         override fun run() {
@@ -123,6 +125,7 @@ internal class TranslationForegroundService : Service() {
                 staleNoticeShown = false
             }
             notifications.start()
+            heat.start()
             watchdog.removeCallbacks(frameWatchdog)
             watchdog.postDelayed(frameWatchdog, WATCHDOG_INTERVAL_MS)
             watchdog.removeCallbacks(accessWatchdog)
@@ -166,6 +169,11 @@ internal class TranslationForegroundService : Service() {
         }
     }
 
+    /** The same sentence with the console translation runs on. */
+    private fun consoleText(text: String): String = with(XboxStore(this)) {
+        if (selected && enabled) text.replace("A PS5 ", "Az Xbox ").replace("PS5", "Xbox") else text
+    }
+
     private fun buildNotification(title: String, text: String): Notification {
         val openHomeIntent = Intent(this, MainActivity::class.java).apply {
             action = MainActivity.ACTION_OPEN_HOME_FROM_TRANSLATION_NOTIFICATION
@@ -187,7 +195,7 @@ internal class TranslationForegroundService : Service() {
         return builder
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setContentTitle(AppUiLanguage.text(this, title))
-            .setContentText(AppUiLanguage.text(this, text))
+            .setContentText(consoleText(AppUiLanguage.text(this, text)))
             .setCategory(Notification.CATEGORY_SERVICE)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -229,6 +237,7 @@ internal class TranslationForegroundService : Service() {
 
     override fun onDestroy() {
         watchdog.removeCallbacksAndMessages(null)
+        heat.stop()
         removeForegroundNotification()
         if (instance === this) instance = null
         access.disarm()

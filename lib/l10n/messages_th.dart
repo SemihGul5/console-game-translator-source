@@ -277,8 +277,6 @@ const thaiMessages = <String, String>{
   "Dublaj telefondan": "เสียงพากย์จากโทรศัพท์",
   "Destekleniyor": "รองรับ",
   "Desteklenmiyor": "ไม่รองรับ",
-  "Kurulum rehberi • Windows bilgisayar gerekir":
-      "คู่มือติดตั้ง • ต้องใช้คอมพิวเตอร์ Windows",
   "TV kurulum rehberini aç": "เปิดคู่มือตั้งค่าทีวี",
   "TV bağlantısı için destek al": "ขอความช่วยเหลือเรื่องการเชื่อมต่อทีวี",
   "{0} TV bağlantı desteği": "ความช่วยเหลือการเชื่อมต่อทีวี {0}",
@@ -309,41 +307,19 @@ const thaiMessages = <String, String>{
   "Bağlan ve örnek yazı gönder": "เชื่อมต่อและส่งข้อความตัวอย่าง",
   "PS5’in HDMI görüntüsü açıkken örnek bildirimi gördüysen aşağıdan onayla. Göremediysen bu modu kullanma.":
       "ยืนยันด้านล่างเฉพาะเมื่อเห็นการแจ้งเตือนตัวอย่างพร้อมภาพ PS5 ผ่าน HDMI หากไม่เห็น อย่าใช้โหมดนี้",
-  "Samsung TV’de “Console Game Translator TV” uygulamamızın açık olması gerekiyor. Telefonda oluşturduğun kodu bu TV uygulamasına girerek eşleştireceksin.":
-      "เปิดแอป “Console Game Translator TV” บนทีวี Samsung แล้วป้อนรหัสที่สร้างจากโทรศัพท์ในแอปทีวีเพื่อจับคู่",
-  "TV uygulaması henüz kurulu değil mi?": "ยังไม่ได้ติดตั้งแอปทีวีใช่ไหม?",
-  "Samsung TV uygulamamız henüz Samsung mağazasında yok. Bu yüzden TV’ye bir kez Windows bilgisayardan kurulur; telefondan veya TV’den kurulamaz. İlk kurulum yaklaşık 30–45 dakika sürer:":
-      "แอปทีวี Samsung ของเรายังไม่มีในร้านค้า Samsung จึงต้องติดตั้งลงทีวีหนึ่งครั้งจากคอมพิวเตอร์ Windows และไม่สามารถติดตั้งจากโทรศัพท์หรือจากทีวีได้ การติดตั้งครั้งแรกใช้เวลาประมาณ 30–45 นาที:",
-  "1. Bilgisayara Samsung’un ücretsiz Tizen Studio programını kur.":
-      "1. ติดตั้งโปรแกรม Tizen Studio ของ Samsung (ฟรี) บนคอมพิวเตอร์",
-  "2. TV’de Apps ekranında kumandayla 12345 gir, Developer Mode’u aç ve bilgisayarın IP adresini yaz.":
-      "2. ที่หน้าจอ Apps ของทีวี กด 12345 ด้วยรีโมต เปิด Developer Mode แล้วใส่ที่อยู่ IP ของคอมพิวเตอร์",
-  "3. Tizen Studio’da Samsung hesabınla bu TV için sertifika profili oluştur.":
-      "3. ใน Tizen Studio ลงชื่อเข้าใช้บัญชี Samsung แล้วสร้างโปรไฟล์ใบรับรองสำหรับทีวีเครื่องนี้",
-  "4. Sitemizden indirdiğin Samsung-TV-Kurulum yardımcısıyla uygulamayı TV’ye kur.":
-      "4. ติดตั้งแอปลงทีวีด้วยตัวช่วย Samsung-TV-Kurulum ที่ดาวน์โหลดจากเว็บไซต์ของเรา",
-  "Menü adlarıyla ayrıntılı adımlar sitemizdeki rehberde. Bağlantıyı kopyalayıp bilgisayarına gönderebilirsin.":
-      "ขั้นตอนโดยละเอียดพร้อมชื่อเมนูอยู่ในคู่มือบนเว็บไซต์ของเรา คัดลอกลิงก์แล้วส่งไปยังคอมพิวเตอร์ของคุณ",
   "Bağlantıyı kopyala":
       "คัดลอกลิงก์",
   "Bağlantı kopyalandı":
       "คัดลอกลิงก์แล้ว",
-  "Güncelleme: TV uygulamasının başlığında sürüm yazmıyorsa eski sürüm kuruludur. Yeni paketi indirip yardımcıyı aynı sertifika profiliyle yeniden çalıştır.":
-      "การอัปเดต: หากชื่อแอปทีวีไม่แสดงหมายเลขเวอร์ชัน แสดงว่าติดตั้งเวอร์ชันเก่าอยู่ ดาวน์โหลดแพ็กเกจใหม่แล้วเรียกใช้ตัวช่วยอีกครั้งด้วยโปรไฟล์ใบรับรองเดิม",
   "Yeni eşleştirme kodu oluştur": "สร้างรหัสจับคู่ใหม่",
-  "TV uygulamam kurulu • Eşleştir": "ติดตั้งแอปทีวีแล้ว • จับคู่",
   "Telefonun adresi": "ที่อยู่โทรศัพท์",
   "Eşleştirme kodu": "รหัสจับคู่",
-  "TV’de uygulamamızı aç. Buradaki telefon adresini ve eşleştirme kodunu TV ekranına gir. Birden fazla adres varsa TV ile aynı ağdakini seç. Kod 2 dakika geçerlidir.":
-      "เปิดแอปของเราบนทีวี แล้วป้อนที่อยู่โทรศัพท์และรหัสจับคู่ที่แสดงที่นี่ หากมีหลายที่อยู่ ให้เลือกที่อยู่ในเครือข่ายเดียวกับทีวี รหัสมีอายุ 2 นาที",
   "Kod kullanıldı": "ใช้รหัสแล้ว",
   "HDMI ve örnek altyazı TV’de onaylandı.":
       "ยืนยัน HDMI และคำบรรยายตัวอย่างบนทีวีแล้ว",
   "TV bağlandı. TV’de HDMI girişini seçip oyun + örnek altyazı testini onayla.":
       "จับคู่ทีวีแล้ว เลือกช่อง HDMI บนทีวีและยืนยันการทดสอบภาพเกมพร้อมคำบรรยายตัวอย่าง",
   "TV uygulamasının bağlanması bekleniyor…": "กำลังรอแอปทีวีเชื่อมต่อ…",
-  "Altyazılar için TV uygulamamızı açık tut. Kumandadan Home’a basarsan veya başka bir girişe geçersen altyazılar durur. Bu bağlantıda metinler ev ağında şifresiz iletilir.":
-      "เปิดแอปของเราค้างไว้บนทีวีเพื่อแสดงคำบรรยาย การกด Home หรือเปลี่ยนช่องสัญญาณเข้าจะหยุดคำบรรยาย การเชื่อมต่อนี้ส่งข้อความผ่านเครือข่ายบ้านโดยไม่เข้ารหัส",
   "Sorun mu yaşıyorsun? TV modelini, sorunun kısa açıklamasını ve ekran görüntüsünü bize gönder; birlikte çözelim.":
       "พบปัญหาใช่ไหม? ส่งรุ่นทีวี คำอธิบายปัญหาสั้น ๆ และภาพหน้าจอมาให้เราช่วยแก้ไข",
   "TV’de örnek yazıyı gördüm": "ฉันเห็นข้อความตัวอย่างบนทีวีแล้ว",
@@ -598,6 +574,12 @@ const thaiMessages = <String, String>{
   "PS5’i listeden kaldır": "ลบ PS5 ออกจากรายการ",
   "Android TV": "Android TV",
   "TV’ye bağlantı kuruluyor": "กำลังเชื่อมต่อทีวี",
+  "TV’deki uygulamamız kapalı görünüyor. TV’de bir kez aç, kendiliğinden bağlanır.":
+      "ดูเหมือนแอปของเราบนทีวีจะปิดอยู่ เปิดแอปบนทีวีหนึ่งครั้ง แล้วจะเชื่อมต่อเอง",
+  "TV’ye ulaşılamıyor. TV açık ve telefonla aynı ağda mı bak, sonra TV’deki uygulamamızı bir kez aç.":
+      "ติดต่อทีวีไม่ได้ ตรวจดูว่าทีวีเปิดอยู่และใช้เครือข่ายเดียวกับโทรศัพท์ แล้วเปิดแอปของเราบนทีวีหนึ่งครั้ง",
+  "TV bu telefonu artık tanımıyor. “TV’yi eşleştir”e dokunup yeniden eşleştir.":
+      "ทีวีไม่รู้จักโทรศัพท์เครื่องนี้แล้ว แตะ “จับคู่ทีวี” แล้วจับคู่ใหม่",
   "Bağlı • {0}": "เชื่อมต่อแล้ว • {0}",
   "Şifreli": "เข้ารหัส",
   "Şifresiz": "ไม่เข้ารหัส",
@@ -677,6 +659,10 @@ const thaiMessages = <String, String>{
       "ลงชื่อเข้าใช้ด้วย Google แล้ว การทดลองใช้ฟรีจะเริ่มเมื่อกดเริ่มแปลและเชื่อมต่อ Remote Play",
   "Deneme henüz hazır değil. İnternet bağlantını kontrol edip tekrar dene.":
       "การทดลองยังไม่พร้อม ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง",
+  "Ücretsiz denemenin bitmesine {0} dakika kaldı. Paketler mobil uygulamada.":
+      "ช่วงทดลองใช้ฟรีจะหมดในอีก {0} นาที ดูแพ็กเกจได้ในแอปมือถือ",
+  "Ücretsiz denemen sona erdi. Devam etmek için mobil uygulamada bir paket seç.":
+      "ช่วงทดลองใช้ฟรีสิ้นสุดแล้ว เลือกแพ็กเกจในแอปมือถือเพื่อใช้ต่อ",
   "Ücretsiz denemen sona erdi. Çeviriye devam etmek için bir paket seçebilirsin.":
       "การทดลองใช้ฟรีสิ้นสุดแล้ว เลือกแพ็กเกจเพื่อแปลต่อ",
   "Ücretsiz çeviriyi dene": "ทดลองแปลฟรี",
@@ -1652,6 +1638,7 @@ const thaiMessages = <String, String>{
   "Oyun oynarken uygulamayı ekranda açık tut ya da bu ayarı aç. iOS, uygulama arka plana geçince bağlantıyı durdurur.": "เปิดแอปค้างไว้บนหน้าจอขณะเล่น หรือเปิดการตั้งค่านี้ iOS จะหยุดการเชื่อมต่อเมื่อแอปไปอยู่เบื้องหลัง",
   "Küçük pencereyi aç": "เปิดหน้าต่างเล็ก",
   "Ekranı karart": "หรี่หน้าจอ",
+  "En hızlı çeviri için ekranı karart. Telefon biraz daha ısınır, pil daha çabuk azalır. Kilitlersen çeviri sürer ama yavaşlayabilir.": "หากต้องการให้แปลเร็วที่สุด ให้หรี่หน้าจอ โทรศัพท์จะอุ่นขึ้นเล็กน้อยและแบตเตอรี่จะหมดเร็วขึ้น หากล็อกโทรศัพท์ การแปลจะทำงานต่อแต่อาจช้าลง",
   "Ekran kilitlenirse iOS çeviriyi durdurur. Ekranı karartınca çeviri sürer; dokununca ekran açılır.": "หากหน้าจอล็อก iOS จะหยุดการแปล เมื่อหรี่หน้าจอ การแปลจะทำงานต่อ แตะเพื่อเปิดหน้าจอ",
   "Uygulama arka plandayken ya da ekran kilitliyken iOS çeviriyi durdurdu. Remote Play yeniden bağlanıyor.": "iOS หยุดการแปลขณะที่แอปอยู่เบื้องหลังหรือหน้าจอล็อกอยู่ Remote Play กำลังเชื่อมต่อใหม่",
   // iPhone: no Model A, so the local model is "Yerel - Hızlı" (2026-12-06).
@@ -1782,4 +1769,267 @@ const thaiMessages = <String, String>{
       "ลงชื่อเข้าใช้",
   "Uygulama":
       "แอป",
+  // Xbox (Beta) and problem reports.
+  "BETA":
+      "เบต้า",
+  "Xbox (Beta)":
+      "Xbox (เบต้า)",
+  "Xbox bağlantısı (Beta)":
+      "การเชื่อมต่อ Xbox (เบต้า)",
+  "Xbox desteği yeni. Sorun yaşarsan bize bildir.":
+      "การรองรับ Xbox ยังใหม่อยู่ หากพบปัญหาโปรดแจ้งเรา",
+  "Kendi Microsoft hesabınla, evdeki Xbox’ından":
+      "จาก Xbox ที่บ้านของคุณ ด้วยบัญชี Microsoft ของคุณเอง",
+  "Xbox bağlı":
+      "เชื่อมต่อ Xbox แล้ว",
+  "Xbox hazır":
+      "Xbox พร้อมแล้ว",
+  "Xbox’a bağlanılıyor":
+      "กำลังเชื่อมต่อ Xbox",
+  "Xbox’a bağlanılıyor…":
+      "กำลังเชื่อมต่อ Xbox…",
+  "Xbox’a bağlan":
+      "เชื่อมต่อ Xbox",
+  "Xbox bağlantısı kapatılıyor…":
+      "กำลังปิดการเชื่อมต่อ Xbox…",
+  "Xbox bağlantısı kesildi.":
+      "ยกเลิกการเชื่อมต่อ Xbox แล้ว",
+  "Xbox’ı kur":
+      "ตั้งค่า Xbox",
+  "Görüntüye dön":
+      "กลับไปที่ภาพ",
+  "Görüntüyü aç":
+      "เปิดภาพ",
+  "Xbox ayarları":
+      "การตั้งค่า Xbox",
+  "Yeniden bağlanılıyor…":
+      "กำลังเชื่อมต่อใหม่…",
+  "Önce Xbox kurulumunu tamamla":
+      "ตั้งค่า Xbox ให้เสร็จก่อน",
+  "Xbox’a bağlanır ve altyazılar TV’de başlar":
+      "เชื่อมต่อ Xbox แล้วเริ่มแสดงคำบรรยายบนทีวี",
+  "Bağlantı açık":
+      "กำลังเชื่อมต่ออยู่",
+  "Konsolu değiştirmek için önce çeviriyi ve bağlantıyı durdur.":
+      "หากต้องการเปลี่ยนเครื่องเกม ให้หยุดการแปลและการเชื่อมต่อก่อน",
+  "Xbox bağlantısı ve devam eden çeviri durur. İstediğin zaman yeniden bağlanabilirsin.":
+      "การเชื่อมต่อ Xbox และการแปลที่กำลังทำงานจะหยุดลง คุณเชื่อมต่อใหม่ได้ทุกเมื่อ",
+  "Xbox, uzaktan oynatma açıkken TV’nin sesini kesip oyun sesini telefona gönderir. Oyunu Xbox’ta kendi kumandanla oynamaya devam et.":
+      "ขณะเปิดการเล่นระยะไกล Xbox จะปิดเสียงทีวีและส่งเสียงเกมมาที่โทรศัพท์ เล่นบน Xbox ด้วยจอยของคุณต่อได้ตามปกติ",
+  "Microsoft hesabınla giriş yap":
+      "ลงชื่อเข้าใช้ด้วยบัญชี Microsoft ของคุณ",
+  "Xbox’ta oyun oynadığın hesabı kullan; ikinci bir hesap gerekmez. Giriş, Microsoft’un kendi sayfasında yapılır, şifreni uygulama görmez.":
+      "ใช้บัญชีที่คุณเล่นเกมบน Xbox ไม่ต้องมีบัญชีที่สอง การลงชื่อเข้าใช้ทำบนหน้าเว็บของ Microsoft เอง แอปจะไม่เห็นรหัสผ่านของคุณ",
+  "Microsoft ile giriş yap":
+      "ลงชื่อเข้าใช้ด้วย Microsoft",
+  "Microsoft sayfasına bu kodu yaz":
+      "กรอกรหัสนี้บนหน้าเว็บของ Microsoft",
+  "Kodu kopyala":
+      "คัดลอกรหัส",
+  "Kod kopyalandı":
+      "คัดลอกรหัสแล้ว",
+  "Sayfa: {0}\nGirişi bitirince buraya dön, gerisi kendiliğinden tamamlanır.":
+      "หน้าเว็บ: {0}\nเมื่อลงชื่อเข้าใช้เสร็จแล้วให้กลับมาที่นี่ ที่เหลือจะเสร็จเองโดยอัตโนมัติ",
+  "Microsoft sayfasını aç":
+      "เปิดหน้าเว็บของ Microsoft",
+  "Girişin tamamlanması bekleniyor…":
+      "กำลังรอให้ลงชื่อเข้าใช้เสร็จ…",
+  "Xbox’ını seç":
+      "เลือก Xbox ของคุณ",
+  "Xbox’ta Ayarlar › Cihazlar ve bağlantılar › Uzak özellikler’i aç ve uzaktan oynatmayı etkinleştir. Xbox ile telefon aynı ağda olsun.":
+      "บน Xbox ให้เปิด การตั้งค่า › อุปกรณ์และการเชื่อมต่อ › ฟีเจอร์ระยะไกล แล้วเปิดการเล่นระยะไกล ให้ Xbox และโทรศัพท์อยู่ในเครือข่ายเดียวกัน",
+  "Xbox’lar aranıyor…":
+      "กำลังค้นหา Xbox…",
+  "Bu hesapta Xbox bulunamadı. Xbox’ta aynı hesapla oturum açıp yeniden ara.":
+      "ไม่พบ Xbox ในบัญชีนี้ ลงชื่อเข้าใช้บน Xbox ด้วยบัญชีเดียวกันแล้วค้นหาอีกครั้ง",
+  "Yeniden ara":
+      "ค้นหาอีกครั้ง",
+  "Oyun sesini telefonda çal":
+      "เล่นเสียงเกมบนโทรศัพท์",
+  "Xbox, uzaktan oynatma açıkken TV’nin sesini kesip oyun sesini telefona gönderir. Sesi daha iyi duymak için telefona kulaklık ya da hoparlör bağlayabilirsin.":
+      "ขณะเปิดการเล่นระยะไกล Xbox จะปิดเสียงทีวีและส่งเสียงเกมมาที่โทรศัพท์ ต่อหูฟังหรือลำโพงกับโทรศัพท์เพื่อให้ได้ยินชัดขึ้น",
+  "Microsoft hesabından çık":
+      "ออกจากระบบ Microsoft",
+  "Uzaktan oynatma açık":
+      "เปิดการเล่นระยะไกลแล้ว",
+  "Uzaktan oynatma kapalı":
+      "ปิดการเล่นระยะไกลอยู่",
+  "Microsoft girişinin süresi doldu. Xbox ayarlarından yeniden giriş yap.":
+      "การลงชื่อเข้าใช้ Microsoft หมดอายุแล้ว ลงชื่อเข้าใช้อีกครั้งจากการตั้งค่า Xbox",
+  "Kodun süresi doldu. Yeni kod al.":
+      "รหัสหมดอายุแล้ว ขอรหัสใหม่",
+  "Microsoft sayfasında izin verilmedi. Tekrar dene.":
+      "ไม่ได้ให้สิทธิ์บนหน้าเว็บของ Microsoft ลองอีกครั้ง",
+  "Bu Microsoft hesabının Xbox profili yok. Xbox’ta kullandığın hesapla giriş yap.":
+      "บัญชี Microsoft นี้ไม่มีโปรไฟล์ Xbox ลงชื่อเข้าใช้ด้วยบัญชีที่คุณใช้บน Xbox",
+  "Xbox’a ulaşılamadı. Xbox’ta Ayarlar › Cihazlar ve bağlantılar › Uzak özellikler’i aç ve uzaktan oynatmayı etkinleştir.":
+      "ไม่สามารถติดต่อ Xbox ได้ บน Xbox ให้เปิด การตั้งค่า › อุปกรณ์และการเชื่อมต่อ › ฟีเจอร์ระยะไกล แล้วเปิดการเล่นระยะไกล",
+  "Xbox şu an başka bir cihaza yayın yapıyor. Oradaki uzaktan oynatmayı kapatıp yeniden dene.":
+      "Xbox กำลังสตรีมไปยังอุปกรณ์อื่นอยู่ ปิดการเล่นระยะไกลบนอุปกรณ์นั้นแล้วลองอีกครั้ง",
+  "Xbox yanıt vermedi.":
+      "Xbox ไม่ตอบสนอง",
+  "İnternet bağlantısı kurulamadı ya da koptu.":
+      "ไม่มีการเชื่อมต่ออินเทอร์เน็ตหรือการเชื่อมต่อขาดหาย",
+  "Xbox’tan gelen görüntü kesildi.":
+      "ภาพจาก Xbox หยุดลง",
+  "Xbox’tan görüntü gelmedi. Oyunu tamamen kapatıp yeniden aç. Düzelmezse Xbox’ı güç düğmesine 10 saniye basılı tutarak kapat, sonra tekrar aç.":
+      "ไม่มีภาพส่งมาจาก Xbox ปิดเกมให้สนิทแล้วเปิดใหม่ หากยังไม่หาย ให้กดปุ่มเปิดปิดของ Xbox ค้างไว้ 10 วินาทีเพื่อปิดเครื่อง แล้วเปิดใหม่",
+  "Xbox ses gönderdi ama görüntü göndermedi. Oyunu tamamen kapatıp yeniden aç. Düzelmezse Xbox’ı güç düğmesine 10 saniye basılı tutarak kapat, sonra tekrar aç.":
+      "Xbox ส่งเสียงมาแต่ไม่ส่งภาพ ปิดเกมให้สนิทแล้วเปิดใหม่ หากยังไม่หาย ให้กดปุ่มเปิดปิดของ Xbox ค้างไว้ 10 วินาทีเพื่อปิดเครื่อง แล้วเปิดใหม่",
+  "Xbox uzaktan oynatmayı başlatamadı. Xbox’ı güç düğmesine 10 saniye basılı tutarak kapat, tekrar açıp yeniden dene.":
+      "Xbox เริ่มการเล่นระยะไกลไม่ได้ กดปุ่มเปิดปิดค้างไว้ 10 วินาทีเพื่อปิดเครื่อง เปิดใหม่แล้วลองอีกครั้ง",
+  "Xbox bağlantısı koptu. Sık oluyorsa Xbox’ı modeme kabloyla bağla.":
+      "การเชื่อมต่อ Xbox ขาดหาย หากเกิดบ่อย ให้ต่อ Xbox กับเราเตอร์ด้วยสาย",
+  "Xbox hizmeti beklenmedik bir yanıt verdi. Biraz sonra yeniden dene.":
+      "บริการ Xbox ตอบกลับผิดปกติ ลองอีกครั้งในอีกสักครู่",
+  "Sorun bildir":
+      "แจ้งปัญหา",
+  "Sorunu bize bildir":
+      "แจ้งปัญหาให้เราทราบ",
+  "E-posta uygulaman açılır; hazırlanan e-postayı göndermen yeterli. İçinde bağlantı adımları, telefon modeli ve uygulama sürümü bulunur. Şifren, hesap adın ve oyundaki yazılar bulunmaz.":
+      "แอปอีเมลจะเปิดขึ้น เพียงส่งอีเมลที่เตรียมไว้ให้ ในนั้นมีขั้นตอนการเชื่อมต่อ รุ่นโทรศัพท์ และเวอร์ชันแอป ไม่มีรหัสผ่าน ชื่อบัญชี หรือข้อความในเกม",
+  "E-postayı aç":
+      "เปิดอีเมล",
+  "Sorun bildirimi":
+      "รายงานปัญหา",
+  "Ne oldu?":
+      "เกิดอะไรขึ้น",
+  "Örneğin: görüntü donuyor, çeviri gecikiyor":
+      "เช่น ภาพค้าง คำแปลมาช้า",
+  "Ne olduğunu yaz, teknik kayıtla birlikte bize ulaşsın":
+      "บอกเราว่าเกิดอะไรขึ้น แล้วส่งมาพร้อมบันทึกทางเทคนิค",
+  "Premium’un bu telefonda doğrulanamadı. Satın alımlarını geri yükle ya da Premium’un hesabındaysa giriş yap.":
+      "ยืนยัน Premium บนโทรศัพท์นี้ไม่ได้ กู้คืนการซื้อ หรือลงชื่อเข้าใช้หาก Premium อยู่ในบัญชีของคุณ",
+  "Geri yükle":
+      "กู้คืน",
+  "Satın alımların geri yüklendi. Oyunu yeniden seç.":
+      "กู้คืนการซื้อแล้ว เลือกเกมอีกครั้ง",
+  "Satın alımlar geri yüklenemedi":
+      "กู้คืนการซื้อไม่ได้",
+  "Yeni oyun bildirimleri":
+      "การแจ้งเตือนเกมใหม่",
+  "Telefonda bildirim izni kapalı, açmak için dokun":
+      "โทรศัพท์นี้ปิดการแจ้งเตือนอยู่ แตะเพื่ออนุญาต",
+  "Dilinde yeni oyunlar eklenince sessizce haber verir":
+      "แจ้งเงียบ ๆ เมื่อมีเกมใหม่ในภาษาของคุณ",
+  "Telefonun adresi bulunamadı; Wi-Fi’a bağlı mı?":
+      "ไม่พบที่อยู่ของโทรศัพท์ เชื่อมต่อ Wi-Fi อยู่หรือไม่",
+  "TV bulunamazsa TV’de Ayarlar → Genel → Ağ → Ağ Durumu’nda yazan IP adresini gir.":
+      "หากไม่พบทีวี ให้ใส่ที่อยู่ IP ที่แสดงบนทีวีใน การตั้งค่า → ทั่วไป → เครือข่าย → สถานะเครือข่าย",
+  "Samsung TV bulunamadı. TV açık ve aynı Wi-Fi’da mı? IP adresini aşağıya elle de yazabilirsin.":
+      "ไม่พบทีวี Samsung ทีวีเปิดอยู่และอยู่ใน Wi-Fi เดียวกันหรือไม่ คุณพิมพ์ที่อยู่ IP ด้านล่างเองได้",
+  "Geliştirici modu açık":
+      "เปิดโหมดนักพัฒนาอยู่",
+  "Geliştirici modu kapalı":
+      "ปิดโหมดนักพัฒนาอยู่",
+  "Host PC IP başka bir cihazın: {0}":
+      "Host PC IP เป็นของอุปกรณ์อื่น: {0}",
+  "Bu adres bu telefonun; TV’nin adresini yaz.":
+      "นี่คือที่อยู่ของโทรศัพท์เครื่องนี้ โปรดใส่ที่อยู่ของทีวี",
+  "TV okunuyor…":
+      "กำลังอ่านข้อมูลทีวี…",
+  "Samsung girişi bekleniyor…":
+      "กำลังรอการลงชื่อเข้าใช้ Samsung…",
+  "Samsung’dan TV’ne özel sertifika alınıyor…":
+      "กำลังขอใบรับรองสำหรับทีวีของคุณจาก Samsung…",
+  "Uygulama imzalanıyor…":
+      "กำลังลงลายเซ็นแอป…",
+  "TV’ye kuruluyor… Bir dakika sürebilir, telefonun ekranı kapanmasın.":
+      "กำลังติดตั้งลงทีวี… อาจใช้เวลาหนึ่งนาที อย่าให้หน้าจอโทรศัพท์ดับ",
+  "TV’deki eski kopya kaldırılıyor…":
+      "กำลังลบแอปเดิมออกจากทีวี…",
+  "Kuruldu: TV uygulamamız ({0}) TV’de açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.":
+      "ติดตั้งแล้ว: แอปทีวีของเรา ({0}) กำลังเปิดบนทีวี กลับไปสร้างรหัสจับคู่ได้เลย",
+  "TV uygulamamız ({0}) TV’de zaten kurulu; açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.":
+      "แอปทีวีของเรา ({0}) ติดตั้งอยู่แล้วและกำลังเปิด กลับไปสร้างรหัสจับคู่ได้เลย",
+  "TV ({0}) ile bu telefon ({1}) farklı ağlarda. İkisini aynı Wi-Fi’a bağla (misafir ağı değil), sonra adımları yeniden yap.":
+      "ทีวี ({0}) และโทรศัพท์เครื่องนี้ ({1}) อยู่คนละเครือข่าย เชื่อมต่อทั้งคู่กับ Wi-Fi เดียวกัน (ไม่ใช่เครือข่ายผู้มาเยือน) แล้วทำตามขั้นตอนอีกครั้ง",
+  "TV’de geliştirici modu kapalı. Yukarıdaki adımlarla aç, Host PC IP’ye {0} yaz ve TV’yi tam yeniden başlat.":
+      "โหมดนักพัฒนาบนทีวีปิดอยู่ เปิดตามขั้นตอนด้านบน ใส่ {0} ใน Host PC IP แล้วรีสตาร์ตทีวีให้สมบูรณ์",
+  "TV’deki Host PC IP {0}, bu telefonun adresi ise {1}. Host PC IP’yi {1} yap ve TV’yi tam yeniden başlat.":
+      "Host PC IP บนทีวีคือ {0} แต่ที่อยู่ของโทรศัพท์เครื่องนี้คือ {1} เปลี่ยน Host PC IP เป็น {1} แล้วรีสตาร์ตทีวีให้สมบูรณ์",
+  "TV’deki ayar doğru ama TV henüz tam yeniden başlamadı. Güç tuşunu Samsung logosu görünene kadar (yaklaşık 5 saniye) basılı tut ya da TV’nin fişini 30 saniye çek, sonra tekrar dene.":
+      "การตั้งค่าบนทีวีถูกต้องแล้ว แต่ทีวียังไม่ได้รีสตาร์ตอย่างสมบูรณ์ กดปุ่มเปิด/ปิดค้างไว้จนเห็นโลโก้ Samsung (ประมาณ 5 วินาที) หรือถอดปลั๊ก 30 วินาที แล้วลองอีกครั้ง",
+  "Bu Samsung TV, uygulamamız için çok eski (2016 ve sonraki modeller destekleniyor).":
+      "ทีวี Samsung เครื่องนี้เก่าเกินไปสำหรับแอปของเรา (รองรับรุ่นปี 2016 เป็นต้นไป)",
+  "Samsung girişi tamamlanmadı. Tekrar dene ve açılan sayfada girişi bitir.":
+      "การลงชื่อเข้าใช้ Samsung ยังไม่เสร็จ ลองอีกครั้งและลงชื่อเข้าใช้ให้เสร็จในหน้าที่เปิดขึ้น",
+  "Samsung sertifikayı vermedi. İnternetini kontrol et, birkaç dakika sonra tekrar dene.":
+      "Samsung ไม่ได้ออกใบรับรองให้ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้งในอีกไม่กี่นาที",
+  "TV’deki eski kopya kaldırılamadı. TV’de Uygulamalar’dan “Console Game Translator TV”yi sil ve tekrar dene.":
+      "ลบแอปเดิมบนทีวีไม่ได้ ให้ลบ “Console Game Translator TV” จากหน้าแอปบนทีวีแล้วลองอีกครั้ง",
+  "TV sertifikayı kabul etmedi. TV’nin internete bağlı, tarih ve saatinin doğru olduğundan emin ol ve tekrar dene; Samsung hesabınla bir kez daha giriş yaparsın.":
+      "ทีวีไม่ยอมรับใบรับรอง ตรวจสอบว่าทีวีต่ออินเทอร์เน็ตและวันที่เวลาถูกต้อง แล้วลองอีกครั้ง คุณจะต้องลงชื่อเข้าใช้ Samsung อีกหนึ่งครั้ง",
+  "TV’nin saati geride olduğu için sertifika henüz geçerli değil. TV’nin tarih ve saatini düzelt ya da birkaç dakika bekleyip tekrar dene.":
+      "นาฬิกาของทีวีช้า ใบรับรองจึงยังใช้ไม่ได้ แก้วันที่และเวลาของทีวี หรือรอสักครู่แล้วลองอีกครั้ง",
+  "TV, uygulamamızın eski bir kaydı yüzünden yenisini kabul etmiyor. TV’de Uygulamalar’da “Console Game Translator TV” varsa sil. Yoksa bilgisayardan kurulumu dene ya da bize “Sorun bildir” ile yaz.":
+      "ทีวีไม่ยอมรับแอปใหม่เพราะมีข้อมูลเก่าของแอปเรา หากมี “Console Game Translator TV” ในหน้าแอปบนทีวีให้ลบออก หากไม่มี ให้ลองติดตั้งจากคอมพิวเตอร์หรือแจ้งปัญหาถึงเรา",
+  "TV yeni uygulamayı kabul etmedi. TV’de uygulamamızın bilgisayardan kurulmuş bir kopyası varsa sebebi budur. Eski kopya kaldırılıp yenisi kurulabilir; bunu yaparsan TV’yi yeniden eşleştirirsin.":
+      "ทีวีไม่ยอมรับแอปใหม่ หากแอปของเราเคยติดตั้งจากคอมพิวเตอร์ นี่คือสาเหตุ สามารถลบแอปเดิมแล้วติดตั้งใหม่ได้ จากนั้นคุณจะต้องจับคู่ทีวีอีกครั้ง",
+  "TV’de uygulamamızın kimliğini kullanan başka bir uygulama var. Kaldırılıp bizimki kurulabilir.":
+      "มีแอปอื่นบนทีวีที่ใช้รหัสของแอปเรา สามารถลบแล้วติดตั้งแอปของเราแทนได้",
+  "TV uygulaması kurulamadı. Tekrar dene; yine olmazsa “Sorun bildir” ile bize gönder.":
+      "ติดตั้งแอปทีวีไม่ได้ ลองอีกครั้ง หากยังไม่ได้ให้แจ้งปัญหาถึงเรา",
+  "Ayrıntı: {0}":
+      "รายละเอียด: {0}",
+  "Eskisini kaldır ve kur":
+      "ลบแอปเดิมแล้วติดตั้ง",
+  "Olmazsa: bilgisayardan kur":
+      "หากไม่ได้: ติดตั้งจากคอมพิวเตอร์",
+  "Samsung TV kurulumu":
+      "ตั้งค่าทีวี Samsung",
+  "TV bu telefonu kabul etmedi. Host PC IP’nin {0} olduğunu kontrol et ve TV’yi tam yeniden başlat (3. adım).":
+      "ทีวีไม่ยอมรับโทรศัพท์เครื่องนี้ ตรวจสอบว่า Host PC IP คือ {0} แล้วรีสตาร์ตทีวีให้สมบูรณ์ (ขั้นตอนที่ 3)",
+  "TV’nde uygulamamız kurulu mu?":
+      "ทีวีของคุณมีแอปของเราแล้วหรือยัง",
+  "Kurulu":
+      "ติดตั้งแล้ว",
+  "İlk kurulum veya güncelleme":
+      "ติดตั้งครั้งแรกหรืออัปเดต",
+  "TV’yi telefonla eşleştir":
+      "จับคู่ทีวีกับโทรศัพท์",
+  "Bu telefondan kur • Beta":
+      "ติดตั้งจากโทรศัพท์นี้ • เบต้า",
+  "Bilgisayar gerekmez. TV’de üç kısa adım var, gerisini telefon yapar.":
+      "ไม่ต้องใช้คอมพิวเตอร์ ทำสามขั้นตอนสั้น ๆ บนทีวี ที่เหลือโทรศัพท์จัดการเอง",
+  "Windows bilgisayar gerekir, ilk kurulum 30–45 dakika sürer. Bütün adımlar rehberde; bağlantıyı bilgisayarına gönder.":
+      "ต้องใช้คอมพิวเตอร์ Windows การติดตั้งครั้งแรกใช้เวลา 30–45 นาที ทุกขั้นตอนอยู่ในคู่มือ ส่งลิงก์ไปที่คอมพิวเตอร์ของคุณ",
+  "Rehberi aç":
+      "เปิดคู่มือ",
+  "TV’de “Console Game Translator TV” uygulamasını aç.":
+      "เปิดแอป “Console Game Translator TV” บนทีวี",
+  "Bu adresi ve kodu TV’ye gir:":
+      "ใส่ที่อยู่และรหัสนี้บนทีวี:",
+  "Eşleştirme kodu oluştur ve TV’ye gir.":
+      "สร้างรหัสจับคู่แล้วใส่บนทีวี",
+  "TV ile aynı ağdaki adresi kullan.":
+      "ใช้ที่อยู่ที่อยู่ในเครือข่ายเดียวกับทีวี",
+  "Kod 2 dakika geçerli.":
+      "รหัสใช้ได้ 2 นาที",
+  "Eşleştirme kodu oluştur":
+      "สร้างรหัสจับคู่",
+  "TV’de konsolunun HDMI girişini seç ve örnek altyazıyı onayla.":
+      "เลือกช่อง HDMI ของเครื่องเล่นเกมบนทีวี แล้วยืนยันคำบรรยายตัวอย่าง",
+  "Oyun sırasında TV uygulaması açık kalsın. Yazılar ev ağında şifresiz gider.":
+      "เปิดแอปทีวีค้างไว้ขณะเล่น ข้อความส่งในเครือข่ายบ้านโดยไม่เข้ารหัส",
+  "Bilgisayar gerekmez. 2016 ve sonrası Samsung TV’ler için.":
+      "ไม่ต้องใช้คอมพิวเตอร์ สำหรับทีวี Samsung ปี 2016 เป็นต้นไป",
+  "TV’m listede yok":
+      "ไม่มีทีวีของฉันในรายการ",
+  "İlk kurulumda Samsung’un kendi sayfasında bir kez giriş yaparsın (ücretsiz hesap). Şifren bize gelmez.":
+      "ครั้งแรกให้ลงชื่อเข้าใช้หนึ่งครั้งในหน้าของ Samsung เอง (บัญชีฟรี) รหัสผ่านจะไม่ถูกส่งมาที่เรา",
+  "TV’de Uygulamalar (Apps) ekranını aç, kumandada 1 2 3 4 5 tuşlarına bas.":
+      "เปิดหน้าจอแอป (Apps) บนทีวีแล้วกด 1 2 3 4 5 บนรีโมต",
+  "Developer Mode’u On yap, Host PC IP’ye şunu yaz ve OK’e bas:":
+      "ตั้ง Developer Mode เป็น On ใส่ค่านี้ใน Host PC IP แล้วกด OK:",
+  "Kumandada güç tuşunu Samsung logosu çıkana kadar basılı tut (yaklaşık 5 saniye).":
+      "กดปุ่มเปิด/ปิดบนรีโมตค้างไว้จนเห็นโลโก้ Samsung (ประมาณ 5 วินาที)",
+  "Takıldın mı?":
+      "ติดปัญหาหรือไม่",
+  "Kumandada rakam yoksa ekran klavyesiyle 12345 yaz. Bazı yeni modellerde pencere Uygulamalar → Uygulama Ayarları’nda açılır.":
+      "รีโมตไม่มีปุ่มตัวเลขหรือไม่ พิมพ์ 12345 ด้วยแป้นบนหน้าจอ ในรุ่นใหม่บางรุ่นหน้าต่างจะเปิดใน Apps → App Settings",
+  "Samsung logosu çıkmazsa TV’nin fişini 30 saniye çek.":
+      "หากโลโก้ Samsung ไม่ขึ้น ให้ถอดปลั๊กทีวี 30 วินาที",
+  "Henüz kurulu değil":
+      "ยังไม่ได้ติดตั้ง",
 };

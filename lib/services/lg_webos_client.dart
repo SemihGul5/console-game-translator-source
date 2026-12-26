@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'lan_scan.dart';
 import 'lan_tv_address.dart';
 import 'lg_connect_manifest.dart';
+import 'tv_link_log.dart';
 import 'tv_secure_transport.dart';
 
 /// A registration the TV refused or never completed. [beforePrompt] means the
@@ -71,6 +72,10 @@ class LgWebOsClient {
   /// The last look for the TV on the network; null: look at the next failure.
   DateTime? _lastScan;
   bool _moved = false;
+  /// Notifications in a row the TV did not answer; the connection itself is
+  /// watched by the ping, so only [_silentLimit] of them count as a dead one.
+  int _silent = 0;
+  static const _silentLimit = 3;
   String? _pending;
   String? _lastText;
   String? _sendingText;
@@ -167,7 +172,7 @@ class LgWebOsClient {
           final rejected = socket;
           if (identical(_socket, rejected)) _socket = null;
           socket = null;
-          await rejected.close();
+          await TvLinkLog.close(rejected);
         }
       }
       if (_closed || generation != _generation) throw StateError('Cancelled');
@@ -185,7 +190,7 @@ class LgWebOsClient {
         await _describeFailure(error, step, port);
         await _followMovedTv(error, port, generation);
       }
-      await socket?.close();
+      await TvLinkLog.close(socket);
       rethrow;
     } finally {
       if (generation == _generation) {
@@ -390,6 +395,8 @@ class LgWebOsClient {
         } else {
           clientKey = key;
           _paired = true;
+          _silent = 0;
+          TvLinkLog.add('lg-tv', 'bağlandı');
           _registration!.complete();
         }
         _registration = null;
@@ -490,14 +497,25 @@ class LgWebOsClient {
           _lastText = text;
           _lastSent = DateTime.now();
         }
-      } catch (_) {
+        _silent = 0;
+      } catch (error) {
         if (generation != _generation) return;
+        if (isConnected) {
+          // A refusal is an answer: the connection is alive. Dropping it for
+          // one lost notification made the TV disconnect again and again.
+          _silent = error is TimeoutException ? _silent + 1 : 0;
+          if (_silent < _silentLimit) {
+            _lastSent = DateTime.now();
+            return;
+          }
+          _silent = 0;
+        }
         lastError =
             'LG bildirimi gösterilemedi. TV bağlantısını yeniden test et.';
         final socket = _socket;
         if (socket != null) {
           _ended(socket);
-          unawaited(socket.close());
+          unawaited(TvLinkLog.close(socket));
         }
       } finally {
         if (generation == _generation) {
@@ -511,6 +529,7 @@ class LgWebOsClient {
 
   void _ended(WebSocket socket) {
     if (!identical(socket, _socket)) return;
+    if (_paired) TvLinkLog.add('lg-tv', 'koptu, ${TvLinkLog.ending(socket)}');
     _socket = null;
     _paired = false;
     _pending = null;
@@ -567,7 +586,7 @@ class LgWebOsClient {
     final socket = _socket;
     if (socket != null) _ended(socket);
     _connecting = false;
-    await socket?.close();
+    await TvLinkLog.close(socket);
     _changes.add(null);
   }
 }

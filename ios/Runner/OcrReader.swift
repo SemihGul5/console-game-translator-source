@@ -240,7 +240,11 @@ final class OcrService: NSObject, IosOcrPlatform {
     accessTimer?.invalidate()
     accessTimer = nil
     if connected {
-      accessTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.refreshAccess() }
+      accessTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+        // The trial or subscription may have ended (Android: TranslationForegroundService accessWatchdog).
+        AccessController.shared.tick()
+        self?.refreshAccess()
+      }
     }
     refreshAccess()
     reconfigure()
@@ -256,10 +260,10 @@ final class OcrService: NSObject, IosOcrPlatform {
                          gameId: gameId)
   }
 
-  /// Whether Türkçe seslendirme reads this area: Turkish target, not a HUD/cover-only area
+  /// Whether dubbing reads this area: its pack speaks the target language, not a HUD/cover-only area
   /// (Android SubtitleOcrController.isDubbingArea). Main thread (VoicePackPlayer).
-  func isDubbingArea(_ index: Int) -> Bool {
-    controllerMade && controller.isDubbingArea(index: Int32(index))
+  func isDubbingArea(_ index: Int, dubbing: DubbingDirector) -> Bool {
+    controllerMade && controller.isDubbingArea(index: Int32(index), dubbing: dubbing)
   }
 
   /// A Dart listener attached to `ps5_events`: the shown subtitles again (RemotePlayController.kt onListen →

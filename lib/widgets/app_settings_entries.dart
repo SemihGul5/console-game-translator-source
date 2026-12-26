@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_language.dart';
 import '../l10n/app_localizations.dart';
 import '../screens/translation_cache_screen.dart';
+import '../services/new_game_notices.dart';
 import 'settings_section.dart';
 
 /// Ayarlar → Uygulama: the interface language, chosen in a dialog. Moved here
@@ -83,6 +84,56 @@ class TranslationCacheEntry extends StatelessWidget {
     subtitle: context.tr('Saklama sınırları, yedekleme ve temizleme'),
     onTap: () => Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const TranslationCacheScreen()),
+    ),
+  );
+}
+
+/// "Yeni oyun bildirimleri"; shown on Android only.
+class NewGameNoticesEntry extends StatefulWidget {
+  const NewGameNoticesEntry({super.key});
+
+  @override
+  State<NewGameNoticesEntry> createState() => _NewGameNoticesEntryState();
+}
+
+class _NewGameNoticesEntryState extends State<NewGameNoticesEntry>
+    with WidgetsBindingObserver {
+  final _notices = NewGameNotices.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _notices.load();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Back from the phone's settings.
+    if (state == AppLifecycleState.resumed) _notices.load();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _notices,
+    builder: (context, _) => SettingsToggleEntry(
+      switchKey: const ValueKey('new-game-notices'),
+      icon: Icons.notifications_none_rounded,
+      color: const Color(0xFFFFC857),
+      title: context.tr('Yeni oyun bildirimleri'),
+      subtitle: context.tr(
+        _notices.loaded && !_notices.allowed
+            ? 'Telefonda bildirim izni kapalı, açmak için dokun'
+            : 'Dilinde yeni oyunlar eklenince sessizce haber verir',
+      ),
+      value: _notices.on,
+      onChanged: _notices.loaded ? _notices.setEnabled : null,
     ),
   );
 }

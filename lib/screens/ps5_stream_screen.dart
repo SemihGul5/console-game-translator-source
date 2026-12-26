@@ -1,5 +1,7 @@
 import '../l10n/app_localizations.dart';
 import 'dart:async';
+import '../services/xbox_service.dart';
+import '../widgets/problem_report.dart';
 import '../services/access_service.dart';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter, TileMode;
@@ -58,7 +60,13 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
   String? _error;
   bool _starting = false;
   bool _stopping = false;
+  String? _reportLabel;
   bool _sessionActive = false;
+
+  /// This session is the Xbox's (Beta); it reconnects by itself.
+  bool get _xbox => XboxService.instance.selected;
+  String get _connectingText =>
+      _xbox ? 'Xbox’a bağlanılıyor…' : "PS5’e bağlanıyor…";
   bool _remotePlaySessionConnected = false;
   bool _remotePlayVideoReady = false;
   bool _remotePlayConnected = false;
@@ -104,6 +112,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
   /// text with its area in `glassAreas`, so a TV app that draws glass sizes an
   /// empty box by it; other TVs get nothing for it.
   void _sendSubtitlesToTv({List<Map<String, Object>>? covers}) {
+    if (_tvNotice != null && _sendNoticeToTv()) return;
     final glass = _tvSubtitleClient.dubbingOnTv
         ? _coverOnlyTexts.keys.toList()
         : const <int>[];
@@ -120,6 +129,62 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       rich: _richForTv(),
       glassAreas: glass,
     );
+  }
+
+  /// A short message of the app on the TV (free trial): in the subtitles' box,
+  /// only while no subtitle is there, for [_tvNoticeTime] from its first showing.
+  String? _tvNotice;
+  bool _tvNoticeShown = false;
+  Timer? _tvNoticeTimer;
+
+  /// Shorter than the time Android and iPhone keep the session after the trial
+  /// (TRIAL_ENDED_MESSAGE_MS), so the message is taken down again.
+  static const _tvNoticeTime = Duration(seconds: 10);
+
+  void _showTvNotice(String text) {
+    _tvNotice = text;
+    _tvNoticeShown = false;
+    _tvNoticeTimer?.cancel();
+    // A long dialogue: the phone's notification is enough then.
+    _tvNoticeTimer = Timer(const Duration(minutes: 1), _clearTvNotice);
+    _sendSubtitlesToTv(covers: _tvCovers());
+  }
+
+  void _clearTvNotice() {
+    _tvNoticeTimer?.cancel();
+    _tvNoticeTimer = null;
+    if (_tvNotice == null) return;
+    _tvNotice = null;
+    // The covers too: the message was sent with other settings.
+    if (_tvNoticeShown) _sendSubtitlesToTv(covers: _tvCovers());
+  }
+
+  /// False while a subtitle is there: it goes to the TV as always.
+  bool _sendNoticeToTv() {
+    final busy =
+        (_subtitleTexts.firstOrNull ?? '').isNotEmpty ||
+        _coverOnlyTexts.containsKey(0) ||
+        _coversByArea.containsKey(0);
+    if (busy) return false;
+    if (!_tvNoticeShown) {
+      _tvNoticeShown = true;
+      _tvNoticeTimer?.cancel();
+      _tvNoticeTimer = Timer(_tvNoticeTime, _clearTvNotice);
+    }
+    final rich = _richForTv();
+    _tvSubtitleClient.updateSubtitles(
+      [_tvNotice!, ..._subtitleTexts.skip(1)],
+      // An area that writes over the English has no box of its own on the TV.
+      _subtitleSettings.withOcrSettings(
+        0,
+        _subtitleSettings.effectiveOcrSettings.first.copyWith(
+          coverEnglishSubtitle: false,
+        ),
+      ),
+      covers: _tvCovers(),
+      rich: [const <String, Object>{}, ...rich.skip(1)],
+    );
+    return true;
   }
 
   /// The dubbing voice plays on the TV while it can and the user wants it
@@ -319,8 +384,9 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         _reconnectTimer?.cancel();
         _reconnectTimer = null;
         setState(() {
-          _status = "PS5’e bağlanıyor…";
+          _status = _connectingText;
           _error = null;
+          _reportLabel = null;
           _sessionActive = true;
           _remotePlaySessionConnected = false;
           _remotePlayVideoReady = false;
@@ -342,8 +408,31 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
           _sessionActive = true;
           _starting = false;
           _stopping = false;
+          if (_xbox) _error = null;
         });
         _returnHomeAfterTranslationStarts();
+        break;
+      case 'xboxProblem':
+        final problem = XboxProblem(
+          event['problem']?.toString() ?? '',
+          code: event['code']?.toString(),
+          isFinal: event['final'] == true,
+        );
+        setState(() {
+          _remotePlaySessionConnected = false;
+          _remotePlayVideoReady = false;
+          _remotePlayConnected = false;
+          _error = problem.text;
+          _reportLabel = problem.reportLabel;
+          if (problem.isFinal) {
+            // "stopped" follows; nothing connects again until the user asks.
+            _manualDisconnectRequested = true;
+            _hidePreviewDuringAutoStart = false;
+          } else {
+            _starting = true;
+            _status = 'Yeniden bağlanılıyor…';
+          }
+        });
         break;
       case 'videoOutputRecovering':
         setState(() {
@@ -449,13 +538,30 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       case 'accessChanged':
         unawaited(AccessService.instance.readNativeStatus());
         break;
+      case 'trialEnding':
+        _showTvNotice(
+          context.tr(
+            "Ücretsiz denemenin bitmesine {0} dakika kaldı. Paketler mobil uygulamada.",
+            [(event['minutes'] as num?)?.toInt() ?? 10],
+          ),
+        );
+        break;
       case 'accessDenied':
         _manualDisconnectRequested = true;
         _reconnectTimer?.cancel();
+        final trialEnded = event['reason'] == 'trial_ended';
         setState(
-          () => _error =
-              "Çeviri erişimi sona erdi veya doğrulanamadı. Premium ekranını kontrol et.",
+          () => _error = trialEnded
+              ? "Ücretsiz denemen sona erdi. Çeviriye devam etmek için bir paket seçebilirsin."
+              : "Çeviri erişimi sona erdi veya doğrulanamadı. Premium ekranını kontrol et.",
         );
+        if (trialEnded) {
+          _showTvNotice(
+            context.tr(
+              "Ücretsiz denemen sona erdi. Devam etmek için mobil uygulamada bir paket seç.",
+            ),
+          );
+        }
         unawaited(AccessService.instance.readNativeStatus());
         break;
       case 'subtitleText':
@@ -598,7 +704,11 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             _glassCoverAreas.remove(index);
           }
         });
-        _tvSubtitleClient.updateCovers(_tvCovers(), _subtitleSettings);
+        if (_tvNotice != null) {
+          _sendSubtitlesToTv(covers: _tvCovers());
+        } else {
+          _tvSubtitleClient.updateCovers(_tvCovers(), _subtitleSettings);
+        }
         break;
     }
   }
@@ -817,7 +927,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         } else if (sessionConnected) {
           _status = "Görüntü yenileniyor…";
         } else if (active) {
-          _status = "PS5’e bağlanıyor…";
+          _status = _connectingText;
         } else {
           _status = "Remote Play açık değil";
         }
@@ -3048,7 +3158,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
               ? "Bağlandı"
               : sessionConnected
               ? "Görüntü yenileniyor…"
-              : "PS5’e bağlanıyor…";
+              : _connectingText;
           _error = null;
         });
         if (sessionConnected) _hasConnectedThisScreen = true;
@@ -3076,7 +3186,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         });
         return;
       }
-      setState(() => _status = "PS5’e bağlanıyor…");
+      setState(() => _status = _connectingText);
       await _ps5Channel.invokeMethod<bool>('startSession');
     } on PlatformException catch (error) {
       if (!mounted) return;
@@ -3149,7 +3259,9 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     _reconnectTimer = null;
     setState(() {
       _stopping = true;
-      _status = "PS5 bağlantısı kapatılıyor…";
+      _status = _xbox
+          ? 'Xbox bağlantısı kapatılıyor…'
+          : "PS5 bağlantısı kapatılıyor…";
       _error = null;
     });
     try {
@@ -3221,6 +3333,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     SubtitleSettingsHub.instance.live = null;
     _reconnectTimer?.cancel();
     _runtimeSettingsTimer?.cancel();
+    _clearTvNotice();
     // Flush before leaving even if the slider's debounce has not elapsed.
     unawaited(_persistSubtitleSettings());
     _eventsSubscription?.cancel();
@@ -3259,7 +3372,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             : AppBar(
                 title: _subtitleSettingsVisible
                     ? null
-                    : Text(context.tr("PS5 Remote Play")),
+                    : Text(context.tr(_xbox ? 'Xbox (Beta)' : "PS5 Remote Play")),
                 actions: [
                   if (_subtitleSettingsVisible)
                     Padding(
@@ -3400,7 +3513,9 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
                         ),
                         SizedBox(height: 18),
                         Text(
-                          context.tr("PS5’e bağlanılıyor"),
+                          context.tr(
+                            _xbox ? 'Xbox’a bağlanılıyor' : "PS5’e bağlanılıyor",
+                          ),
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
@@ -3478,7 +3593,9 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
                 Expanded(
                   child: Text(
                     context.tr(
-                      "Ana kullanıcıda oynamak için Remote Play oturumunu açık tut. PS5’e bağlı kumandada PS tuşuna basıp ana kullanıcıyı seç; Remote Play hesabından çıkma veya bağlantıyı kesme.",
+                      _xbox
+                          ? 'Xbox, uzaktan oynatma açıkken TV’nin sesini kesip oyun sesini telefona gönderir. Oyunu Xbox’ta kendi kumandanla oynamaya devam et.'
+                          : "Ana kullanıcıda oynamak için Remote Play oturumunu açık tut. PS5’e bağlı kumandada PS tuşuna basıp ana kullanıcıyı seç; Remote Play hesabından çıkma veya bağlantıyı kesme.",
                     ),
                     style: TextStyle(fontSize: 12, height: 1.35),
                   ),
@@ -3500,6 +3617,10 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             textAlign: TextAlign.center,
             style: const TextStyle(color: Colors.orangeAccent),
           ),
+          if (ProblemReportButton.supported && !_starting)
+            Center(
+              child: ProblemReportButton(problem: _reportLabel ?? _error!),
+            ),
         ],
         OutlinedButton.icon(
           onPressed: _openSubtitleSettings,
@@ -3533,25 +3654,28 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
                       ? (widget.activateSubtitlesOnStart
                             ? context.tr("Çeviriyi durdur")
                             : context.tr("Bağlantıyı kes"))
-                      : context.tr("PS5’e bağlan")),
+                      : context.tr(_xbox ? 'Xbox’a bağlan' : "PS5’e bağlan")),
           ),
         ),
-        const SizedBox(height: 10),
-        OutlinedButton.icon(
-          onPressed: _forgettingConsole ? null : _disconnectAndForgetConsole,
-          icon: _forgettingConsole
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.delete_outline),
-          label: Text(
-            _forgettingConsole
-                ? context.tr("PS5 kaydı siliniyor…")
-                : context.tr("Bağlantıyı kes, kayıtları sil ve çık"),
+        // The Xbox is changed on its own page; this deletes the PS5's record.
+        if (!_xbox) ...[
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: _forgettingConsole ? null : _disconnectAndForgetConsole,
+            icon: _forgettingConsole
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.delete_outline),
+            label: Text(
+              _forgettingConsole
+                  ? context.tr("PS5 kaydı siliniyor…")
+                  : context.tr("Bağlantıyı kes, kayıtları sil ve çık"),
+            ),
           ),
-        ),
+        ],
       ],
     ),
   );

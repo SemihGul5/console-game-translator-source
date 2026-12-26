@@ -284,8 +284,6 @@ const arabicMessages = <String, String>{
   "Dublaj telefondan": "الدبلجة من الهاتف",
   "Destekleniyor": "مدعوم",
   "Desteklenmiyor": "غير مدعوم",
-  "Kurulum rehberi • Windows bilgisayar gerekir":
-      "دليل الإعداد • يلزم كمبيوتر بنظام Windows",
   "TV kurulum rehberini aç": "فتح دليل إعداد التلفزيون",
   "TV bağlantısı için destek al": "الحصول على مساعدة لاتصال التلفزيون",
   "{0} TV bağlantı desteği": "مساعدة في اتصال تلفزيون {0}",
@@ -316,41 +314,19 @@ const arabicMessages = <String, String>{
   "Bağlan ve örnek yazı gönder": "الاتصال وإرسال نص تجريبي",
   "PS5’in HDMI görüntüsü açıkken örnek bildirimi gördüysen aşağıdan onayla. Göremediysen bu modu kullanma.":
       "إذا ظهر الإشعار التجريبي أثناء عرض صورة PS5 عبر HDMI، فأكّد ذلك أدناه. إن لم يظهر، فلا تستخدم هذا الوضع.",
-  "Samsung TV’de “Console Game Translator TV” uygulamamızın açık olması gerekiyor. Telefonda oluşturduğun kodu bu TV uygulamasına girerek eşleştireceksin.":
-      "يجب فتح تطبيقنا «Console Game Translator TV» على تلفزيون Samsung. ستُقرن الجهازين بإدخال الرمز الذي تنشئه على الهاتف في تطبيق التلفزيون.",
-  "TV uygulaması henüz kurulu değil mi?": "لم تثبّت تطبيق التلفزيون بعد؟",
-  "Samsung TV uygulamamız henüz Samsung mağazasında yok. Bu yüzden TV’ye bir kez Windows bilgisayardan kurulur; telefondan veya TV’den kurulamaz. İlk kurulum yaklaşık 30–45 dakika sürer:":
-      "تطبيقنا لتلفزيون Samsung غير متاح بعد في متجر Samsung، لذلك يُثبَّت على التلفزيون مرة واحدة من كمبيوتر بنظام Windows، ولا يمكن تثبيته من الهاتف أو من التلفزيون. يستغرق الإعداد الأول نحو 30–45 دقيقة:",
-  "1. Bilgisayara Samsung’un ücretsiz Tizen Studio programını kur.":
-      "1. ثبّت برنامج Tizen Studio المجاني من Samsung على الكمبيوتر.",
-  "2. TV’de Apps ekranında kumandayla 12345 gir, Developer Mode’u aç ve bilgisayarın IP adresini yaz.":
-      "2. في شاشة Apps على التلفزيون، أدخل 12345 بجهاز التحكم، وفعّل Developer Mode، واكتب عنوان IP للكمبيوتر.",
-  "3. Tizen Studio’da Samsung hesabınla bu TV için sertifika profili oluştur.":
-      "3. في Tizen Studio، سجّل الدخول بحساب Samsung وأنشئ ملف شهادة لهذا التلفزيون.",
-  "4. Sitemizden indirdiğin Samsung-TV-Kurulum yardımcısıyla uygulamayı TV’ye kur.":
-      "4. ثبّت التطبيق على التلفزيون باستخدام مساعد Samsung-TV-Kurulum الذي نزّلته من موقعنا.",
-  "Menü adlarıyla ayrıntılı adımlar sitemizdeki rehberde. Bağlantıyı kopyalayıp bilgisayarına gönderebilirsin.":
-      "الخطوات المفصّلة مع أسماء القوائم موجودة في الدليل على موقعنا. انسخ الرابط وأرسله إلى الكمبيوتر.",
   "Bağlantıyı kopyala":
       "نسخ الرابط",
   "Bağlantı kopyalandı":
       "تم نسخ الرابط",
-  "Güncelleme: TV uygulamasının başlığında sürüm yazmıyorsa eski sürüm kuruludur. Yeni paketi indirip yardımcıyı aynı sertifika profiliyle yeniden çalıştır.":
-      "التحديث: إذا لم يظهر رقم الإصدار في عنوان تطبيق التلفزيون، فالإصدار المثبّت قديم. نزّل الحزمة الجديدة وشغّل المساعد مجددًا بملف الشهادة نفسه.",
   "Yeni eşleştirme kodu oluştur": "إنشاء رمز اقتران جديد",
-  "TV uygulamam kurulu • Eşleştir": "تطبيق التلفزيون مثبّت • اقتران",
   "Telefonun adresi": "عنوان الهاتف",
   "Eşleştirme kodu": "رمز الاقتران",
-  "TV’de uygulamamızı aç. Buradaki telefon adresini ve eşleştirme kodunu TV ekranına gir. Birden fazla adres varsa TV ile aynı ağdakini seç. Kod 2 dakika geçerlidir.":
-      "افتح تطبيقنا على التلفزيون. أدخل عنوان الهاتف ورمز الاقتران الظاهرين هنا في شاشة التلفزيون. إذا ظهرت عدة عناوين، فاختر العنوان الموجود على شبكة التلفزيون نفسها. تنتهي صلاحية الرمز بعد دقيقتين.",
   "Kod kullanıldı": "تم استخدام الرمز",
   "HDMI ve örnek altyazı TV’de onaylandı.":
       "تم تأكيد HDMI والنص التجريبي على التلفزيون.",
   "TV bağlandı. TV’de HDMI girişini seçip oyun + örnek altyazı testini onayla.":
       "تم اقتران التلفزيون. اختر مدخل HDMI على التلفزيون وأكّد اختبار صورة اللعبة مع الترجمة التجريبية.",
   "TV uygulamasının bağlanması bekleniyor…": "بانتظار اتصال تطبيق التلفزيون…",
-  "Altyazılar için TV uygulamamızı açık tut. Kumandadan Home’a basarsan veya başka bir girişe geçersen altyazılar durur. Bu bağlantıda metinler ev ağında şifresiz iletilir.":
-      "أبقِ تطبيقنا مفتوحًا على التلفزيون لعرض الترجمة. تتوقف الترجمة عند الضغط على Home في الريموت أو التبديل إلى مدخل آخر. تُنقل النصوص في هذا الاتصال دون تشفير عبر الشبكة المنزلية.",
   "Sorun mu yaşıyorsun? TV modelini, sorunun kısa açıklamasını ve ekran görüntüsünü bize gönder; birlikte çözelim.":
       "هل تواجه مشكلة؟ أرسل إلينا طراز التلفزيون ووصفًا مختصرًا للمشكلة ولقطة شاشة لنساعدك في حلها.",
   "TV’de örnek yazıyı gördüm": "ظهر النص التجريبي على التلفزيون",
@@ -606,6 +582,12 @@ const arabicMessages = <String, String>{
   "PS5’i listeden kaldır": "إزالة PS5 من القائمة",
   "Android TV": "Android TV",
   "TV’ye bağlantı kuruluyor": "جارٍ إنشاء اتصال بالتلفزيون",
+  "TV’deki uygulamamız kapalı görünüyor. TV’de bir kez aç, kendiliğinden bağlanır.":
+      "يبدو أن تطبيقنا على التلفزيون مغلق. افتحه مرة واحدة على التلفزيون وسيتصل تلقائيًا.",
+  "TV’ye ulaşılamıyor. TV açık ve telefonla aynı ağda mı bak, sonra TV’deki uygulamamızı bir kez aç.":
+      "يتعذّر الوصول إلى التلفزيون. تأكّد من أنه يعمل ومتصل بشبكة الهاتف نفسها، ثم افتح تطبيقنا مرة واحدة على التلفزيون.",
+  "TV bu telefonu artık tanımıyor. “TV’yi eşleştir”e dokunup yeniden eşleştir.":
+      "لم يعد التلفزيون يتعرّف على هذا الهاتف. اضغط على «إقران التلفزيون» وأعد الإقران.",
   "Bağlı • {0}": "متصل • {0}",
   "Şifreli": "مشفّر",
   "Şifresiz": "غير مشفّر",
@@ -685,6 +667,10 @@ const arabicMessages = <String, String>{
       "تم تسجيل دخولك باستخدام Google. ستبدأ تجربتك المجانية عند الضغط على «بدء الترجمة» وإنشاء اتصال Remote Play.",
   "Deneme henüz hazır değil. İnternet bağlantını kontrol edip tekrar dene.":
       "التجربة غير جاهزة بعد. تحقّق من اتصالك بالإنترنت وحاول مجددًا.",
+  "Ücretsiz denemenin bitmesine {0} dakika kaldı. Paketler mobil uygulamada.":
+      "تنتهي تجربتك المجانية خلال {0} دقيقة. الباقات في تطبيق الجوال.",
+  "Ücretsiz denemen sona erdi. Devam etmek için mobil uygulamada bir paket seç.":
+      "انتهت تجربتك المجانية. اختر باقة في تطبيق الجوال للمتابعة.",
   "Ücretsiz denemen sona erdi. Çeviriye devam etmek için bir paket seçebilirsin.":
       "انتهت تجربتك المجانية. يمكنك اختيار باقة لمتابعة الترجمة.",
   "Ücretsiz çeviriyi dene": "جرّب الترجمة مجانًا",
@@ -1672,6 +1658,7 @@ const arabicMessages = <String, String>{
   "Oyun oynarken uygulamayı ekranda açık tut ya da bu ayarı aç. iOS, uygulama arka plana geçince bağlantıyı durdurur.": "أبقِ التطبيق مفتوحًا على الشاشة أثناء اللعب أو فعّل هذا الإعداد. يوقف iOS الاتصال عند انتقال التطبيق إلى الخلفية.",
   "Küçük pencereyi aç": "افتح النافذة الصغيرة",
   "Ekranı karart": "تعتيم الشاشة",
+  "En hızlı çeviri için ekranı karart. Telefon biraz daha ısınır, pil daha çabuk azalır. Kilitlersen çeviri sürer ama yavaşlayabilir.": "للحصول على أسرع ترجمة، عتّم الشاشة. يسخن الهاتف قليلًا وتنفد البطارية أسرع. إذا قفلته تستمر الترجمة لكنها قد تصبح أبطأ.",
   "Ekran kilitlenirse iOS çeviriyi durdurur. Ekranı karartınca çeviri sürer; dokununca ekran açılır.": "إذا قُفلت الشاشة يوقف iOS الترجمة. مع تعتيم الشاشة تستمر الترجمة، والمس لإعادة تشغيلها.",
   "Uygulama arka plandayken ya da ekran kilitliyken iOS çeviriyi durdurdu. Remote Play yeniden bağlanıyor.": "أوقف iOS الترجمة بينما كان التطبيق في الخلفية أو كانت الشاشة مقفلة. يُعاد الآن اتصال Remote Play.",
   // iPhone: no Model A, so the local model is "Yerel - Hızlı" (2026-12-06).
@@ -1802,4 +1789,267 @@ const arabicMessages = <String, String>{
       "تسجيل الدخول",
   "Uygulama":
       "التطبيق",
+  // Xbox (Beta) and problem reports.
+  "BETA":
+      "تجريبي",
+  "Xbox (Beta)":
+      "Xbox (تجريبي)",
+  "Xbox bağlantısı (Beta)":
+      "اتصال Xbox (تجريبي)",
+  "Xbox desteği yeni. Sorun yaşarsan bize bildir.":
+      "دعم Xbox جديد. إذا واجهت مشكلة فأخبرنا بها.",
+  "Kendi Microsoft hesabınla, evdeki Xbox’ından":
+      "من جهاز Xbox في منزلك وبحساب Microsoft الخاص بك",
+  "Xbox bağlı":
+      "Xbox متصل",
+  "Xbox hazır":
+      "Xbox جاهز",
+  "Xbox’a bağlanılıyor":
+      "جارٍ الاتصال بـXbox",
+  "Xbox’a bağlanılıyor…":
+      "جارٍ الاتصال بـXbox…",
+  "Xbox’a bağlan":
+      "الاتصال بـXbox",
+  "Xbox bağlantısı kapatılıyor…":
+      "جارٍ إغلاق اتصال Xbox…",
+  "Xbox bağlantısı kesildi.":
+      "تم قطع اتصال Xbox.",
+  "Xbox’ı kur":
+      "إعداد Xbox",
+  "Görüntüye dön":
+      "العودة إلى الصورة",
+  "Görüntüyü aç":
+      "فتح الصورة",
+  "Xbox ayarları":
+      "إعدادات Xbox",
+  "Yeniden bağlanılıyor…":
+      "جارٍ إعادة الاتصال…",
+  "Önce Xbox kurulumunu tamamla":
+      "أكمل إعداد Xbox أولاً",
+  "Xbox’a bağlanır ve altyazılar TV’de başlar":
+      "يتصل بـXbox وتبدأ الترجمة على التلفاز",
+  "Bağlantı açık":
+      "الاتصال مفتوح",
+  "Konsolu değiştirmek için önce çeviriyi ve bağlantıyı durdur.":
+      "لتغيير الجهاز، أوقف الترجمة والاتصال أولاً.",
+  "Xbox bağlantısı ve devam eden çeviri durur. İstediğin zaman yeniden bağlanabilirsin.":
+      "سيتوقف اتصال Xbox والترجمة الجارية. يمكنك الاتصال مجدداً في أي وقت.",
+  "Xbox, uzaktan oynatma açıkken TV’nin sesini kesip oyun sesini telefona gönderir. Oyunu Xbox’ta kendi kumandanla oynamaya devam et.":
+      "أثناء اللعب عن بُعد يكتم Xbox صوت التلفاز ويرسل صوت اللعبة إلى الهاتف. تابع اللعب على Xbox بذراع التحكم الخاصة بك.",
+  "Microsoft hesabınla giriş yap":
+      "سجّل الدخول بحساب Microsoft",
+  "Xbox’ta oyun oynadığın hesabı kullan; ikinci bir hesap gerekmez. Giriş, Microsoft’un kendi sayfasında yapılır, şifreni uygulama görmez.":
+      "استخدم الحساب الذي تلعب به على Xbox؛ لا حاجة إلى حساب ثانٍ. يتم تسجيل الدخول في صفحة Microsoft نفسها، ولا يرى التطبيق كلمة مرورك.",
+  "Microsoft ile giriş yap":
+      "تسجيل الدخول عبر Microsoft",
+  "Microsoft sayfasına bu kodu yaz":
+      "اكتب هذا الرمز في صفحة Microsoft",
+  "Kodu kopyala":
+      "نسخ الرمز",
+  "Kod kopyalandı":
+      "تم نسخ الرمز",
+  "Sayfa: {0}\nGirişi bitirince buraya dön, gerisi kendiliğinden tamamlanır.":
+      "الصفحة: {0}\nعُد إلى هنا بعد تسجيل الدخول، وسيكتمل الباقي تلقائياً.",
+  "Microsoft sayfasını aç":
+      "فتح صفحة Microsoft",
+  "Girişin tamamlanması bekleniyor…":
+      "بانتظار اكتمال تسجيل الدخول…",
+  "Xbox’ını seç":
+      "اختر جهاز Xbox",
+  "Xbox’ta Ayarlar › Cihazlar ve bağlantılar › Uzak özellikler’i aç ve uzaktan oynatmayı etkinleştir. Xbox ile telefon aynı ağda olsun.":
+      "على Xbox افتح الإعدادات › الأجهزة والاتصالات › الميزات عن بُعد وفعّل اللعب عن بُعد. يجب أن يكون Xbox والهاتف على الشبكة نفسها.",
+  "Xbox’lar aranıyor…":
+      "جارٍ البحث عن أجهزة Xbox…",
+  "Bu hesapta Xbox bulunamadı. Xbox’ta aynı hesapla oturum açıp yeniden ara.":
+      "لم يُعثر على Xbox في هذا الحساب. سجّل الدخول على Xbox بالحساب نفسه ثم ابحث مجدداً.",
+  "Yeniden ara":
+      "البحث مجدداً",
+  "Oyun sesini telefonda çal":
+      "تشغيل صوت اللعبة على الهاتف",
+  "Xbox, uzaktan oynatma açıkken TV’nin sesini kesip oyun sesini telefona gönderir. Sesi daha iyi duymak için telefona kulaklık ya da hoparlör bağlayabilirsin.":
+      "أثناء اللعب عن بُعد يكتم Xbox صوت التلفاز ويرسل صوت اللعبة إلى الهاتف. صِل سماعات أو مكبر صوت بالهاتف لتسمعه بشكل أفضل.",
+  "Microsoft hesabından çık":
+      "تسجيل الخروج من Microsoft",
+  "Uzaktan oynatma açık":
+      "اللعب عن بُعد مفعّل",
+  "Uzaktan oynatma kapalı":
+      "اللعب عن بُعد معطّل",
+  "Microsoft girişinin süresi doldu. Xbox ayarlarından yeniden giriş yap.":
+      "انتهت صلاحية تسجيل الدخول إلى Microsoft. سجّل الدخول مجدداً من إعدادات Xbox.",
+  "Kodun süresi doldu. Yeni kod al.":
+      "انتهت صلاحية الرمز. احصل على رمز جديد.",
+  "Microsoft sayfasında izin verilmedi. Tekrar dene.":
+      "لم يُمنح الإذن في صفحة Microsoft. حاول مجدداً.",
+  "Bu Microsoft hesabının Xbox profili yok. Xbox’ta kullandığın hesapla giriş yap.":
+      "لا يوجد ملف Xbox لهذا الحساب. سجّل الدخول بالحساب الذي تستخدمه على Xbox.",
+  "Xbox’a ulaşılamadı. Xbox’ta Ayarlar › Cihazlar ve bağlantılar › Uzak özellikler’i aç ve uzaktan oynatmayı etkinleştir.":
+      "تعذّر الوصول إلى Xbox. على Xbox افتح الإعدادات › الأجهزة والاتصالات › الميزات عن بُعد وفعّل اللعب عن بُعد.",
+  "Xbox şu an başka bir cihaza yayın yapıyor. Oradaki uzaktan oynatmayı kapatıp yeniden dene.":
+      "يبث Xbox حالياً إلى جهاز آخر. أغلق اللعب عن بُعد هناك ثم حاول مجدداً.",
+  "Xbox yanıt vermedi.":
+      "لم يستجب Xbox.",
+  "İnternet bağlantısı kurulamadı ya da koptu.":
+      "لا يوجد اتصال بالإنترنت أو أنه انقطع.",
+  "Xbox’tan gelen görüntü kesildi.":
+      "انقطعت الصورة القادمة من Xbox.",
+  "Xbox’tan görüntü gelmedi. Oyunu tamamen kapatıp yeniden aç. Düzelmezse Xbox’ı güç düğmesine 10 saniye basılı tutarak kapat, sonra tekrar aç.":
+      "لم تصل صورة من Xbox. أغلق اللعبة تماماً ثم افتحها مجدداً. إن لم تُحل المشكلة، اضغط زر الطاقة في Xbox لمدة 10 ثوانٍ لإيقافه ثم شغّله من جديد.",
+  "Xbox ses gönderdi ama görüntü göndermedi. Oyunu tamamen kapatıp yeniden aç. Düzelmezse Xbox’ı güç düğmesine 10 saniye basılı tutarak kapat, sonra tekrar aç.":
+      "أرسل Xbox الصوت دون الصورة. أغلق اللعبة تماماً ثم افتحها مجدداً. إن لم تُحل المشكلة، اضغط زر الطاقة في Xbox لمدة 10 ثوانٍ لإيقافه ثم شغّله من جديد.",
+  "Xbox uzaktan oynatmayı başlatamadı. Xbox’ı güç düğmesine 10 saniye basılı tutarak kapat, tekrar açıp yeniden dene.":
+      "تعذّر على Xbox بدء اللعب عن بُعد. اضغط زر الطاقة 10 ثوانٍ لإيقافه، ثم شغّله وحاول مجدداً.",
+  "Xbox bağlantısı koptu. Sık oluyorsa Xbox’ı modeme kabloyla bağla.":
+      "انقطع اتصال Xbox. إذا تكرر ذلك، صِل Xbox بالموجّه عبر كابل.",
+  "Xbox hizmeti beklenmedik bir yanıt verdi. Biraz sonra yeniden dene.":
+      "أعادت خدمة Xbox رداً غير متوقع. حاول مجدداً بعد قليل.",
+  "Sorun bildir":
+      "الإبلاغ عن مشكلة",
+  "Sorunu bize bildir":
+      "أبلغنا بالمشكلة",
+  "E-posta uygulaman açılır; hazırlanan e-postayı göndermen yeterli. İçinde bağlantı adımları, telefon modeli ve uygulama sürümü bulunur. Şifren, hesap adın ve oyundaki yazılar bulunmaz.":
+      "سيُفتح تطبيق البريد لديك؛ يكفي أن ترسل الرسالة الجاهزة. تحتوي على خطوات الاتصال وطراز الهاتف وإصدار التطبيق، ولا تحتوي على كلمة مرورك أو اسم حسابك أو نصوص اللعبة.",
+  "E-postayı aç":
+      "فتح الرسالة",
+  "Sorun bildirimi":
+      "بلاغ عن مشكلة",
+  "Ne oldu?":
+      "ماذا حدث؟",
+  "Örneğin: görüntü donuyor, çeviri gecikiyor":
+      "مثال: الصورة تتجمد، الترجمة تتأخر",
+  "Ne olduğunu yaz, teknik kayıtla birlikte bize ulaşsın":
+      "اكتب ما حدث وسيصلنا مع السجل التقني",
+  "Premium’un bu telefonda doğrulanamadı. Satın alımlarını geri yükle ya da Premium’un hesabındaysa giriş yap.":
+      "تعذر التحقق من Premium على هذا الهاتف. استعد مشترياتك، أو سجّل الدخول إذا كان Premium مرتبطًا بحسابك.",
+  "Geri yükle":
+      "استعادة",
+  "Satın alımların geri yüklendi. Oyunu yeniden seç.":
+      "تمت استعادة مشترياتك. اختر اللعبة مرة أخرى.",
+  "Satın alımlar geri yüklenemedi":
+      "تعذرت استعادة المشتريات",
+  "Yeni oyun bildirimleri":
+      "إشعارات الألعاب الجديدة",
+  "Telefonda bildirim izni kapalı, açmak için dokun":
+      "الإشعارات محظورة على هذا الهاتف، اضغط للسماح بها",
+  "Dilinde yeni oyunlar eklenince sessizce haber verir":
+      "يخبرك بهدوء عند إضافة ألعاب بلغتك",
+  "Telefonun adresi bulunamadı; Wi-Fi’a bağlı mı?":
+      "تعذّر العثور على عنوان الهاتف؛ هل هو متصل بشبكة Wi-Fi؟",
+  "TV bulunamazsa TV’de Ayarlar → Genel → Ağ → Ağ Durumu’nda yazan IP adresini gir.":
+      "إن لم يُعثر على التلفزيون فأدخل عنوان IP الظاهر على التلفزيون في الإعدادات ← عام ← الشبكة ← حالة الشبكة.",
+  "Samsung TV bulunamadı. TV açık ve aynı Wi-Fi’da mı? IP adresini aşağıya elle de yazabilirsin.":
+      "لم يُعثر على تلفزيون Samsung. هل التلفزيون يعمل وعلى شبكة Wi-Fi نفسها؟ يمكنك أيضًا كتابة عنوان IP أدناه.",
+  "Geliştirici modu açık":
+      "وضع المطوّر مفعّل",
+  "Geliştirici modu kapalı":
+      "وضع المطوّر متوقف",
+  "Host PC IP başka bir cihazın: {0}":
+      "‏Host PC IP يخص جهازًا آخر: {0}",
+  "Bu adres bu telefonun; TV’nin adresini yaz.":
+      "هذا عنوان هذا الهاتف؛ أدخل عنوان التلفزيون.",
+  "TV okunuyor…":
+      "جارٍ قراءة بيانات التلفزيون…",
+  "Samsung girişi bekleniyor…":
+      "في انتظار تسجيل الدخول إلى Samsung…",
+  "Samsung’dan TV’ne özel sertifika alınıyor…":
+      "جارٍ الحصول على شهادة تلفزيونك من Samsung…",
+  "Uygulama imzalanıyor…":
+      "جارٍ توقيع التطبيق…",
+  "TV’ye kuruluyor… Bir dakika sürebilir, telefonun ekranı kapanmasın.":
+      "جارٍ التثبيت على التلفزيون… قد يستغرق دقيقة؛ أبقِ شاشة الهاتف مضاءة.",
+  "TV’deki eski kopya kaldırılıyor…":
+      "جارٍ إزالة النسخة القديمة من التلفزيون…",
+  "Kuruldu: TV uygulamamız ({0}) TV’de açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.":
+      "تم التثبيت: يُفتح تطبيقنا ({0}) على التلفزيون. ارجع الآن وأنشئ رمز الإقران.",
+  "TV uygulamamız ({0}) TV’de zaten kurulu; açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.":
+      "تطبيقنا ({0}) مثبّت بالفعل على التلفزيون ويُفتح الآن. ارجع وأنشئ رمز الإقران.",
+  "TV ({0}) ile bu telefon ({1}) farklı ağlarda. İkisini aynı Wi-Fi’a bağla (misafir ağı değil), sonra adımları yeniden yap.":
+      "التلفزيون ({0}) وهذا الهاتف ({1}) على شبكتين مختلفتين. وصّلهما بشبكة Wi-Fi نفسها (ليست شبكة ضيوف) ثم كرّر الخطوات.",
+  "TV’de geliştirici modu kapalı. Yukarıdaki adımlarla aç, Host PC IP’ye {0} yaz ve TV’yi tam yeniden başlat.":
+      "وضع المطوّر متوقف على التلفزيون. فعّله بالخطوات أعلاه، واكتب {0} في Host PC IP وأعد تشغيل التلفزيون بالكامل.",
+  "TV’deki Host PC IP {0}, bu telefonun adresi ise {1}. Host PC IP’yi {1} yap ve TV’yi tam yeniden başlat.":
+      "‏Host PC IP على التلفزيون هو {0} لكن عنوان هذا الهاتف هو {1}. اجعل Host PC IP يساوي {1} وأعد تشغيل التلفزيون بالكامل.",
+  "TV’deki ayar doğru ama TV henüz tam yeniden başlamadı. Güç tuşunu Samsung logosu görünene kadar (yaklaşık 5 saniye) basılı tut ya da TV’nin fişini 30 saniye çek, sonra tekrar dene.":
+      "إعداد التلفزيون صحيح لكنه لم يُعَد تشغيله بالكامل بعد. اضغط مطولًا على زر الطاقة حتى يظهر شعار Samsung (نحو 5 ثوانٍ) أو افصله عن الكهرباء 30 ثانية ثم أعد المحاولة.",
+  "Bu Samsung TV, uygulamamız için çok eski (2016 ve sonraki modeller destekleniyor).":
+      "هذا التلفزيون قديم جدًا لتطبيقنا (الطرازات المدعومة من 2016 وما بعدها).",
+  "Samsung girişi tamamlanmadı. Tekrar dene ve açılan sayfada girişi bitir.":
+      "لم يكتمل تسجيل الدخول إلى Samsung. أعد المحاولة وأكمل الدخول في الصفحة التي تُفتح.",
+  "Samsung sertifikayı vermedi. İnternetini kontrol et, birkaç dakika sonra tekrar dene.":
+      "لم تُصدر Samsung الشهادة. تحقق من الإنترنت وأعد المحاولة بعد بضع دقائق.",
+  "TV’deki eski kopya kaldırılamadı. TV’de Uygulamalar’dan “Console Game Translator TV”yi sil ve tekrar dene.":
+      "تعذّرت إزالة النسخة القديمة. احذف «Console Game Translator TV» من التطبيقات على التلفزيون وأعد المحاولة.",
+  "TV sertifikayı kabul etmedi. TV’nin internete bağlı, tarih ve saatinin doğru olduğundan emin ol ve tekrar dene; Samsung hesabınla bir kez daha giriş yaparsın.":
+      "لم يقبل التلفزيون الشهادة. تأكد أن التلفزيون متصل بالإنترنت وأن تاريخه ووقته صحيحان ثم أعد المحاولة؛ ستسجّل الدخول إلى Samsung مرة أخرى.",
+  "TV’nin saati geride olduğu için sertifika henüz geçerli değil. TV’nin tarih ve saatini düzelt ya da birkaç dakika bekleyip tekrar dene.":
+      "ساعة التلفزيون متأخرة لذلك الشهادة غير صالحة بعد. صحّح تاريخ التلفزيون ووقته أو انتظر بضع دقائق وأعد المحاولة.",
+  "TV, uygulamamızın eski bir kaydı yüzünden yenisini kabul etmiyor. TV’de Uygulamalar’da “Console Game Translator TV” varsa sil. Yoksa bilgisayardan kurulumu dene ya da bize “Sorun bildir” ile yaz.":
+      "يرفض التلفزيون التطبيق الجديد بسبب سجل قديم لتطبيقنا. إن وُجد «Console Game Translator TV» ضمن التطبيقات على التلفزيون فاحذفه. وإلا فجرّب التثبيت من الكمبيوتر أو راسلنا عبر الإبلاغ عن مشكلة.",
+  "TV yeni uygulamayı kabul etmedi. TV’de uygulamamızın bilgisayardan kurulmuş bir kopyası varsa sebebi budur. Eski kopya kaldırılıp yenisi kurulabilir; bunu yaparsan TV’yi yeniden eşleştirirsin.":
+      "لم يقبل التلفزيون التطبيق الجديد. إن كان تطبيقنا مثبّتًا عليه من الكمبيوتر فهذا هو السبب. يمكن إزالة النسخة القديمة وتثبيت الجديدة؛ عندها ستقرن التلفزيون من جديد.",
+  "TV’de uygulamamızın kimliğini kullanan başka bir uygulama var. Kaldırılıp bizimki kurulabilir.":
+      "يوجد على التلفزيون تطبيق آخر يستخدم معرّف تطبيقنا. يمكن إزالته وتثبيت تطبيقنا.",
+  "TV uygulaması kurulamadı. Tekrar dene; yine olmazsa “Sorun bildir” ile bize gönder.":
+      "تعذّر تثبيت تطبيق التلفزيون. أعد المحاولة؛ وإن فشل مجددًا فأبلغنا بالمشكلة.",
+  "Ayrıntı: {0}":
+      "التفاصيل: {0}",
+  "Eskisini kaldır ve kur":
+      "إزالة القديم والتثبيت",
+  "Olmazsa: bilgisayardan kur":
+      "إن لم ينجح: التثبيت من الكمبيوتر",
+  "Samsung TV kurulumu":
+      "إعداد تلفزيون Samsung",
+  "TV bu telefonu kabul etmedi. Host PC IP’nin {0} olduğunu kontrol et ve TV’yi tam yeniden başlat (3. adım).":
+      "لم يقبل التلفزيون هذا الهاتف. تأكد أن Host PC IP هو {0} وأعد تشغيل التلفزيون بالكامل (الخطوة 3).",
+  "TV’nde uygulamamız kurulu mu?":
+      "هل تطبيقنا مثبّت على تلفزيونك؟",
+  "Kurulu":
+      "مثبّت",
+  "İlk kurulum veya güncelleme":
+      "تثبيت أول أو تحديث",
+  "TV’yi telefonla eşleştir":
+      "إقران التلفزيون بالهاتف",
+  "Bu telefondan kur • Beta":
+      "التثبيت من هذا الهاتف • تجريبي",
+  "Bilgisayar gerekmez. TV’de üç kısa adım var, gerisini telefon yapar.":
+      "لا حاجة إلى كمبيوتر. ثلاث خطوات قصيرة على التلفزيون والباقي يقوم به الهاتف.",
+  "Windows bilgisayar gerekir, ilk kurulum 30–45 dakika sürer. Bütün adımlar rehberde; bağlantıyı bilgisayarına gönder.":
+      "يلزم كمبيوتر بنظام Windows، ويستغرق التثبيت الأول 30–45 دقيقة. كل الخطوات في الدليل؛ أرسل رابطه إلى كمبيوترك.",
+  "Rehberi aç":
+      "فتح الدليل",
+  "TV’de “Console Game Translator TV” uygulamasını aç.":
+      "افتح تطبيق «Console Game Translator TV» على التلفزيون.",
+  "Bu adresi ve kodu TV’ye gir:":
+      "أدخل هذا العنوان والرمز على التلفزيون:",
+  "Eşleştirme kodu oluştur ve TV’ye gir.":
+      "أنشئ رمز إقران وأدخله على التلفزيون.",
+  "TV ile aynı ağdaki adresi kullan.":
+      "استخدم العنوان الموجود على شبكة التلفزيون نفسها.",
+  "Kod 2 dakika geçerli.":
+      "الرمز صالح لمدة دقيقتين.",
+  "Eşleştirme kodu oluştur":
+      "إنشاء رمز الإقران",
+  "TV’de konsolunun HDMI girişini seç ve örnek altyazıyı onayla.":
+      "على التلفزيون اختر منفذ HDMI الخاص بجهاز الألعاب وأكّد الترجمة التجريبية.",
+  "Oyun sırasında TV uygulaması açık kalsın. Yazılar ev ağında şifresiz gider.":
+      "أبقِ تطبيق التلفزيون مفتوحًا أثناء اللعب. تنتقل النصوص دون تشفير داخل شبكة المنزل.",
+  "Bilgisayar gerekmez. 2016 ve sonrası Samsung TV’ler için.":
+      "لا حاجة إلى كمبيوتر. لتلفزيونات Samsung من 2016 وما بعدها.",
+  "TV’m listede yok":
+      "تلفزيوني ليس في القائمة",
+  "İlk kurulumda Samsung’un kendi sayfasında bir kez giriş yaparsın (ücretsiz hesap). Şifren bize gelmez.":
+      "في المرة الأولى تسجّل الدخول مرة واحدة في صفحة Samsung نفسها (حساب مجاني). كلمة مرورك لا تصل إلينا.",
+  "TV’de Uygulamalar (Apps) ekranını aç, kumandada 1 2 3 4 5 tuşlarına bas.":
+      "افتح شاشة التطبيقات (Apps) على التلفزيون واضغط 1 2 3 4 5 في جهاز التحكم.",
+  "Developer Mode’u On yap, Host PC IP’ye şunu yaz ve OK’e bas:":
+      "اضبط Developer Mode على On، واكتب هذا في Host PC IP ثم اضغط OK:",
+  "Kumandada güç tuşunu Samsung logosu çıkana kadar basılı tut (yaklaşık 5 saniye).":
+      "اضغط مطولًا على زر الطاقة في جهاز التحكم حتى يظهر شعار Samsung (نحو 5 ثوانٍ).",
+  "Takıldın mı?":
+      "هل واجهت مشكلة؟",
+  "Kumandada rakam yoksa ekran klavyesiyle 12345 yaz. Bazı yeni modellerde pencere Uygulamalar → Uygulama Ayarları’nda açılır.":
+      "لا توجد أرقام في جهاز التحكم؟ اكتب 12345 بلوحة الأرقام على الشاشة. في بعض الطرازات الجديدة تُفتح النافذة في Apps → App Settings.",
+  "Samsung logosu çıkmazsa TV’nin fişini 30 saniye çek.":
+      "إن لم يظهر شعار Samsung فافصل التلفزيون عن الكهرباء 30 ثانية.",
+  "Henüz kurulu değil":
+      "غير مثبّت بعد",
 };

@@ -9,6 +9,34 @@ enum NativeText {
     "Güvenli bağlantı": ["en": "Secure connection", "ar": "اتصال آمن", "th": "การเชื่อมต่อที่ปลอดภัย",
                          "hu": "Biztonságos kapcsolat", "fa": "اتصال امن"],
     "İptal": ["en": "Cancel", "ar": "إلغاء", "th": "ยกเลิก", "hu": "Mégse", "fa": "لغو"],
+    "Ücretsiz denemen bitiyor": [
+      "en": "Your free trial is ending",
+      "ar": "تجربتك المجانية على وشك الانتهاء",
+      "th": "ช่วงทดลองใช้ฟรีใกล้หมดแล้ว",
+      "hu": "Hamarosan lejár az ingyenes próba",
+      "fa": "دوره آزمایشی رایگان شما رو به پایان است",
+    ],
+    "{0} dakika kaldı. Paketlere bakmak için dokun.": [
+      "en": "{0} min left. Tap to see the plans.",
+      "ar": "بقي {0} دقيقة. اضغط لعرض الباقات.",
+      "th": "เหลืออีก {0} นาที แตะเพื่อดูแพ็กเกจ",
+      "hu": "Még {0} perc. Koppints a csomagok megtekintéséhez.",
+      "fa": "{0} دقیقه باقی مانده است. برای دیدن طرح‌ها ضربه بزنید.",
+    ],
+    "Ücretsiz denemen sona erdi": [
+      "en": "Your free trial has ended",
+      "ar": "انتهت تجربتك المجانية",
+      "th": "ช่วงทดลองใช้ฟรีสิ้นสุดแล้ว",
+      "hu": "Az ingyenes próba lejárt",
+      "fa": "دوره آزمایشی رایگان شما تمام شد",
+    ],
+    "Çeviriye devam etmek için dokun ve bir paket seç.": [
+      "en": "Tap and choose a plan to keep translating.",
+      "ar": "اضغط واختر باقة لمواصلة الترجمة.",
+      "th": "แตะแล้วเลือกแพ็กเกจเพื่อแปลต่อ",
+      "hu": "Koppints, és válassz csomagot a fordítás folytatásához.",
+      "fa": "ضربه بزنید و برای ادامه ترجمه یک طرح انتخاب کنید.",
+    ],
   ]
 
   static var code: String {

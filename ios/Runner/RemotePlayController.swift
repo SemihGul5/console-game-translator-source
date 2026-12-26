@@ -124,6 +124,30 @@ final class RemotePlayController: NSObject, FlutterStreamHandler {
 
   func configure(messenger: FlutterBinaryMessenger) {
     FlutterEventChannel(name: Self.eventsChannel, binaryMessenger: messenger).setStreamHandler(self)
+    let access = AccessController.shared
+    access.onDenied = { [weak self] in
+      self?.emit(["type": "accessDenied"])
+      self?.stopAfterAccessEnded()
+    }
+    access.onTrialEnding = { [weak self] minutes in
+      TrialNotifications.shared.showEnding(minutes: minutes)
+      self?.emit(["type": "trialEnding", "minutes": minutes])
+    }
+    access.onTrialEnded = { [weak self] in
+      TrialNotifications.shared.showEnded()
+      self?.emit(["type": "subtitleCleared"])
+      self?.emit(["type": "accessDenied", "reason": "trial_ended"])
+      // Translation is already off. The session stays a moment, so the app may still send the TV its message and
+      // take it down again (RemotePlayController.kt TRIAL_ENDED_MESSAGE_MS).
+      DispatchQueue.main.asyncAfter(deadline: .now() + 12) { self?.stopAfterAccessEnded() }
+    }
+  }
+
+  /// Not when a plan was bought and translation started again meanwhile.
+  private func stopAfterAccessEnded() {
+    guard !AccessController.shared.armed else { return }
+    OcrService.shared.stopTranslation()
+    stopSession()
   }
 
   func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {

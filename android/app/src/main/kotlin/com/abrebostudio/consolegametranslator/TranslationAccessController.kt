@@ -39,6 +39,14 @@ internal class TranslationAccessController private constructor(context: Context)
     var onChanged: (() -> Unit)? = null
     var onStatusChanged: (() -> Unit)? = null
     var onDenied: (() -> Unit)? = null
+    /** The free trial ends in this many minutes; once per trial. */
+    var onTrialEnding: ((Int) -> Unit)? = null
+    /** The free trial's time ran out while translation was running (instead of [onDenied]). */
+    var onTrialEnded: (() -> Unit)? = null
+    private val endingNotice = TrialEndingNotice()
+    private var channel: MethodChannel? = null
+    /** The trial notification was tapped; Dart takes it once (it may still be starting). */
+    private var plansRequested = false
     val isTranslationRequested: Boolean get() = armed
     private fun uid(): String? = runCatching { FirebaseAuth.getInstance().currentUser?.uid }.getOrNull()
     private fun eligible(): Boolean = access.isActive(SystemClock.elapsedRealtime()) &&
@@ -62,7 +70,9 @@ internal class TranslationAccessController private constructor(context: Context)
         "trialUsedElsewhere" to (trialUsedElsewhere && accessSource == "free_trial"),
     )
     fun configure(messenger: BinaryMessenger) {
-        MethodChannel(messenger, "com.abrebostudio.consolegametranslator/access").setMethodCallHandler { call, result ->
+        val accessChannel = MethodChannel(messenger, "com.abrebostudio.consolegametranslator/access")
+        channel = accessChannel
+        accessChannel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "configuration" -> result.success(mapOf("configured" to configured(),
                     "googleWebClientId" to run {
@@ -73,6 +83,10 @@ internal class TranslationAccessController private constructor(context: Context)
                     "premiumEntitlementIds" to SubscriptionAccess.entitlementIds,
                     "privacyUrl" to BuildConfig.PRIVACY_POLICY_URL, "termsUrl" to BuildConfig.TERMS_OF_USE_URL))
                 "status" -> result.success(status())
+                "takePlansRequest" -> {
+                    result.success(plansRequested)
+                    plansRequested = false
+                }
                 "prepare" -> refresh(force = call.argument<Boolean>("force") == true, result = result)
                 "clear" -> {
                     generation++
@@ -88,6 +102,11 @@ internal class TranslationAccessController private constructor(context: Context)
                 else -> result.notImplemented()
             }
         }
+    }
+    /** Opens the plans in the app (trial notification). */
+    fun requestPlans() {
+        plansRequested = true
+        channel?.invokeMethod("plansRequested", null)
     }
     fun arm() {
         check(configured() && (eligible() || unusedTrialVerified())) {
@@ -130,12 +149,17 @@ internal class TranslationAccessController private constructor(context: Context)
 
     /** Local expiry check only. Fetch again when the known store period ends. */
     fun tick() {
+        if (hasAccess() && accessSource == "free_trial") {
+            endingNotice.take(access.expiresAtMs, access.deadlineElapsedMs - SystemClock.elapsedRealtime())
+                ?.let { onTrialEnding?.invoke(it) }
+        }
         if (!armed || hasAccess() || unusedTrialVerified() || inFlight) return
         onChanged?.invoke()
         if (accessSource == "free_trial") {
+            val ranOut = access.state == "trial" && accessOwnerUid == uid()
             access = SubscriptionAccess("expired", access.expiresAtMs)
             disarm()
-            onDenied?.invoke()
+            if (ranOut) onTrialEnded?.invoke() else onDenied?.invoke()
         } else refresh(force = true)
     }
     private fun refresh(force: Boolean = false, result: MethodChannel.Result? = null) {

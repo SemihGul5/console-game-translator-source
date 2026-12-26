@@ -28,6 +28,7 @@ final class SettingsChannel {
 
   init(messenger: FlutterBinaryMessenger) {
     channel = FlutterMethodChannel(name: Self.name, binaryMessenger: messenger)
+    applyFreshInstallDefaults()
     _ = translationEngine() // Migrate a retired engine before Dart reads settings.
     channel.setMethodCallHandler { [weak self] call, result in
       self?.handle(call, result) ?? result(FlutterMethodNotImplemented)
@@ -42,6 +43,21 @@ final class SettingsChannel {
       settings["geminiApiKeys"] = self.geminiKeys()
       return (settings, self.translationEngine(), self.prefs.string(forKey: "selected_game_id"))
     }
+  }
+
+  /// "Ekran yazıları" and "Oyundaki renkler" start on for a new user (Android: FreshInstall.kt). iOS tells no install
+  /// time to compare, so whoever has saved a setting, a game or a setup step is not new. Decided once.
+  private func applyFreshInstallDefaults() {
+    let decided = "fresh_install_defaults_decided"
+    guard !prefs.bool(forKey: decided) else { return }
+    prefs.set(true, forKey: decided)
+    let own = Bundle.main.bundleIdentifier.flatMap { prefs.persistentDomain(forName: $0) } ?? [:]
+    let usedBefore = ["font_size", "selected_game_id", "translation_engine", "app_language", "screen_text",
+                      "preferred_source_language", "preferred_target_language", "tv_app_update_prompted_code",
+                      "game_library_target", "setup_checklist_json", "subtitle_setup_prompt_dismissed", "tv_pairing_address"]
+    guard !usedBefore.contains(where: { own[$0] != nil }) else { return }
+    prefs.set(true, forKey: "screen_text")
+    prefs.set(true, forKey: "speaker_colors")
   }
 
   private static let ocrSettingMethods: Set<String> = [

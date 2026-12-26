@@ -41,6 +41,7 @@ import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.StandardMessageCodec
 import io.flutter.plugin.platform.PlatformViewFactory
+import com.abrebostudio.consolegametranslator.xbox.XboxRemotePlay
 import com.metallic.chiaki.lib.ChiakiLog
 import com.metallic.chiaki.lib.Codec
 import com.metallic.chiaki.lib.ConnectInfo
@@ -73,11 +74,18 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                 instance ?: RemotePlayController(context).also { instance = it }
             }
 
-        fun onServiceStopped() { instance?.stopSession() }
+        fun onServiceStopped() {
+            instance?.screenDimmer?.wake()
+            instance?.stopSession()
+        }
         private const val CHANNEL = "com.abrebostudio.consolegametranslator/ps5_registration"
         private const val EVENTS = "com.abrebostudio.consolegametranslator/ps5_events"
         private const val VIDEO_VIEW = "com.abrebostudio.consolegametranslator/chiaki_video"
         private const val NOTIFICATION_PERMISSION_REQUEST = 812
+        private val REPORTED_EVENTS = setOf("connecting", "connected", "disconnected", "stopped", "error", "xboxProblem",
+            "videoRecoveryUnavailable", "loginPinRequired", "accessDenied")
+        /** Longer than the TV message (trialNoticeOnTv in ps5_stream_screen.dart). */
+        private const val TRIAL_ENDED_MESSAGE_MS = 12_000L
         const val ACTION_STOP_TRANSLATION = "com.abrebostudio.consolegametranslator.NOTIFICATION_STOP_TRANSLATION"
         const val ACTION_OPEN_HOME_FROM_TRANSLATION_NOTIFICATION =
             "com.abrebostudio.consolegametranslator.OPEN_HOME_FROM_TRANSLATION_NOTIFICATION"
@@ -86,6 +94,8 @@ internal class RemotePlayController private constructor(context: Context) : Cont
     private val worker = Executors.newSingleThreadExecutor()
     /** Updates the Android TV app over the TV's network debugging port. */
     private val tvAppInstaller by lazy { TvAppInstaller(this) }
+    /** "Samsung TV'ye telefondan kur (Beta)". */
+    private val samsungTvAppInstaller by lazy { SamsungTvAppInstaller(this) { activityReference.get() } }
     private val gameMemoryWorker = Executors.newSingleThreadExecutor()
     private val gameMemoryIndexWriter = Executors.newSingleThreadExecutor()
     private val psnAuthWorker = Executors.newSingleThreadExecutor()
@@ -97,7 +107,9 @@ internal class RemotePlayController private constructor(context: Context) : Cont
     private val deepLCredentials by lazy { DeepLCredentialStore(applicationContext) }
     private val geminiCredentials by lazy { GeminiCredentialStore(applicationContext) }
     private val subtitleSettingsPrefs by lazy {
-        getSharedPreferences("subtitle_presentation_settings", MODE_PRIVATE)
+        getSharedPreferences("subtitle_presentation_settings", MODE_PRIVATE).also {
+            FreshInstall.applyDefaults(this, it)
+        }
     }
     private val personalizationPrefs by lazy {
         getSharedPreferences("personalization_settings", MODE_PRIVATE)
@@ -107,6 +119,8 @@ internal class RemotePlayController private constructor(context: Context) : Cont
     private var pendingRegistrationResult: MethodChannel.Result? = null
     private var pendingTranslationNotificationResult: MethodChannel.Result? = null
     @Volatile private var activeSession: Session? = null
+    /** Xbox (Beta) lives in its own package; only its start, stop and picture meet this class. */
+    private val xbox by lazy { XboxRemotePlay(applicationContext) }
     @Volatile private var sessionStartPending = false
     @Volatile private var sessionCancellationRequested = false
     @Volatile private var sessionStopPending = false
@@ -182,7 +196,10 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         cacheDocuments.onActivityResult(requestCode, resultCode, data)
     }
     private var backgroundPowerDialog: AlertDialog? = null
+    private val screenDimmer = ScreenDimmer()
     private val mainHandler = Handler(Looper.getMainLooper())
+    /** Not when a plan was bought and translation started again meanwhile. */
+    private val stopAfterTrial = Runnable { if (!translationAccess.isTranslationRequested) stopSession() }
     private val translationAccess by lazy { TranslationAccessController.get(applicationContext) }
     private var engineConfigured = false
     val flutterEngine by lazy { FlutterEngine(applicationContext) }
@@ -199,6 +216,10 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         if (engineConfigured) return
         engineConfigured = true
         translationAccess.configure(flutterEngine.dartExecutor.binaryMessenger)
+        xbox.configure(flutterEngine.dartExecutor.binaryMessenger)
+        NewGameNotices.configure(applicationContext, flutterEngine.dartExecutor.binaryMessenger) { activityReference.get() }
+        ProblemReports { if (xbox.selected) "xbox" else "ps5" }
+            .configure(flutterEngine.dartExecutor.binaryMessenger)
         translationAccess.onChanged = {
             configureSubtitleOcr()
             TranslationForegroundService.refreshAccessNotification()
@@ -208,6 +229,17 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         translationAccess.onDenied = {
             emit(mapOf("type" to "accessDenied"))
             stopSession()
+        }
+        translationAccess.onTrialEnding = { minutes ->
+            TrialNotifications.showEnding(this, minutes)
+            emit(mapOf("type" to "trialEnding", "minutes" to minutes))
+        }
+        translationAccess.onTrialEnded = {
+            TrialNotifications.showEnded(this)
+            emit(mapOf("type" to "accessDenied", "reason" to "trial_ended"))
+            // Translation is already off. The session stays a moment, so the app
+            // may still send the TV its message and take it down again.
+            mainHandler.postDelayed(stopAfterTrial, TRIAL_ENDED_MESSAGE_MS)
         }
         translationAccess.onStatusChanged = { emit(mapOf("type" to "accessChanged")) }
         consoleStore = RegisteredConsoleStore(applicationContext)
@@ -373,6 +405,18 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                     "getTvAppInstallStatus" -> result.success(tvAppInstaller.status())
                     "cancelTvAppInstall" -> {
                         tvAppInstaller.cancel()
+                        result.success(null)
+                    }
+                    "startSamsungTvInstall" -> {
+                        val arguments = call.arguments as? Map<*, *>
+                        val host = (arguments?.get("host") as? String)?.trim().orEmpty()
+                        if (!host.matches(Regex("""\d{1,3}(\.\d{1,3}){3}"""))) {
+                            result.error("INVALID_ARGUMENT", "TV adresi geçersiz.", null)
+                        } else result.success(samsungTvAppInstaller.start(host, arguments?.get("replace") == true))
+                    }
+                    "getSamsungTvInstallStatus" -> result.success(samsungTvAppInstaller.status())
+                    "cancelSamsungTvInstall" -> {
+                        samsungTvAppInstaller.cancel()
                         result.success(null)
                     }
                     "getTvAppUpdatePrompted" -> result.success(
@@ -614,13 +658,19 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                     "isTranslationForegroundRunning" -> result.success(
                         TranslationForegroundService.isRunning && translationAccess.isTranslationRequested,
                     )
+                    "dimScreen" -> {
+                        val activity = activityReference.get()?.takeIf { activityVisible }
+                        val texts = call.arguments as? Map<*, *>
+                        result.success(activity != null && TranslationForegroundService.isRunning &&
+                            screenDimmer.dim(activity, texts?.get("wake") as? String ?: ""))
+                    }
                     "isVideoSurfaceReady" -> result.success(true)
                     "recoverVideoOutput" -> {
                         recoverVideoOutput()
                         result.success(true)
                     }
                     "getSessionState" -> result.success(mapOf(
-                        "active" to ((activeSession != null && !sessionStopPending) || sessionStartPending),
+                        "active" to (((activeSession != null || xbox.running) && !sessionStopPending) || sessionStartPending),
                         "connected" to (sessionConnected && !sessionStopPending),
                         "starting" to sessionStartPending,
                         "videoReady" to isVideoOutputReady(),
@@ -647,15 +697,16 @@ internal class RemotePlayController private constructor(context: Context) : Cont
 
     fun onStop() {
         activityVisible = false
+        screenDimmer.wake()
         // Preview removal must never reconfigure MediaCodec or stop OCR.
         recoverVideoOutput()
     }
 
     private fun isVideoOutputReady(): Boolean =
-        !sessionStopPending && activeSession != null && decoderSurface?.isValid == true
+        !sessionStopPending && (activeSession != null || (xbox.running && sessionConnected)) && decoderSurface?.isValid == true
 
     private fun recoverVideoOutput() {
-        if (activeSession == null) return
+        if (activeSession == null && !xbox.running) return
         val surface = synchronized(surfaceLock) {
             latestSurface?.takeIf { activityVisible && it.isValid }
         }
@@ -691,6 +742,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         }
         try {
             translationAccess.arm()
+            TrialNotifications.cancel(this)
             translationAccess.onRemotePlayConnectionChanged(sessionConnected && !sessionStopPending)
         } catch (error: IllegalStateException) {
             result.error("ACCESS_REQUIRED", error.message, null)
@@ -745,6 +797,12 @@ internal class RemotePlayController private constructor(context: Context) : Cont
     fun handleNotificationStopIntent(intent: Intent?) {
         if (intent?.action == ACTION_OPEN_HOME_FROM_TRANSLATION_NOTIFICATION) {
             emit(mapOf("type" to "translationNotificationTapped"))
+        } else if (intent?.action == MainActivity.ACTION_OPEN_PLANS) {
+            // Not again when the app is reopened from the recent apps.
+            if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) translationAccess.requestPlans()
+        } else if (intent?.action == MainActivity.ACTION_OPEN_NEW_GAMES) {
+            if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0)
+                NewGameNotices.requestOpen(intent.getStringExtra(NewGameNotices.EXTRA_GAME).orEmpty())
         } else if (intent?.action == ACTION_STOP_TRANSLATION) {
             stopTranslationForeground()
             stopSession()
@@ -2159,8 +2217,12 @@ internal class RemotePlayController private constructor(context: Context) : Cont
     }
 
     private fun startSession(result: MethodChannel.Result) {
-        if (activeSession != null || sessionStartPending || sessionStopPending) {
+        if (activeSession != null || sessionStartPending || sessionStopPending || xbox.running) {
             result.error("SESSION_BUSY", "Bir Remote Play oturumu zaten açık.", null)
+            return
+        }
+        if (xbox.selected) {
+            startXboxSession(result)
             return
         }
         val console = try {
@@ -2263,6 +2325,79 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         }
     }
 
+    /**
+     * The Xbox session connects and reconnects by itself; the events here are the PS5's, so the app's screens, OCR and
+     * the TV work the same. "xboxProblem" tells what went wrong; when it is final the app must not connect again by itself.
+     */
+    private fun startXboxSession(result: MethodChannel.Result) {
+        xbox.missing()?.let { result.error("XBOX_NOT_READY", it.name, null); return }
+        try {
+            val serviceIntent = Intent(this, TranslationForegroundService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(serviceIntent)
+            else startService(serviceIntent)
+        } catch (error: Exception) {
+            result.error("FOREGROUND_SERVICE_START_FAILED", "Arka plan çeviri servisi başlatılamadı.", null)
+            return
+        }
+        sessionConnected = false
+        emit(mapOf("type" to "connecting"))
+        try {
+            val surface = backgroundVideoFrames.surface
+            decoderSurface = surface
+            xbox.start(surface, object : XboxRemotePlay.Listener {
+                override fun onConnecting() = Unit
+
+                override fun onStreaming() {
+                    sessionConnected = true
+                    translationAccess.onRemotePlayConnectionChanged(true)
+                    configureSubtitleOcr()
+                    showBackgroundPowerExplanation()
+                    emit(mapOf("type" to "connected"))
+                }
+
+                override fun onProblem(problem: String, code: String?, reconnecting: Boolean) {
+                    if (sessionStopPending) return
+                    if (sessionConnected) {
+                        sessionConnected = false
+                        translationAccess.onRemotePlayConnectionChanged(false)
+                        configureSubtitleOcr()
+                        emit(mapOf("type" to "subtitleCleared"))
+                    }
+                    emit(mapOf("type" to "xboxProblem", "problem" to problem, "code" to code, "final" to !reconnecting))
+                    if (!reconnecting) stopXboxSession(null, null)
+                }
+            })
+        } catch (error: Exception) {
+            Log.w("GameTranslateRemotePlay", "Could not start the Xbox session", error)
+            stopXboxSession(null, null)
+            result.error("SESSION_START_FAILED", "Remote Play oturumu başlatılamadı.", null)
+            return
+        }
+        recoverVideoOutput()
+        result.success(true)
+    }
+
+    private fun stopXboxSession(message: String?, onStopped: ((String?) -> Unit)?) {
+        sessionStopPending = true
+        sessionConnected = false
+        translationAccess.onRemotePlayConnectionChanged(false)
+        configureSubtitleOcr()
+        emit(mapOf("type" to "subtitleCleared"))
+        worker.execute {
+            xbox.stop()
+            decoderSurface = null
+            releaseVideoOutput()
+            runOnUiThread {
+                sessionStopPending = false
+                stopTranslationForeground()
+                emit(mutableMapOf<String, Any?>("type" to "stopped", "userInitiated" to true).apply {
+                    if (message != null) put("message", message)
+                })
+                onStopped?.invoke(null)
+            }
+        }
+    }
+
     /** Where the paired PS5 is now; a new address is kept. The saved one when it does not answer. */
     private fun locateConsole(console: RegisteredConsoleStore.Console): String {
         val found = runCatching { ConsoleLocator.find(console.host, console.serverMac, console.nickname) }.getOrNull()
@@ -2329,8 +2464,15 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         message: String? = null,
         onStopped: ((String?) -> Unit)? = null,
     ) {
+        mainHandler.removeCallbacks(stopAfterTrial)
         if (sessionStopPending) {
             onStopped?.invoke(null)
+            return
+        }
+        if (xbox.running) {
+            runOnUiThread {
+                if (xbox.running && !sessionStopPending) stopXboxSession(message, onStopped) else onStopped?.invoke(null)
+            }
             return
         }
         sessionCancellationRequested = true
@@ -2429,7 +2571,16 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         multicastLock = null
     }
 
+    /** Connection events only, for "Sorun bildir"; no game text. */
+    private fun logForReport(event: Map<String, Any?>) {
+        val type = event["type"]?.toString() ?: return
+        if (type !in REPORTED_EVENTS) return
+        val detail = listOf("reason", "message", "problem", "code", "final").mapNotNull { key -> event[key]?.let { "$key=$it" } }
+        SessionLog.add("oturum", (listOf(type) + detail).joinToString(" "))
+    }
+
     private fun emit(event: Map<String, Any?>) {
+        logForReport(event)
         runOnUiThread {
             // Covers carry the same paid translations as subtitle text.
             val subtitle = event["type"] == "subtitleText" || event["type"] == "subtitleCovers"
@@ -2458,7 +2609,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         }
         if (event["type"] != "subtitleText" || !dubbing.active) return DubbingDecision.NONE
         val index = event["regionIndex"] as? Int ?: return DubbingDecision.NONE
-        val area = subtitleOcrDelegate.isInitialized() && subtitleOcr.isDubbingArea(index)
+        val area = subtitleOcrDelegate.isInitialized() && subtitleOcr.isDubbingArea(index, dubbing)
         return dubbing.decide(event, index, area).also { decision ->
             if (BuildConfig.DEBUG && area && !decision.voiced) logSilent("no recording", event)
             if (BuildConfig.DEBUG && decision.voiced) Log.i("GameTranslateDubbing", "DECIDED area=${index + 1} " +
@@ -2603,6 +2754,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         onStop()
         if (activity.isFinishing) cacheDocuments.cancelPicker()
         psnTurnstileDialog?.cancel()
+        samsungTvAppInstaller.closeSignIn()
         psnTurnstileDialog = null
         backgroundPowerDialog?.dismiss()
         backgroundPowerDialog = null

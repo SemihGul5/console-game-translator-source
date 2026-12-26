@@ -122,22 +122,24 @@ internal class BackgroundVideoFrameReader : AutoCloseable {
         if (closed) return null
         return onVideoThread {
             if (!hasFrame) return@onVideoThread null
-            readBitmap(Rect(0, 0, WIDTH, HEIGHT))
-        }
+            readRows(Rect(0, 0, WIDTH, HEIGHT))
+        }?.let { bitmapOf(it, WIDTH, HEIGHT) }
     }
 
     /** Read back only the selected union; avoid converting 720p pixels for a subtitle strip. */
     fun captureLatestCrop(regions: List<FloatArray>): CroppedVideoFrame? {
         if (closed || regions.isEmpty()) return null
-        return onVideoThread {
-            if (!hasFrame) return@onVideoThread null
-            val crop = ocrUnionBounds(WIDTH, HEIGHT, regions)
-            val bounds = Rect(crop.left, crop.top, crop.right, crop.bottom)
-            CroppedVideoFrame(readBitmap(bounds), bounds, WIDTH, HEIGHT)
-        }
+        val crop = ocrUnionBounds(WIDTH, HEIGHT, regions)
+        val bounds = Rect(crop.left, crop.top, crop.right, crop.bottom)
+        val rows = onVideoThread { if (hasFrame) readRows(bounds) else null } ?: return null
+        return CroppedVideoFrame(bitmapOf(rows, bounds.width(), bounds.height()), bounds, WIDTH, HEIGHT)
     }
 
-    private fun readBitmap(bounds: Rect): Bitmap {
+    /** On the caller's thread: the whole screen's colours must not hold up OCR 1's small strip on the video thread. */
+    private fun bitmapOf(rows: IntArray, width: Int, height: Int): Bitmap =
+        Bitmap.createBitmap(rgbaToArgb(rows, ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN), width, height, Bitmap.Config.ARGB_8888)
+
+    private fun readRows(bounds: Rect): IntArray {
         makeCurrent(offscreen)
         val width = bounds.width()
         val height = bounds.height()
@@ -151,8 +153,7 @@ internal class BackgroundVideoFrameReader : AutoCloseable {
         pixels.clear()
         GLES20.glReadPixels(bounds.left, HEIGHT - bounds.bottom, width, height, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, pixels)
         check(GLES20.glGetError() == GLES20.GL_NO_ERROR) { "Video readback failed" }
-        val colors = rgbaReadbackPixels(pixels.asIntBuffer(), width, height, ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN)
-        return Bitmap.createBitmap(colors, width, height, Bitmap.Config.ARGB_8888)
+        return rgbaReadbackRows(pixels.asIntBuffer(), width, height)
     }
 
     private fun drawPreview() {

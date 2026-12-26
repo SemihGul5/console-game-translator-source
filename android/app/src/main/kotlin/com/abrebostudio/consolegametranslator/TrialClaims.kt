@@ -3,14 +3,17 @@ package com.abrebostudio.consolegametranslator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.provider.Settings
+import com.abrebostudio.consolegametranslator.xbox.XboxStore
 import java.security.MessageDigest
 
 /**
- * One free trial per PSN account, phone and (when known) PS5. Only SHA-256
+ * One free trial per PSN or Xbox account, phone and (when known) console. Only SHA-256
  * digests leave the device. Firestore rules make every digest create-only,
  * so a fresh Google account on the same console/phone cannot start a new trial.
  */
-internal data class TrialClaims(val psn: String?, val device: String?, val console: String?) {
+internal data class TrialClaims(
+    /** The game account: PSN, or on the Xbox (Beta) the Xbox account. Firestore calls the field `psnClaim` for both. */
+    val psn: String?, val device: String?, val console: String?) {
     val all: List<String> get() = listOfNotNull(psn, device, console).distinct()
     /** Rules require the PSN claim; Remote Play cannot connect without that account. */
     val canStart: Boolean get() = psn != null
@@ -27,19 +30,27 @@ internal data class TrialClaims(val psn: String?, val device: String?, val conso
             digest().joinToString("") { "%02x".format(it) }
         }
 
-        @SuppressLint("HardwareIds") // Used only to stop repeated free trials (fraud prevention).
+        // Hardware ID: used only to stop repeated free trials (fraud prevention).
         fun collect(context: Context): TrialClaims {
+            val xbox = XboxStore(context)
+            if (xbox.selected && xbox.enabled) return TrialClaims(
+                xbox.xuid?.let { digest("xbox", it.toByteArray(Charsets.UTF_8)) },
+                device(context),
+                xbox.console?.id?.let { digest("xbox-console", it.toByteArray(Charsets.UTF_8)) },
+            )
             val store = RegisteredConsoleStore(context)
             val psn = runCatching { store.loadAccountId() }.getOrNull()
                 ?.takeIf { it.size == 8 }?.let { digest("psn", it) }
             val console = runCatching { store.load()?.serverMac }.getOrNull()
                 ?.takeIf { mac -> mac.size == 6 && mac.any { it != 0.toByte() } }?.let { digest("ps5", it) }
-            val device = runCatching {
-                Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
-            }.getOrNull()?.trim()?.lowercase()
-                ?.takeIf { it.isNotEmpty() && it != BROKEN_ANDROID_ID }
-                ?.let { digest("android", it.toByteArray(Charsets.UTF_8)) }
-            return TrialClaims(psn, device, console)
+            return TrialClaims(psn, device(context), console)
         }
+
+        @SuppressLint("HardwareIds")
+        private fun device(context: Context): String? = runCatching {
+            Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
+        }.getOrNull()?.trim()?.lowercase()
+            ?.takeIf { it.isNotEmpty() && it != BROKEN_ANDROID_ID }
+            ?.let { digest("android", it.toByteArray(Charsets.UTF_8)) }
     }
 }

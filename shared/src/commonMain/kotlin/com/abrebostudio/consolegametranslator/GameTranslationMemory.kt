@@ -6,6 +6,7 @@ import kotlin.math.ceil
 import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 data class GameTranslationMatch(
     val gameId: String,
@@ -26,12 +27,29 @@ data class GameTranslationMatch(
      */
     val segmentFrom: Double? = null,
     val segmentTo: Double? = null,
+    /** With [segmentFrom]: where all the row's sentences meet, as shares ("0.250000,0.610000"), for [VoiceCut]. */
+    val segmentCuts: String? = null,
     /**
-     * Several speakers' lines shown together ([combineSpeakerTurns]): one line per speaker, "<matchType>
-     * <entryId>", in [target]'s order, so the voice pack decides for each speaker on its own. Null otherwise.
+     * Several lines shown together ([combineSpeakerTurns], or rows read as one of which a part is there): one
+     * [turnText] per line, in [target]'s order, so the voice pack decides for each on its own. Null otherwise.
      */
     val turns: String? = null,
-)
+) {
+    /** This match as one of [turns]: "<matchType> <entryId>", then " <from>-<to>:<cuts>" when only that part is shown. */
+    fun turnText(): String {
+        turns?.let { return it }
+        val from = segmentFrom
+        val to = segmentTo
+        return "$matchType $entryId" + if (from != null && to != null)
+            " ${shareText(from)}-${shareText(to)}" + segmentCuts?.let { ":$it" }.orEmpty() else ""
+    }
+
+    companion object {
+        /** A share (0..1) with six digits, never "1.0E-4". */
+        fun shareText(value: Double): String = (value.coerceIn(0.0, 1.0) * 1_000_000).roundToInt()
+            .let { "${it / 1_000_000}.${(it % 1_000_000).toString().padStart(6, '0')}" }
+    }
+}
 
 /**
  * Parsed once when a game is selected; OCR frames only query its in-memory indexes.
@@ -131,6 +149,14 @@ class GameTranslationMemory private constructor(
             return before.toDouble() / total to through.toDouble() / total
         }
 
+        /** Where the sentences of [record] meet, as shares of its translated length; null as [segmentShare]. */
+        fun segmentCuts(record: Int): String? {
+            val count = recordSentenceCount[record]
+            if (count < 2) return null
+            val ends = (0 until count - 1).map { segmentShare(record, 0, it)?.second ?: return null }
+            return ends.joinToString(",", transform = GameTranslationMatch::shareText)
+        }
+
         /**
          * A run of sentences of a row whose translation could not be split: it
          * shows the whole row's translation ([WHOLE_TARGET] as its target start).
@@ -209,6 +235,8 @@ class GameTranslationMemory private constructor(
         val segmentCount: Int? get() = store.segmentCount(index).takeIf { it >= 0 }
         val segmentShare: Pair<Double, Double>?
             get() = segmentIndex?.let { store.segmentShare(record, it, it) }
+        val segmentCuts: String?
+            get() = if (segmentIndex == null) null else store.segmentCuts(record)
         val meaning: MeaningTokens by lazy(LazyThreadSafetyMode.NONE) { meaningTokens(normalizedSource) }
         val normalizedSpeaker: String get() = speakerKey(store.recordSpeaker[record])
     }
@@ -602,6 +630,8 @@ class GameTranslationMemory private constructor(
             segmentCount = if (oneEntry) first.segmentCount else null,
             segmentFrom = if (oneEntry) joinedShare(matches)?.first else null,
             segmentTo = if (oneEntry) joinedShare(matches)?.second else null,
+            segmentCuts = if (oneEntry) first.segmentCuts else null,
+            turns = if (oneEntry) null else joinedTurns(matches),
         ))
     }
 
@@ -684,6 +714,8 @@ class GameTranslationMemory private constructor(
         else entries.filterNot(store::isUnsplitPart)
 
     private fun prepareQuery(ocrText: String): QueryText {
+        // "???:" stays on screen even where the pack names who it is: the game has not told the player yet.
+        unknownSpeakerBody(ocrText)?.let { return QueryText(it, null, UNKNOWN_SPEAKER) }
         val prefix = SPEAKER_PREFIX.find(ocrText) ?: return QueryText(ocrText, null)
         val read = prefix.groupValues[1].trim()
         // Scene text read just before the label ("AYHO Lucia:", "M Mattia:") is no part of the name.
@@ -876,6 +908,7 @@ class GameTranslationMemory private constructor(
             segmentCount = store.recordSentenceCount[record],
             segmentFrom = store.segmentShare(record, store.spanStart[span], store.spanEnd[span])?.first,
             segmentTo = store.segmentShare(record, store.spanStart[span], store.spanEnd[span])?.second,
+            segmentCuts = store.segmentCuts(record),
         )
     }
 
@@ -1388,24 +1421,43 @@ class GameTranslationMemory private constructor(
         segmentCount = segmentCount,
         segmentFrom = segmentShare?.first,
         segmentTo = segmentShare?.second,
+        segmentCuts = segmentCuts,
     )
 
     /**
+     * Lines of several rows read together, when a row is there only in part: each run of one row's sentences as a
+     * turn of its own with its stretch, or its recording would say the whole row (26 Dec, Returnal: 25 s for one
+     * sentence). Null when every row is there whole.
+     */
+    private fun joinedTurns(parts: List<GameTranslationMatch>): String? {
+        if (parts.none { (it.segmentCount ?: 1) > 1 }) return null
+        val runs = ArrayList<MutableList<GameTranslationMatch>>()
+        for (part in parts) {
+            if (runs.lastOrNull()?.first()?.entryId == part.entryId) runs.last() += part else runs += mutableListOf(part)
+        }
+        return runs.joinToString("\n") { run ->
+            val share = joinedShare(run)
+            run.first().copy(segmentFrom = share?.first, segmentTo = share?.second).turnText()
+        }
+    }
+
+    /**
      * Consecutive parts of one row read together: the stretch from the first part's start to the last one's
-     * end. Null unless every part has its share and each follows the previous one.
+     * end. A sentence the row says more than once ("Lion! … Lion! Where did he go?") is found at its first place;
+     * read right before the next part, it is the one that stands there. Null unless every part has its share.
      */
     private fun joinedShare(parts: List<GameTranslationMatch>): Pair<Double, Double>? {
-        var previous: GameTranslationMatch? = null
-        for (part in parts) {
-            val from = part.segmentFrom ?: return null
-            if (part.segmentTo == null) return null
-            if (previous != null && (part.entryId != previous.entryId ||
-                    kotlin.math.abs(from - previous.segmentTo!!) > 1e-9)) return null
-            previous = part
+        val to = parts.lastOrNull()?.segmentTo ?: return null
+        var from = to
+        for (part in parts.asReversed()) {
+            if (part.entryId != parts.first().entryId) return null
+            from -= (part.segmentTo ?: return null) - (part.segmentFrom ?: return null)
         }
-        val from = parts.firstOrNull()?.segmentFrom ?: return null
-        val to = parts.last().segmentTo ?: return null
-        return from to to
+        // The shares are sums of fractions: the part's own start is exact.
+        val first = parts.first().segmentFrom!!
+        if (kotlin.math.abs(first - from) < 1e-9) from = first
+        if (from < -1e-9) return null
+        return max(from, 0.0) to to
     }
 
     /**

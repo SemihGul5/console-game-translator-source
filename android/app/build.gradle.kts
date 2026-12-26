@@ -178,9 +178,14 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:35.1.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
+    // "Yeni oyun bildirimleri" (NewGameNotices.kt).
+    implementation("com.google.firebase:firebase-messaging")
     implementation("com.revenuecat.purchases:purchases:11.0.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+    // Samsung TV install (samsungtv/): a small test CA and an independent XML signature check. Tests only.
+    testImplementation("org.bouncycastle:bcpkix-jdk18on:1.78.1")
+    testImplementation("org.apache.santuario:xmlsec:3.0.4")
     androidTestImplementation("androidx.test:runner:1.6.1")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     implementation("com.google.oboe:oboe:1.10.0")
@@ -193,6 +198,8 @@ dependencies {
     // prebuilt x86_64 JNI library is only 4 KB aligned. 1.4.2 aligns both 64-bit ABIs.
     implementation("com.google.ai.edge.litert:litert:1.4.2")
     implementation("com.google.code.gson:gson:2.11.0")
+    // Xbox home streaming (Beta): Google's libwebrtc built for Android (webrtc-sdk, BSD-3).
+    implementation("io.github.webrtc-sdk:android:144.7559.15")
     implementation(project(":shared"))
 }
 

@@ -10,6 +10,7 @@ import '../models/subtitle_settings.dart';
 import 'lan_tv_address.dart';
 import 'game_fonts.dart';
 import 'subtitle_presentation.dart';
+import 'tv_link_log.dart';
 
 /// A session-scoped, explicitly unencrypted LAN channel for the Tizen receiver.
 /// The PIN expires, only one receiver pairs, and reconnect needs a random token.
@@ -264,6 +265,11 @@ class SamsungTvSession {
                   message['type'] == 'resume' &&
                   _token != null &&
                   message['sessionToken'] == _token;
+              // After a Wi-Fi drop the TV is back before this phone notices that
+              // the old connection is dead. Refusing it then ended the whole
+              // session on the TV; the token is known to that TV alone, so its
+              // new connection replaces the old one.
+              if (resume) _releaseReceiver('yerine yenisi geldi');
               if ((!pairing && !resume) || _receiver != null) {
                 _failures++;
                 unawaited(
@@ -287,6 +293,7 @@ class SamsungTvSession {
               socket.add(
                 jsonEncode({'type': 'paired', 'sessionToken': _token}),
               );
+              TvLinkLog.add('samsung-tv', resume ? 'yeniden bağlandı' : 'eşleşti');
               _changes.add(null);
             } else if (message['type'] == 'ready' &&
                 message['hdmiVisible'] == true) {
@@ -317,23 +324,7 @@ class SamsungTvSession {
           heartbeat.cancel();
           _sockets.remove(socket);
           if (identical(_receiver, socket)) {
-            // A receiver that keeps its subtitle through a short drop gets
-            // the latest one again if it is back within [holdWindow].
-            final hold = _ready && receiverFeatures.contains('hold');
-            _receiver = null;
-            _ready = false;
-            if (hold) {
-              _heldUntil = _now().add(holdWindow);
-            } else {
-              _heldUntil = null;
-              _current = const {
-                'type': 'clear',
-                'text': '',
-                'texts': <String>[],
-              };
-              _covers = const [];
-              _rich = const [];
-            }
+            _releaseReceiver(TvLinkLog.ending(socket));
             _changes.add(null);
           }
         },
@@ -343,6 +334,32 @@ class SamsungTvSession {
       );
     } catch (_) {
       // A peer can disconnect while upgrading.
+    }
+  }
+
+  /// Lets the current receiver go. One that keeps its subtitle through a short
+  /// drop gets the latest one again if it is back within [holdWindow].
+  void _releaseReceiver(String why) {
+    final socket = _receiver;
+    if (socket == null) return;
+    TvLinkLog.add('samsung-tv', 'bağlantı bitti, $why');
+    final hold = _ready && receiverFeatures.contains('hold');
+    _receiver = null;
+    _ready = false;
+    if (hold) {
+      _heldUntil = _now().add(holdWindow);
+    } else if (!_holding) {
+      _heldUntil = null;
+      _current = const {'type': 'clear', 'text': '', 'texts': <String>[]};
+      _covers = const [];
+      _rich = const [];
+    }
+    if (_sockets.remove(socket)) {
+      unawaited(
+        socket
+            .close(WebSocketStatus.goingAway, 'Replaced')
+            .catchError((Object _) {}),
+      );
     }
   }
 
@@ -462,7 +479,11 @@ class SamsungTvSession {
     _heldUntil = null;
     receiverFeatures = const {};
     for (final socket in _sockets.toList()) {
-      await socket.close(WebSocketStatus.goingAway, 'Session ended');
+      await TvLinkLog.close(
+        socket,
+        WebSocketStatus.goingAway,
+        'Session ended',
+      );
     }
     _sockets.clear();
     await server?.close(force: true);
