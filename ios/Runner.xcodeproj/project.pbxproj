@@ -20,6 +20,7 @@
 		4F3C0E2A1B6D47A9C8E5D104 /* AppleTranslation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3C0E2A1B6D47A9C8E5D103 /* AppleTranslation.swift */; };
 		4F3C0E2A1B6D47A9C8E5D106 /* BackgroundPiP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3C0E2A1B6D47A9C8E5D105 /* BackgroundPiP.swift */; };
 		4F3C0E2A1B6D47A9C8E5D2A2 /* VoicePackPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3C0E2A1B6D47A9C8E5D2A1 /* VoicePackPlayer.swift */; };
+		7B1D94C35E2F4A60B8D3C102 /* VoiceSamplePlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B1D94C35E2F4A60B8D3C101 /* VoiceSamplePlayer.swift */; };
 		4F3C0E2A1B6D47A9C8E5D2B2 /* SecureVoiceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3C0E2A1B6D47A9C8E5D2B1 /* SecureVoiceStore.swift */; };
 		4F3C0E2A1B6D47A9C8E5D108 /* TranslationCacheChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3C0E2A1B6D47A9C8E5D107 /* TranslationCacheChannel.swift */; };
 		4F3C0E2A1B6D47A9C8E5D10A /* TvAppInstallChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3C0E2A1B6D47A9C8E5D109 /* TvAppInstallChannel.swift */; };
@@ -114,6 +115,7 @@
 		4F3C0E2A1B6D47A9C8E5D103 /* AppleTranslation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppleTranslation.swift; sourceTree = "<group>"; };
 		4F3C0E2A1B6D47A9C8E5D105 /* BackgroundPiP.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BackgroundPiP.swift; sourceTree = "<group>"; };
 		4F3C0E2A1B6D47A9C8E5D2A1 /* VoicePackPlayer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VoicePackPlayer.swift; sourceTree = "<group>"; };
+		7B1D94C35E2F4A60B8D3C101 /* VoiceSamplePlayer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VoiceSamplePlayer.swift; sourceTree = "<group>"; };
 		4F3C0E2A1B6D47A9C8E5D2B1 /* SecureVoiceStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SecureVoiceStore.swift; sourceTree = "<group>"; };
 		4F3C0E2A1B6D47A9C8E5D107 /* TranslationCacheChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TranslationCacheChannel.swift; sourceTree = "<group>"; };
 		4F3C0E2A1B6D47A9C8E5D109 /* TvAppInstallChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TvAppInstallChannel.swift; sourceTree = "<group>"; };
@@ -237,6 +239,7 @@
 				4F3C0E2A1B6D47A9C8E5D103 /* AppleTranslation.swift */,
 				4F3C0E2A1B6D47A9C8E5D105 /* BackgroundPiP.swift */,
 				4F3C0E2A1B6D47A9C8E5D2A1 /* VoicePackPlayer.swift */,
+				7B1D94C35E2F4A60B8D3C101 /* VoiceSamplePlayer.swift */,
 				4F3C0E2A1B6D47A9C8E5D2B1 /* SecureVoiceStore.swift */,
 				4F3C0E2A1B6D47A9C8E5D107 /* TranslationCacheChannel.swift */,
 				4F3C0E2A1B6D47A9C8E5D109 /* TvAppInstallChannel.swift */,
@@ -555,6 +558,7 @@
 				4F3C0E2A1B6D47A9C8E5D104 /* AppleTranslation.swift in Sources */,
 				4F3C0E2A1B6D47A9C8E5D106 /* BackgroundPiP.swift in Sources */,
 				4F3C0E2A1B6D47A9C8E5D2A2 /* VoicePackPlayer.swift in Sources */,
+				7B1D94C35E2F4A60B8D3C102 /* VoiceSamplePlayer.swift in Sources */,
 				4F3C0E2A1B6D47A9C8E5D2B2 /* SecureVoiceStore.swift in Sources */,
 				4F3C0E2A1B6D47A9C8E5D108 /* TranslationCacheChannel.swift in Sources */,
 				4F3C0E2A1B6D47A9C8E5D10A /* TvAppInstallChannel.swift in Sources */,
@@ -660,7 +664,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = AppIconTr;
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconTr AppIconAr AppIconTh";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
@@ -861,7 +865,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = AppIconTr;
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconTr AppIconAr AppIconTh";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
@@ -896,7 +900,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = AppIconTr;
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconTr AppIconAr AppIconTh";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;

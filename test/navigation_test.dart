@@ -16,8 +16,10 @@ import 'package:gametranslate/screens/access_screen.dart';
 import 'package:gametranslate/screens/help_screen.dart';
 import 'package:gametranslate/screens/ps5_stream_screen.dart';
 import 'package:gametranslate/screens/setup_guide_screen.dart';
+import 'package:gametranslate/services/access_service.dart';
 import 'package:gametranslate/services/app_links.dart';
 import 'package:gametranslate/services/game_translation_catalog.dart';
+import 'package:gametranslate/services/store_review.dart';
 import 'package:gametranslate/services/tv_subtitle_client.dart';
 import 'package:gametranslate/services/voice_pack_service.dart';
 import 'package:gametranslate/widgets/setup_notice.dart';
@@ -272,6 +274,7 @@ void main() {
   late bool consoleSaved;
   late bool tvSaved;
   late bool translationRunning;
+  late bool consoleOff;
   String? smartTvPairing;
   late List<Uri> launched;
   late bool launchSucceeds;
@@ -283,15 +286,18 @@ void main() {
   var rejectCachedFile = false;
   late List<Map<Object?, Object?>> gameMemoryActivations;
   Map<Object?, Object?>? storedSubtitles;
+  late String accessState;
+  late int reviewSessions;
 
   setUp(() {
     // The voice catalog has Turkish dubbing: the "Dublaj" tab is offered.
     VoicePackService.instance.debugPacks = [_turkishVoicePack];
     nativeCalls = [];
-    checklist = List.filled(SetupGuideScreen.totalSteps, false);
+    checklist = [];
     consoleSaved = false;
     tvSaved = false;
     translationRunning = false;
+    consoleOff = false;
     smartTvPairing = null;
     launched = [];
     launchSucceeds = true;
@@ -303,6 +309,9 @@ void main() {
     rejectCachedFile = false;
     gameMemoryActivations = [];
     storedSubtitles = null;
+    accessState = 'inactive';
+    reviewSessions = 0;
+    StoreReview.instance = StoreReview();
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(_native, (call) async {
@@ -321,15 +330,22 @@ void main() {
               : null;
         case 'getSessionState':
           return {
-            'active': translationRunning,
-            'connected': translationRunning,
-            'videoReady': translationRunning,
+            'active': translationRunning && !consoleOff,
+            'connected': translationRunning && !consoleOff,
+            'videoReady': translationRunning && !consoleOff,
           };
         case 'isTranslationForegroundRunning':
           return translationRunning;
         case 'stopSession':
         case 'stopTranslationForeground':
           translationRunning = false;
+          return true;
+        case 'getStoreReviewSessions':
+          return reviewSessions;
+        case 'saveStoreReviewSessions':
+          reviewSessions = call.arguments as int;
+          return null;
+        case 'requestStoreReview':
           return true;
         case 'getSelectedGameId':
           return savedGameId;
@@ -386,7 +402,7 @@ void main() {
     });
     messenger.setMockMethodCallHandler(_access, (call) async {
       if (call.method == 'configuration') return {'configured': false};
-      if (call.method == 'status') return {'state': 'inactive'};
+      if (call.method == 'status') return {'state': accessState};
       fail('Navigation must not start a trial or purchase: ${call.method}');
     });
     messenger.setMockMethodCallHandler(_events, (_) async => null);
@@ -519,7 +535,7 @@ void main() {
     (tester) async {
       await _connectTestTv(tester);
       await _openApp(tester);
-      await tester.ensureVisible(find.text('TV’yi yeniden eşleştir'));
+      await tester.ensureVisible(find.text('Yeniden eşleştir'));
       expect(find.text('Android TV'), findsOneWidget);
       await tester.runAsync(() => TvSubtitleClient.instance.disconnect());
       await tester.pumpWidget(const SizedBox.shrink());
@@ -695,10 +711,8 @@ void main() {
     'an unticked guide step does not stop starting the translation',
     (tester) async {
       // Starting needs the PS5, the TV and the translation model, and with
-      // all three ready every guide step counts as done (autoCompletedSteps),
-      // so an unticked step never stops the start.
+      // all three ready the whole guide counts as done, ticked or not.
       consoleSaved = true;
-      checklist = List.filled(SetupGuideScreen.totalSteps, true)..last = false;
       await _connectTestTv(tester);
       await _openApp(tester);
       expect(TvSubtitleClient.instance.isConnected, isTrue);
@@ -716,7 +730,6 @@ void main() {
     'completed setup confirms continuing without a game before translation access',
     (tester) async {
       consoleSaved = true;
-      checklist = List.filled(SetupGuideScreen.totalSteps, true);
       await _connectTestTv(tester);
       await _openApp(tester);
       await tester.tap(find.text('ÇEVİRİYİ BAŞLAT'));
@@ -734,7 +747,6 @@ void main() {
     'no selected game offers the library without preparing or starting translation',
     (tester) async {
       consoleSaved = true;
-      checklist = List.filled(SetupGuideScreen.totalSteps, true);
       await _connectTestTv(tester);
       await _openApp(tester);
       await tester.tap(find.text('ÇEVİRİYİ BAŞLAT'));
@@ -768,7 +780,6 @@ void main() {
       'translation waits for selected dictionary preparation and handles loaded=$loaded',
       (tester) async {
         consoleSaved = true;
-        checklist = List.filled(SetupGuideScreen.totalSteps, true);
         await _connectTestTv(tester);
         final catalog = await _downloadedTestCatalog(tester);
         savedGameId = loaded ? null : 'downloaded-alpha';
@@ -888,6 +899,83 @@ void main() {
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
 
+  for (final (premium, seenBefore, switchedOff, asks) in [
+    (true, 2, false, true),
+    (true, 2, true, true), // the console was switched off first
+    (true, 0, false, false), // too early
+    (false, 2, false, false), // the trial or Premium is over
+    (true, -1, false, false), // asked once already
+  ]) {
+    testWidgets(
+      'stopping after $seenBefore good sessions${premium ? '' : ' without access'}${switchedOff ? ', console off,' : ''} ${asks ? 'asks' : 'does not ask'} for a rating',
+      (tester) async {
+        consoleSaved = true;
+        translationRunning = true;
+        consoleOff = switchedOff;
+        accessState = premium ? 'premium' : 'inactive';
+        reviewSessions = seenBefore;
+        var time = DateTime(2026);
+        StoreReview.instance = StoreReview(now: () => time);
+        await _openApp(tester);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpAndSettle();
+        for (var i = 0; i < 40; i++) {
+          StoreReview.instance.lineShown('Satır $i');
+        }
+        time = time.add(const Duration(minutes: 20));
+        await tester.tap(find.text('ÇEVİRİYİ DURDUR'));
+        await tester.pumpAndSettle();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pumpAndSettle();
+        expect(
+          nativeCalls.where((call) => call == 'requestStoreReview'),
+          hasLength(asks ? 1 : 0),
+        );
+        expect(reviewSessions, asks || seenBefore < 0 ? -1 : seenBefore + 1);
+        expect(nativeCalls, contains('stopSession'));
+        expect(find.text('ÇEVİRİYİ BAŞLAT'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
+    );
+  }
+
+  for (final language in ['tr', 'en', 'hu', 'fa']) {
+    testWidgets(
+      'the home cards\' button words are whole on a narrow phone ($language)',
+      (tester) async {
+        consoleSaved = true;
+        await _connectTestTv(tester);
+        await _openApp(tester);
+        tester.platformDispatcher.localesTestValue = [Locale(language)];
+        tester.view.physicalSize = const Size(360, 800);
+        await tester.pumpAndSettle();
+        final labels = find.descendant(
+          of: find.byWidgetPredicate((widget) => widget is OutlinedButton),
+          matching: find.byType(FittedBox),
+        );
+        expect(labels, findsNWidgets(4));
+        for (final label in labels.evaluate()) {
+          final text = find.descendant(
+            of: find.byWidget(label.widget),
+            matching: find.byType(Text),
+          );
+          final scale = tester.getRect(text).width / tester.getSize(text).width;
+          expect(
+            scale,
+            greaterThan(0.75),
+            reason: tester.widget<Text>(text).data,
+          );
+        }
+        await _capture(tester, 'dugmeler-$language');
+        expect(tester.takeException(), isNull);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
+    );
+  }
+
   testWidgets(
     'unfinished setup stays home and subtitle appearance opens its original flow',
     (tester) async {
@@ -925,6 +1013,73 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
+
+  testWidgets(
+    'the guide stays on the home page until a translation starts, and comes '
+    'back after a game is chosen',
+    (tester) async {
+      consoleSaved = tvSaved = true;
+      // Android TV chosen on the first page, nothing translated yet.
+      checklist = [true, false, true, false, false];
+      AccessService.instance.status = const AccessStatus('premium');
+      addTearDown(
+        () => AccessService.instance.status = const AccessStatus('inactive'),
+      );
+      await _openApp(tester, gameCatalog: await _downloadedTestCatalog(tester));
+      expect(find.text('4 / 5 adım tamamlandı'), findsOneWidget);
+      await tester.tap(find.text('Kurulum rehberi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Adım 5 / 5'), findsOneWidget);
+      // The access state is read again while the app opens.
+      AccessService.instance.status = const AccessStatus('premium');
+      await tester.tap(find.byKey(const ValueKey('setup-choose-game')));
+      await tester.pumpAndSettle();
+      expect(find.byType(SetupGuideScreen), findsNothing);
+
+      await tester.ensureVisible(find.byType(GameCoverCard).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(GameCoverCard).first);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      await tester.pumpAndSettle();
+      expect(savedGameId, 'downloaded-alpha');
+      expect(find.text('Adım 5 / 5'), findsOneWidget);
+      expect(find.text('Henüz seçilmedi'), findsNothing);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('4 / 5 adım tamamlandı'), findsOneWidget);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
+  for (final setUp in [false, true]) {
+    testWidgets(
+      setUp
+          ? 'the plans never lead a phone that is set up to the guide'
+          : 'signing in for the free trial leads to the setup guide',
+      (tester) async {
+        consoleSaved = tvSaved = setUp;
+        checklist = [true, setUp, setUp, false, false];
+        await _openApp(tester);
+        await _selectTab(tester, 'Profil');
+        await tester.ensureVisible(find.text('Aboneliğim'));
+        await tester.tap(find.text('Aboneliğim'));
+        await tester.pumpAndSettle();
+        final plans = find.byType(AccessScreen);
+        expect(tester.widget<AccessScreen>(plans).leadsToSetup, !setUp);
+        // What the plans answer after such a sign-in.
+        Navigator.of(tester.element(plans)).pop(true);
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(SetupGuideScreen),
+          setUp ? findsNothing : findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
+    );
+  }
 
   testWidgets(
     'the speaker name switch is on, and hiding the name is saved',
@@ -1848,7 +2003,6 @@ void main() {
   testWidgets(
     'completed setup moves to help even when the paired TV is offline',
     (tester) async {
-      checklist = List.filled(SetupGuideScreen.totalSteps, true);
       consoleSaved = true;
       tvSaved = true;
       await _openApp(tester);
@@ -1871,13 +2025,6 @@ void main() {
       await tester.tap(find.text('Kurulum rehberi'));
       await tester.pumpAndSettle();
       expect(find.byType(SetupGuideScreen), findsOneWidget);
-      expect(checklist.every((step) => step), isTrue);
-      await tester.tap(find.byKey(const ValueKey('setup-guide-pdf')));
-      await tester.pumpAndSettle();
-      expect(
-        launched.last.toString(),
-        'https://example.com/downloads/setup-guide-tr.pdf',
-      );
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await _selectTab(tester, 'Ana sayfa');

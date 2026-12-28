@@ -1,6 +1,8 @@
 import Flutter
 import Foundation
 import Shared
+import StoreKit
+import UIKit
 
 /// iOS side of `com.abrebostudio.consolegametranslator/ps5_registration`, stage 1:
 /// settings and storage only. Keys, defaults and validation follow
@@ -174,6 +176,20 @@ final class SettingsChannel {
       }
       prefs.set(code, forKey: "tv_app_update_prompted_code")
       result(nil)
+    // StoreReview (Dart): good sessions so far, -1 once the rating window was asked for.
+    case "getStoreReviewSessions": result(prefs.integer(forKey: "store_review_sessions"))
+    case "saveStoreReviewSessions":
+      guard let sessions = (args as? NSNumber)?.intValue else {
+        return result(error("INVALID_ARGUMENT", "Oturum sayısı geçersiz."))
+      }
+      prefs.set(sessions, forKey: "store_review_sessions")
+      result(nil)
+    case "requestStoreReview":
+      // The App Store's own rating window; Apple decides whether it shows and never says.
+      let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        .first { $0.activationState == .foregroundActive }
+      if let scene { SKStoreReviewController.requestReview(in: scene) }
+      result(scene != nil)
     case "getSetupChecklist":
       let data = (prefs.string(forKey: "setup_checklist_json") ?? "[]").data(using: .utf8)!
       let values = (try? JSONSerialization.jsonObject(with: data)) as? [Any] ?? []

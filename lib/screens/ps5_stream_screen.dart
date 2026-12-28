@@ -13,6 +13,8 @@ import 'package:flutter/services.dart';
 import '../models/subtitle_cover.dart';
 import '../models/game_ocr_areas.dart';
 import '../models/subtitle_settings.dart';
+import '../services/ps5_account_hint.dart';
+import '../services/store_review.dart';
 import '../services/subtitle_presentation.dart';
 import '../services/subtitle_settings_hub.dart';
 import '../services/subtitle_settings_store.dart';
@@ -112,6 +114,9 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
   /// text with its area in `glassAreas`, so a TV app that draws glass sizes an
   /// empty box by it; other TVs get nothing for it.
   void _sendSubtitlesToTv({List<Map<String, Object>>? covers}) {
+    if (_tvSubtitleClient.isConnected) {
+      StoreReview.instance.lineShown(_subtitleText);
+    }
     if (_tvNotice != null && _sendNoticeToTv()) return;
     final glass = _tvSubtitleClient.dubbingOnTv
         ? _coverOnlyTexts.keys.toList()
@@ -464,6 +469,12 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
           _reconnectTimer?.cancel();
           _reconnectTimer = null;
         }
+        if (event['fromService'] == true) {
+          // Stopped from the notification, or after the console stayed away:
+          // the session counts, but nobody is here to be asked for a rating.
+          StoreReview.instance.userStopped();
+          unawaited(StoreReview.instance.afterSession(mayAsk: false));
+        }
         _remotePlayConnected = false;
         _remotePlaySessionConnected = false;
         _remotePlayVideoReady = false;
@@ -483,6 +494,9 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         });
         if (event['message'] != null) {
           setState(() => _error = event['message'].toString());
+        }
+        if (!_xbox && hadConnected && !_manualDisconnectRequested) {
+          _checkAccountHint(event['reason']?.toString() ?? '');
         }
         if (shouldReconnect) {
           final message = event['message']?.toString().toLowerCase() ?? '';
@@ -1164,7 +1178,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
               icon: const Icon(
                 Icons.restart_alt,
                 size: 20,
-                color: Color(0xFF929DB4),
+                color: Color(0xFF9FABC6),
               ),
             ),
           ],
@@ -1608,7 +1622,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
                     : context.tr("OCR alanı"),
                 fillArea: !_editingSubtitleBounds,
                 color: _editingSubtitleBounds
-                    ? const Color(0xFF36D6BE)
+                    ? const Color(0xFF5B97FF)
                     : const Color(0xFFFFC857),
               ),
           ],
@@ -1948,7 +1962,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       padding: const EdgeInsets.only(top: 4, right: 6),
       child: Row(
         children: [
-          const Icon(Icons.layers_outlined, color: Color(0xFF36D6BE), size: 19),
+          const Icon(Icons.layers_outlined, color: Color(0xFF5B97FF), size: 19),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -2260,7 +2274,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
           const SizedBox(width: 10),
           DropdownButton<double>(
             value: _selectedOcrSettings.sampleRateHz,
-            dropdownColor: const Color(0xFF131A2B),
+            dropdownColor: const Color(0xFF151D33),
             underline: const SizedBox.shrink(),
             borderRadius: BorderRadius.circular(12),
             items: subtitleOcrSamplingRatesHz
@@ -2318,7 +2332,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             AnimatedRotation(
               turns: _ocrAdvancedOpen ? 0.5 : 0,
               duration: const Duration(milliseconds: 200),
-              child: const Icon(Icons.expand_more, color: Color(0xFF929DB4)),
+              child: const Icon(Icons.expand_more, color: Color(0xFF9FABC6)),
             ),
           ],
         ),
@@ -2707,7 +2721,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
               Color(0xB3333333),
               Color(0xB31B5E20),
               Color(0xB38E2400),
-              Color(0xB300315B),
+              Color(0xB31C2647),
               Color(0xB34A148C),
               Color(0xB3AD1457),
               Color(0xB3F9A825),
@@ -2739,10 +2753,10 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
 
   /// The panel's colour: yellow for the OCR areas, turquoise for the subtitles.
   Color get _panelAccent => _editingSubtitleBounds
-      ? const Color(0xFF36D6BE)
+      ? const Color(0xFF5B97FF)
       : const Color(0xFFFFC857);
 
-  static const _panelDivider = Color(0xFF1E2A3F);
+  static const _panelDivider = Color(0xFF202944);
 
   static const _panelRowStyle = TextStyle(
     color: Color(0xFFD8E1F0),
@@ -2764,7 +2778,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     padding: const EdgeInsets.only(top: 10, bottom: 6),
     child: Text(
       text,
-      style: const TextStyle(color: Color(0xFF929DB4), fontSize: 12),
+      style: const TextStyle(color: Color(0xFF9FABC6), fontSize: 12),
     ),
   );
 
@@ -2773,9 +2787,9 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     margin: const EdgeInsets.only(bottom: 10),
     padding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
     decoration: BoxDecoration(
-      color: const Color(0xFF121D30),
+      color: const Color(0xFF141C34),
       borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: const Color(0xFF26364D)),
+      border: Border.all(color: const Color(0xFF293353)),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2792,8 +2806,8 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
   }) => SwitchListTile.adaptive(
     key: key,
     contentPadding: const EdgeInsets.only(right: 4),
-    activeThumbColor: const Color(0xFF36D6BE),
-    activeTrackColor: const Color(0xFF36D6BE).withValues(alpha: 0.45),
+    activeThumbColor: Colors.white,
+    activeTrackColor: const Color(0xFF2B6BF0),
     title: Text(title, style: _panelRowStyle),
     value: value,
     onChanged: onChanged,
@@ -2813,7 +2827,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     int? divisions,
     required ValueChanged<double>? onChanged,
   }) {
-    final accent = color ?? const Color(0xFF36D6BE);
+    final accent = color ?? const Color(0xFF5B97FF);
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Column(
@@ -2867,14 +2881,14 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
   InputDecoration _panelFieldDecoration(String label) => InputDecoration(
     labelText: label,
     filled: true,
-    fillColor: const Color(0xFF0B1324),
+    fillColor: const Color(0xFF0F1425),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFF26364D)),
+      borderSide: const BorderSide(color: Color(0xFF293353)),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFF26364D)),
+      borderSide: const BorderSide(color: Color(0xFF293353)),
     ),
   );
 
@@ -3186,6 +3200,11 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         });
         return;
       }
+      // Stopped while this attempt was being prepared.
+      if (_manualDisconnectRequested) {
+        setState(() => _starting = false);
+        return;
+      }
       setState(() => _status = _connectingText);
       await _ps5Channel.invokeMethod<bool>('startSession');
     } on PlatformException catch (error) {
@@ -3203,6 +3222,21 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       if (shouldRetry) {
         _scheduleReconnect(initialFailure: !_hasConnectedThisScreen);
       }
+    }
+  }
+
+  /// The PS5 keeps closing the connection: say why, here, on the home page and
+  /// on the TV, where the player looks.
+  void _checkAccountHint(String reason) {
+    final hint = Ps5AccountHint.instance;
+    final known = hint.value;
+    hint.closed(reason);
+    if (!hint.value) return;
+    setState(() => _error = Ps5AccountHint.text);
+    if (!known) {
+      _showTvNotice(
+        context.tr('PS5 bağlantıyı kapattı. Oyunu PS5’te ana hesabınla oyna.'),
+      );
     }
   }
 
@@ -3255,6 +3289,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
 
   Future<bool> _performDisconnect() async {
     _manualDisconnectRequested = true;
+    Ps5AccountHint.instance.clear();
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
     setState(() {
@@ -3292,6 +3327,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
   Future<void> _stopTranslationAndExit() async {
     final stopped = await _disconnect();
     if (!stopped || !mounted) return;
+    StoreReview.instance.userStopped();
     _tvSubtitleClient.updateSubtitle('', _subtitleSettings);
     setState(() {
       _subtitleTexts = <String>[];
@@ -3366,7 +3402,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFF090D18),
+        backgroundColor: const Color(0xFF0A0F1E),
         appBar: _pictureInPictureMode || _hidePreviewDuringAutoStart
             ? null
             : AppBar(
@@ -3479,7 +3515,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
                             if (_subtitleSettingsVisible)
                               Expanded(
                                 child: Material(
-                                  color: const Color(0xF0101728),
+                                  color: const Color(0xF012182C),
                                   child: SingleChildScrollView(
                                     padding: const EdgeInsets.fromLTRB(
                                       16,
@@ -3500,7 +3536,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
                   ),
             if (_hidePreviewDuringAutoStart && !_pictureInPictureMode)
               ColoredBox(
-                color: Color(0xFF090D18),
+                color: Color(0xFF0A0F1E),
                 child: SafeArea(
                   child: Center(
                     child: Column(
@@ -3582,13 +3618,13 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Card(
-          color: const Color(0xFF171D30),
+          color: const Color(0xFF191F34),
           child: Padding(
             padding: EdgeInsets.all(12),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline, color: Color(0xFF4DE2D0)),
+                Icon(Icons.info_outline, color: Color(0xFF8AB6FF)),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(

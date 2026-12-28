@@ -53,7 +53,10 @@ void main() {
     ]) {
       tester.platformDispatcher.localesTestValue = [locale];
       await tester.pumpAndSettle();
-      final turkish = locale.languageCode == 'tr';
+      final expectedIcon = switch (locale.languageCode) {
+        'tr' || 'ar' || 'th' => locale.languageCode,
+        _ => 'all',
+      };
       final expectedName = switch (locale.languageCode) {
         'tr' => 'Oyun Çevirmeni',
         'ar' => 'مترجم ألعاب الكونسول',
@@ -65,7 +68,7 @@ void main() {
       expect(find.text(expectedName), findsOneWidget);
       expect(
         find.image(
-          AssetImage('assets/branding/app_icon_${turkish ? 'tr' : 'all'}.png'),
+          AssetImage('assets/branding/app_icon_$expectedIcon.png'),
         ),
         findsOneWidget,
       );

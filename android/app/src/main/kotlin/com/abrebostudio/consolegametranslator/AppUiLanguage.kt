@@ -38,6 +38,8 @@ internal object AppUiLanguage {
     }
 
     private val persian = mapOf(
+        "Sony'nin giriş sayfası açılıyor…" to "صفحه ورود Sony در حال باز شدن است…",
+        "Sony'nin giriş sayfası açılamadı. İnternetini kontrol edip tekrar dene ya da Tarayıcıda aç'a dokun." to "صفحه ورود Sony باز نشد. اینترنت خود را بررسی کنید و دوباره تلاش کنید یا روی «باز کردن در مرورگر» بزنید.",
         "Samsung girişi" to "ورود به Samsung",
         "Tarayıcıda aç" to "باز کردن در مرورگر",
         "Tekrar dene" to "تلاش دوباره",
@@ -73,6 +75,8 @@ internal object AppUiLanguage {
     )
 
     private val hungarian = mapOf(
+        "Sony'nin giriş sayfası açılıyor…" to "A Sony bejelentkezési oldala megnyílik…",
+        "Sony'nin giriş sayfası açılamadı. İnternetini kontrol edip tekrar dene ya da Tarayıcıda aç'a dokun." to "A Sony bejelentkezési oldala nem nyílt meg. Ellenőrizd az internetet, és próbáld újra, vagy koppints a Megnyitás böngészőben gombra.",
         "Samsung girişi" to "Samsung-bejelentkezés",
         "Tarayıcıda aç" to "Megnyitás böngészőben",
         "Tekrar dene" to "Újra",
@@ -105,6 +109,8 @@ internal object AppUiLanguage {
     )
 
     private val thai = mapOf(
+        "Sony'nin giriş sayfası açılıyor…" to "กำลังเปิดหน้าลงชื่อเข้าใช้ของ Sony…",
+        "Sony'nin giriş sayfası açılamadı. İnternetini kontrol edip tekrar dene ya da Tarayıcıda aç'a dokun." to "เปิดหน้าลงชื่อเข้าใช้ของ Sony ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง หรือแตะเปิดในเบราว์เซอร์",
         "Samsung girişi" to "ลงชื่อเข้าใช้ Samsung",
         "Tarayıcıda aç" to "เปิดในเบราว์เซอร์",
         "Tekrar dene" to "ลองอีกครั้ง",
@@ -137,6 +143,8 @@ internal object AppUiLanguage {
     )
 
     private val arabic = mapOf(
+        "Sony'nin giriş sayfası açılıyor…" to "جارٍ فتح صفحة تسجيل الدخول إلى Sony…",
+        "Sony'nin giriş sayfası açılamadı. İnternetini kontrol edip tekrar dene ya da Tarayıcıda aç'a dokun." to "تعذّر فتح صفحة تسجيل الدخول إلى Sony. تحقق من الإنترنت وحاول مجددًا أو اضغط على «فتح في المتصفح».",
         "Samsung girişi" to "تسجيل الدخول إلى Samsung",
         "Tarayıcıda aç" to "فتح في المتصفح",
         "Tekrar dene" to "إعادة المحاولة",
@@ -172,6 +180,8 @@ internal object AppUiLanguage {
     )
 
     private val english = mapOf(
+        "Sony'nin giriş sayfası açılıyor…" to "Opening Sony’s sign-in page…",
+        "Sony'nin giriş sayfası açılamadı. İnternetini kontrol edip tekrar dene ya da Tarayıcıda aç'a dokun." to "Sony’s sign-in page didn’t open. Check your internet and try again, or tap Open in browser.",
         "Samsung girişi" to "Samsung sign-in",
         "Tarayıcıda aç" to "Open in browser",
         "Tekrar dene" to "Try again",

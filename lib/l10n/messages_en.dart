@@ -208,9 +208,6 @@ const englishMessages = <String, String>{
       'Subtitles appear over the game on your TV',
   'Desteklenen oyunlarda hazır, özenli çeviriler':
       'Carefully prepared translations for supported games',
-  'Görsel kurulum rehberi (PDF)': 'Visual setup guide (PDF)',
-  'Oklarla adım adım anlatım • Türkçe • PS5 + Android TV / Google TV':
-      'Step-by-step instructions with arrows • Turkish • PS5 + Android TV / Google TV',
   'Oyun iste': 'Request a game',
   '{0} - Oyun isteği': '{0} - Game request',
   'Oyun adı: {0}\nİstenen dil:\n\nEk not:':
@@ -434,9 +431,6 @@ const englishMessages = <String, String>{
   "Model C paketi gerekli": "Model C pack required",
   "HPLT İngilizce → Türkçe paketini önce indir.":
       "Download the HPLT English → Turkish pack first.",
-  "Çeviri durdu": "Translation stopped",
-  "Remote Play oturumu artık etkin değil.":
-      "The Remote Play session is no longer active.",
   "Çeviri durdurulamadı": "Couldn't stop translation",
   "Önce PlayStation 5’i kurup kaydet.":
       "Set up and register your PlayStation 5 first.",
@@ -480,8 +474,6 @@ const englishMessages = <String, String>{
   "Profil": "Profile",
   "Ayarlar": "Settings",
   "Altyazı görünümü": "Subtitle appearance",
-  "Yeni veya kullanılmamış PSN hesabı gerekli":
-      "A new or unused PSN account is required",
   "Remote Play bağlı": "Remote Play connected",
   "Çeviri açık • görüntü yenileniyor": "Translation on • refreshing video",
   "Çeviri açık • PS5 yeniden bağlanıyor, lütfen bekleyin":
@@ -500,7 +492,6 @@ const englishMessages = <String, String>{
   "PS5’e bağlanıyor…": "Connecting to PS5…",
   "Remote Play’e dön": "Return to Remote Play",
   "Remote Play’i aç": "Open Remote Play",
-  "PS5’i listeden kaldır": "Remove PS5 from list",
   "Android TV": "Android TV",
   "TV’ye bağlantı kuruluyor": "Connecting to TV",
   "TV’deki uygulamamız kapalı görünüyor. TV’de bir kez aç, kendiliğinden bağlanır.":
@@ -518,7 +509,7 @@ const englishMessages = <String, String>{
   "Kontrol ediliyor": "Checking",
   "TV’ye bağlanıyor…": "Connecting to TV…",
   "TV durumu kontrol ediliyor…": "Checking TV status…",
-  "TV’yi yeniden eşleştir": "Pair TV again",
+  "Yeniden eşleştir": "Pair again",
   "TV’yi eşleştir": "Pair TV",
   "Tekrar dene": "Try again",
   "{0}  •  OYUNUNA KENDİ DİLİNDE DEVAM ET":
@@ -657,40 +648,12 @@ const englishMessages = <String, String>{
       "Wait a moment before trying again.",
   "Önceki satın alımlarını Google Play’den geri getir.":
       "Restore your previous Google Play purchases.",
-  "PS5 bulundu. Eşleştirme için 8 haneli konsol PIN’ini gir.":
-      "PS5 found. Enter the console's 8-digit PIN to pair.",
-  "PS5 kayıt işlemi başlatılıyor…": "Starting PS5 registration…",
   "PS5 kaydı başarılı.\n{0}": "PS5 registered successfully.\n{0}",
   "Kayıt sonucu alınamadı.": "No registration result received.",
   "{0}\nHata kodu: {1}": "{0}\nError code: {1}",
   "PS5 kaydı başarısız.": "PS5 registration failed.",
   "Beklenmeyen hata: {0}": "Unexpected error: {0}",
-  "PS5 bağlantısı hazır!": "PS5 connection ready!",
-  "{0} başarıyla eşleştirildi.\n\nArtık ana menüden çeviriyi başlatabilirsin.":
-      "{0} paired successfully.\n\nYou can now start translating from the home screen.",
-  "PS5 Bağlantısı": "PS5 connection",
-  "Adım 2/2": "Step 2/2",
-  "PS5 konsolunu kaydet": "Register your PS5",
-  "Telefon ve PS5 aynı yerel ağda olmalı. PS5 IP adresini konsolun ağ ayarlarında bulabilirsin.":
-      "Your phone and PS5 must be on the same local network. You can find your PS5's IP address in the console's network settings.",
-  "PS5’te bağladığın PSN hesabına geç. Ayarlar → Sistem → Uzaktan Oynatma → Uzaktan Oynatmayı Etkinleştir seçeneğini aç. Ardından Cihazı Eşleştir ile aldığın 8 haneli kodu aşağıya gir.":
-      "Switch to the PSN account you linked on your PS5. Go to Settings → System → Remote Play → Enable Remote Play. Then select Link Device and enter the 8-digit code below.",
-  "Kayıtlı PS5: {0}": "Registered PS5: {0}",
   "PS5 kayıtlı": "PS5 registered",
-  "Remote Play ekranını aç": "Open Remote Play screen",
-  "Yerel ağ taranıyor…": "Scanning local network…",
-  "Ağda PS5 ara": "Find PS5 on network",
-  "PS5 bulunamazsa IP adresini elle yazabilirsin.":
-      "If your PS5 isn't found, you can enter its IP address manually.",
-  "PS5 IPv4 adresini gir.": "Enter your PS5's IPv4 address.",
-  "Geçerli bir IPv4 adresi gir.": "Enter a valid IPv4 address.",
-  "Eşleştirmeden önce PSN hesabını doğrula. Account ID uygulamada güvenli olarak alınır.":
-      "Verify your PSN account before pairing. Your Account ID is retrieved securely in the app.",
-  "PSN hesabını doğrula": "Verify PSN account",
-  "PSN hesabı doğrulandı": "PSN account verified",
-  "Uzaktan erişim PIN kodu": "Remote access PIN",
-  "PIN kodu 8 rakam olmalı.": "The PIN must be 8 digits.",
-  "PS5 bağlantısını başlat": "Start PS5 connection",
   "OCR bekliyor": "Waiting for OCR",
   "Arka plan dönüşü için Remote Play yeniden kuruluyor.":
       "Restoring Remote Play after returning from the background.",
@@ -819,36 +782,15 @@ const englishMessages = <String, String>{
   "PS5’e bağlan": "Connect to PS5",
   "PS5 kaydı siliniyor…": "Removing PS5 registration…",
   "Bağlantıyı kes, kayıtları sil ve çık": "Disconnect, delete records and exit",
-  "Doğrulama başarılı. PS5 konsolunu bağlamak için sonraki adıma devam et.":
-      "Verification successful. Continue to the next step to connect your PS5.",
-  "Güvenli bağlantı doğrulanıyor…": "Verifying secure connection…",
-  "PSN Account ID alınıyor…": "Retrieving PSN Account ID…",
   "Tarayıcı açılamadı. Lütfen tekrar dene.":
       "Couldn't open browser. Please try again.",
-  "PSN giriş sayfası açılamadı.": "Couldn't open the PSN sign-in page.",
   "Panoda yapıştırılacak bir bağlantı yok.":
       "There's no link to paste in the clipboard.",
-  "Panodaki bağlantı okunamadı. Tekrar dene.":
-      "Couldn't read the clipboard link. Try again.",
-  "URL içinde geçerli bir authorization code bulunamadı. Yönlendirme URL’sini kontrol et.":
-      "No valid authorization code found in the URL. Check the redirect URL.",
-  "Sony hesabı doğrulanıyor…": "Verifying Sony account…",
   "PSN hesabı doğrulanamadı. Tekrar dene.":
       "Couldn't verify PSN account. Try again.",
   "PSN doğrulaması başarısız.": "PSN verification failed.",
-  "PSN Hesap Bağlantısı": "PSN account connection",
-  "Adım 1/2": "Step 1/2",
   "PSN hesabını bağla": "Connect your PSN account",
-  "PSN giriş sayfasını tarayıcıda aç. Giriş yaptıktan sonra \"redirect\" yazan beyaz bir sayfa açılır. Bu sayfa açıkken tarayıcının adres çubuğundaki bağlantının tamamını kopyalayıp buraya yapıştır. Sayfadaki yazıyı değil, adres çubuğundaki linki kopyala.":
-      "Open the PSN sign-in page in your browser. After signing in, a white page saying “redirect” will appear. While on that page, copy the entire link from the browser's address bar and paste it here. Copy the address bar link, not the text on the page.",
-  "Bu bağlantı için yeni bir PSN hesabı oluştur veya şu anda kullanmadığın bir hesabı bağla, ana hesabını bağlama. Bağlayacağın PSN hesabı PlayStation 5’te de kullanıcı olarak ekli olmalı. Ana hesaptan oyunu oynayacaksın.":
-      "Create a new PSN account or connect an account you don't currently use; don't connect your main account. The PSN account you connect must also be added as a user on your PlayStation 5. You'll play the game on your main account.",
-  "Tarayıcı açılıyor...": "Opening browser...",
-  "PSN ile giriş yap": "Sign in with PSN",
-  "Yönlendirme URL’si": "Redirect URL",
   "Yapıştır": "Paste",
-  "PSN doğrulanıyor…": "Verifying PSN…",
-  "Sonraki adım: PS5 konsolunu bağla": "Next step: connect your PS5",
   "Yardım": "Help",
   "Bağlantı ve çeviri hakkında yanıtlar":
       "Answers about connections and translation",
@@ -856,17 +798,6 @@ const englishMessages = <String, String>{
   "Bize e-posta gönder": "Email us",
   "Uygulama hakkında": "About the app",
   "Sürüm": "Version",
-  "İlerleme bu telefonda saklanır. Konsol veya TV bağlantısını kaldırırsan ilgili adımı yeniden tamamlaman gerekir.":
-      "Progress is saved on this phone. If you remove a console or TV connection, you'll need to complete the relevant step again.",
-  "Kurulum adımları": "Setup steps",
-  "Adımları sırayla uygula. Tamamladıklarını işaretle; uygulama bağlantı adımlarını kendisi de tanır.":
-      "Follow the steps in order. Check off completed steps; the app also detects connection steps automatically.",
-  "Kurulum videosu": "Setup video",
-  "Video hazır olduğunda burada görünecek":
-      "The video will appear here when it's ready",
-  "Videoyu izle": "Watch video",
-  "PS5 kurulumunu aç": "Open PS5 setup",
-  "TV eşleştirmeyi aç": "Open TV pairing",
   "{0} varsayılan profil seçildi.": "{0} selected as the default profile.",
   "Bu isimde bir oyun profili zaten var.":
       "A game profile with this name already exists.",
@@ -1016,8 +947,6 @@ const englishMessages = <String, String>{
   "PS5’i kur": "Set up PS5",
   "Abonelik": "Subscription",
   "Hesap": "Account",
-  "PS5 IPv4 adresi": "PS5 IPv4 address",
-  "PS5 kaydediliyor…": "Registering PS5…",
   "Ortala": "Center",
   "Ton": "Hue",
   "Doygunluk": "Saturation",
@@ -1232,8 +1161,6 @@ const englishMessages = <String, String>{
   // Reviewed FAQ and setup guide messages.
   "PS5’im bulunmuyor veya bağlanmıyor. Ne yapmalıyım?":
       "My PS5 cannot be found or will not connect. What should I do?",
-  "Telefon ve PS5 aynı yerel ağda olmalı; PS5 Ethernet, telefon Wi-Fi kullanabilir. Konsolu açıp Remote Play’i etkinleştir. Ağda bulunmazsa PS5’in Ayarlar → Ağ → Bağlantı Durumu bölümündeki IP adresini elle gir. Kayıtta kullandığın PSN hesabı konsolda kullanıcı olarak da ekli olmalı. Cihazı Bağla ekranındaki güncel 8 haneli PIN ile tekrar dene.":
-      "Your phone and PS5 must be on the same local network; the PS5 can use Ethernet while your phone uses Wi-Fi. Turn on the console and enable Remote Play. If discovery fails, enter the IP address from Settings → Network → Connection Status on the PS5. The PSN account used for registration must also be added as a console user. Retry with the current 8-digit PIN from Link Device.",
   "PS5 bağlı görünüyor ama telefondaki görüntü siyah. Ne yapmalıyım?":
       "My PS5 appears connected, but the phone preview is black. What should I do?",
   "Mobil görüntüyü gizlediysen Görüntüyü göster’e dokun. Ana sayfada olmak veya önizlemeyi gizlemek çeviriyi durdurmaz. Önizleme açıkken de görüntü yoksa PS5 kartından Remote Play’e dön; bağlantı veya görüntü yenileniyorsa bekle. Sorun sürerse çeviriyi durdurup yeniden başlat. PS5’te bağlantı bildirimi görünmesi tek başına video akışının hazır olduğunu göstermez.":
@@ -1290,71 +1217,10 @@ const englishMessages = <String, String>{
       "The TV pairing code or connection is not working. What should I do?",
   "İlk eşleştirmede TV uygulamasını aç; TV ve telefonu aynı yerel ağa bağla. TV’yi ağda bul ile TV’yi seç veya ekrandaki adresi elle gir, ardından güncel 6 haneli kodu kullan. Kimlik doğrulama ekranı açılırsa değeri TV’deki Güvenli bağlantı kimliği ile karşılaştır. Daha önce eşleşmiş TV bağlanmıyorsa TV uygulamasını yeniden açıp tekrar dene; eşleştirme sıfırlandıysa yeniden eşleştir.":
       "For initial pairing, open the TV app and connect both devices to the same local network. Use Find TV on network or enter the displayed address manually, then use the current 6-digit code. If identity verification appears, compare it with the Secure connection identity shown on the TV. If a previously paired TV will not connect, reopen the TV app and retry. Pair again if pairing was reset.",
-  "PSN bağlantısında hangi hesabı ve hangi yönlendirme adresini kullanmalıyım?":
-      "Which PSN account and redirect URL should I use?",
-  "Remote Play için yeni veya kullanmadığın ayrı bir PSN hesabı kullan ve bu hesabı PS5’e kullanıcı olarak ekle; oyunu ana hesabında oynarsın. PSN ile giriş yap’tan sonra açılan beyaz redirect sayfasında adres çubuğundaki bağlantının tamamını kopyala. Uygulamada Yönlendirme URL’si alanına yapıştırıp PSN hesabını doğrula’ya bas. Kod geçersiz veya kullanılmışsa giriş işlemini yeniden başlatıp yeni adresi kopyala.":
-      "Use a new or unused separate PSN account for Remote Play and add it as a PS5 user; play the game with your main account. After Sign in with PSN opens the white redirect page, copy the entire URL from the browser address bar. Paste it into Redirect URL in the app and select Verify PSN account. If the code is invalid or already used, restart sign-in and copy the new URL.",
   "Çeviri için internet gerekli mi?":
       "Does translation require an internet connection?",
   "OCR ve indirilmiş modellerle metin çevirisi telefonda yapılır; metin çevirisi için buluta gönderilmez. Ancak ilk kurulum, Google/PSN girişi, dil veya Oyun Kütüphanesi üzerinden çeviri indirme, erişim ve satın alma doğrulamaları için internet gerekir. Kullanım sırasında telefon, PS5 ve TV’nin aynı yerel ağdaki bağlantısı sürmelidir; uygulamanın bütünü için tamamen çevrimdışı çalışma garantisi yoktur.":
       "OCR and translation with downloaded models run on your phone; text is not sent to the cloud for translation. Internet is needed for initial setup, Google/PSN sign-in, language downloads or translation downloads from the Game Library, and access and purchase verification. During use, your phone, PS5, and TV must stay connected on the same local network. Fully offline operation of the entire app is not guaranteed.",
-  "Telefonu, PS5’i ve TV’yi aynı ağa bağla":
-      "Connect your phone, PS5, and TV to the same network",
-  "Telefon, PS5 ve Android TV aynı yönlendiricinin yerel ağına bağlı olmalı. PS5 veya TV Ethernet, telefon Wi-Fi kullanabilir; misafir ağı ya da cihazları birbirinden ayıran ağ ayarları bağlantıyı engelleyebilir.":
-      "Your phone, PS5, and Android TV must be on the same router local network. The PS5 or TV can use Ethernet while the phone uses Wi-Fi. A guest network or settings that isolate devices can prevent connections.",
-  "İlk kurulumda PS5 ve TV açık olsun. Google/PSN girişi, dil paketleri ve gerekiyorsa Oyun Kütüphanesi üzerinden çeviri indirme işlemleri için internet bağlantını hazır tut.":
-      "Keep the PS5 and TV turned on during initial setup. Have an internet connection ready for Google/PSN sign-in, language packs, and any translation downloads from the Game Library.",
-  "PS5’te Remote Play’i etkinleştir": "Enable Remote Play on your PS5",
-  "PS5’te Ayarlar → Sistem → Remote Play bölümünü aç ve Remote Play’i Etkinleştir seçeneğini aç.":
-      "On your PS5, open Settings → System → Remote Play and turn on Enable Remote Play.",
-  "Dinlenme modundaki konsola bağlanmak istiyorsan Ayarlar → Sistem → Güç Tasarrufu → Dinlenme Modunda Kullanılabilen Özellikler bölümünde İnternete Bağlı Kal ve PS5’in Ağdan Açılmasını Etkinleştir seçeneklerini aç. İlk kayıt için konsolu açık tut.":
-      "To connect while the console is in rest mode, open Settings → System → Power Saving → Features Available in Rest Mode and enable Stay Connected to the Internet and Enable Turning On PS5 from Network. Keep the console on for initial registration.",
-  "PSN hesabını doğrula ve PS5’i kaydet":
-      "Verify your PSN account and register your PS5",
-  "Önemli: Remote Play için yeni veya kullanmadığın ayrı bir PSN hesabı kullan ve bu hesabı PS5’e kullanıcı olarak ekle. Oyunu kendi ana PSN hesabında oynayacaksın.":
-      "Important: Use a new or unused separate PSN account for Remote Play and add it as a user on your PS5. You will play using your main PSN account.",
-  "Ana sayfadaki PlayStation 5 kartında PS5’i kur’a dokun, ardından PSN ile giriş yap’ı aç. Girişten sonra beyaz redirect sayfasındayken tarayıcının adres çubuğundaki bağlantının tamamını kopyala. Uygulamadaki Yönlendirme URL’si alanına yapıştır ve PSN hesabını doğrula’ya bas.":
-      "On the home screen PlayStation 5 card, tap Set up PS5, then Sign in with PSN. After signing in, copy the entire browser address bar URL from the white redirect page. Paste it into Redirect URL in the app and select Verify PSN account.",
-  "Sonraki adım: PS5 konsolunu bağla’ya geç. Konsolda Ayarlar → Sistem → Remote Play → Cihazı Bağla’yı aç. Konsolu ağda bul veya IP adresini elle gir; PS5’in gösterdiği güncel 8 haneli PIN’i yazıp PS5 bağlantısını başlat’a dokun.":
-      "Continue with Next step: Connect PS5 console. On the console, open Settings → System → Remote Play → Link Device. Find the console on the network or enter its IP address manually, then enter the current 8-digit PIN shown by the PS5 and tap Start PS5 connection.",
-  "IP adresini PS5’te Ayarlar → Ağ → Bağlantı Durumu bölümünde bulabilirsin. Kayıt tamamlandığında ana sayfadaki PS5 kartında Hazır görünür. PS5’in kayıt PIN’i, TV’nin 6 haneli eşleştirme kodundan farklıdır.":
-      "Find the IP address under Settings → Network → Connection Status on the PS5. When registration completes, the PS5 card on the home screen shows Ready. The PS5 registration PIN is different from the TV 6-digit pairing code.",
-  "Android TV uygulamasını hazırla": "Prepare the Android TV app",
-  "TV uygulamasında İzin ver’e bas, İzin ayarlarını aç ile Android’in izin ekranına geç ve diğer uygulamaların üzerinde gösterime izin ver. Uygulamaya dönünce altyazı katmanı hazırlanır. İzin zaten açıksa düğmenin adı Altyazıyı aç / yenile olur.":
-      "In the TV app, select Grant permission, then Open permission settings, and allow display over other apps in Android settings. The subtitle overlay is prepared when you return. If permission is already granted, the button is called Open / refresh subtitles.",
-  "Altyazı gösterimi duraklatılmışsa Altyazıları sürdür’e bas. Eşleştirmeden sonra TV uygulaması ekranda açık kalmak zorunda değildir; TV açık ve ağa bağlıyken alıcı arka planda çalışabilir. TV yeniden başladıktan veya uygulama zorla durdurulduktan sonra bağlantı kurulmazsa uygulamayı yeniden aç.":
-      "If subtitle display is paused, select Resume subtitles. After pairing, the TV app does not need to remain on screen; the receiver can run in the background while the TV is on and connected. If it does not reconnect after a TV restart or force stop, reopen the TV app.",
-  "Telefonu TV ile eşleştir": "Pair your phone with the TV",
-  "Ana sayfadaki Android TV kartında TV’yi eşleştir’e bas. TV uygulaması açıkken TV’yi ağda bul’u kullan veya TV ekranındaki adresi elle gir. Birden fazla sonuç varsa ekrandaki adresle aynı olanı seç.":
-      "On the home screen Android TV card, tap Pair TV. With the TV app open, use Find TV on network or enter the address shown on the TV manually. If there are multiple results, choose the one matching the TV address.",
-  "TV’deki güncel 6 haneli kodu girip Eşleştir ve bağlan’a dokun. TV kimliğini doğrula ekranı açılırsa telefondaki değerin TV’deki Güvenli bağlantı kimliği ile tamamının eşleştiğini kontrol ederek onayla.":
-      "Enter the current 6-digit code from the TV and tap Pair and connect. If Verify TV identity appears, confirm only after checking that the complete value matches the Secure connection identity on your TV.",
-  "Telefonun Android TV kartında Bağlı durumunu gör. Eşleştirme kayıtlı • TV bağlı değil yazması çeviri için yeterli değildir. Sonraki kullanımda kayıtlı eşleştirme ile yeniden bağlantı denenir; bağlanmazsa TV uygulamasını açıp tekrar dene.":
-      "Check that the phone Android TV card shows Connected. Pairing saved • TV not connected is not enough to start translation. Later sessions attempt to reconnect using the saved pairing. If this fails, open the TV app and retry.",
-  "Çeviri modelini ve dil paketlerini hazırla":
-      "Prepare your translation model and language packs",
-  "Ana sayfada Model A veya Model B’yi seç. Model A daha yavaş çalışır ancak daha doğru ve kaliteli çeviriler sunar. Model B daha hızlıdır; çevirileri zaman zaman daha az isabetli olabilir.":
-      "On the home screen, choose Model A or Model B. Model A is slower but provides more accurate, higher-quality translations. Model B is faster, but its translations can be less accurate.",
-  "Dilleri görüntüle ve indir’i aç. Model A için İngilizceden çevireceğin hedef dil paketini, Model B için kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
-      "Open View and download languages. For Model A, download the pack for translating from English into your target language. For Model B, download the source and target language packs. Then select your languages, for example English → Turkish. Each model uses separate packs.",
-  "Daha hızlı ve kaliteli bir çeviri deneyimi için Oyunlar sekmesindeki Oyun Kütüphanesi bölümünden oyununu seç. Hazır oyun çevirileri, hikâyeyi daha doğal ve akıcı biçimde takip etmene yardımcı olur.":
-      "For faster, higher-quality translations, select your game from the Game Library in the Games tab. Prepared game translations help you follow the story more naturally and fluently.",
-  "OCR ve altyazı alanlarını ayarla": "Adjust the OCR and subtitle areas",
-  "Ayarlar sekmesinde Altyazı görünümü’nü aç. Canlı oyun görüntüsünü görmek için PS5 kartından Remote Play’i açabilirsin. Sarı OCR alanını oyundaki metni tam kapsayacak şekilde yerleştir; yalnızca bu alanlardaki metin okunur.":
-      "Open Settings → Subtitle appearance. You can open Remote Play from the PS5 card to see the live game picture. Position the yellow OCR area to fully contain the game text; only text inside these areas is read.",
-  "Çevrilmiş metnin yerini, boyutunu ve görünümünü altyazı ayarlarından düzenle. Sarı OCR alanı ile turkuaz altyazı alanı birbirinden bağımsızdır; birden fazla alan ekleyebilir, alanları sürükleyip boyutlandırabilirsin.":
-      "Adjust translated text position, size, and appearance in subtitle settings. Yellow OCR areas and turquoise subtitle areas are independent. You can add multiple areas, move them, and resize them.",
-  "Konuşma altyazıları için diyalog filtresini deneyebilirsin; görev ve menü metinlerinde kapalı tut. Ön işleme ve OCR ölçeği her alan için ayrı ayarlanır. Değişiklikler otomatik kaydedilir; Kaydet ile de saklayabilirsin.":
-      "Try the dialogue filter for spoken subtitles and leave it off for quest and menu text. Preprocessing and OCR scale are configured separately for each area. Changes save automatically; you can also use Save.",
-  "Çeviriyi başlat ve PS5’te oyna": "Start translation and play on your PS5",
-  "Ana sayfada PS5 kaydı hazır, Android TV Bağlı ve dil paketleri indirilmişken Çeviriyi Başlat’a dokun. Google hesabınla giriş yapıp kullanılabilir deneme süresine veya Premium erişime sahip olmalısın.":
-      "On the home screen, with PS5 registration ready, Android TV Connected, and language packs downloaded, tap Start Translation. You must be signed in with Google and have remaining trial time or Premium access.",
-  "Remote Play ve çeviri hazır olunca uygulama ana sayfaya döner. İlk kullanımda Alanları ayarla önerisi çıkarsa oyundaki metne göre OCR ve altyazı alanlarını düzenle. Sonradan Altyazı → Altyazı görünümü’nden aynı ayarlara dönebilirsin.":
-      "When Remote Play and translation are ready, the app returns to its home screen. If the Adjust areas prompt appears on first use, configure OCR and subtitle areas for your game. You can return to these settings through Subtitles → Subtitle appearance.",
-  "Oyunu ana PSN hesabında oyna ve TV’yi PS5’in HDMI girişine al. TV uygulamasını ekranda açık tutman gerekmez. Telefon arka plandayken veya ekranı kapalıyken çeviri sürebilir; kesinti olursa bağlantıları ve telefonun pil kısıtlamalarını kontrol et.":
-      "Play using your main PSN account and switch the TV to the PS5 HDMI input. The TV app does not need to stay on screen. Translation can continue with the phone app in the background or its screen off; if interrupted, check connections and phone battery restrictions.",
-  "Bitirirken telefonda Çeviriyi Durdur’a veya çeviri bildirimindeki Durdur’a bas. Remote Play ve çeviri durur; PS5 kaydı, TV eşleştirmesi ve ayarların korunur.":
-      "To finish, tap Stop Translation on the phone or Stop in the translation notification. Remote Play and translation stop; your PS5 registration, TV pairing, and settings are kept.",
   'TV’de Play Store’dan **Oyun Çevirmeni TV**’yi kur. TV İngilizceyse **Console Game Translator TV** ara. En güncel sürüm her zaman sitede.':
       'Install **Console Game Translator TV** from the Play Store on your TV. The latest version is always on our website.',
   'TV ve telefon aynı Wi-Fi ağında olsun; TV uygulamasını aç.':
@@ -1628,10 +1494,6 @@ const englishMessages = <String, String>{
       "The file contains subtitle text, but no API keys or account details. Import merges saved entries without changing your settings. Local translation session caches are not included.",
   "Dil menüleri seçili modelin desteklediği tüm dilleri gösterir; indirilmemiş olanlar “indirilmedi” olarak işaretlenir. Dili seçtikten sonra altındaki İndir’e dokun veya Dilleri görüntüle ve indir’den paketi indir. Kaynak ve hedef dil paketleri ayrı gerekir. Bir modelin listesinde bulunmayan dil için diğer modellerin desteklediği dilleri kontrol et.":
       "Language menus show every language the selected model supports; languages not downloaded yet are marked “not downloaded”. After selecting one, tap Download below it or download the pack from View and download languages. Source and target language packs are needed separately. If a model does not list a language, check the languages supported by the other models.",
-  "Ana sayfada çeviri modelini seç: Yerel - Hızlı, Apple Çeviri (iOS 26 ve sonrası), DeepL veya Gemini.":
-      "On the home screen, choose a translation model: Local - Fast, Apple Translate (iOS 26 and later), DeepL or Gemini.",
-  "Dilleri görüntüle ve indir’i aç. Kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
-      "Open View and download languages. Download the source and target language packs. Then select your languages, for example English → Turkish. Each model uses separate packs.",
   "DeepL {0} dilini desteklemiyor. Bu dile DeepL ile çeviri yapılmaz; başka bir model seç ya da hedef dili değiştir.":
       "DeepL does not support {0}. DeepL will not translate into this language; choose another model or change the target language.",
   "DeepL seçilen hedef dile çeviri yapmıyor. Çeviri yapılmadı; başka bir model ya da hedef dil seç.":
@@ -1876,4 +1738,204 @@ const englishMessages = <String, String>{
       "Notifications are blocked on this phone, tap to allow them",
   "Dilinde yeni oyunlar eklenince sessizce haber verir":
       "Quietly tells you when games are added in your language",
+  "TV’ye bağlanılamadı. TV’deki uygulama açık mı ve kod doğru mu bak, sonra tekrar dene.":
+      "Couldn’t connect to the TV. Check that the app is open on the TV and the code is right, then try again.",
+  "Sony’nin sayfası açılmıyorsa internetini kontrol et ya da tarayıcıda giriş yap.":
+      "If Sony’s page doesn’t open, check your internet or sign in with your browser.",
+  "Google hesabınla giriş yapıyorsan giriş tarayıcıda açılır.":
+      "If you sign in with Google, the sign-in opens in your browser.",
+  "Hesap PS5’te zaten varsa yeniden ekleme, yalnız o kullanıcıya geç.":
+      "If the account is already on your PS5, don’t add it again; just switch to that user.",
+  "PS5’te ikinci hesabın açık olmalı. Ana hesabın açıksa eşleştirme olmaz.":
+      "Your second account must be active on the PS5. Pairing fails while your main account is active.",
+  "Kod birkaç dakika geçerlidir. Süresi dolduysa “Cihazı Eşleştir”i yeniden aç.":
+      "The code is valid for a few minutes. If it has expired, open “Link Device” again.",
+  "PS5 bulunmadıysa adresini elle yaz. Adres, PS5’te Ayarlar › Ağ › Bağlantı Durumu’nda yazar.":
+      "If your PS5 isn’t found, type its address. It is on the PS5 under Settings › Network › Connection Status.",
+  "TV’deki uygulamamız açık olmalı. İzin isterse ver; altyazı bu izinle oyunun üstünde görünür.":
+      "Our app must be open on the TV. Allow the permission if it asks: it lets subtitles appear over the game.",
+  "TV bulunmadıysa TV ekranındaki adresi elle yaz.":
+      "If your TV isn’t found, type the address shown on the TV screen.",
+  "Dil paketi inmediyse Wi-Fi bağlantını kontrol edip tekrar dene.":
+      "If the language pack didn’t download, check your Wi-Fi and try again.",
+  "Telefon, {0} ve TV evde aynı ağa bağlı olsun. Misafir ağı kullanma.":
+      "Keep the phone, {0} and TV on the same home network. Don’t use a guest network.",
+  "Tarayıcıda giriş yap":
+      "Sign in with the browser",
+  "Konsolu veya TV’yi değiştir":
+      "Change the console or TV",
+  "Sık sorulan sorular":
+      "Frequently asked questions",
+  "İkinci hesap aç":
+      "Create a second account",
+  "Sony’nin sayfasında yeni hesap oluşturmayı seç.":
+      "On Sony’s page, choose to create a new account.",
+  "Ana hesabındakinden farklı bir e-posta adresi yaz.":
+      "Use a different e-mail address from your main account’s.",
+  "Hesap açılınca aynı sayfada giriş yap.":
+      "When the account is ready, sign in on the same page.",
+  "Hesap ücretsizdir, PS Plus gerekmez.":
+      "The account is free and doesn’t need PS Plus.",
+  "Sony sayfasını aç":
+      "Open Sony’s page",
+  "Cihazlarını seç":
+      "Choose your devices",
+  "Yalnız sana gereken adımları göstereceğiz. Birkaç dakika sürer, yarıda bırakırsan kaldığın yerden devam edersin.":
+      "We’ll show only the steps you need. It takes a few minutes, and you can stop and pick up where you left off.",
+  "Oyun konsolun":
+      "Your console",
+  "Sony, Philips, TCL, Xiaomi ve benzerleri":
+      "Sony, Philips, TCL, Xiaomi and others",
+  "Televizyonun":
+      "Your TV",
+  "Telefon, konsol ve TV açık ve evde aynı ağa bağlı olsun.":
+      "Keep the phone, console and TV on and on the same home network.",
+  "Başla":
+      "Start",
+  "Bu hesabı PS5’e ekle":
+      "Add this account to your PS5",
+  "Telefonda girdiğin hesap PS5’te de kullanıcı olmalı.":
+      "The account you signed in with on the phone must also be a user on your PS5.",
+  "PS5’in ana ekranında sağ üstteki profil resmini seç.":
+      "On the PS5 home screen, select the profile picture at the top right.",
+  "Kullanıcı Değiştir › Kullanıcı Ekle’yi seç.":
+      "Select Switch User › Add User.",
+  "Telefonda girdiğin ikinci hesapla oturum aç.":
+      "Sign in with the second account you used on the phone.",
+  "Hesap PS5’te zaten varsa yalnız o kullanıcıya geç.":
+      "If the account is already on your PS5, just switch to that user.",
+  "Xbox’ını bağla":
+      "Connect your Xbox",
+  "Xbox’ta kullandığın Microsoft hesabıyla giriş yap ve evdeki Xbox’ını seç.":
+      "Sign in with the Microsoft account you use on your Xbox and choose your Xbox at home.",
+  "Xbox bağlandı":
+      "Xbox connected",
+  "İkinci PSN hesabınla giriş yap":
+      "Sign in with your second PSN account",
+  "Telefon oyunu bu hesapla görür. Sen ana hesabınla oynamaya devam edersin.":
+      "The phone sees the game through this account. You keep playing with your main account.",
+  "Ana hesabını bağlama. Bağlarsan oyun sırasında bağlantı kopar.":
+      "Don’t link your main account. If you do, the connection drops while you play.",
+  "Hesap bağlandı":
+      "Account linked",
+  "Başka hesap bağla":
+      "Link another account",
+  "Şifreni yalnız Sony görür.":
+      "Only Sony sees your password.",
+  "İkinci hesabım yok":
+      "I don’t have a second account",
+  "PS5’teki kodu yaz":
+      "Enter the code from your PS5",
+  "PS5 eşleştirildi":
+      "PS5 paired",
+  "PS5’te ikinci hesabın açık olsun.":
+      "Use your second account on the PS5.",
+  "Ayarlar › Sistem › Uzaktan Oynama’ya gir ve Uzaktan Oynama’yı Etkinleştir’i aç.":
+      "Go to Settings › System › Remote Play and turn on Enable Remote Play.",
+  "Cihazı Eşleştir’i seç. Ekranda 8 haneli bir kod çıkar.":
+      "Select Link Device. An 8-digit code appears on the screen.",
+  "PS5 aranıyor…":
+      "Looking for your PS5…",
+  "PS5 henüz bulunamadı. PS5 açık mı ve telefonla aynı ağda mı bak.":
+      "Your PS5 hasn’t been found yet. Check that it is on and on the same network as the phone.",
+  "Uyku modunda, PS5’i aç":
+      "In rest mode, turn on your PS5",
+  "PS5 adresini elle yaz":
+      "Type the PS5 address",
+  "PS5 ekranındaki 8 haneli kod":
+      "8-digit code on the PS5 screen",
+  "TV’ni bağla":
+      "Connect your TV",
+  "TV bağlandı":
+      "TV connected",
+  "Başka TV bağla":
+      "Connect another TV",
+  "LG TV’ye uygulama kurman gerekmez. TV’nin adresini yazarsın, TV’de çıkan isteği kumandayla onaylarsın.":
+      "You don’t need an app on an LG TV. You type the TV’s address and accept the request on the TV with the remote.",
+  "Uygulamamızı TV’ye kur. Kuruluysa bu adımı geç.":
+      "Install our app on the TV. Skip this if it is already installed.",
+  "TV’ye telefondan kur":
+      "Install on the TV from the phone",
+  "TV’de uygulamamızı aç.":
+      "Open our app on the TV.",
+  "TV’de çıkan 6 haneli kodu buraya yaz.":
+      "Enter the 6-digit code from the TV here.",
+  "TV henüz bulunamadı. TV’de uygulamamız açık mı bak.":
+      "Your TV hasn’t been found yet. Check that our app is open on the TV.",
+  "TV adresini elle yaz":
+      "Type the TV address",
+  "Xbox’ta oyununu aç.":
+      "Open your game on the Xbox.",
+  "PS5’te ana hesabına geç ve oyununu aç.":
+      "On the PS5, switch to your main account and open your game.",
+  "Aşağıdan oyununu seç, çeviriler daha hızlı ve doğru olur.":
+      "Choose your game below for faster, more accurate translations.",
+  "Kolu açınca PS5’te ana hesabını seç. İkinci hesapla oynarsan bağlantı kopar.":
+      "When you turn on the controller, choose your main account on the PS5. The connection drops if you play with the second account.",
+  "Oyununu seç":
+      "Choose your game",
+  "Henüz seçilmedi":
+      "Not chosen yet",
+  "Dil paketi indiriliyor…":
+      "Downloading the language pack…",
+  "Dil paketi indirilemedi. Tekrar denemek için dokun.":
+      "The language pack didn’t download. Tap to try again.",
+  "Devam et":
+      "Continue",
+  "Hesap doğrulanıyor…":
+      "Checking the account…",
+  "Sony ile giriş yap":
+      "Sign in with Sony",
+  "Ekledim":
+      "I added it",
+  "Eşleştir":
+      "Pair",
+  "Xbox’ı bağla":
+      "Connect the Xbox",
+  "TV’yi bağla":
+      "Connect the TV",
+  "Çeviriyi başlat":
+      "Start translating",
+  "Adım {0} / {1}":
+      "Step {0} of {1}",
+  "Bu, girişten sonraki sayfanın adresi değil. Beyaz sayfa açıkken adres çubuğundaki bağlantının tamamını kopyala.":
+      "This isn’t the address of the page after signing in. While the white page is open, copy the whole link from the address bar.",
+  "Google ile giriş yalnız tarayıcıda çalışır.":
+      "Signing in with Google works only in the browser.",
+  "Sony’nin sayfasını aç ve ikinci hesabınla giriş yap.":
+      "Open Sony’s page and sign in with your second account.",
+  "Giriş bitince beyaz bir sayfa açılır. Adres çubuğundaki bağlantının tamamını kopyala.":
+      "A white page opens when you have signed in. Copy the whole link from the address bar.",
+  "Uygulamaya dön ve bağlantıyı yapıştır.":
+      "Return to the app and paste the link.",
+  "Kopyaladığın bağlantı":
+      "The link you copied",
+  "Yapıştır ve devam et":
+      "Paste and continue",
+  "Sony girişi tamamlanmadı. Tekrar dene.":
+      "Signing in to Sony didn’t finish. Try again.",
+  "PS5 bağlantıyı kapatıyor. Büyük olasılıkla telefona bağladığın hesapla oynuyorsun. PS5’te ana hesabına geç; bağladığın zaten ana hesabınsa ikinci bir hesap bağla.":
+      "Your PS5 keeps closing the connection. You are most likely playing with the account linked to the phone. Switch to your main account on the PS5; if you linked your main account, link a second one instead.",
+  "PS5 bağlantıyı kapattı. Oyunu PS5’te ana hesabınla oyna.":
+      "The PS5 closed the connection. Play with your main account on the PS5.",
+  "İkinci bir PSN hesabıyla bağlanır":
+      "Connects with a second PSN account",
+  "Hangi PSN hesabını bağlamalıyım? Bağlantı oynarken neden kopuyor?":
+      "Which PSN account should I link? Why does the connection drop while I play?",
+  "Telefona ana hesabını değil, ikinci bir PSN hesabı bağla. Hesap ücretsizdir, PS Plus gerekmez. Bu hesabı PS5’e kullanıcı olarak ekle, oyunu ise ana hesabınla oyna. Telefona bağladığın hesapla oynarsan PS5 bağlantıyı kapatır. Yanlış hesabı bağladıysan kurulum rehberinin ilk adımında “Başka hesap bağla”ya dokun.":
+      "Link a second PSN account to the phone, not your main one. The account is free and doesn’t need PS Plus. Add it to your PS5 as a user, but play with your main account. The PS5 closes the connection if you play with the account linked to the phone. If you linked the wrong account, tap “Link another account” in the first step of the setup guide.",
+  "Telefon ve PS5 evde aynı ağda olmalı; PS5 kabloyla, telefon Wi-Fi ile bağlanabilir. PS5’i aç ve bağladığın ikinci hesaba geç. Ayarlar › Sistem › Uzaktan Oynama’da Uzaktan Oynama’yı Etkinleştir açık olsun. PS5 bulunmazsa adresini elle yaz: Ayarlar › Ağ › Bağlantı Durumu. Sonra Cihazı Eşleştir’deki yeni 8 haneli kodla tekrar dene.":
+      "The phone and PS5 must be on the same home network; the PS5 can use a cable and the phone Wi-Fi. Turn on the PS5 and switch to the second account you linked. In Settings › System › Remote Play, Enable Remote Play must be on. If the PS5 isn’t found, type its address: Settings › Network › Connection Status. Then try again with a new 8-digit code from Link Device.",
+  "Uygulamamızı Samsung TV’ne kurarız. Sonra telefonda çıkan kodu TV’ye yazarsın.":
+      "We install our app on your Samsung TV. Then you enter the code shown on the phone on the TV.",
+  "TV eşleştirme ekranında LG webOS veya Samsung Tizen seç. LG, IP adresi ve TV’de izin onayıyla bildirim modunu kullanır; konum ve yazı biçimini TV belirler. Samsung’da uygulamamız TV’ye Android telefondan ya da bilgisayardan kurulur, sonra telefonda çıkan kod TV’ye yazılır. Sorun yaşarsan TV modelini ve ekran görüntüsünü destek ekibimize gönder. Philips ve Sony Android TV / Google TV cihazlarında mevcut Android TV seçeneğini kullan.":
+      "Choose LG webOS or Samsung Tizen on the TV pairing screen. LG uses notifications after IP pairing and a TV permission prompt; the TV controls placement and typography. On Samsung, our app is installed on the TV from an Android phone or a computer, then the code shown on the phone is entered on the TV. If you have trouble, send your TV model and a screenshot to our support team. Use the existing Android TV option for Philips and Sony Android TV / Google TV devices.",
+  "Oyununu seç ve başla": "Choose your game and start",
+  "Hesabınla giriş yap": "Sign in with your account",
+  "Giriş yapıldı": "Signed in",
+  "Oyun çevirileri ve ücretsiz deneme için gerekli.": "Needed for game translations and the free trial.",
+  "Örnek dinle": "Hear samples",
+  "{0} dublajdan kısa sahneler": "Short scenes from the {0} dubbing",
+  "{0} sn": "{0} s",
+  "Örnek çalınamadı. İnternet bağlantını kontrol edip yeniden dene.": "The sample could not be played. Check your internet connection and try again.",
 };

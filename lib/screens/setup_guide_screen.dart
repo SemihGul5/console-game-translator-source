@@ -1,333 +1,702 @@
-import '../l10n/app_localizations.dart';
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../widgets/setup_notice.dart';
-import '../widgets/subtitle_background_tip_image.dart';
-import '../services/app_links.dart';
+import '../l10n/app_localizations.dart';
+import '../services/psn_sign_in.dart';
+import '../services/setup_progress.dart';
+import '../services/tv_output_service.dart';
+import '../services/xbox_service.dart';
+import '../widgets/setup_guide_parts.dart';
+import 'help_screen.dart';
+import 'psn_login_screen.dart';
+import 'tv_app_update_screen.dart';
 
-const _background = Color(0xFF090D18);
-const _panel = Color(0xFF131A2B);
-const _accent = Color(0xFF0070D1);
-const _cyan = Color(0xFF4DE2D0);
-const _muted = Color(0xFF929DB4);
+/// What the user chose on the guide's last page.
+enum SetupGuideExit { chooseGame, startTranslation }
 
+/// The home page's side of the guide: everything that must also change there.
+class SetupGuideActions {
+  const SetupGuideActions({
+    required this.selectConsole,
+    required this.setUpXbox,
+    required this.forgetPs5,
+    required this.findAndroidTvs,
+    required this.connectAndroidTv,
+    required this.setUpSmartTv,
+    required this.prepareLanguages,
+    required this.needsSignIn,
+    required this.signIn,
+  });
+
+  /// PS5 (false) or Xbox (true); false when a session is running.
+  final Future<bool> Function(bool xbox) selectConsole;
+
+  /// Opens the Xbox page; true when an Xbox is ready.
+  final Future<bool> Function() setUpXbox;
+
+  /// Removes the saved PS5 and its account after asking.
+  final Future<bool> Function() forgetPs5;
+
+  /// Addresses of the TVs on the network with our app open.
+  final Future<List<String>> Function() findAndroidTvs;
+
+  /// Pairs with the Android TV app and saves it; throws when it fails.
+  final Future<void> Function(BuildContext context, String address, String code)
+  connectAndroidTv;
+
+  /// Opens the LG or Samsung pairing; true when it is connected.
+  final Future<bool> Function(TvOutputKind kind) setUpSmartTv;
+
+  /// Downloads the missing language packs; true when they are ready.
+  final Future<bool> Function() prepareLanguages;
+
+  /// Game packs need an account (free trial) unless this phone has Premium.
+  final bool Function() needsSignIn;
+
+  /// Signs in to the app; null when it worked, else what to tell ('' for
+  /// cancelled).
+  final Future<String?> Function(BuildContext context) signIn;
+}
+
+/// First setup, one job per page. It opens at the first job still to do.
 class SetupGuideScreen extends StatefulWidget {
-  static const totalSteps = 8;
-
-  /// Steps proven done by the app's real state. A registered PS5 means the
-  /// network and Remote Play steps worked; a paired TV means the TV app was
-  /// prepared. With PS5, TV and the translation model all ready, the
-  /// remaining steps are done too, so the whole guide counts as complete.
-  static Set<int> autoCompletedSteps({
-    required bool ps5Ready,
-    required bool tvReady,
-    required bool modelReady,
-  }) {
-    if (ps5Ready && tvReady && modelReady) {
-      return {for (var i = 0; i < totalSteps; i++) i};
-    }
-    return {
-      if (ps5Ready) ...const [0, 1, 2],
-      if (tvReady) ...const [0, 3, 4],
-      if (modelReady) 5,
-    };
-  }
-
-  /// Steps 2 and 4 follow only the real PS5/TV state; the others are done
-  /// when ticked by hand or proven by [autoCompletedSteps].
-  static int completedCount(
-    List<bool> saved, {
-    required bool ps5Ready,
-    required bool tvReady,
-    required bool modelReady,
-  }) {
-    final auto = autoCompletedSteps(
-      ps5Ready: ps5Ready,
-      tvReady: tvReady,
-      modelReady: modelReady,
-    );
-    var count = 0;
-    for (var i = 0; i < totalSteps; i++) {
-      final manual = i != 2 && i != 4 && i < saved.length && saved[i];
-      if (manual || auto.contains(i)) count++;
-    }
-    return count;
-  }
-
   const SetupGuideScreen({
+    super.key,
     required this.ps5Ready,
     required this.tvReady,
-    this.modelReady = false,
-    required this.onSetupPs5,
-    required this.onPairTv,
-    super.key,
+    this.languagesReady = false,
+    required this.languages,
+    this.gameTitle,
+    this.openAccount = false,
+    required this.actions,
   });
 
   final bool ps5Ready;
   final bool tvReady;
-  final bool modelReady;
-  final Future<bool> Function() onSetupPs5;
-  final Future<bool> Function() onPairTv;
+  final bool languagesReady;
+
+  /// "English → Türkçe".
+  final String languages;
+  final String? gameTitle;
+
+  /// Opens at the PSN account, to link another one.
+  final bool openAccount;
+  final SetupGuideActions actions;
 
   @override
   State<SetupGuideScreen> createState() => _SetupGuideScreenState();
 }
+
+enum _Languages { waiting, downloading, ready, failed }
 
 class _SetupGuideScreenState extends State<SetupGuideScreen> {
   static const _channel = MethodChannel(
     'com.abrebostudio.consolegametranslator/ps5_registration',
   );
 
-  // The card stays hidden until a video URL is added here.
-  static const String? _setupVideoUrl = null;
-  /// iPhone has no Model A (OPUS): its local model is "Yerel - Hızlı" (Semih, 2026-12-06).
-  static const _iosDetails = {
-    "Ana sayfada Model A veya Model B’yi seç. Model A daha yavaş çalışır ancak daha doğru ve kaliteli çeviriler sunar. Model B daha hızlıdır; çevirileri zaman zaman daha az isabetli olabilir.":
-        "Ana sayfada çeviri modelini seç: Yerel - Hızlı, Apple Çeviri (iOS 26 ve sonrası), DeepL veya Gemini.",
-    "Dilleri görüntüle ve indir’i aç. Model A için İngilizceden çevireceğin hedef dil paketini, Model B için kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
-        "Dilleri görüntüle ve indir’i aç. Kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.",
-  };
-
-  static String _detailForPlatform(String detail) =>
-      defaultTargetPlatform == TargetPlatform.iOS
-      ? _iosDetails[detail] ?? detail
-      : detail;
-
-  /// This step also shows the subtitle background tip card.
-  static const ocrStepTitle = "OCR ve altyazı alanlarını ayarla";
-
-  static const _steps = <_SetupStep>[
-    _SetupStep(
-      title: "Telefonu, PS5’i ve TV’yi aynı ağa bağla",
-      icon: Icons.wifi_rounded,
-      details: [
-        "Telefon, PS5 ve Android TV aynı yönlendiricinin yerel ağına bağlı olmalı. PS5 veya TV Ethernet, telefon Wi-Fi kullanabilir; misafir ağı ya da cihazları birbirinden ayıran ağ ayarları bağlantıyı engelleyebilir.",
-        "İlk kurulumda PS5 ve TV açık olsun. Google/PSN girişi, dil paketleri ve gerekiyorsa Oyun Kütüphanesi üzerinden çeviri indirme işlemleri için internet bağlantını hazır tut.",
-      ],
-    ),
-    _SetupStep(
-      title: "PS5’te Remote Play’i etkinleştir",
-      icon: Icons.settings_remote_rounded,
-      details: [
-        "PS5’te Ayarlar → Sistem → Remote Play bölümünü aç ve Remote Play’i Etkinleştir seçeneğini aç.",
-        "Dinlenme modundaki konsola bağlanmak istiyorsan Ayarlar → Sistem → Güç Tasarrufu → Dinlenme Modunda Kullanılabilen Özellikler bölümünde İnternete Bağlı Kal ve PS5’in Ağdan Açılmasını Etkinleştir seçeneklerini aç. İlk kayıt için konsolu açık tut.",
-      ],
-    ),
-    _SetupStep(
-      title: "PSN hesabını doğrula ve PS5’i kaydet",
-      icon: Icons.sports_esports_rounded,
-      details: [
-        "Önemli: Remote Play için yeni veya kullanmadığın ayrı bir PSN hesabı kullan ve bu hesabı PS5’e kullanıcı olarak ekle. Oyunu kendi ana PSN hesabında oynayacaksın.",
-        "Ana sayfadaki PlayStation 5 kartında PS5’i kur’a dokun, ardından PSN ile giriş yap’ı aç. Girişten sonra beyaz redirect sayfasındayken tarayıcının adres çubuğundaki bağlantının tamamını kopyala. Uygulamadaki Yönlendirme URL’si alanına yapıştır ve PSN hesabını doğrula’ya bas.",
-        "Sonraki adım: PS5 konsolunu bağla’ya geç. Konsolda Ayarlar → Sistem → Remote Play → Cihazı Bağla’yı aç. Konsolu ağda bul veya IP adresini elle gir; PS5’in gösterdiği güncel 8 haneli PIN’i yazıp PS5 bağlantısını başlat’a dokun.",
-        "IP adresini PS5’te Ayarlar → Ağ → Bağlantı Durumu bölümünde bulabilirsin. Kayıt tamamlandığında ana sayfadaki PS5 kartında Hazır görünür. PS5’in kayıt PIN’i, TV’nin 6 haneli eşleştirme kodundan farklıdır.",
-      ],
-      action: _SetupAction.ps5,
-    ),
-    _SetupStep(
-      title: "Android TV uygulamasını hazırla",
-      icon: Icons.tv_rounded,
-      requiresTvApp: true,
-      details: [
-        "TV uygulamasında İzin ver’e bas, İzin ayarlarını aç ile Android’in izin ekranına geç ve diğer uygulamaların üzerinde gösterime izin ver. Uygulamaya dönünce altyazı katmanı hazırlanır. İzin zaten açıksa düğmenin adı Altyazıyı aç / yenile olur.",
-        "Altyazı gösterimi duraklatılmışsa Altyazıları sürdür’e bas. Eşleştirmeden sonra TV uygulaması ekranda açık kalmak zorunda değildir; TV açık ve ağa bağlıyken alıcı arka planda çalışabilir. TV yeniden başladıktan veya uygulama zorla durdurulduktan sonra bağlantı kurulmazsa uygulamayı yeniden aç.",
-      ],
-    ),
-    _SetupStep(
-      title: "Telefonu TV ile eşleştir",
-      icon: Icons.cast_connected_rounded,
-      details: [
-        "Ana sayfadaki Android TV kartında TV’yi eşleştir’e bas. TV uygulaması açıkken TV’yi ağda bul’u kullan veya TV ekranındaki adresi elle gir. Birden fazla sonuç varsa ekrandaki adresle aynı olanı seç.",
-        "TV’deki güncel 6 haneli kodu girip Eşleştir ve bağlan’a dokun. TV kimliğini doğrula ekranı açılırsa telefondaki değerin TV’deki Güvenli bağlantı kimliği ile tamamının eşleştiğini kontrol ederek onayla.",
-        "Telefonun Android TV kartında Bağlı durumunu gör. Eşleştirme kayıtlı • TV bağlı değil yazması çeviri için yeterli değildir. Sonraki kullanımda kayıtlı eşleştirme ile yeniden bağlantı denenir; bağlanmazsa TV uygulamasını açıp tekrar dene.",
-      ],
-      action: _SetupAction.tv,
-    ),
-    _SetupStep(
-      title: "Çeviri modelini ve dil paketlerini hazırla",
-      icon: Icons.translate_rounded,
-      details: [
-        "Ana sayfada Model A veya Model B’yi seç. Model A daha yavaş çalışır ancak daha doğru ve kaliteli çeviriler sunar. Model B daha hızlıdır; çevirileri zaman zaman daha az isabetli olabilir.",
-        "Dilleri görüntüle ve indir’i aç. Model A için İngilizceden çevireceğin hedef dil paketini, Model B için kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.",
-        "Daha hızlı ve kaliteli bir çeviri deneyimi için Oyunlar sekmesindeki Oyun Kütüphanesi bölümünden oyununu seç. Hazır oyun çevirileri, hikâyeyi daha doğal ve akıcı biçimde takip etmene yardımcı olur.",
-      ],
-    ),
-    _SetupStep(
-      title: ocrStepTitle,
-      icon: Icons.crop_free_rounded,
-      details: [
-        "Ayarlar sekmesinde Altyazı görünümü’nü aç. Canlı oyun görüntüsünü görmek için PS5 kartından Remote Play’i açabilirsin. Sarı OCR alanını oyundaki metni tam kapsayacak şekilde yerleştir; yalnızca bu alanlardaki metin okunur.",
-        "Çevrilmiş metnin yerini, boyutunu ve görünümünü altyazı ayarlarından düzenle. Sarı OCR alanı ile turkuaz altyazı alanı birbirinden bağımsızdır; birden fazla alan ekleyebilir, alanları sürükleyip boyutlandırabilirsin.",
-        "Konuşma altyazıları için diyalog filtresini deneyebilirsin; görev ve menü metinlerinde kapalı tut. Ön işleme ve OCR ölçeği her alan için ayrı ayarlanır. Değişiklikler otomatik kaydedilir; Kaydet ile de saklayabilirsin.",
-      ],
-    ),
-    _SetupStep(
-      title: "Çeviriyi başlat ve PS5’te oyna",
-      icon: Icons.play_circle_outline_rounded,
-      details: [
-        "Ana sayfada PS5 kaydı hazır, Android TV Bağlı ve dil paketleri indirilmişken Çeviriyi Başlat’a dokun. Google hesabınla giriş yapıp kullanılabilir deneme süresine veya Premium erişime sahip olmalısın.",
-        "Remote Play ve çeviri hazır olunca uygulama ana sayfaya döner. İlk kullanımda Alanları ayarla önerisi çıkarsa oyundaki metne göre OCR ve altyazı alanlarını düzenle. Sonradan Altyazı → Altyazı görünümü’nden aynı ayarlara dönebilirsin.",
-        "Oyunu ana PSN hesabında oyna ve TV’yi PS5’in HDMI girişine al. TV uygulamasını ekranda açık tutman gerekmez. Telefon arka plandayken veya ekranı kapalıyken çeviri sürebilir; kesinti olursa bağlantıları ve telefonun pil kısıtlamalarını kontrol et.",
-        "Bitirirken telefonda Çeviriyi Durdur’a veya çeviri bildirimindeki Durdur’a bas. Remote Play ve çeviri durur; PS5 kaydı, TV eşleştirmesi ve ayarların korunur.",
-      ],
-    ),
-  ];
-
-  late List<bool> _checked;
+  final _xbox = XboxService.instance;
   bool _loading = true;
   bool _busy = false;
-  bool _ps5Ready = false;
-  bool _tvReady = false;
+  bool _accountLinked = false;
+  late bool _ps5Ready = widget.ps5Ready;
+  late bool _tvReady = widget.tvReady;
+  late _Languages _languages = widget.languagesReady
+      ? _Languages.ready
+      : _Languages.waiting;
+  SetupProgress _progress = const SetupProgress();
+
+  /// The page on screen; null is the first page with the two questions.
+  SetupStep? _step;
+  late bool _chosenXbox = _xbox.selected;
+  late TvOutputKind _chosenTv = TvOutputService.instance.kind;
+  String? _error;
+  bool _signedIn = false;
+
+  // PSN
+  PsnSignIn? _signIn;
+  bool _verifying = false;
+
+  // PS5 on the network
+  StreamSubscription<dynamic>? _events;
+  Timer? _searchTimer;
+  int _searches = 0;
+  bool _discoveryOn = false;
+  List<SetupDevice> _ps5s = const [];
+  String? _ps5Address;
+  final _ps5Manual = TextEditingController();
+  final _ps5Code = TextEditingController();
+
+  // Android TV on the network
+  List<SetupDevice> _tvs = const [];
+  String? _tvAddress;
+  final _tvManual = TextEditingController();
+  final _tvCode = TextEditingController();
+
+  SetupState get _state => SetupState(
+    xbox: _xbox.selected,
+    accountLinked: _accountLinked,
+    consoleReady: _xbox.selected ? _xbox.ready : _ps5Ready,
+    tvReady: _tvReady,
+    languagesReady: _languages == _Languages.ready,
+    progress: _progress,
+  );
 
   @override
   void initState() {
     super.initState();
-    _ps5Ready = widget.ps5Ready;
-    _tvReady = widget.tvReady;
-    _checked = List<bool>.filled(_steps.length, false);
-    _loadChecklist();
+    _events = const EventChannel(
+      'com.abrebostudio.consolegametranslator/ps5_events',
+    ).receiveBroadcastStream().listen(_onNativeEvent, onError: (Object _) {});
+    unawaited(_load());
   }
 
-  Future<void> _loadChecklist() async {
+  @override
+  void dispose() {
+    _stopSearch();
+    _events?.cancel();
+    for (final field in [_ps5Manual, _ps5Code, _tvManual, _tvCode]) {
+      field.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final progress = await SetupProgress.load();
+    final linked = await PsnSignIn.accountLinked();
+    if (!mounted) return;
+    setState(() {
+      _progress = progress;
+      _accountLinked = linked;
+      _chosenTv = progress.tv ?? _chosenTv;
+      _loading = false;
+    });
+    // The questions come first, unless something is already set up.
+    if (widget.openAccount && !_xbox.selected) {
+      _open(SetupStep.account);
+    } else if (progress.tv != null || _state.consoleReady || _tvReady) {
+      _open(_state.next);
+    }
+  }
+
+  void _open(SetupStep? step) {
+    _stopSearch();
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _step = step;
+      _error = null;
+    });
+    if (step == null) return;
+    // Ready by the time the last page is reached.
+    if (_languages == _Languages.waiting) unawaited(_prepareLanguages());
+    if (_searchesNow) _search();
+  }
+
+  bool get _searchesNow => switch (_step) {
+    SetupStep.code => !_ps5Ready,
+    SetupStep.tv => !_tvReady && _tvKind == TvOutputKind.android,
+    _ => false,
+  };
+
+  TvOutputKind get _tvKind =>
+      _tvReady ? TvOutputService.instance.kind : _progress.tv ?? _chosenTv;
+
+  void _saveProgress(SetupProgress progress) {
+    setState(() => _progress = progress);
+    unawaited(progress.save());
+  }
+
+  /// To the page after [step].
+  void _next(SetupStep step) {
+    final steps = _state.steps;
+    final index = steps.indexOf(step);
+    _open(steps[(index + 1).clamp(0, steps.length - 1)]);
+  }
+
+  void _back() {
+    final steps = _state.steps;
+    final index = steps.indexOf(_step!);
+    _open(index <= 0 ? null : steps[index - 1]);
+  }
+
+  Future<void> _run(Future<void> Function() job) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     try {
-      final saved = await _channel.invokeListMethod<bool>('getSetupChecklist');
-      if (!mounted) return;
-      setState(() {
-        for (var i = 0; i < _checked.length; i++) {
-          _checked[i] = i < (saved?.length ?? 0) && saved![i];
-        }
-        _checked[2] = _ps5Ready;
-        _checked[4] = _tvReady;
-        _loading = false;
-      });
-      await _persistChecklist();
-    } on PlatformException {
+      await job();
+    } on PlatformException catch (error) {
+      if (mounted) {
+        setState(
+          () => _error = '${context.trMessage(error.message ?? '')} (${error.code})'
+              .trim(),
+        );
+      }
+    } finally {
       if (mounted) {
         setState(() {
-          _checked[2] = _ps5Ready;
-          _checked[4] = _tvReady;
-          _loading = false;
+          _busy = false;
+          _verifying = false;
         });
       }
     }
   }
 
-  Future<void> _persistChecklist() async {
-    try {
-      await _channel.invokeMethod<void>('saveSetupChecklist', _checked);
-    } on PlatformException {
-      // Checkboxes remain usable if native persistence is unavailable.
-    }
-  }
+  // ---- First page
 
-  Future<void> _toggleStep(int index, bool? value) async {
-    if (value == null) return;
-    setState(() => _checked[index] = value);
-    await _persistChecklist();
-  }
-
-  Future<void> _runAction(_SetupAction action, int index) async {
-    if (_busy) return;
-    setState(() => _busy = true);
-    try {
-      final ready = action == _SetupAction.ps5
-          ? await widget.onSetupPs5()
-          : await widget.onPairTv();
+  Future<void> _begin() => _run(() async {
+    if (_xbox.enabled && _chosenXbox != _xbox.selected) {
+      if (!await widget.actions.selectConsole(_chosenXbox)) return;
       if (!mounted) return;
+    }
+    // Looked at again by someone whose setup works: it stays finished.
+    final finished = _state.complete;
+    // Another TV than the paired one: that step is open again.
+    if (_tvReady && _chosenTv != TvOutputService.instance.kind) {
+      _tvReady = false;
+    }
+    _saveProgress(
+      _progress.copyWith(
+        tv: _chosenTv,
+        finished: finished || _progress.finished,
+      ),
+    );
+    _open(_state.next);
+  });
+
+  // ---- PSN account
+
+  Future<void> _signInToSony({bool inBrowser = false}) => _run(() async {
+    final signIn = _signIn ??= PsnSignIn(
+      AppLocalizations.of(context).locale.languageCode,
+    );
+    var result = inBrowser
+        ? PsnSignInResult.browser
+        : await signIn.openInApp(
+            onVerifying: () {
+              if (mounted) setState(() => _verifying = true);
+            },
+          );
+    if (!mounted) return;
+    if (result == PsnSignInResult.browser || result == PsnSignInResult.google) {
+      final linked = await Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (_) =>
+              PsnLoginScreen(forGoogle: result == PsnSignInResult.google),
+        ),
+      );
+      if (linked == true) result = PsnSignInResult.signedIn;
+    }
+    if (!mounted || result != PsnSignInResult.signedIn) return;
+    _accountLinked = true;
+    _saveProgress(_progress.copyWith(addedToPs5: false));
+    _open(SetupStep.addToPs5);
+  });
+
+  /// The PS5 is registered for one account, so a new one starts over.
+  Future<void> _changeAccount() async {
+    if (_ps5Ready) {
+      if (!await widget.actions.forgetPs5() || !mounted) return;
       setState(() {
-        if (action == _SetupAction.ps5) {
-          _ps5Ready = ready;
-        } else {
-          _tvReady = ready;
-        }
-        _checked[index] = ready;
+        _ps5Ready = false;
+        _accountLinked = false;
       });
-      await _persistChecklist();
-    } finally {
-      if (mounted) setState(() => _busy = false);
+    }
+    await _signInToSony();
+  }
+
+  // ---- PS5 and TV search
+
+  void _search() {
+    _searches++;
+    if (_step == SetupStep.code) {
+      _discoveryOn = true;
+      unawaited(
+        _channel
+            .invokeMethod<bool>('startDiscovery')
+            .then<void>((_) {})
+            .catchError((Object _) {}),
+      );
+      _searchTimer = Timer(const Duration(seconds: 8), _searchAgain);
+    } else {
+      unawaited(_searchTv());
     }
   }
 
-  Set<int> get _autoCompleted => SetupGuideScreen.autoCompletedSteps(
-    ps5Ready: _ps5Ready,
-    tvReady: _tvReady,
-    modelReady: widget.modelReady,
-  );
+  void _searchAgain() {
+    _stopDiscovery();
+    if (!mounted || !_searchesNow) return;
+    setState(() {});
+    _searchTimer = Timer(const Duration(seconds: 2), _search);
+  }
 
-  int get _completedCount => SetupGuideScreen.completedCount(
-    _checked,
-    ps5Ready: _ps5Ready,
-    tvReady: _tvReady,
-    modelReady: widget.modelReady,
-  );
+  Future<void> _searchTv() async {
+    List<String> found = const [];
+    try {
+      found = await widget.actions.findAndroidTvs();
+    } catch (_) {
+      // Looked for again below; the address can also be typed.
+    }
+    if (!mounted || !_searchesNow || _step != SetupStep.tv) return;
+    if (found.isNotEmpty) {
+      setState(() {
+        _tvs = [
+          for (final address in found)
+            SetupDevice(address: address, name: _hostOf(address)),
+        ];
+        _tvAddress = found.length == 1
+            ? found.single
+            : (found.contains(_tvAddress) ? _tvAddress : null);
+      });
+    } else {
+      setState(() {});
+    }
+    _searchTimer?.cancel();
+    _searchTimer = Timer(const Duration(seconds: 6), _search);
+  }
+
+  static String _hostOf(String address) {
+    final host = Uri.tryParse(address)?.host ?? '';
+    return host.isEmpty ? address : host;
+  }
+
+  void _stopDiscovery() {
+    if (!_discoveryOn) return;
+    _discoveryOn = false;
+    unawaited(
+      _channel
+          .invokeMethod<void>('stopDiscovery')
+          .catchError((Object _) {}),
+    );
+  }
+
+  void _stopSearch() {
+    _searchTimer?.cancel();
+    _searchTimer = null;
+    _searches = 0;
+    _stopDiscovery();
+  }
+
+  void _onNativeEvent(dynamic event) {
+    if (!mounted || event is! Map || event['type'] != 'discovery') return;
+    if (_step != SetupStep.code) return;
+    final hosts = [
+      for (final host in (event['hosts'] as List? ?? const []).whereType<Map>())
+        if ((host['host'] as String?)?.isNotEmpty == true)
+          SetupDevice(
+            address: host['host'] as String,
+            name: host['nickname']?.toString().isNotEmpty == true
+                ? host['nickname'].toString()
+                : 'PlayStation 5',
+            asleep: host['state'] == 'STANDBY',
+          ),
+    ];
+    if (hosts.isEmpty) return;
+    setState(() {
+      _ps5s = hosts;
+      _ps5Address = hosts.length == 1
+          ? hosts.single.address
+          : (hosts.any((one) => one.address == _ps5Address)
+                ? _ps5Address
+                : null);
+    });
+  }
+
+  // ---- Pairing
+
+  String? get _ps5Target {
+    final typed = _ps5Manual.text.trim();
+    return _isIpv4(typed) ? typed : _ps5Address;
+  }
+
+  static bool _isIpv4(String value) => RegExp(
+    r'^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?!$)|$)){4}$',
+  ).hasMatch(value);
+
+  Future<void> _registerPs5() => _run(() async {
+    final answer = await _channel.invokeMapMethod<String, dynamic>(
+      'registerPs5',
+      {'host': _ps5Target, 'pin': _ps5Code.text.trim()},
+    );
+    if (!mounted) return;
+    if (answer?['status'] != 'success') {
+      throw PlatformException(
+        code: 'NO_ANSWER',
+        message: 'Kayıt sonucu alınamadı.',
+      );
+    }
+    _ps5Ready = true;
+    _ps5Code.clear();
+    _next(SetupStep.code);
+  });
+
+  String? get _tvTarget {
+    final typed = _tvManual.text.trim();
+    return typed.isEmpty || typed.endsWith('.') ? _tvAddress : typed;
+  }
+
+  Future<void> _connectTv() => _run(() async {
+    if (_tvKind == TvOutputKind.android) {
+      try {
+        await widget.actions.connectAndroidTv(
+          context,
+          _tvTarget!,
+          _tvCode.text.trim(),
+        );
+      } catch (_) {
+        if (mounted) {
+          _error = context.tr(
+            'TV’ye bağlanılamadı. TV’deki uygulama açık mı ve kod doğru mu bak, sonra tekrar dene.',
+          );
+        }
+        return;
+      }
+    } else if (!await widget.actions.setUpSmartTv(_tvKind)) {
+      return;
+    }
+    if (!mounted) return;
+    _tvReady = true;
+    _tvCode.clear();
+    _next(SetupStep.tv);
+  });
+
+  Future<void> _setUpXbox() => _run(() async {
+    final ready = await widget.actions.setUpXbox();
+    if (mounted && ready) _next(SetupStep.xbox);
+  });
+
+  // ---- Last page
+
+  Future<void> _prepareLanguages() async {
+    setState(() => _languages = _Languages.downloading);
+    final ready = await widget.actions.prepareLanguages().catchError(
+      (Object _) => false,
+    );
+    if (mounted) {
+      setState(() => _languages = ready ? _Languages.ready : _Languages.failed);
+    }
+  }
+
+  void _leave(SetupGuideExit exit) => Navigator.of(context).pop(exit);
+
+  Future<void> _signInToApp() => _run(() async {
+    final problem = await widget.actions.signIn(context);
+    if (!mounted) return;
+    if (problem == null) {
+      _signedIn = true;
+    } else if (problem.isNotEmpty) {
+      _error = context.trMessage(problem);
+    }
+  });
+
+  /// A game's translations cannot be downloaded before signing in.
+  Future<void> _chooseGame() async {
+    if (widget.actions.needsSignIn()) await _signInToApp();
+    if (!mounted || widget.actions.needsSignIn()) return;
+    _leave(SetupGuideExit.chooseGame);
+  }
+
+  // ---- Help
+
+  Future<void> _showHelp() async {
+    final step = _step!;
+    final console = _state.xbox ? 'Xbox' : 'PS5';
+    final lines = <String>[
+      ...switch (step) {
+        SetupStep.account => [
+          context.tr(
+            'Sony’nin sayfası açılmıyorsa internetini kontrol et ya da tarayıcıda giriş yap.',
+          ),
+          context.tr(
+            'Google hesabınla giriş yapıyorsan giriş tarayıcıda açılır.',
+          ),
+        ],
+        SetupStep.addToPs5 => [
+          context.tr(
+            'Hesap PS5’te zaten varsa yeniden ekleme, yalnız o kullanıcıya geç.',
+          ),
+        ],
+        SetupStep.code => [
+          context.tr(
+            'PS5’te ikinci hesabın açık olmalı. Ana hesabın açıksa eşleştirme olmaz.',
+          ),
+          context.tr(
+            'Kod birkaç dakika geçerlidir. Süresi dolduysa “Cihazı Eşleştir”i yeniden aç.',
+          ),
+          context.tr(
+            'PS5 bulunmadıysa adresini elle yaz. Adres, PS5’te Ayarlar › Ağ › Bağlantı Durumu’nda yazar.',
+          ),
+        ],
+        SetupStep.tv when _tvKind == TvOutputKind.android => [
+          context.tr(
+            'TV’deki uygulamamız açık olmalı. İzin isterse ver; altyazı bu izinle oyunun üstünde görünür.',
+          ),
+          context.tr('TV bulunmadıysa TV ekranındaki adresi elle yaz.'),
+        ],
+        SetupStep.finish => [
+          context.tr(
+            'Dil paketi inmediyse Wi-Fi bağlantını kontrol edip tekrar dene.',
+          ),
+        ],
+        _ => const <String>[],
+      },
+      context.tr(
+        'Telefon, {0} ve TV evde aynı ağa bağlı olsun. Misafir ağı kullanma.',
+        [console],
+      ),
+    ];
+    final chosen = await showModalBottomSheet<VoidCallback>(
+      context: context,
+      backgroundColor: SetupColors.panel,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheet) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final line in lines) SetupBullet(line),
+            const SizedBox(height: 8),
+            if (step == SetupStep.account)
+              SetupSheetButton(
+                icon: Icons.open_in_browser_rounded,
+                label: context.tr('Tarayıcıda giriş yap'),
+                onTap: () =>
+                    Navigator.pop(sheet, () => _signInToSony(inBrowser: true)),
+              ),
+            SetupSheetButton(
+              icon: Icons.swap_horiz_rounded,
+              label: context.tr('Konsolu veya TV’yi değiştir'),
+              onTap: () => Navigator.pop(sheet, () => _open(null)),
+            ),
+            SetupSheetButton(
+              icon: Icons.help_outline_rounded,
+              label: context.tr('Sık sorulan sorular'),
+              onTap: () => Navigator.pop(
+                sheet,
+                () => Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(builder: (_) => const HelpScreen()),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (mounted) chosen?.call();
+  }
+
+  Future<void> _showNewAccount() async {
+    final open = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: SetupColors.panel,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheet) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              context.tr('İkinci hesap aç'),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 14),
+            SetupNumbered([
+              context.tr('Sony’nin sayfasında yeni hesap oluşturmayı seç.'),
+              context.tr(
+                'Ana hesabındakinden farklı bir e-posta adresi yaz.',
+              ),
+              context.tr('Hesap açılınca aynı sayfada giriş yap.'),
+            ]),
+            const SizedBox(height: 4),
+            Text(
+              context.tr('Hesap ücretsizdir, PS Plus gerekmez.'),
+              style: const TextStyle(color: SetupColors.muted, height: 1.45),
+            ),
+            const SizedBox(height: 18),
+            SetupPrimaryButton(
+              label: context.tr('Sony sayfasını aç'),
+              onPressed: () => Navigator.pop(sheet, true),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (open == true && mounted) await _signInToSony();
+  }
+
+  // ---- Pages
 
   @override
   Widget build(BuildContext context) {
-    final progress = _completedCount / _steps.length;
+    final step = _step;
     return Scaffold(
-      backgroundColor: _background,
+      backgroundColor: SetupColors.background,
       appBar: AppBar(
-        backgroundColor: _background,
+        backgroundColor: SetupColors.background,
         title: Text(context.tr("Kurulum rehberi")),
       ),
       body: SafeArea(
         child: _loading
             ? const Center(child: CircularProgressIndicator())
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 30),
-                children: [
-                  _buildProgress(progress),
-                  const SizedBox(height: 14),
-                  Material(
-                    color: _panel,
-                    borderRadius: BorderRadius.circular(18),
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      key: const ValueKey('setup-guide-pdf'),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
+            : CustomScrollView(
+                key: ValueKey(step),
+                slivers: [
+                  SliverFillRemaining(
+                    // Buttons stay at the bottom, or below the text when the
+                    // phone is small or its letters are large.
+                    hasScrollBody: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: step == null
+                            ? _questions()
+                            : [
+                                SetupStepBar(
+                                  index: _state.steps.indexOf(step),
+                                  done: [
+                                    for (final one in _state.steps)
+                                      _state.isDone(one),
+                                  ],
+                                ),
+                                const SizedBox(height: 22),
+                                ..._page(step),
+                                if (_error != null) SetupError(_error!),
+                                const Spacer(),
+                                const SizedBox(height: 20),
+                                _primary(step),
+                                const SizedBox(height: 4),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Flexible(
+                                      child: TextButton(
+                                        onPressed: _busy ? null : _back,
+                                        child: Text(context.tr('Geri')),
+                                      ),
+                                    ),
+                                    Flexible(
+                                      child: TextButton(
+                                        key: const ValueKey('setup-guide-help'),
+                                        onPressed: _busy ? null : _showHelp,
+                                        child: Text(
+                                          context.tr('Takıldın mı?'),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                       ),
-                      leading: const Icon(
-                        Icons.picture_as_pdf_outlined,
-                        color: _cyan,
-                      ),
-                      title: Text(context.tr('Görsel kurulum rehberi (PDF)')),
-                      subtitle: Text(
-                        context.tr(
-                          'Oklarla adım adım anlatım • Türkçe • PS5 + Android TV / Google TV',
-                        ),
-                      ),
-                      trailing: const Icon(Icons.open_in_new_rounded, size: 20),
-                      onTap: () => AppLinks.openSetupGuidePdf(context),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  if ((_setupVideoUrl ?? '').trim().isNotEmpty) ...[
-                    _buildVideoPlaceholder(),
-                    const SizedBox(height: 18),
-                  ],
-                  Text(
-                    context.tr(
-                      'Bu rehberdeki TV adımları Android TV içindir. LG webOS ve Samsung Tizen için TV eşleştirme ekranındaki ayrı seçeneği kullan ve kendi TV testini tamamla.',
-                    ),
-                    style: const TextStyle(color: _muted, height: 1.4),
-                  ),
-                  const SizedBox(height: 12),
-                  for (var i = 0; i < _steps.length; i++) ...[
-                    _buildStep(i),
-                    const SizedBox(height: 10),
-                  ],
-                  const SizedBox(height: 8),
-                  Text(
-                    context.tr(
-                      "İlerleme bu telefonda saklanır. Konsol veya TV bağlantısını kaldırırsan ilgili adımı yeniden tamamlaman gerekir.",
-                    ),
-                    style: TextStyle(color: _muted, fontSize: 12, height: 1.45),
                   ),
                 ],
               ),
@@ -335,268 +704,341 @@ class _SetupGuideScreenState extends State<SetupGuideScreen> {
     );
   }
 
-  Widget _buildProgress(double progress) => Container(
-    padding: const EdgeInsets.all(17),
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        colors: [Color(0xFF242044), Color(0xFF151C30)],
+  List<Widget> _questions() => [
+    SetupTitle(
+      context.tr('Cihazlarını seç'),
+      context.tr(
+        'Yalnız sana gereken adımları göstereceğiz. Birkaç dakika sürer, yarıda bırakırsan kaldığın yerden devam edersin.',
       ),
-      borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: _accent.withValues(alpha: 0.35)),
     ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            const Icon(Icons.checklist_rounded, color: _cyan),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                context.tr("Kurulum adımları"),
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-              ),
-            ),
-            Text(
-              '$_completedCount / ${_steps.length}',
-              style: const TextStyle(color: _cyan, fontWeight: FontWeight.bold),
-            ),
-          ],
+    SetupHeading(context.tr('Oyun konsolun')),
+    SetupChoice(
+      key: const ValueKey('setup-ps5'),
+      title: 'PlayStation 5',
+      selected: !_chosenXbox,
+      onTap: () => setState(() => _chosenXbox = false),
+    ),
+    if (_xbox.enabled)
+      SetupChoice(
+        key: const ValueKey('setup-xbox'),
+        title: 'Xbox',
+        beta: true,
+        selected: _chosenXbox,
+        onTap: () => setState(() => _chosenXbox = true),
+      ),
+    const SizedBox(height: 10),
+    SetupHeading(context.tr('Televizyonun')),
+    SetupChoice(
+      key: const ValueKey('setup-tv-android'),
+      title: 'Android TV / Google TV',
+      detail: context.tr('Sony, Philips, TCL, Xiaomi ve benzerleri'),
+      selected: _chosenTv == TvOutputKind.android,
+      onTap: () => setState(() => _chosenTv = TvOutputKind.android),
+    ),
+    SetupChoice(
+      key: const ValueKey('setup-tv-samsung'),
+      title: 'Samsung',
+      beta: true,
+      selected: _chosenTv == TvOutputKind.samsung,
+      onTap: () => setState(() => _chosenTv = TvOutputKind.samsung),
+    ),
+    SetupChoice(
+      key: const ValueKey('setup-tv-lg'),
+      title: 'LG',
+      beta: true,
+      selected: _chosenTv == TvOutputKind.lg,
+      onTap: () => setState(() => _chosenTv = TvOutputKind.lg),
+    ),
+    const SizedBox(height: 6),
+    SetupHint(
+      Icons.wifi_rounded,
+      context.tr('Telefon, konsol ve TV açık ve evde aynı ağa bağlı olsun.'),
+    ),
+    if (_error != null) SetupError(_error!),
+    const Spacer(),
+    const SizedBox(height: 20),
+    SetupPrimaryButton(
+      label: context.tr('Başla'),
+      onPressed: _busy ? null : _begin,
+    ),
+  ];
+
+  List<Widget> _page(SetupStep step) => switch (step) {
+    SetupStep.account => _accountPage(),
+    SetupStep.addToPs5 => [
+      SetupTitle(
+        context.tr('Bu hesabı PS5’e ekle'),
+        context.tr('Telefonda girdiğin hesap PS5’te de kullanıcı olmalı.'),
+      ),
+      SetupNumbered([
+        context.tr('PS5’in ana ekranında sağ üstteki profil resmini seç.'),
+        context.tr('Kullanıcı Değiştir › Kullanıcı Ekle’yi seç.'),
+        context.tr('Telefonda girdiğin ikinci hesapla oturum aç.'),
+      ]),
+      SetupHint(
+        Icons.info_outline_rounded,
+        context.tr('Hesap PS5’te zaten varsa yalnız o kullanıcıya geç.'),
+      ),
+    ],
+    SetupStep.code => _codePage(),
+    SetupStep.xbox => [
+      SetupTitle(
+        context.tr('Xbox’ını bağla'),
+        context.tr(
+          'Xbox’ta kullandığın Microsoft hesabıyla giriş yap ve evdeki Xbox’ını seç.',
         ),
-        const SizedBox(height: 12),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: LinearProgressIndicator(
-            value: progress,
-            minHeight: 7,
-            backgroundColor: Colors.white12,
-            color: _cyan,
-          ),
+      ),
+      if (_xbox.ready) SetupDone(context.tr('Xbox bağlandı')),
+    ],
+    SetupStep.tv => _tvPage(),
+    SetupStep.finish => _finishPage(),
+  };
+
+  List<Widget> _accountPage() => [
+    SetupTitle(
+      context.tr('İkinci PSN hesabınla giriş yap'),
+      context.tr(
+        'Telefon oyunu bu hesapla görür. Sen ana hesabınla oynamaya devam edersin.',
+      ),
+    ),
+    SetupWarning(
+      context.tr(
+        'Ana hesabını bağlama. Bağlarsan oyun sırasında bağlantı kopar.',
+      ),
+    ),
+    const SizedBox(height: 14),
+    if (_state.isDone(SetupStep.account)) ...[
+      SetupDone(context.tr('Hesap bağlandı')),
+      SetupLink(
+        label: context.tr('Başka hesap bağla'),
+        onTap: _busy ? null : _changeAccount,
+      ),
+    ] else ...[
+      SetupHint(
+        Icons.lock_outline_rounded,
+        context.tr('Şifreni yalnız Sony görür.'),
+      ),
+      SetupLink(
+        label: context.tr('İkinci hesabım yok'),
+        onTap: _busy ? null : _showNewAccount,
+      ),
+    ],
+  ];
+
+  List<Widget> _codePage() => [
+    SetupTitle(context.tr('PS5’teki kodu yaz'), null),
+    if (_ps5Ready)
+      SetupDone(context.tr('PS5 eşleştirildi'))
+    else ...[
+      SetupNumbered([
+        context.tr('PS5’te ikinci hesabın açık olsun.'),
+        context.tr(
+          'Ayarlar › Sistem › Uzaktan Oynama’ya gir ve Uzaktan Oynama’yı Etkinleştir’i aç.',
         ),
-        const SizedBox(height: 9),
-        Text(
+        context.tr('Cihazı Eşleştir’i seç. Ekranda 8 haneli bir kod çıkar.'),
+      ]),
+      SetupDeviceFinder(
+        searching: context.tr('PS5 aranıyor…'),
+        notFound: context.tr(
+          'PS5 henüz bulunamadı. PS5 açık mı ve telefonla aynı ağda mı bak.',
+        ),
+        slow: _searches > 1,
+        devices: _ps5s,
+        selected: _ps5Address,
+        asleep: context.tr('Uyku modunda, PS5’i aç'),
+        onSelect: (address) => setState(() => _ps5Address = address),
+        manualLabel: context.tr('PS5 adresini elle yaz'),
+        manualHint: '192.168.1.100',
+        manual: _ps5Manual,
+        onManualChanged: () => setState(() {}),
+      ),
+      SetupCodeField(
+        key: const ValueKey('setup-ps5-code'),
+        controller: _ps5Code,
+        length: 8,
+        label: context.tr('PS5 ekranındaki 8 haneli kod'),
+        onChanged: () => setState(() {}),
+      ),
+    ],
+  ];
+
+  List<Widget> _tvPage() {
+    if (_tvReady) {
+      return [
+        SetupTitle(context.tr('TV’ni bağla'), null),
+        SetupDone(context.tr('TV bağlandı')),
+        SetupLink(
+          label: context.tr('Başka TV bağla'),
+          onTap: _busy
+              ? null
+              : () {
+                  _tvReady = false;
+                  _open(null);
+                },
+        ),
+      ];
+    }
+    return switch (_tvKind) {
+      TvOutputKind.lg => [
+        SetupTitle(
+          context.tr('TV’ni bağla'),
           context.tr(
-            "Adımları sırayla uygula. Tamamladıklarını işaretle; uygulama bağlantı adımlarını kendisi de tanır.",
+            'LG TV’ye uygulama kurman gerekmez. TV’nin adresini yazarsın, TV’de çıkan isteği kumandayla onaylarsın.',
           ),
-          style: TextStyle(color: _muted, fontSize: 12, height: 1.4),
         ),
       ],
-    ),
-  );
-
-  Widget _buildVideoPlaceholder() => Container(
-    clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(
-      color: _panel,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: const Color(0xFF293249)),
-    ),
-    child: AspectRatio(
-      aspectRatio: 16 / 6,
-      child: InkWell(
-        onTap: _setupVideoUrl == null
-            ? null
-            : () => launchUrl(Uri.parse(_setupVideoUrl!)),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFF23203D), Color(0xFF111827)],
-                ),
-              ),
-            ),
-            Center(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    _setupVideoUrl == null
-                        ? Icons.movie_outlined
-                        : Icons.play_circle_fill_rounded,
-                    color: _cyan,
-                    size: 34,
-                  ),
-                  const SizedBox(width: 12),
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.tr("Kurulum videosu"),
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        _setupVideoUrl == null
-                            ? context.tr(
-                                "Video hazır olduğunda burada görünecek",
-                              )
-                            : context.tr("Videoyu izle"),
-                        style: const TextStyle(color: _muted, fontSize: 11),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-
-  Widget _buildStep(int index) {
-    final step = _steps[index];
-    final actualCompletion = _autoCompleted.contains(index);
-    final checked = (index != 2 && index != 4 && _checked[index]) ||
-        actualCompletion;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 12, 14),
-      decoration: BoxDecoration(
-        color: _panel,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(
-          color: checked
-              ? _cyan.withValues(alpha: 0.34)
-              : const Color(0xFF293249),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Checkbox.adaptive(
-                value: checked,
-                onChanged: actualCompletion
-                    ? null
-                    : (value) => _toggleStep(index, value),
-                activeColor: _cyan,
-                checkColor: _background,
-                visualDensity: VisualDensity.compact,
-              ),
-              Container(
-                width: 38,
-                height: 38,
-                margin: const EdgeInsets.only(top: 4),
-                decoration: BoxDecoration(
-                  color: (checked ? _cyan : _accent).withValues(alpha: 0.13),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  step.icon,
-                  color: checked ? _cyan : _accent,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    '${index + 1}. ${context.tr(step.title)}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      height: 1.3,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+      TvOutputKind.samsung => [
+        SetupTitle(
+          context.tr('TV’ni bağla'),
+          context.tr(
+            'Uygulamamızı Samsung TV’ne kurarız. Sonra telefonda çıkan kodu TV’ye yazarsın.',
           ),
-          if (step.requiresTvApp)
-            const Padding(
-              padding: EdgeInsets.only(top: 12),
-              child: TvAppInstallNotice(),
+        ),
+      ],
+      TvOutputKind.android => [
+        SetupTitle(context.tr('TV’ni bağla'), null),
+        SetupNumbered([
+          context.tr('Uygulamamızı TV’ye kur. Kuruluysa bu adımı geç.'),
+        ]),
+        SetupOutlinedButton(
+          key: const ValueKey('tv-app-remote-install'),
+          icon: Icons.install_mobile_rounded,
+          label: context.tr('TV’ye telefondan kur'),
+          onPressed: () => Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(
+              builder: (_) => const TvAppUpdateScreen(install: true),
             ),
-          for (var i = 0; i < step.details.length; i++)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 47, top: 7),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${i + 1}. ',
-                    style: const TextStyle(
-                      color: _cyan,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      context.tr(_detailForPlatform(step.details[i])),
-                      style: TextStyle(
-                        color: step.action == _SetupAction.ps5 && i == 0
-                            ? Colors.amberAccent
-                            : _muted,
-                        fontSize: 12,
-                        height: 1.5,
-                        fontWeight: step.action == _SetupAction.ps5 && i == 0
-                            ? FontWeight.w700
-                            : FontWeight.normal,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          if (step.title == ocrStepTitle)
-            const Padding(
-              padding: EdgeInsetsDirectional.only(start: 47, top: 10),
-              child: SubtitleBackgroundTipCard(),
-            ),
-          if (step.action != null) ...[
-            const SizedBox(height: 10),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 44),
-              child: OutlinedButton.icon(
-                onPressed: _busy ? null : () => _runAction(step.action!, index),
-                icon: _busy
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Icon(
-                        step.action == _SetupAction.ps5
-                            ? Icons.sports_esports_rounded
-                            : Icons.cast_connected_rounded,
-                      ),
-                label: Text(
-                  step.action == _SetupAction.ps5
-                      ? context.tr("PS5 kurulumunu aç")
-                      : context.tr("TV eşleştirmeyi aç"),
-                ),
-              ),
-            ),
-          ],
-        ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        SetupNumbered([
+          context.tr('TV’de uygulamamızı aç.'),
+          context.tr('TV’de çıkan 6 haneli kodu buraya yaz.'),
+        ], first: 2),
+        SetupDeviceFinder(
+          searching: context.tr("TV aranıyor…"),
+          notFound: context.tr(
+            'TV henüz bulunamadı. TV’de uygulamamız açık mı bak.',
+          ),
+          slow: _searches > 1,
+          devices: _tvs,
+          selected: _tvAddress,
+          onSelect: (address) => setState(() => _tvAddress = address),
+          manualLabel: context.tr('TV adresini elle yaz'),
+          manualHint: 'wss://192.168.1.25:43823',
+          manual: _tvManual,
+          url: true,
+          onManualChanged: () => setState(() {}),
+        ),
+        SetupCodeField(
+          key: const ValueKey('setup-tv-code'),
+          controller: _tvCode,
+          length: 6,
+          label: context.tr("TV ekranındaki 6 haneli kod"),
+          onChanged: () => setState(() {}),
+        ),
+      ],
+    };
+  }
+
+  List<Widget> _finishPage() => [
+    SetupTitle(context.tr('Oyununu seç ve başla'), null),
+    SetupNumbered([
+      _state.xbox
+          ? context.tr('Xbox’ta oyununu aç.')
+          : context.tr('PS5’te ana hesabına geç ve oyununu aç.'),
+      context.tr('Aşağıdan oyununu seç, çeviriler daha hızlı ve doğru olur.'),
+    ]),
+    if (!_state.xbox) ...[
+      SetupWarning(
+        context.tr(
+          'Kolu açınca PS5’te ana hesabını seç. İkinci hesapla oynarsan bağlantı kopar.',
+        ),
       ),
+      const SizedBox(height: 14),
+    ],
+    if (_signedIn || widget.actions.needsSignIn())
+      SetupTile(
+        key: const ValueKey('setup-sign-in'),
+        icon: Icons.person_outline_rounded,
+        title: context.tr('Hesabınla giriş yap'),
+        detail: _signedIn
+            ? context.tr('Giriş yapıldı')
+            : context.tr('Oyun çevirileri ve ücretsiz deneme için gerekli.'),
+        done: _signedIn,
+        onTap: _signedIn || _busy ? null : _signInToApp,
+      ),
+    SetupTile(
+      key: const ValueKey('setup-choose-game'),
+      icon: Icons.videogame_asset_outlined,
+      title: context.tr('Oyununu seç'),
+      detail: widget.gameTitle ?? context.tr('Henüz seçilmedi'),
+      done: widget.gameTitle != null,
+      onTap: _busy ? null : _chooseGame,
+    ),
+    SetupTile(
+      icon: Icons.translate_rounded,
+      title: widget.languages,
+      detail: switch (_languages) {
+        _Languages.waiting || _Languages.downloading => context.tr(
+          'Dil paketi indiriliyor…',
+        ),
+        _Languages.ready => context.tr('Dil paketi hazır'),
+        _Languages.failed => context.tr(
+          'Dil paketi indirilemedi. Tekrar denemek için dokun.',
+        ),
+      },
+      busy: _languages == _Languages.downloading,
+      done: _languages == _Languages.ready,
+      onTap: _languages == _Languages.failed ? _prepareLanguages : null,
+    ),
+  ];
+
+  Widget _primary(SetupStep step) {
+    if (step != SetupStep.finish && _state.isDone(step)) {
+      return SetupPrimaryButton(
+        label: context.tr('Devam et'),
+        onPressed: _busy ? null : () => _next(step),
+      );
+    }
+    final (String label, VoidCallback? action) = switch (step) {
+      SetupStep.account => (
+        _verifying
+            ? context.tr('Hesap doğrulanıyor…')
+            : context.tr('Sony ile giriş yap'),
+        _signInToSony,
+      ),
+      SetupStep.addToPs5 => (
+        context.tr('Ekledim'),
+        () {
+          _saveProgress(_progress.copyWith(addedToPs5: true));
+          _next(step);
+        },
+      ),
+      SetupStep.code => (
+        context.tr('Eşleştir'),
+        _ps5Target != null && _ps5Code.text.length == 8 ? _registerPs5 : null,
+      ),
+      SetupStep.xbox => (context.tr('Xbox’ı bağla'), _setUpXbox),
+      SetupStep.tv => (
+        context.tr('TV’yi bağla'),
+        _tvKind != TvOutputKind.android ||
+                (_tvTarget != null && _tvCode.text.length == 6)
+            ? _connectTv
+            : null,
+      ),
+      SetupStep.finish => (
+        context.tr('Çeviriyi başlat'),
+        _state.consoleReady && _state.tvReady
+            ? () => _leave(SetupGuideExit.startTranslation)
+            : null,
+      ),
+    };
+    return SetupPrimaryButton(
+      key: const ValueKey('setup-primary'),
+      label: label,
+      busy: _busy,
+      onPressed: _busy ? null : action,
     );
   }
-}
-
-enum _SetupAction { ps5, tv }
-
-class _SetupStep {
-  const _SetupStep({
-    required this.title,
-    required this.icon,
-    required this.details,
-    this.action,
-    this.requiresTvApp = false,
-  });
-
-  final String title;
-  final IconData icon;
-  final List<String> details;
-  final _SetupAction? action;
-  final bool requiresTvApp;
 }

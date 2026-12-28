@@ -11,7 +11,7 @@ Future<AccountProvider?> chooseAccountProvider(BuildContext context) async {
   return showModalBottomSheet<AccountProvider>(
     context: context,
     useSafeArea: true,
-    backgroundColor: const Color(0xFF13202E),
+    backgroundColor: const Color(0xFF151C32),
     builder: (context) => Padding(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
       child: Column(

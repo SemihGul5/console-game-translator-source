@@ -318,7 +318,7 @@ class _TranslationCacheScreenState extends State<TranslationCacheScreen>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFF0B1020),
+    backgroundColor: const Color(0xFF0D1222),
     appBar: AppBar(
       title: Text(context.tr('Çeviri önbelleği')),
       actions: [

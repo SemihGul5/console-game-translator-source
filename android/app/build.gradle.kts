@@ -181,6 +181,8 @@ dependencies {
     // "Yeni oyun bildirimleri" (NewGameNotices.kt).
     implementation("com.google.firebase:firebase-messaging")
     implementation("com.revenuecat.purchases:purchases:11.0.0")
+    // Google Play's rating window (StoreReviewWindow.kt).
+    implementation("com.google.android.play:review:2.0.2")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
     // Samsung TV install (samsungtv/): a small test CA and an independent XML signature check. Tests only.

@@ -20,9 +20,9 @@ class SceneDelegate: FlutterSceneDelegate {
     }
   }
 
-  /// Android picks the Turkish launcher icon from `mipmap-tr`; iOS cannot localize
-  /// the home screen icon, so the app switches to AppIconTr when the device
-  /// language is Turkish. iOS often refuses the request while the scene is still
+  /// Android picks the launcher icon of the language from `mipmap-<lang>`; iOS cannot
+  /// localize the home screen icon, so the app switches to AppIconTr, AppIconAr or
+  /// AppIconTh when the device language is Turkish, Arabic or Thai. iOS often refuses the request while the scene is still
   /// activating, so it is made a moment later and retried on the next activation
   /// until it succeeds.
   private func scheduleLocalizedIcon() {
@@ -36,8 +36,8 @@ class SceneDelegate: FlutterSceneDelegate {
     guard application.supportsAlternateIcons, application.applicationState == .active,
           !iconRequestInFlight else { return }
     let language = Locale.preferredLanguages.first
-      .flatMap { Locale(identifier: $0).languageCode } == "tr" ? "tr" : "en"
-    let iconName: String? = language == "tr" ? "AppIconTr" : nil
+      .flatMap { Locale(identifier: $0).languageCode } ?? "en"
+    let iconName: String? = ["tr": "AppIconTr", "ar": "AppIconAr", "th": "AppIconTh"][language]
     guard application.alternateIconName != iconName else { return }
     iconRequestInFlight = true
     // iOS shows its own "icon changed" alert once the change succeeds.

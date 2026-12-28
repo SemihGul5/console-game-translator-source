@@ -4,7 +4,7 @@
 //   flutter test test/store_screenshots_test.dart \
 //     --dart-define=STORE_SHOTS_DIR=/abs/out --dart-define=STORE_SHOTS=android:tr,ios-phone:en \
 //     --dart-define=RELEASE_UI=true  (debug-only features hidden, as in the release build)
-//     [--dart-define=STORE_CATALOG_DIR=/abs/catalog]  (catalog.json + cover files from a device's cache)
+//     --dart-define=STORE_CATALOG_DIR=/abs/catalog  (catalog.json, voice-catalog.json + cover files)
 //
 // Run it through store-assets/tools/with_system_fonts.sh: flutter test always starts the engine with its box-drawing
 // test font, which text without a font family (some buttons, arrows) falls back to; the wrapper starts it with the
@@ -23,10 +23,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gametranslate/l10n/messages_ar.dart';
 import 'package:gametranslate/l10n/messages_en.dart';
+import 'package:gametranslate/l10n/messages_th.dart';
 import 'package:gametranslate/main.dart';
 import 'package:gametranslate/screens/setup_guide_screen.dart';
+import 'package:gametranslate/services/access_service.dart';
 import 'package:gametranslate/services/game_translation_catalog.dart';
 import 'package:gametranslate/services/tv_subtitle_client.dart';
+import 'package:gametranslate/services/voice_pack_service.dart';
 
 import 'support/offline_game_catalog.dart';
 
@@ -113,6 +116,12 @@ Future<void> _shoot(WidgetTester tester, String device, String lang) async {
     'screenTextHelp': false,
     'screenTextOther': false,
   };
+  final voiceDirectory = await _voiceFolder(tester, lang);
+  // GTA VI's pack selected: first, ticked. The home screen's dubbing shot selects Mafia: The Old Country, which
+  // has dubbing in Turkish and Arabic.
+  // The English set shows Spanish, but the games and dubbing of Turkish: the library has no Spanish pack.
+  var targetLanguage = const {'tr': 'tr', 'ar': 'ar', 'th': 'th'}[lang] ?? 'es';
+  var selectedGame = const {'ar': 'gta6-en-ar', 'th': 'gta6-en-th'}[lang] ?? 'gta6-en-tr';
   final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(_native, (call) async {
     switch (call.method) {
@@ -128,14 +137,15 @@ Future<void> _shoot(WidgetTester tester, String device, String lang) async {
           {'code': 'tr', 'name': 'Türkçe', 'downloaded': true},
           {'code': 'es', 'name': 'Español', 'downloaded': true},
           {'code': 'ar', 'name': 'العربية', 'downloaded': true},
+          {'code': 'th', 'name': 'ไทย', 'downloaded': true},
           {'code': 'de', 'name': 'Deutsch', 'downloaded': false},
         ];
       case 'getPreferredSourceLanguage':
         return 'en';
       case 'getPreferredTargetLanguage':
-        return const {'tr': 'tr', 'ar': 'ar'}[lang] ?? 'es';
+        return targetLanguage;
       case 'getSubtitleSettings':
-        return subtitles;
+        return {...?subtitles, 'sourceLanguageCode': 'en', 'targetLanguageCode': targetLanguage};
       case 'saveSubtitleSettings':
         subtitles = Map<Object?, Object?>.from(call.arguments as Map);
         return null;
@@ -146,14 +156,16 @@ Future<void> _shoot(WidgetTester tester, String device, String lang) async {
       case 'isTranslationForegroundRunning':
         return running;
       case 'getSelectedGameId':
-        return lang == 'ar' ? 'gta6-en-ar' : 'gta6-en-tr'; // GTA VI's pack selected: first, ticked
+        return selectedGame;
       case 'setGameTranslationMemory':
       case 'activateCachedGameTranslationMemory':
         return {'loaded': true};
       case 'getSetupChecklist':
-        return List.filled(SetupGuideScreen.totalSteps, true);
+        return const <bool>[];
+      case 'voiceStorageDirectory':
+        return voiceDirectory.path;
       case 'getAppInfo':
-        return {'version': '1.2.9', 'build': 32, 'privacyUrl': 'https://example.com', 'termsUrl': 'https://example.com'};
+        return {'version': '1.4.4', 'build': _appBuild, 'privacyUrl': 'https://example.com', 'termsUrl': 'https://example.com'};
       default:
         return null;
     }
@@ -187,10 +199,24 @@ Future<void> _shoot(WidgetTester tester, String device, String lang) async {
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
   await _connectTv(tester);
-  await tester.pumpWidget(RepaintBoundary(key: _previewKey, child: GameTranslateApp(gameCatalog: catalog)));
-  await tester.pump(const Duration(milliseconds: 1100));
-  await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-  await tester.pumpAndSettle();
+  await tester.runAsync(AccessService.instance.readNativeStatus);
+  await tester.runAsync(VoicePackService.instance.refresh);
+  Future<void> startApp() async {
+    await tester.pumpWidget(
+      RepaintBoundary(key: _previewKey, child: GameTranslateApp(key: UniqueKey(), gameCatalog: catalog)),
+    );
+    await tester.pump(const Duration(milliseconds: 1100));
+    // The voice catalog (read from the voice folder) decides the Dublaj tab.
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pumpAndSettle();
+    }
+    // "OCR areas ready" would cover the screen.
+    ScaffoldMessenger.of(tester.element(find.byType(NavigationBar))).clearSnackBars();
+    await tester.pumpAndSettle();
+  }
+
+  await startApp();
 
   final name = '$device-$lang';
   final tabs = find.byType(NavigationDestination);
@@ -200,15 +226,25 @@ Future<void> _shoot(WidgetTester tester, String device, String lang) async {
   }
 
   await _capture(tester, '$name-home', ratio);
+  if (lang == 'en') {
+    targetLanguage = 'tr';
+    await startApp();
+  }
   await tab(1);
   await _capture(tester, '$name-games', ratio);
-  await tab(2);
+  // Home, Games, Dublaj (while the voice catalog has dubbing in the user's languages), Settings, Profile.
+  final dubbingShown = tabs.evaluate().length == 5;
+  if (dubbingShown) {
+    await tab(2);
+    await _capture(tester, '$name-dubbing', ratio);
+  }
+  await tab(dubbingShown ? 3 : 2);
   await _capture(tester, '$name-screen-text', ratio);
 
   // The subtitle and OCR editors, with Remote Play "connected" so the picture area stays open.
   running = true;
   // The app's Turkish texts are its keys; other languages look them up.
-  final messages = const {'en': englishMessages, 'ar': arabicMessages}[lang];
+  final messages = const {'en': englishMessages, 'ar': arabicMessages, 'th': thaiMessages}[lang];
   String tr(String text) => messages?[text] ?? text;
   final appearance = tr('Altyazı görünümü');
   final ocrAreas = tr('OCR alanları');
@@ -257,15 +293,31 @@ Future<void> _shoot(WidgetTester tester, String device, String lang) async {
         builder: (_) => SetupGuideScreen(
           ps5Ready: true,
           tvReady: true,
-          modelReady: true,
-          onSetupPs5: () async => true,
-          onPairTv: () async => true,
+          languagesReady: true,
+          languages: 'English → ${const {'ar': 'العربية', 'en': 'Español', 'th': 'ไทย'}[lang] ?? 'Türkçe'}',
+          actions: SetupGuideActions(
+            selectConsole: (_) async => true,
+            setUpXbox: () async => true,
+            forgetPs5: () async => true,
+            findAndroidTvs: () async => const [],
+            connectAndroidTv: (_, _, _) async {},
+            setUpSmartTv: (_) async => true,
+            prepareLanguages: () async => true,
+            needsSignIn: () => false,
+            signIn: (_) async => null,
+          ),
         ),
       ),
     ),
   );
   await tester.pumpAndSettle();
   await _capture(tester, '$name-setup', ratio);
+
+  if (VoicePackService.instance.packFor('mafia-old-country', lang) != null) {
+    selectedGame = 'mafia-old-country-en-$lang';
+    await startApp();
+    await _capture(tester, '$name-dubbing-home', ratio);
+  }
 }
 
 Future<void> _capture(WidgetTester tester, String name, double ratio) async {
@@ -289,6 +341,29 @@ Future<void> _capture(WidgetTester tester, String name, double ratio) async {
     image.dispose();
   });
 }
+
+/// The voice folder the app reads (voiceStorageDirectory): the server's voice catalog
+/// (voice-catalog.json in STORE_CATALOG_DIR), kept as current for this
+/// build, and every pack in the catalog downloaded (a folder with its .complete marker), so the Dublaj tab
+/// shows them ready.
+Future<Directory> _voiceFolder(WidgetTester tester, String lang) async {
+  late Directory folder;
+  await tester.runAsync(() async {
+    folder = await Directory.systemTemp.createTemp('store-shots-voice');
+    final catalog = await File('$_catalogDirectory/voice-catalog.json').readAsString();
+    await File('${folder.path}/voice-catalog.json').writeAsString(catalog);
+    await File('${folder.path}/voice-catalog-build.txt').writeAsString('$_appBuild');
+    // Every pack, not only those in [lang]: an English screen picks a dubbing language (Turkish first).
+    for (final pack in ((jsonDecode(catalog) as Map)['packs'] as List).cast<Map>()) {
+      final dir = await Directory('${folder.path}/${pack['packId']}').create();
+      await File('${dir.path}/.complete').writeAsString('');
+    }
+  });
+  addTearDown(() => tester.runAsync(() => folder.delete(recursive: true)));
+  return folder;
+}
+
+const _appBuild = 35;
 
 /// A paired Android TV on a loopback secure WebSocket (the public test certificate), so the TV card says
 /// connected and encrypted, with a current TV app version.

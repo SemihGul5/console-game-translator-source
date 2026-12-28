@@ -19,9 +19,9 @@ class FreeTrialOfferCard extends StatelessWidget {
     key: const ValueKey('free-trial-offer'),
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: const Color(0xFF172332),
+      color: const Color(0xFF192036),
       borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: const Color(0xFF314052)),
+      border: Border.all(color: const Color(0xFF2E3A5E)),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -56,10 +56,10 @@ class FreeTrialOfferCard extends StatelessWidget {
           key: const ValueKey('start-free-trial'),
           onPressed: onStart,
           style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFF4DE2D0).withValues(alpha: 0.14),
-            foregroundColor: const Color(0xFF4DE2D0),
+            backgroundColor: const Color(0xFF8AB6FF).withValues(alpha: 0.14),
+            foregroundColor: const Color(0xFF8AB6FF),
             side: BorderSide(
-              color: const Color(0xFF4DE2D0).withValues(alpha: 0.5),
+              color: const Color(0xFF8AB6FF).withValues(alpha: 0.5),
             ),
             minimumSize: const Size.fromHeight(48),
             shape: RoundedRectangleBorder(

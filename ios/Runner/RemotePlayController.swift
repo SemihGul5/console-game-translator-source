@@ -578,6 +578,8 @@ final class RemotePlayController: NSObject, FlutterStreamHandler {
     if sessionStopPending { onStopped?(nil); return }
     sessionCancellationRequested = true
     if activeSession == nil && !sessionStartPending {
+      // The console was switched off first: without this Dart's waiting reconnect starts a session again.
+      emit(["type": "stopped", "userInitiated": true])
       onStopped?(nil)
       return
     }

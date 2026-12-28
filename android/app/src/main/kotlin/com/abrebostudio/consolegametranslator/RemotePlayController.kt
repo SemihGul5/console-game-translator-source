@@ -74,10 +74,16 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                 instance ?: RemotePlayController(context).also { instance = it }
             }
 
-        fun onServiceStopped() {
+        /** [byItself]: stopped from its notification or for want of a session, not by the app's screens. */
+        fun onServiceStopped(byItself: Boolean) {
             instance?.screenDimmer?.wake()
-            instance?.stopSession()
+            instance?.stopSession(fromService = byItself)
         }
+
+        /** A session runs, or one is being started or stopped. */
+        fun hasSession(): Boolean = instance?.run {
+            activeSession != null || sessionStartPending || sessionStopPending || xbox.running
+        } == true
         private const val CHANNEL = "com.abrebostudio.consolegametranslator/ps5_registration"
         private const val EVENTS = "com.abrebostudio.consolegametranslator/ps5_events"
         private const val VIDEO_VIEW = "com.abrebostudio.consolegametranslator/chiaki_video"
@@ -100,6 +106,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
     private val gameMemoryIndexWriter = Executors.newSingleThreadExecutor()
     private val psnAuthWorker = Executors.newSingleThreadExecutor()
     private var psnTurnstileDialog: PsnTurnstileDialog? = null
+    private var psnSignInDialog: PsnSignInDialog? = null
     private var psnExchangeInFlight = false
     private val opusModelWorker = Executors.newSingleThreadExecutor()
     private val hpltStatusWorker = Executors.newSingleThreadExecutor()
@@ -220,6 +227,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         NewGameNotices.configure(applicationContext, flutterEngine.dartExecutor.binaryMessenger) { activityReference.get() }
         ProblemReports { if (xbox.selected) "xbox" else "ps5" }
             .configure(flutterEngine.dartExecutor.binaryMessenger)
+        VoiceSamplePlayer(applicationContext).configure(flutterEngine.dartExecutor.binaryMessenger)
         translationAccess.onChanged = {
             configureSubtitleOcr()
             TranslationForegroundService.refreshAccessNotification()
@@ -431,6 +439,19 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                             result.success(null)
                         }
                     }
+                    // StoreReview (Dart): good sessions so far, -1 once the rating window was asked for.
+                    "getStoreReviewSessions" -> result.success(personalizationPrefs.getInt("store_review_sessions", 0))
+                    "saveStoreReviewSessions" -> {
+                        val sessions = (call.arguments as? Number)?.toInt()
+                        if (sessions == null) {
+                            result.error("INVALID_ARGUMENT", "Oturum sayısı geçersiz.", null)
+                        } else {
+                            personalizationPrefs.edit().putInt("store_review_sessions", sessions).apply()
+                            result.success(null)
+                        }
+                    }
+                    "requestStoreReview" ->
+                        requestStoreReview(activityReference.get()?.takeIf { activityVisible }, result::success)
                     "getSubtitleSetupPromptDismissed" -> result.success(
                         subtitleSettingsPrefs.getBoolean("subtitle_setup_prompt_dismissed", false),
                     )
@@ -630,6 +651,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                         }
                     }
                     "getPsnAccountIdState" -> getPsnAccountIdState(result)
+                    "openPsnSignIn" -> openPsnSignIn(call, result)
                     "exchangePsnCode" -> exchangePsnCode(call, result)
                     "deleteSavedConsole" -> {
                         stopSession { stopError ->
@@ -2107,6 +2129,31 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         emit(mapOf("type" to "psnReauthenticationRequired"))
     }
 
+    /** Sony's sign-in page inside the app; the answer is its last address, or why the page was left. */
+    private fun openPsnSignIn(call: MethodCall, result: MethodChannel.Result) {
+        val url = call.argument<String>("url")
+        val activity = activityReference.get()
+        if (url == null || !PsnSignInPages.isSignIn(url)) {
+            result.error("INVALID_SIGN_IN_URL", "PSN giriş sayfası açılamadı.", null)
+            return
+        }
+        if (activity == null || activity.isFinishing || activity.isDestroyed || psnSignInDialog != null) {
+            result.error("ACTIVITY_UNAVAILABLE", "Doğrulama için uygulamayı yeniden aç.", null)
+            return
+        }
+        val page = PsnSignInDialog(activity, url) { end ->
+            psnSignInDialog = null
+            result.success(when (end) {
+                is PsnSignInEnd.Redirect -> mapOf("end" to "redirect", "url" to end.url)
+                PsnSignInEnd.Cancelled -> mapOf("end" to "cancelled")
+                PsnSignInEnd.Browser -> mapOf("end" to "browser")
+                PsnSignInEnd.Google -> mapOf("end" to "google")
+            })
+        }
+        psnSignInDialog = page
+        page.show()
+    }
+
     private fun exchangePsnCode(call: MethodCall, result: MethodChannel.Result) {
         val code = call.argument<String>("code")?.trim()
         if (code.isNullOrEmpty() || code.length > 4096 || code.any { it.code <= 0x20 || it.code == 0x7f }) {
@@ -2364,12 +2411,12 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                         emit(mapOf("type" to "subtitleCleared"))
                     }
                     emit(mapOf("type" to "xboxProblem", "problem" to problem, "code" to code, "final" to !reconnecting))
-                    if (!reconnecting) stopXboxSession(null, null)
+                    if (!reconnecting) stopXboxSession()
                 }
             })
         } catch (error: Exception) {
             Log.w("GameTranslateRemotePlay", "Could not start the Xbox session", error)
-            stopXboxSession(null, null)
+            stopXboxSession()
             result.error("SESSION_START_FAILED", "Remote Play oturumu başlatılamadı.", null)
             return
         }
@@ -2377,7 +2424,11 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         result.success(true)
     }
 
-    private fun stopXboxSession(message: String?, onStopped: ((String?) -> Unit)?) {
+    private fun stopXboxSession(
+        message: String? = null,
+        fromService: Boolean = false,
+        onStopped: ((String?) -> Unit)? = null,
+    ) {
         sessionStopPending = true
         sessionConnected = false
         translationAccess.onRemotePlayConnectionChanged(false)
@@ -2390,9 +2441,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             runOnUiThread {
                 sessionStopPending = false
                 stopTranslationForeground()
-                emit(mutableMapOf<String, Any?>("type" to "stopped", "userInitiated" to true).apply {
-                    if (message != null) put("message", message)
-                })
+                emit(stoppedEvent(message, fromService))
                 onStopped?.invoke(null)
             }
         }
@@ -2460,8 +2509,10 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         }
     }
 
+    /** [fromService] is told to Dart, which has no screen of its own that ended the translation then. */
     private fun stopSession(
         message: String? = null,
+        fromService: Boolean = false,
         onStopped: ((String?) -> Unit)? = null,
     ) {
         mainHandler.removeCallbacks(stopAfterTrial)
@@ -2471,13 +2522,16 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         }
         if (xbox.running) {
             runOnUiThread {
-                if (xbox.running && !sessionStopPending) stopXboxSession(message, onStopped) else onStopped?.invoke(null)
+                if (xbox.running && !sessionStopPending) stopXboxSession(message, fromService, onStopped)
+                else onStopped?.invoke(null)
             }
             return
         }
         sessionCancellationRequested = true
         if (activeSession == null && !sessionStartPending && !sessionStopPending) {
             stopTranslationForeground()
+            // The console was switched off first: without this Dart's waiting reconnect starts the service again.
+            emit(stoppedEvent(message, fromService))
             onStopped?.invoke(null)
             return
         }
@@ -2510,9 +2564,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             if (stopError == null) {
                 releaseVideoOutput()
                 stopTranslationForeground()
-                val stoppedEvent = mutableMapOf<String, Any?>("type" to "stopped", "userInitiated" to true)
-                if (message != null) stoppedEvent["message"] = message
-                emit(stoppedEvent)
+                emit(stoppedEvent(message, fromService))
             }
             else {
                 sessionConnected = wasConnected
@@ -2523,6 +2575,13 @@ internal class RemotePlayController private constructor(context: Context) : Cont
             }
             runOnUiThread { onStopped?.invoke(stopError) }
         }
+    }
+
+    private fun stoppedEvent(message: String?, fromService: Boolean): Map<String, Any?> = buildMap {
+        put("type", "stopped")
+        put("userInitiated", true)
+        if (fromService) put("fromService", true)
+        if (message != null) put("message", message)
     }
 
     private fun startDiscovery(result: MethodChannel.Result) {
@@ -2753,6 +2812,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
         if (activityReference.get() !== activity) return
         onStop()
         if (activity.isFinishing) cacheDocuments.cancelPicker()
+        psnSignInDialog?.cancel()
         psnTurnstileDialog?.cancel()
         samsungTvAppInstaller.closeSignIn()
         psnTurnstileDialog = null

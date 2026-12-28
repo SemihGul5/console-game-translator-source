@@ -5,10 +5,10 @@ import 'package:flutter/material.dart';
 
 import '../widgets/subtitle_background_tip_image.dart';
 
-const _background = Color(0xFF090D18);
-const _panel = Color(0xFF131A2B);
-const _cyan = Color(0xFF4DE2D0);
-const _muted = Color(0xFF929DB4);
+const _background = Color(0xFF0A0F1E);
+const _panel = Color(0xFF151D33);
+const _cyan = Color(0xFF8AB6FF);
+const _muted = Color(0xFF9FABC6);
 
 class HelpScreen extends StatelessWidget {
   const HelpScreen({super.key});
@@ -39,11 +39,11 @@ class HelpScreen extends StatelessWidget {
   static const _questions = <_HelpQuestion>[
     _HelpQuestion(
       'LG webOS veya Samsung Tizen TV kullanabilir miyim?',
-      'TV eşleştirme ekranında LG webOS veya Samsung Tizen seç. LG, IP adresi ve TV’de izin onayıyla bildirim modunu kullanır; konum ve yazı biçimini TV belirler. Samsung, bilgisayardan kurulan ayrı Tizen alıcısını ve HDMI + örnek altyazı testini gerektirir. Sorun yaşarsan TV modelini ve ekran görüntüsünü destek ekibimize gönder. Philips ve Sony Android TV / Google TV cihazlarında mevcut Android TV seçeneğini kullan.',
+      'TV eşleştirme ekranında LG webOS veya Samsung Tizen seç. LG, IP adresi ve TV’de izin onayıyla bildirim modunu kullanır; konum ve yazı biçimini TV belirler. Samsung’da uygulamamız TV’ye Android telefondan ya da bilgisayardan kurulur, sonra telefonda çıkan kod TV’ye yazılır. Sorun yaşarsan TV modelini ve ekran görüntüsünü destek ekibimize gönder. Philips ve Sony Android TV / Google TV cihazlarında mevcut Android TV seçeneğini kullan.',
     ),
     _HelpQuestion(
       "PS5’im bulunmuyor veya bağlanmıyor. Ne yapmalıyım?",
-      "Telefon ve PS5 aynı yerel ağda olmalı; PS5 Ethernet, telefon Wi-Fi kullanabilir. Konsolu açıp Remote Play’i etkinleştir. Ağda bulunmazsa PS5’in Ayarlar → Ağ → Bağlantı Durumu bölümündeki IP adresini elle gir. Kayıtta kullandığın PSN hesabı konsolda kullanıcı olarak da ekli olmalı. Cihazı Bağla ekranındaki güncel 8 haneli PIN ile tekrar dene.",
+      "Telefon ve PS5 evde aynı ağda olmalı; PS5 kabloyla, telefon Wi-Fi ile bağlanabilir. PS5’i aç ve bağladığın ikinci hesaba geç. Ayarlar › Sistem › Uzaktan Oynama’da Uzaktan Oynama’yı Etkinleştir açık olsun. PS5 bulunmazsa adresini elle yaz: Ayarlar › Ağ › Bağlantı Durumu. Sonra Cihazı Eşleştir’deki yeni 8 haneli kodla tekrar dene.",
     ),
     _HelpQuestion(
       "PS5 bağlı görünüyor ama telefondaki görüntü siyah. Ne yapmalıyım?",
@@ -102,8 +102,8 @@ class HelpScreen extends StatelessWidget {
       "İlk eşleştirmede TV uygulamasını aç; TV ve telefonu aynı yerel ağa bağla. TV’yi ağda bul ile TV’yi seç veya ekrandaki adresi elle gir, ardından güncel 6 haneli kodu kullan. Kimlik doğrulama ekranı açılırsa değeri TV’deki Güvenli bağlantı kimliği ile karşılaştır. Daha önce eşleşmiş TV bağlanmıyorsa TV uygulamasını yeniden açıp tekrar dene; eşleştirme sıfırlandıysa yeniden eşleştir.",
     ),
     _HelpQuestion(
-      "PSN bağlantısında hangi hesabı ve hangi yönlendirme adresini kullanmalıyım?",
-      "Remote Play için yeni veya kullanmadığın ayrı bir PSN hesabı kullan ve bu hesabı PS5’e kullanıcı olarak ekle; oyunu ana hesabında oynarsın. PSN ile giriş yap’tan sonra açılan beyaz redirect sayfasında adres çubuğundaki bağlantının tamamını kopyala. Uygulamada Yönlendirme URL’si alanına yapıştırıp PSN hesabını doğrula’ya bas. Kod geçersiz veya kullanılmışsa giriş işlemini yeniden başlatıp yeni adresi kopyala.",
+      "Hangi PSN hesabını bağlamalıyım? Bağlantı oynarken neden kopuyor?",
+      "Telefona ana hesabını değil, ikinci bir PSN hesabı bağla. Hesap ücretsizdir, PS Plus gerekmez. Bu hesabı PS5’e kullanıcı olarak ekle, oyunu ise ana hesabınla oyna. Telefona bağladığın hesapla oynarsan PS5 bağlantıyı kapatır. Yanlış hesabı bağladıysan kurulum rehberinin ilk adımında “Başka hesap bağla”ya dokun.",
     ),
     _HelpQuestion(
       "Çeviri için internet gerekli mi?",
@@ -130,7 +130,7 @@ class HelpScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 color: _panel,
                 borderRadius: BorderRadius.circular(15),
-                border: Border.all(color: const Color(0xFF293249)),
+                border: Border.all(color: const Color(0xFF2A3654)),
               ),
               child: Theme(
                 data: Theme.of(context).copyWith(

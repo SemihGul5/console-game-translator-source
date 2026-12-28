@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-const settingsPanel = Color(0xFF131A2B);
-const settingsMuted = Color(0xFF929DB4);
-const settingsAccent = Color(0xFF4DE2D0);
+const settingsPanel = Color(0xFF151D33);
+const settingsMuted = Color(0xFF9FABC6);
+const settingsAccent = Color(0xFF8AB6FF);
 
 class SettingsSection extends StatelessWidget {
   const SettingsSection({
@@ -31,7 +31,7 @@ class SettingsSection extends StatelessWidget {
           color: settingsPanel,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0xFF293249)),
+            side: const BorderSide(color: Color(0xFF2A3654)),
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -41,7 +41,7 @@ class SettingsSection extends StatelessWidget {
                   const Divider(
                     height: 1,
                     indent: 64,
-                    color: Color(0xFF293249),
+                    color: Color(0xFF2A3654),
                   ),
                 children[index],
               ],
@@ -154,8 +154,8 @@ class SettingsToggleEntry extends StatelessWidget {
           trailing: Switch.adaptive(
             key: switchKey,
             value: value,
-            activeThumbColor: settingsAccent,
-            activeTrackColor: settingsAccent.withValues(alpha: 0.45),
+            activeThumbColor: Colors.white,
+            activeTrackColor: const Color(0xFF2B6BF0),
             onChanged: onChanged,
           ),
         ),
@@ -173,9 +173,9 @@ class SettingsToggleEntry extends StatelessWidget {
                   margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
                   padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0E1524),
+                    color: const Color(0xFF0F1528),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFF222B40)),
+                    border: Border.all(color: const Color(0xFF232B47)),
                   ),
                   child: options,
                 )

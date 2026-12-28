@@ -791,6 +791,14 @@ class VoicePackService extends ChangeNotifier {
     return VoicePackResult.failed;
   }
 
+  /// The voice folder; the dubbing samples keep theirs in it (`samples`).
+  Future<Directory> storage() => _storage();
+
+  /// An unencrypted file of the server ([path] relative to it) that needs no
+  /// Premium or account: the dubbing samples ([VoiceSampleService]).
+  Future<Uint8List> fetchPublic(String path, int limit) =>
+      _get(_baseUri.resolve(path), limit);
+
   Future<Uint8List> _get(Uri uri, int limit) async {
     final token = await _appCheckToken().timeout(const Duration(seconds: 15));
     final client = HttpClient()

@@ -15,9 +15,9 @@ import 'tv_feature_summary.dart';
 import 'tv_platform_selector.dart';
 import 'tv_setup_frame.dart';
 
-const _accent = Color(0xFF4DE2D0);
-const _muted = Color(0xFF929DB4);
-const _choice = Color(0xFF1A2236);
+const _accent = Color(0xFF8AB6FF);
+const _muted = Color(0xFF9FABC6);
+const _choice = Color(0xFF1C2742);
 
 class SmartTvSetupDialog extends StatefulWidget {
   /// What the user last said about our Samsung TV app, while the app runs.
@@ -248,7 +248,7 @@ class _SmartTvSetupDialogState extends State<SmartTvSetupDialog> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: BorderSide(
-            color: selected ? _accent : const Color(0xFF293249),
+            color: selected ? _accent : const Color(0xFF2A3654),
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -489,7 +489,7 @@ class _SmartTvSetupDialogState extends State<SmartTvSetupDialog> {
         if (lg) ...[
           Text(
             context.tr('Önce TV bağlantısını kontrol edelim.'),
-            style: const TextStyle(color: Color(0xFF4DE2D0)),
+            style: const TextStyle(color: Color(0xFF8AB6FF)),
           ),
           const SizedBox(height: 12),
           Text(

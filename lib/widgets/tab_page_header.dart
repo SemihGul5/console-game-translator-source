@@ -56,7 +56,7 @@ class TabPageHeader extends StatelessWidget {
         Text(
           description,
           style: const TextStyle(
-            color: Color(0xFF929DB4),
+            color: Color(0xFF9FABC6),
             fontSize: 13,
             height: 1.5,
           ),

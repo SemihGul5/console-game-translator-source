@@ -62,7 +62,7 @@ class AppLinks {
         .replace(
           queryParameters: {
             'brand': brand,
-            'lang': language == 'tr' ? 'tr' : 'en',
+            'lang': const {'tr', 'ar'}.contains(language) ? language : 'en',
           },
         );
   }
@@ -76,23 +76,6 @@ class AppLinks {
       AppLocalizations.of(context).locale.languageCode,
     );
     await openWeb(context, uri?.toString() ?? '');
-  }
-
-  static Uri? setupGuidePdfUri(AppInformation info) {
-    final base = Uri.tryParse(info.privacyUrl);
-    if (base == null ||
-        base.scheme != 'https' ||
-        base.host.isEmpty ||
-        base.userInfo.isNotEmpty) {
-      return null;
-    }
-    return base.resolve('downloads/setup-guide-tr.pdf');
-  }
-
-  static Future<void> openSetupGuidePdf(BuildContext context) async {
-    final info = await AppInformation.load();
-    if (!context.mounted) return;
-    await openWeb(context, setupGuidePdfUri(info)?.toString() ?? '');
   }
 
   static Future<void> openWeb(BuildContext context, String url) async {

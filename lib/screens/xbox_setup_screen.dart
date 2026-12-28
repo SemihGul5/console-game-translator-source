@@ -18,8 +18,8 @@ class XboxSetupScreen extends StatefulWidget {
 }
 
 class _XboxSetupScreenState extends State<XboxSetupScreen> {
-  static const _panel = Color(0xFF131A2B);
-  static const _muted = Color(0xFF929DB4);
+  static const _panel = Color(0xFF151D33);
+  static const _muted = Color(0xFF9FABC6);
   static const _green = ConsoleTabs.xboxGreen;
 
   final _xbox = XboxService.instance;
@@ -118,9 +118,9 @@ class _XboxSetupScreenState extends State<XboxSetupScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFF090D18),
+    backgroundColor: const Color(0xFF0A0F1E),
     appBar: AppBar(
-      backgroundColor: const Color(0xFF090D18),
+      backgroundColor: const Color(0xFF0A0F1E),
       title: Text(context.tr('Xbox bağlantısı (Beta)')),
     ),
     body: SafeArea(
@@ -277,10 +277,10 @@ class _XboxSetupScreenState extends State<XboxSetupScreen> {
       child: Material(
         color: chosen
             ? _green.withValues(alpha: 0.12)
-            : const Color(0xFF1A2236),
+            : const Color(0xFF1C2742),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: chosen ? _green : const Color(0xFF293249)),
+          side: BorderSide(color: chosen ? _green : const Color(0xFF2A3654)),
         ),
         clipBehavior: Clip.antiAlias,
         child: ListTile(
@@ -342,7 +342,7 @@ class _XboxSetupScreenState extends State<XboxSetupScreen> {
     decoration: BoxDecoration(
       color: _panel,
       borderRadius: BorderRadius.circular(22),
-      border: Border.all(color: const Color(0xFF293249)),
+      border: Border.all(color: const Color(0xFF2A3654)),
     ),
     child: Material(
       type: MaterialType.transparency,

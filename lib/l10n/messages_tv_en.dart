@@ -86,10 +86,6 @@ const tvEnglishMessages = <String, String>{
       'Could not verify the TV connection. Run the test again.',
   'LG webOS veya Samsung Tizen TV kullanabilir miyim?':
       'Can I use an LG webOS or Samsung Tizen TV?',
-  'TV eşleştirme ekranında LG webOS veya Samsung Tizen seç. LG, IP adresi ve TV’de izin onayıyla bildirim modunu kullanır; konum ve yazı biçimini TV belirler. Samsung, bilgisayardan kurulan ayrı Tizen alıcısını ve HDMI + örnek altyazı testini gerektirir. Sorun yaşarsan TV modelini ve ekran görüntüsünü destek ekibimize gönder. Philips ve Sony Android TV / Google TV cihazlarında mevcut Android TV seçeneğini kullan.':
-      'Choose LG webOS or Samsung Tizen on the TV pairing screen. LG uses notifications after IP pairing and a TV permission prompt; the TV controls placement and typography. Samsung requires a separate Tizen receiver installed from a computer and an HDMI + sample subtitle test. If you have trouble, send your TV model and a screenshot to our support team. Use the existing Android TV option for Philips and Sony Android TV / Google TV devices.',
-  'Bu rehberdeki TV adımları Android TV içindir. LG webOS ve Samsung Tizen için TV eşleştirme ekranındaki ayrı seçeneği kullan ve kendi TV testini tamamla.':
-      'The TV steps in this guide apply to Android TV. For LG webOS and Samsung Tizen, use the separate option on the TV pairing screen and complete its TV test.',
   "Telefonun adresi bulunamadı; Wi-Fi’a bağlı mı?":
       "The phone’s address wasn’t found; is it on Wi-Fi?",
   "TV bulunamazsa TV’de Ayarlar → Genel → Ağ → Ağ Durumu’nda yazan IP adresini gir.":

@@ -143,8 +143,8 @@ class PremiumPlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const accent = Color(0xFF4DE2D0);
-    const muted = Color(0xFF929DB4);
+    const accent = Color(0xFF8AB6FF);
+    const muted = Color(0xFF9FABC6);
     final lifetime = package.packageType == PackageType.lifetime;
     final savings = _savings();
     final highlight = isHighlighted(package);
@@ -172,10 +172,10 @@ class PremiumPlanCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? accent.withValues(alpha: 0.08)
-              : const Color(0xFF131A2B),
+              : const Color(0xFF151D33),
           borderRadius: radius,
           border: Border.all(
-            color: selected ? accent : const Color(0xFF2A3447),
+            color: selected ? accent : const Color(0xFF283252),
             width: selected ? 2 : 1,
           ),
           boxShadow: selected
@@ -213,7 +213,7 @@ class PremiumPlanCard extends StatelessWidget {
                         ? const Icon(
                             Icons.check_rounded,
                             size: 16,
-                            color: Color(0xFF062027),
+                            color: Color(0xFF0E1324),
                           )
                         : null,
                   ),
@@ -245,8 +245,8 @@ class PremiumPlanCard extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   gradient: const LinearGradient(
                                     colors: [
-                                      Color(0xFF0070D1),
-                                      Color(0xFF00A6C8),
+                                      Color(0xFF2B6BF0),
+                                      Color(0xFF2B6BF0),
                                     ],
                                   ),
                                   borderRadius: BorderRadius.circular(20),

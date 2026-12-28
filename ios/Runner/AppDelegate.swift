@@ -19,6 +19,7 @@ import UIKit
     settingsChannel = SettingsChannel(messenger: messenger)
     AccessController.shared.configure(messenger: messenger)
     RemotePlayController.shared.configure(messenger: messenger)
+    VoiceSamplePlayer.shared.configure(messenger: messenger)
     engineBridge.pluginRegistry.registrar(forPlugin: "GameTranslateVideo")!
       .register(ChiakiVideoViewFactory(), withId: ChiakiVideoViewFactory.viewType)
     BackgroundPiP.shared.configure(messenger: messenger)

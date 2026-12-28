@@ -11,11 +11,16 @@ class AppBranding {
   static const persianName = 'مترجم بازی کنسول';
   static const internationalIcon = 'assets/branding/app_icon_all.png';
   static const turkishIcon = 'assets/branding/app_icon_tr.png';
+  static const arabicIcon = 'assets/branding/app_icon_ar.png';
+  static const thaiIcon = 'assets/branding/app_icon_th.png';
 
   static String iconOf(BuildContext context) =>
-      _deviceLocale(context).languageCode == 'tr'
-      ? turkishIcon
-      : internationalIcon;
+      switch (_deviceLocale(context).languageCode) {
+        'tr' => turkishIcon,
+        'ar' => arabicIcon,
+        'th' => thaiIcon,
+        _ => internationalIcon,
+      };
 
   static String nameOf(BuildContext context) =>
       switch (_deviceLocale(context).languageCode) {

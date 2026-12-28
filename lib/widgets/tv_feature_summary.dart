@@ -81,7 +81,7 @@ class TvFeatureSummary extends StatelessWidget {
   }
 
   Widget _item(BuildContext context, TvFeatureSupport support, String label) {
-    const accent = Color(0xFF4DE2D0);
+    const accent = Color(0xFF8AB6FF);
     const muted = Color(0xFF8793A8);
     final no = support == TvFeatureSupport.no;
     return MergeSemantics(

@@ -14,7 +14,7 @@ class TvPlatformSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const accent = Color(0xFF4DE2D0);
+    const accent = Color(0xFF8AB6FF);
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -33,10 +33,10 @@ class TvPlatformSelector extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
             labelPadding: const EdgeInsets.symmetric(horizontal: 4),
             selectedColor: accent,
-            checkmarkColor: const Color(0xFF090D18),
+            checkmarkColor: const Color(0xFF0A0F1E),
             labelStyle: selected == kind
                 ? const TextStyle(
-                    color: Color(0xFF090D18),
+                    color: Color(0xFF0A0F1E),
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   )

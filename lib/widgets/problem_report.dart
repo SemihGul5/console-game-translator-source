@@ -68,7 +68,7 @@ class _ReportDialogState extends State<_ReportDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: const Color(0xFF131A2B),
+    backgroundColor: const Color(0xFF151D33),
     scrollable: true,
     title: Text(context.tr('Sorunu bize bildir')),
     content: Column(
@@ -99,7 +99,7 @@ class _ReportDialogState extends State<_ReportDialog> {
           context.tr(
             'E-posta uygulaman açılır; hazırlanan e-postayı göndermen yeterli. İçinde bağlantı adımları, telefon modeli ve uygulama sürümü bulunur. Şifren, hesap adın ve oyundaki yazılar bulunmaz.',
           ),
-          style: const TextStyle(color: Color(0xFF929DB4), height: 1.5),
+          style: const TextStyle(color: Color(0xFF9FABC6), height: 1.5),
         ),
       ],
     ),

@@ -13,8 +13,8 @@ import '../services/tv_output_service.dart';
 /// reports every change through [onChanged]. They open below their switch
 /// while it is on (see SettingsToggleEntry); the switch itself is the row's.
 
-const _accent = Color(0xFF36D6BE);
-const _muted = Color(0xFF929DB4);
+const _accent = Color(0xFF5B97FF);
+const _muted = Color(0xFF9FABC6);
 
 Widget _label(String text) => Padding(
   padding: const EdgeInsets.fromLTRB(4, 6, 4, 6),
@@ -229,8 +229,8 @@ class ScreenTextOptions extends StatelessWidget {
               key: const ValueKey('screen-text-menu-beside'),
               dense: true,
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              activeThumbColor: _accent,
-              activeTrackColor: _accent.withValues(alpha: 0.45),
+              activeThumbColor: Colors.white,
+              activeTrackColor: const Color(0xFF2B6BF0),
               title: Text(
                 context.tr("Menülerde Türkçeyi yanına yaz"),
                 style: const TextStyle(fontSize: 13),
@@ -446,7 +446,7 @@ Future<Color?> showSubtitleColorPicker(BuildContext context, Color initial) {
   return showModalBottomSheet<Color>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: const Color(0xFF171D30),
+    backgroundColor: const Color(0xFF191F34),
     builder: (sheetContext) => StatefulBuilder(
       builder: (context, setSheetState) => SafeArea(
         child: SingleChildScrollView(

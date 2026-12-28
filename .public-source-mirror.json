@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "kind": "anlaoyna-public-source-mirror",
-  "snapshot": "console-game-translator-source-v1.4.4-build39-20261226T190836250Z",
-  "sourceInventorySha256": "b0494b686c0aa26f7ca2e24ada1b6a4003d142dc1edd62261e9ccdcf9296414c",
+  "snapshot": "console-game-translator-source-v1.5.1-build41-20261228T142801448Z",
+  "sourceInventorySha256": "f0c1f0acffe0553e8ec5982e2bb9b8d172a548b7a3cb5b82deadc2fabf111921",
   "files": [
     {
       "path": ".gitignore",
@@ -22,7 +22,7 @@
     },
     {
       "path": "android/app/build.gradle.kts",
-      "sha256": "cc21d37bd602ef3ffb8be1d65cba3c8d28cf2fbfa338951fd8beea09ffd198c0"
+      "sha256": "35060385d5e7ea435b4327b0987437bbcbf81e6f1fb71ac462ca7362d925fecd"
     },
     {
       "path": "android/app/CMakeLists.txt",
@@ -138,7 +138,7 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/AppUiLanguage.kt",
-      "sha256": "99ce31b8099f8435d34849681feca54fab58f847f709f882ef13903ca65d045f"
+      "sha256": "b439799fe299b5522ff855cd8fc51bfb78d0af61eadd7a2ec9f357ad8e2975e0"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/BackgroundVideoFrameReader.kt",
@@ -201,6 +201,10 @@
       "sha256": "737db0486c4f61c8bd67a595014f3ddc955513ef496da1ded148ef8e96962d6e"
     },
     {
+      "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/IdleLimit.kt",
+      "sha256": "c1df4374cef3a27b59da423b628abdc4bd06433bce4140b893d4bae9f5250968"
+    },
+    {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/MainActivity.kt",
       "sha256": "36d879e2a0579cfc570804c27013899030f2ce90d5465cc834a387824941e30c"
     },
@@ -225,6 +229,10 @@
       "sha256": "ce133072f0aad9754c884c63d184a030b0b531968310757749cfbbf0d3658979"
     },
     {
+      "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/PsnSignInDialog.kt",
+      "sha256": "ba09c03d24a6e7fe55cfa3a037383f361cde50660e6b8c28892463798bc99812"
+    },
+    {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/PsnTurnstileDialog.kt",
       "sha256": "b93682e4c4afbc1ffbdebe661d1191051312f95e2acaa97e402059975d246960"
     },
@@ -238,7 +246,7 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/RemotePlayController.kt",
-      "sha256": "4630bbe98e0ffcea38d159fa8eb309244d455e7eccc1e47d8e88f8fdf557d316"
+      "sha256": "e2cf9698ffda0e9977862b47c4dde77226f10f0da1fdf42a4d2a19701aae0881"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/RgbaReadback.kt",
@@ -309,6 +317,10 @@
       "sha256": "def20c96855c62a0e8f44ed6e0957ff8b5c59c129dd9dd241ce33fdfc8645939"
     },
     {
+      "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/StoreReviewWindow.kt",
+      "sha256": "7ceb6b014b4d84e07074ed54fbcf8eda2e223000bad691a81586cc0ab09d6c0e"
+    },
+    {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SubscriptionAccess.kt",
       "sha256": "7ec5a22058b97f71ba72c7647a1514afe5d42c66bfe6e04e8fabe3cdd0501848"
     },
@@ -342,7 +354,7 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/TranslationForegroundService.kt",
-      "sha256": "5c36c34f21f639e2553ca2db40e3d91c8e684f98690ceae6f28d5bf0587f4eea"
+      "sha256": "ed70f55a7e6ab3ce50c34bb290ac705216f7c5cb6e4e03507db75a6465fb4f99"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/TrialClaims.kt",
@@ -363,6 +375,10 @@
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/VoicePcm.kt",
       "sha256": "22e212316bb543bc0bc31941dd59523edcddeb250072f6ff69a538e8e059facd"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/VoiceSamplePlayer.kt",
+      "sha256": "15b718252339a18e3b3174b60f5229b52918ff31adb248786ac027ee9cc32ce5"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/xbox/MicrosoftSignIn.kt",
@@ -445,12 +461,24 @@
       "sha256": "8d156661bade98c34ae8bdfc084788c0e02f7656d6aa1351320a37d35335650a"
     },
     {
+      "path": "android/app/src/main/res/drawable-ar-nodpi/ic_launcher_foreground.png",
+      "sha256": "57226ce3a344b3f17f35c5356c0beae54f69d67b3997009b7253b20f61a99758"
+    },
+    {
+      "path": "android/app/src/main/res/drawable-nodpi/ic_launcher_background.png",
+      "sha256": "6338532a35867cb22a3b58637a4ed4993dd5ee40da655070d703ae685e5d46c8"
+    },
+    {
       "path": "android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png",
-      "sha256": "dd3fd7bc79959066b6931faff96be07cfe6cb7513b82e9499c5438f58e3fe3ae"
+      "sha256": "e6c04d7c04a1ffed503337b61f032cbb57a420fea13d3923590b2286956a50a1"
+    },
+    {
+      "path": "android/app/src/main/res/drawable-th-nodpi/ic_launcher_foreground.png",
+      "sha256": "942941d4ab5cd67ab081dfe1f480a0bdacdddd1fbc2f3a3dcc22f86364d17122"
     },
     {
       "path": "android/app/src/main/res/drawable-tr-nodpi/ic_launcher_foreground.png",
-      "sha256": "cb27a75e71849e1a7d52d6acc5c2e14a7d4f42b5cd0cde93f0b444d7dec1e32c"
+      "sha256": "c9dcc7217330193ed3edd2b80f9c5dfe167cd8ed2817465438ddb831beecf49c"
     },
     {
       "path": "android/app/src/main/res/drawable-v21/launch_background.xml",
@@ -458,55 +486,103 @@
     },
     {
       "path": "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
-      "sha256": "919aa0b949991eaaeb290676fa1ab1350e1eb315dceea517ab99f0672d967401"
+      "sha256": "1c832bf194d8eecd439a92bcced0df144c9f566b934b3d7865e983d8ee8dbdeb"
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-ar-anydpi-v26/ic_launcher.xml",
+      "sha256": "1c832bf194d8eecd439a92bcced0df144c9f566b934b3d7865e983d8ee8dbdeb"
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-ar-hdpi/ic_launcher.png",
+      "sha256": "fad7cc0d55a9bb32090ebd21245a305b042c8bcbfbc25b6328eb9256563015d7"
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-ar-mdpi/ic_launcher.png",
+      "sha256": "5921ec9efb4cfda08dff6fd5d22f6b46c1decfad74fac15fad0e669e2bf1dee9"
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-ar-xhdpi/ic_launcher.png",
+      "sha256": "c7c3d36935ea62104375742d0875dd4a2e2d4dfe1f455c167df904832ddbe065"
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-ar-xxhdpi/ic_launcher.png",
+      "sha256": "f9ae4ec6d512f79e28100cc7d9f1fd7d569eaee4f4abb5f485a5e4a2e2b43c02"
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-ar-xxxhdpi/ic_launcher.png",
+      "sha256": "ae6ebcad7e81e0d00b0bc6809b50a543fc760fb2c298889898894fc3e9faefac"
     },
     {
       "path": "android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
-      "sha256": "c42ac2c7450fe5dfedadfe7692020ec36827dc64ba6ea44dc0dee78eb5183ed2"
+      "sha256": "53efeec4fc540607147946338d14d17f29253bd6038d0def46deefbaf39c2ae9"
     },
     {
       "path": "android/app/src/main/res/mipmap-mdpi/ic_launcher.png",
-      "sha256": "ba502df05dd935d18a2a60ebd9e556158f283b0f1c1852e63050e24500704be3"
+      "sha256": "5cf2f586bf1a8a79348774e817f7b9d6a7989d76a64ffa3f3686a00f8eb325a3"
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-th-anydpi-v26/ic_launcher.xml",
+      "sha256": "1c832bf194d8eecd439a92bcced0df144c9f566b934b3d7865e983d8ee8dbdeb"
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-th-hdpi/ic_launcher.png",
+      "sha256": "9b1f8d40f85558eda97917ba1da5cc0c36b6abca9c0074d14f3b0675eedc7f39"
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-th-mdpi/ic_launcher.png",
+      "sha256": "4688d18e278f956a25fadef382ca0d3300a5b4b81a85be43b2f732e48a13c38d"
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-th-xhdpi/ic_launcher.png",
+      "sha256": "d537bd16477b2ff44f0eb9d3eb87c92da0430e125d5a889bf73fa60095021e81"
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-th-xxhdpi/ic_launcher.png",
+      "sha256": "8f41ac6e5e8951efa2f56e952d446a527cd9de9252901ea4fd1aa86e8978bf01"
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-th-xxxhdpi/ic_launcher.png",
+      "sha256": "d0da8176e9e5ebb84825c8f3bf015b0630eceb7e7daeae219d921cc9a8f467ac"
     },
     {
       "path": "android/app/src/main/res/mipmap-tr-anydpi-v26/ic_launcher.xml",
-      "sha256": "919aa0b949991eaaeb290676fa1ab1350e1eb315dceea517ab99f0672d967401"
+      "sha256": "1c832bf194d8eecd439a92bcced0df144c9f566b934b3d7865e983d8ee8dbdeb"
     },
     {
       "path": "android/app/src/main/res/mipmap-tr-hdpi/ic_launcher.png",
-      "sha256": "d4cb23f9107cd480cb45a6b8db96c56a2a944f4b04ee03213b495b330258623c"
+      "sha256": "30db21812483b3a79c2316f870bfb229de0b8313568cac6583fe1e62c6bdefa7"
     },
     {
       "path": "android/app/src/main/res/mipmap-tr-mdpi/ic_launcher.png",
-      "sha256": "b900ca1c8ba0463958aa1a6ac8e9cfee7f3c7140f91547deeb87070c21e2be62"
+      "sha256": "5159cdf52d400c9ba36f4ad1406227bf6b3993fbc507aefb9c33292f6efdec04"
     },
     {
       "path": "android/app/src/main/res/mipmap-tr-xhdpi/ic_launcher.png",
-      "sha256": "df04cc364ed1a42cbb94f72b482e0bd1cdae3c9d737142c6c2f905e76b103b07"
+      "sha256": "830ba27e232336b0e1973ca9ee6165b90b0fced2a250278601a36a1dc51ff19c"
     },
     {
       "path": "android/app/src/main/res/mipmap-tr-xxhdpi/ic_launcher.png",
-      "sha256": "6d729d5c613ff0502ee88322282245e17581aaebb6d73d9c9bf18ad522de41b8"
+      "sha256": "84dd3342b58d616da54055afb4b2a648265450cd74c1996db69398df6c9e0923"
     },
     {
       "path": "android/app/src/main/res/mipmap-tr-xxxhdpi/ic_launcher.png",
-      "sha256": "6980d21f016ade1cee8b6cc702af31211cf3e90014d1ee6847a9e51a0c769f34"
+      "sha256": "eb0419b9f7d647ffb22edb52276cd1e38248de2399a457d0354f78ce7be62f1a"
     },
     {
       "path": "android/app/src/main/res/mipmap-xhdpi/ic_launcher.png",
-      "sha256": "7cbbeea41b6e87d6e083c2e3b870c4e075c5502dd8151a1523d9cca606544478"
+      "sha256": "eb8f859a479efa30a96fb15d8574cd1d1605e024b6de12c9470dce181c7dc96a"
     },
     {
       "path": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
-      "sha256": "5d779add16708934f05ddb181dd0b5a206aedc0199386abe513c7d5065e058fc"
+      "sha256": "15c5b438901c03a31b748abd81d8eec824bea4a253e7644be45b440ac4feb0df"
     },
     {
       "path": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
-      "sha256": "c5e270b418428e8ae9ff8579f4e72edee66c7d5a71c2521786c478290e61f848"
+      "sha256": "45b61a1e0e47632b01a0054165220bdde6db1c0ff158896edb428b417ab6a192"
     },
     {
       "path": "android/app/src/main/res/values/colors.xml",
-      "sha256": "6c2f6cee0c9943400abef11b05dbaea900b0c6ce1be2f41a886046f7eefafc4b"
+      "sha256": "9c45709d7004f54ce7d9596f2b2817d47f5f54b62649a436153279e6caac8794"
     },
     {
       "path": "android/app/src/main/res/values/strings.xml",
@@ -514,7 +590,7 @@
     },
     {
       "path": "android/app/src/main/res/values/styles.xml",
-      "sha256": "27115f31bfee1ad0f59e999e0607af57bb66a2ab72a3023b4d4a6ffb0008615c"
+      "sha256": "019b91d3908c7770b627b7eb29a89a9360d0f145ccf3e3e47edaf57095485b5c"
     },
     {
       "path": "android/app/src/main/res/values-ar/strings.xml",
@@ -530,7 +606,7 @@
     },
     {
       "path": "android/app/src/main/res/values-night/styles.xml",
-      "sha256": "ff509ecc43b3dcc7a92a648d8022aa997b7e6dc17c9d479f47f73dc75f28ff6b"
+      "sha256": "e62d9aee0736c06e3aa7605d8f6c5189e8720a52a0a73efe7e4e8bf000abe370"
     },
     {
       "path": "android/app/src/main/res/values-th/strings.xml",
@@ -542,7 +618,7 @@
     },
     {
       "path": "android/app/src/main/res/values-v31/styles.xml",
-      "sha256": "0e05f099486603a42f279e8631d521bad2b17686ccbf2b7bf23fc307c30796a0"
+      "sha256": "518cf1334c504d40fe469fe1e5d128e39f503d2ee07b8bf21f07046d5ca04d0b"
     },
     {
       "path": "android/app/src/main/res/xml/backup_rules.xml",
@@ -653,12 +729,20 @@
       "sha256": "be36b62c8d2e81e7872e54c92cd14891fd71c0b00a6ef5b72aba967e138bca54"
     },
     {
+      "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/IdleLimitTest.kt",
+      "sha256": "1b528b8a2b37b460b4a38df4caa1a1630222c6f07b031d94ffe6ddc530259d4e"
+    },
+    {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/NewGameNoticesTest.kt",
       "sha256": "1cb41d7b10e6d69ee5d7fb8677a01f9468287387a8f3968d1f4fbf70aa01c2db"
     },
     {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/PsnBrokerClientTest.kt",
       "sha256": "025f65bf6953754fe88ffc0ecb56fc329f9864009163f412b90288b9d8cb2f8b"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/PsnSignInPagesTest.kt",
+      "sha256": "8da32afba6ac7b7f8e24469d984d6219f4c70a718470e79536c08943b74c63a1"
     },
     {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/PsnTurnstilePolicyTest.kt",
@@ -818,23 +902,75 @@
     },
     {
       "path": "assets/branding/app_icon_all.png",
-      "sha256": "7efbb2f760f47a2b704409e276a4e9760afc80db85b4840d5bb4b3441b8d42bf"
+      "sha256": "0e6bce1afb92b23ae0b9f10e9e8c5965df6cf5ec7d90243c7d62cfe4435a9a80"
+    },
+    {
+      "path": "assets/branding/app_icon_ar.png",
+      "sha256": "5fbd3c038e5d0f0cc8269ce6086ac74753dfd5eaba452483f07fc7f3c9053b80"
+    },
+    {
+      "path": "assets/branding/app_icon_th.png",
+      "sha256": "76f218718b686c1e5a930b86aab0a666319d7bb768249ddafeca580d4306f7e5"
     },
     {
       "path": "assets/branding/app_icon_tr.png",
-      "sha256": "194684d3fd5c69cbe1feffe8057f9513c31a3bc8a8bdbc5b6f0547dfeaa175fc"
+      "sha256": "d53439ec1be5834808432d95067291268ef1a8972640418a9aa3d6aca1be9a08"
     },
     {
       "path": "assets/branding/gametranslate_app_icon.png",
       "sha256": "c6de40ae1ecb4840baa4f61d95b4473e5d2be74f0229f35a04573962635929a9"
     },
     {
+      "path": "assets/branding/source/icon_all_foreground.png",
+      "sha256": "1f22ab62080dbbc8577e64eb3b58f8086d7ab2f29ce7e62e2ddaebfdc14caeb6"
+    },
+    {
       "path": "assets/branding/source/icon_all.png",
-      "sha256": "11a6b2628d45b0808c6dac0c679de822b44d03e122b641e6c76f4a4d5ba96dab"
+      "sha256": "710172466728a35f8a286b6719883fb81fbeec21d9a8cd43ce741a1f4c755505"
+    },
+    {
+      "path": "assets/branding/source/icon_all.svg",
+      "sha256": "3016e2df3b6f0fae0e4644e025bad56415e5ce0aa059325f91a731932af11877"
+    },
+    {
+      "path": "assets/branding/source/icon_ar_foreground.png",
+      "sha256": "1ed89917af14c2b8ef7ebdcee03dbcab0dae474a90ea02498b16603a52f5ecab"
+    },
+    {
+      "path": "assets/branding/source/icon_ar.png",
+      "sha256": "614086d53a85595246a937bbbe956b3b5d0eaf14c3a46e6cb7a7966de017edd7"
+    },
+    {
+      "path": "assets/branding/source/icon_ar.svg",
+      "sha256": "b77c5026527900cb74907a10db0335b24194134f27df6443727f46d24472d42c"
+    },
+    {
+      "path": "assets/branding/source/icon_background.png",
+      "sha256": "19068fafe71ecb474d0b4147b2179b2fc8ad018c2776eab17e3bfde8b59da740"
+    },
+    {
+      "path": "assets/branding/source/icon_th_foreground.png",
+      "sha256": "3e60b889673e0ed3275bf83206d2fb25ff66aac9b5b826f570c03e88f609433a"
+    },
+    {
+      "path": "assets/branding/source/icon_th.png",
+      "sha256": "fd3997485127d053be62c3d952174f2abd0c4e50166db5ada4c8d1afa5e2eb1d"
+    },
+    {
+      "path": "assets/branding/source/icon_th.svg",
+      "sha256": "d491192746378a900f447c921be9ae75a7365a09212000d0298e8c98fff1bbb2"
+    },
+    {
+      "path": "assets/branding/source/icon_tr_foreground.png",
+      "sha256": "201cd9269535251f388d73c64c1cf6ee0dac5ab84fb7106df2f7f08555ff2e5b"
     },
     {
       "path": "assets/branding/source/icon_tr.png",
-      "sha256": "535597371651fb9645efdd53b317d4a8be3f64c296388a8b40ae116e65d173aa"
+      "sha256": "1c782fd7dbc050d8d5469a019b630e05d668da1fbe1e37ce20569b8de7c427e1"
+    },
+    {
+      "path": "assets/branding/source/icon_tr.svg",
+      "sha256": "c78eee6ea769346ed00c17e32b877df6eea462f2ca365653a980664a73b77d2f"
     },
     {
       "path": "assets/games/catalog.json",
@@ -20494,7 +20630,7 @@
     },
     {
       "path": "ios/Runner/AppDelegate.swift",
-      "sha256": "b47e190a85970335a274688624b7201dfc93bac81f5c2843afdf814fb9fec055"
+      "sha256": "b2dfe5fcc7d7d362724aa5fd183be7630c9614f9fcafc2cb965db19ee130f3ad"
     },
     {
       "path": "ios/Runner/AppleTranslation.swift",
@@ -20510,63 +20646,191 @@
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png",
-      "sha256": "7efbb2f760f47a2b704409e276a4e9760afc80db85b4840d5bb4b3441b8d42bf"
+      "sha256": "0e6bce1afb92b23ae0b9f10e9e8c5965df6cf5ec7d90243c7d62cfe4435a9a80"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png",
-      "sha256": "d12c6f72f44851d0d369e75d66bb04d79aa5d09896484e61cdc6cc220bfdda5e"
+      "sha256": "e5db8cf5ffae6b6f6da3d8747d6488ac18d8c5bfbbe97bedc2fc160faf145fc7"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png",
-      "sha256": "2bf6d3fdb4177256b4b4fc95607e999b399b999068fc8be2560cd475cb2150ed"
+      "sha256": "b6da4021ae49b517e0fd7aa3529a32a037ae8ec7267ed232a032097d89365862"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@3x.png",
-      "sha256": "26c43126759efdc1b1b20e6abd7344d38f7131f03d952b793a95466d58062d55"
+      "sha256": "049bb24718dec21c9976cc436b278ed0025a56608e85f9beae34d0d2b673f662"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@1x.png",
-      "sha256": "afdbd7a14278299d2d1ceeb55f602bb553a4c7b0e31f4cc5a11c02ec3dec6480"
+      "sha256": "59f8faeba51481dd6d141a32b9b3ffda484255831231fe6c371c2e6ee785d176"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@2x.png",
-      "sha256": "ffc18ca63da4427db12f9e5ef742e9ef78797f9ab48afd9ea80ef52dba30ce26"
+      "sha256": "4788e086289d795880df99cd151a0672559ddc2f51d918bb7b8846f1f56c0dc8"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@3x.png",
-      "sha256": "d06b7ab246d377ce7ea2cb323cb548b256dadb58109dc3f9e8d192dc34bcb145"
+      "sha256": "85d4efee0d7ef4222b08a0df0104724cbaf86e62235f26a376b3c277a98465bb"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@1x.png",
-      "sha256": "2bf6d3fdb4177256b4b4fc95607e999b399b999068fc8be2560cd475cb2150ed"
+      "sha256": "b6da4021ae49b517e0fd7aa3529a32a037ae8ec7267ed232a032097d89365862"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@2x.png",
-      "sha256": "6967aac47274f4a1f47a0e07727de5e706c0d2c7cbe061bbdcb8119c527ae51a"
+      "sha256": "9c23c5296cd8dea2d3729749c57775b64e6b2a1f699853b423c637d62b3868ca"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@3x.png",
-      "sha256": "22bb5d0d93a3ca9e8734896313e48a177612d5a14464965818dc1c432f523e9d"
+      "sha256": "451157e3a1562b98a592f85958feb340dc650988c220ed49faa39648da7ce3c0"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png",
-      "sha256": "22bb5d0d93a3ca9e8734896313e48a177612d5a14464965818dc1c432f523e9d"
+      "sha256": "451157e3a1562b98a592f85958feb340dc650988c220ed49faa39648da7ce3c0"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png",
-      "sha256": "819768635f500d73991d76cfd8b5413fcb77f00dd240bfc31b728cd0eb9c12c7"
+      "sha256": "c80057d8d617d0d254b902a6b6a9e5763cfe7fabb9cbfc2c31935e37c2eaf3b3"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@1x.png",
-      "sha256": "c5a505e7a1c2fd9260fc9d008a8873a6bee35da46e37206c69e197313c83d551"
+      "sha256": "bcb1d3d60ba04c34a9cd707dab751298606f5fec0eaff3dbf73a4e2cc38d8cd5"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@2x.png",
-      "sha256": "f7ff0b374b382559364ae51bee1ed8ff61d354776399d0a4ea0586d421ed30ed"
+      "sha256": "7912577c7d1c72eaf396ee837acbcd0ffa86ebd6cfed858831a4d8a802ce00a8"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png",
-      "sha256": "e1e14b4bba93bf2549cacbdc6851c0d3e81a042eadcd40bc9edb366f769bd850"
+      "sha256": "8cf44563d2dcd47d5069483632becb48a7bd728c53e41ccc55c7df25b8aa8678"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconAr.appiconset/Contents.json",
+      "sha256": "3b1e214f466ffedff74baa5598ad5c4421130eea6bc8d57b8fe23435e8280ae4"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconAr.appiconset/Icon-App-1024x1024@1x.png",
+      "sha256": "5fbd3c038e5d0f0cc8269ce6086ac74753dfd5eaba452483f07fc7f3c9053b80"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconAr.appiconset/Icon-App-20x20@1x.png",
+      "sha256": "cd101c2788b6137f2ae25badb246e3b9b129aef0148f20e488979a993ea8ead9"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconAr.appiconset/Icon-App-20x20@2x.png",
+      "sha256": "5ac111070afbc6a16571226349c2486b1eafef8f9c78575784072d7755bf8527"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconAr.appiconset/Icon-App-20x20@3x.png",
+      "sha256": "e78fa5dce4b1000fd8c59d4d1e5d8dcac11b3f4843bb99a33e78df270b70bf2f"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconAr.appiconset/Icon-App-29x29@1x.png",
+      "sha256": "b85cfffee7729ea215f7bdeaa28bffd43a88ed9991a299036e18d6f7865487cb"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconAr.appiconset/Icon-App-29x29@2x.png",
+      "sha256": "d53ae000897614b580fba77d9d88fd1ea5c6b7a230dfdea22969cf8c061543eb"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconAr.appiconset/Icon-App-29x29@3x.png",
+      "sha256": "6c3d37ad135b63ee2b593794361bc1e5fecffbe2191b28da83b56fb8b82be57f"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconAr.appiconset/Icon-App-40x40@1x.png",
+      "sha256": "5ac111070afbc6a16571226349c2486b1eafef8f9c78575784072d7755bf8527"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconAr.appiconset/Icon-App-40x40@2x.png",
+      "sha256": "89cfb623a8efc1e80eeebb30d73a70872e6a282e116d32e2105d814a750946b5"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconAr.appiconset/Icon-App-40x40@3x.png",
+      "sha256": "a29b007851222da766fcf9da69977ea75fe2323d19e1db60d501e8b6f896f08b"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconAr.appiconset/Icon-App-60x60@2x.png",
+      "sha256": "a29b007851222da766fcf9da69977ea75fe2323d19e1db60d501e8b6f896f08b"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconAr.appiconset/Icon-App-60x60@3x.png",
+      "sha256": "33139507d1fd07a03ffa4c629695c84f101da8e68065f6a5a0539c69734be9b9"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconAr.appiconset/Icon-App-76x76@1x.png",
+      "sha256": "407e78bed960395b66598fe0d71ee89a19d32adbbe442a98ef4a2f7a092f7c5d"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconAr.appiconset/Icon-App-76x76@2x.png",
+      "sha256": "486603f41da0f1e20075fa79bbaa260e78867fe8a3c52f5b90c7a748918d5996"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconAr.appiconset/Icon-App-83.5x83.5@2x.png",
+      "sha256": "44b986b9931a56f6a12398847182fff862550ac44ff5f55cc36a37138d8374a4"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconTh.appiconset/Contents.json",
+      "sha256": "3b1e214f466ffedff74baa5598ad5c4421130eea6bc8d57b8fe23435e8280ae4"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconTh.appiconset/Icon-App-1024x1024@1x.png",
+      "sha256": "76f218718b686c1e5a930b86aab0a666319d7bb768249ddafeca580d4306f7e5"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconTh.appiconset/Icon-App-20x20@1x.png",
+      "sha256": "3a8f094b1d949181b0efd121d1ae7176d2713a1ad629205e93abbcdc9f719e2d"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconTh.appiconset/Icon-App-20x20@2x.png",
+      "sha256": "7f3cb505322f176b127df794016a7581bd7f57b69dc95ba19416b3d0fc337c22"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconTh.appiconset/Icon-App-20x20@3x.png",
+      "sha256": "c10cee02555e4b020c48f223e8ca95378a2f4d31e26ab887a3f00d327773eefc"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconTh.appiconset/Icon-App-29x29@1x.png",
+      "sha256": "788a84311fede3402ebf2b3a9cf6da9704118847cf40e14b8426683a723e90e9"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconTh.appiconset/Icon-App-29x29@2x.png",
+      "sha256": "d616c48f7c1d23b216fa9cc71fedaae965e53064eda985640895c4374bcea4cc"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconTh.appiconset/Icon-App-29x29@3x.png",
+      "sha256": "3f145978eb319c15e976a52bbf5103a038baa1643227af0cc42fd0dec790880c"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconTh.appiconset/Icon-App-40x40@1x.png",
+      "sha256": "7f3cb505322f176b127df794016a7581bd7f57b69dc95ba19416b3d0fc337c22"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconTh.appiconset/Icon-App-40x40@2x.png",
+      "sha256": "47a88003d67b53c0c5e3244342c5f8c46e3785c8223f101914faf99769f72143"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconTh.appiconset/Icon-App-40x40@3x.png",
+      "sha256": "80088d5fb2effed177794c83921f8c91eeb5c01aedddbe0acda6d17e1b24b805"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconTh.appiconset/Icon-App-60x60@2x.png",
+      "sha256": "80088d5fb2effed177794c83921f8c91eeb5c01aedddbe0acda6d17e1b24b805"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconTh.appiconset/Icon-App-60x60@3x.png",
+      "sha256": "0bab4f17be30f60a0572ea0dae9904113ff6b30096cc3c506dde10b7a2954aba"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconTh.appiconset/Icon-App-76x76@1x.png",
+      "sha256": "cfbd7f3b84b181a98905918a33ba2a3eed928f54b86598e82e1282646083aa95"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconTh.appiconset/Icon-App-76x76@2x.png",
+      "sha256": "e705b2c9d4e20bb43890affd8ddaeea81b82d9c8585efa9be960a5369f20064f"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIconTh.appiconset/Icon-App-83.5x83.5@2x.png",
+      "sha256": "7677c5b8fe0485194503edcb3b21d1e0b1a00c576c7e0656fd7cc6b03844fe21"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIconTr.appiconset/Contents.json",
@@ -20574,63 +20838,63 @@
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIconTr.appiconset/Icon-App-1024x1024@1x.png",
-      "sha256": "194684d3fd5c69cbe1feffe8057f9513c31a3bc8a8bdbc5b6f0547dfeaa175fc"
+      "sha256": "d53439ec1be5834808432d95067291268ef1a8972640418a9aa3d6aca1be9a08"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIconTr.appiconset/Icon-App-20x20@1x.png",
-      "sha256": "1a430da192588527ce13b055ba5ced133594d3d94064da09f2c48a19294348a5"
+      "sha256": "75662a04f3538f6b2230667f290c5004b6cf1932fac77527e0fd68b792faf22e"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIconTr.appiconset/Icon-App-20x20@2x.png",
-      "sha256": "c969a830842881762a8460a6bcd2fbc6e39a9314e8435b8e1828929783d9e212"
+      "sha256": "879d8a4409b0a2476a54ccb386a19045d0d40a770b0260f8dc8a1ddca7bce8cf"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIconTr.appiconset/Icon-App-20x20@3x.png",
-      "sha256": "e2bd0d03f0472eafad98bb06e82b41b531bee7ec0344478f5a520510f2f6dca7"
+      "sha256": "791d342c3d6fcbdf24a3f9cb90a39895961286481886bdf050f5340a424a9b13"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIconTr.appiconset/Icon-App-29x29@1x.png",
-      "sha256": "3ef3a4c5e1c2a857332aced6325e45341ab05ec800ed69308f770b86a4294f96"
+      "sha256": "3c7759ca82ea7ba016d5a9e5746d45a3f6f308e54a88518b9b9982340c30a180"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIconTr.appiconset/Icon-App-29x29@2x.png",
-      "sha256": "094126c564f1f7d092b422148ae81f1e696759bd3b51d8ea2315454000b0634a"
+      "sha256": "612a46552db73ed675d466405a86c53caf4e8472c589131a76ca8d28c9509147"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIconTr.appiconset/Icon-App-29x29@3x.png",
-      "sha256": "ddedd8262808fc85accf375896d6794aaf54a6628eea0c505f0b2873716670ec"
+      "sha256": "6c7d3409e022b8a130b470a41b8460dea2804f7468ddbaf3cb006785b89cec18"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIconTr.appiconset/Icon-App-40x40@1x.png",
-      "sha256": "c969a830842881762a8460a6bcd2fbc6e39a9314e8435b8e1828929783d9e212"
+      "sha256": "879d8a4409b0a2476a54ccb386a19045d0d40a770b0260f8dc8a1ddca7bce8cf"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIconTr.appiconset/Icon-App-40x40@2x.png",
-      "sha256": "84172db495c9e0991df79d31f219298d98f06521cde91a68b424cd2811b3fe31"
+      "sha256": "538a822a954c581bb6be01b70d489eb09aeed8d4000edc8b2900682235644a91"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIconTr.appiconset/Icon-App-40x40@3x.png",
-      "sha256": "b1e0bd28b79f3bba2f9c9365a0e43acaf274054932d5b64298e39e2846fdf722"
+      "sha256": "3af68dd8758225debbd7260daefbb70e9e9dcb42f62aac589482aa3c864f2a78"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIconTr.appiconset/Icon-App-60x60@2x.png",
-      "sha256": "b1e0bd28b79f3bba2f9c9365a0e43acaf274054932d5b64298e39e2846fdf722"
+      "sha256": "3af68dd8758225debbd7260daefbb70e9e9dcb42f62aac589482aa3c864f2a78"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIconTr.appiconset/Icon-App-60x60@3x.png",
-      "sha256": "325cb03a139834b212938ecee52cd3e0c7a9aae6a01b3f2e6c83770c4895c9e3"
+      "sha256": "cdea696bacea44d22e10807dc5624453f9486fd4bd15623d5357600e3632b712"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIconTr.appiconset/Icon-App-76x76@1x.png",
-      "sha256": "dadec40520647d7a05ceb0542305f8d4db6cd73b9238ed01574ae5c4b1dbd361"
+      "sha256": "390ffbf19546ffc7b059c4e33ba849baf1d25efdb07a57159b53379f5cf0e684"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIconTr.appiconset/Icon-App-76x76@2x.png",
-      "sha256": "11130ad58daa3f569701ea4492b5eb2662b652cffab7c2d9fcbacb0fff7fe488"
+      "sha256": "996bca199e255167c9c3c26e32ff18d39ae1af454fcf0473deae568395db3b44"
     },
     {
       "path": "ios/Runner/Assets.xcassets/AppIconTr.appiconset/Icon-App-83.5x83.5@2x.png",
-      "sha256": "e97be7a153a160ae69ee9a50b9cae62b0afc907f18bbddc7ef7186ff987618af"
+      "sha256": "3603a9e0ad3fb487e192eead54e34e9c05f876b42ffc8908bf4bd2767f551e86"
     },
     {
       "path": "ios/Runner/Assets.xcassets/LaunchImage.imageset/Contents.json",
@@ -20702,7 +20966,7 @@
     },
     {
       "path": "ios/Runner/RemotePlayController.swift",
-      "sha256": "b8ca720409bb5d86eb4b2d0c2d4bcf277f6aab464194f3bd165f7380ec1408c6"
+      "sha256": "76b0a33e90b4b8f34270e0d5f18b2b3af45dd010fd892c537256bd31560ee384"
     },
     {
       "path": "ios/Runner/Runner-Bridging-Header.h",
@@ -20714,7 +20978,7 @@
     },
     {
       "path": "ios/Runner/SceneDelegate.swift",
-      "sha256": "eb4534673d90b90a60b5e30c4123169dd04db98aa12164faacf619db4bd658a9"
+      "sha256": "027e5e9751353c9d888f8e6705cd9f635dd929505311d3d5aab883c7ed9dbea9"
     },
     {
       "path": "ios/Runner/Secrets.example.xcconfig",
@@ -20730,7 +20994,7 @@
     },
     {
       "path": "ios/Runner/SettingsChannel.swift",
-      "sha256": "df08433df68fd0b54b06f84a5c2369eca62a0b97e0dd180b8a11d8b0fc89d81b"
+      "sha256": "cad8f01022a0a8f1de6832835e9555478dc7d20afb0512e4c8662d8d36c59e97"
     },
     {
       "path": "ios/Runner/th.lproj/InfoPlist.strings",
@@ -20757,8 +21021,12 @@
       "sha256": "05847879a6162dcb3b4280b39c423f800b351909424c94eae105b59b0615c733"
     },
     {
+      "path": "ios/Runner/VoiceSamplePlayer.swift",
+      "sha256": "57ca47b8b5bd5e22a347e5abde44f1678e636521343afc87bab4e0406cbf94e4"
+    },
+    {
       "path": "ios/Runner.xcodeproj/project.pbxproj",
-      "sha256": "4972baf76a9d43b4c707e55a873b8573e3e679fcbd3eec2d4544fb74c239bb99"
+      "sha256": "c66ff7f53f31d3d80a6048aa5a15e2ac7322b0b14a3f58a96cbfcc74e97c9818"
     },
     {
       "path": "ios/Runner.xcodeproj/project.xcworkspace/contents.xcworkspacedata",
@@ -21346,7 +21614,7 @@
     },
     {
       "path": "lib/app_branding.dart",
-      "sha256": "2f4d13dab2ae70ba949933d47679543088dec67c631e0a7bb727aa7c73bddde6"
+      "sha256": "cc284737508274fc3ea710ec93f03a9c565094edc7cc06a388eec19890049d03"
     },
     {
       "path": "lib/l10n/app_language.dart",
@@ -21358,31 +21626,31 @@
     },
     {
       "path": "lib/l10n/messages_ar.dart",
-      "sha256": "3863a32daf47dcd5562eeefbbad99e4dacfb8a90bd842ab8530b704f6ec71a94"
+      "sha256": "3ea5cfa7e48822ba567e5eb64c9f2b2790d7fba1b74c78dc509f49baa49634c6"
     },
     {
       "path": "lib/l10n/messages_en.dart",
-      "sha256": "079178cc0947c0fb47009f6075af7988e8bb4e67c076fef0bb393484fdcb347e"
+      "sha256": "8cfcc5ccd245892a29c539f369498c1fcfaaeae8eb33d9ce330080734063bd3f"
     },
     {
       "path": "lib/l10n/messages_fa.dart",
-      "sha256": "14bb559c135da89df48281cc797b3fbad585ee6d8a650e579c9ba7e597900005"
+      "sha256": "88e17aa8e6d895fc3cdbdb959d11a18af05ca570c2f1d0c90e7728bc2d799e37"
     },
     {
       "path": "lib/l10n/messages_hu.dart",
-      "sha256": "a68c3a4c28af94737c1bd947e59ccd1810b47af086f0f3e52c8c479000899f3f"
+      "sha256": "b9b9ec112c6aa9734c0f07b388f98040612cb83711e49df8fb307e15e537200c"
     },
     {
       "path": "lib/l10n/messages_th.dart",
-      "sha256": "913cbf99dd92e18dca6df7b35de7642ed63589e46d6788e26b563596df7e96b4"
+      "sha256": "d1e0dac889f7bb22bb379a1700491602c39970f37d5f2965fb57be399047bc99"
     },
     {
       "path": "lib/l10n/messages_tv_en.dart",
-      "sha256": "23a4004f96b025e15530b56a8200e852a48a28c1eac09809491816d470391dc2"
+      "sha256": "fc1176acd0f81b33dbb7c615263ca3811e88abbfefcc4a2e18f12f5621be0ca5"
     },
     {
       "path": "lib/main.dart",
-      "sha256": "2e9c4564e78c37eba3d91bbf6b61f584e9651ca2c8d35d3431c99b9469ad6849"
+      "sha256": "b47d53a0e1758c4851aed7dc72a2ef93c29a06dd8d01362cf68c4baa041cd89a"
     },
     {
       "path": "lib/models/game_catalog_entry.dart",
@@ -21406,39 +21674,35 @@
     },
     {
       "path": "lib/screens/access_screen.dart",
-      "sha256": "a69c566fc48d60e527e91a6a48dfa73787c45b2beeebca690b7e218ee0d5e528"
+      "sha256": "7c5dbebb5030040e3646bba230c587f88707edef5ebc6d770d9be43bfedd43ef"
     },
     {
       "path": "lib/screens/dubbing_tab.dart",
-      "sha256": "3256e2d37ecb502744f10c69610ba9813d7b45d9f880ffb2f0c0190ab9c1aa47"
+      "sha256": "216e4168ef6284582415db442d5114e40eb5a14c841c493e44f6ad0703ffd0a2"
     },
     {
       "path": "lib/screens/help_screen.dart",
-      "sha256": "0220f4712ec0878f56ff072d65c58a60dc6b5ebd9266f25d3c7c826681de9430"
+      "sha256": "252c14d86482aeee7fd2c33fb14cddc636814c9fd1fd8dfa310d7647f21ac6b5"
     },
     {
       "path": "lib/screens/profile_tab.dart",
-      "sha256": "609146f8151503b4122fe4751c27e1dd1eeb357dbba52c521bf1fb92d35d670c"
-    },
-    {
-      "path": "lib/screens/ps5_registration_screen.dart",
-      "sha256": "f1ce18375d035c11416cfed414ce8fd000eaa4de7789edd6464c3dd4ac2aa39d"
+      "sha256": "931d8e73c378b7aa6cdcdb2b31702b7bb8c397ca223fb1fe8bebae970f979e58"
     },
     {
       "path": "lib/screens/ps5_stream_screen.dart",
-      "sha256": "78de1587a043f5737ebf371561e05e36fd16069e61ecbf1229e793506a4cb0a8"
+      "sha256": "f898280c691798768047831b86bbfed56d6d663b677a7d50621b0a6a8d2fab91"
     },
     {
       "path": "lib/screens/psn_login_screen.dart",
-      "sha256": "9d8d7e1f29fb47f55545ff7c079a29fd60ca1d35743f29a99cb572704a844d42"
+      "sha256": "9f4adca75b988e8ca32d61a5cf1caf0530f2446cdc2347c2ba01f05309d022ea"
     },
     {
       "path": "lib/screens/samsung_tv_install_screen.dart",
-      "sha256": "e41b6f70b07f2eb9f90f4f44b6a576478c582d7b4047783fee06df2cdd07868b"
+      "sha256": "4aad9637c0c5b4e1af5de3c4c6b7591f156b31a6048214ac0ac5317dbd9139b3"
     },
     {
       "path": "lib/screens/setup_guide_screen.dart",
-      "sha256": "6336fff3e1a4d9328ae14bd0d8bbb7d2c7158ae50e94f2d066ede9066a9e42b4"
+      "sha256": "3984a7f43e098aa8952bb7285c027a8cab6c31fc953b904a3f2eea7fd1e7a572"
     },
     {
       "path": "lib/screens/subtitle_profiles_screen.dart",
@@ -21446,15 +21710,15 @@
     },
     {
       "path": "lib/screens/translation_cache_screen.dart",
-      "sha256": "a6ed5fa2dfe279d5e2b13f09c15e4d015c06b40ca69fe5fbc0efc3be824e8118"
+      "sha256": "7af8238fbf9b495a2c7e04e04a990de428720d817f0c6a9caedf8f3296cb01ce"
     },
     {
       "path": "lib/screens/tv_app_update_screen.dart",
-      "sha256": "bbb1116522257085607a5ec143458b951cc9eaf67c4410a61c4f44d690ac61d5"
+      "sha256": "b0c75689726936f22c689f6d95da341a938640e4935226183527253fcedcdbff"
     },
     {
       "path": "lib/screens/xbox_setup_screen.dart",
-      "sha256": "292be57cdbeb75b624fa55f88fb869f31fb65274a96ac044d202bcce49f47f86"
+      "sha256": "f5bf75a5d8abf4a3660c6c0cda087b32bbb6709ced7b94b605ae77461434e8a8"
     },
     {
       "path": "lib/services/access_action_guard.dart",
@@ -21466,7 +21730,7 @@
     },
     {
       "path": "lib/services/app_links.dart",
-      "sha256": "6fabf36dec3441acba9b5615c4082d518538a73799499827145f2de5f5ca7070"
+      "sha256": "6457d11476eca584a9c3fd342f7bceea5849dad906d5878625a13e5e316fdec3"
     },
     {
       "path": "lib/services/app_suspension.dart",
@@ -21529,12 +21793,20 @@
       "sha256": "26d0a4a08246a017ab6d057256f07d17216915deb368fbdeec2d9e8131d36282"
     },
     {
+      "path": "lib/services/ps5_account_hint.dart",
+      "sha256": "cdc50efad6c4938f33ffdddf936a1b4f58100b1c1f0d8354da78f81bb8d747fa"
+    },
+    {
       "path": "lib/services/psn_account_id_service.dart",
       "sha256": "89d733168e666ccb37e55affe9dccbc1f3d0d300ca4d613ef4103d1ab5d23f49"
     },
     {
       "path": "lib/services/psn_auth_service.dart",
       "sha256": "f21496a446b3caded0b5edd8e94b385fb2d87e312b265165cbed115f437b5a74"
+    },
+    {
+      "path": "lib/services/psn_sign_in.dart",
+      "sha256": "4df0ea8cf85ce3d5197c8b3d190fa250c4b370e4a2db5f04f92dd3d8f8ce7ea9"
     },
     {
       "path": "lib/services/samsung_tv_install.dart",
@@ -21545,8 +21817,16 @@
       "sha256": "aba276af50b8d075476f043ae59a895260f5e84a5fd7dd9cd0d124d2042e928b"
     },
     {
+      "path": "lib/services/setup_progress.dart",
+      "sha256": "8a7ffb736ae7e90a3a5fd55e50d07bf549c4b4d2862913d23dd177bbd8d14ef5"
+    },
+    {
       "path": "lib/services/store_platform.dart",
       "sha256": "11febc5918df1e28153385d610370663fa36cf1c30e24022f1a390868dad1e7c"
+    },
+    {
+      "path": "lib/services/store_review.dart",
+      "sha256": "2d771ca240bfdf6a8c3ead15cc03dd72bb45c514cd5cf208013633871ada60c5"
     },
     {
       "path": "lib/services/subtitle_presentation.dart",
@@ -21590,7 +21870,11 @@
     },
     {
       "path": "lib/services/voice_pack_service.dart",
-      "sha256": "4f1d447743ddb67d7e78bd18dd4fab23f7468b9b39cd9f364f95e7b770ba362c"
+      "sha256": "555f19f8bee31735422b0e7c0c10b5d0d2c632fc9e6d6b8d91b3c804133da3f5"
+    },
+    {
+      "path": "lib/services/voice_sample_service.dart",
+      "sha256": "dd9d0d706a7ed130a85e66f5f96d59bd10e8fb1cf49348fbaf95fe876ce542b6"
     },
     {
       "path": "lib/services/xbox_service.dart",
@@ -21602,7 +21886,7 @@
     },
     {
       "path": "lib/widgets/account_provider_sheet.dart",
-      "sha256": "f350f0a00c01be761b4df9d1e47f33eafc56f2488d28322363cce6f48dbf8e17"
+      "sha256": "8c03e5949e3c21b17ced64a935dda44b2b972f8127afdb370cb7ea39aac68063"
     },
     {
       "path": "lib/widgets/app_settings_entries.dart",
@@ -21614,7 +21898,7 @@
     },
     {
       "path": "lib/widgets/background_pip_card.dart",
-      "sha256": "a5285d156de33c6e019a34d4ff272ed67e334e2e762b861fa2cd10b5bf063baf"
+      "sha256": "76f5b3d5ac0d6cccdbeed1258f3af3b2d438c1c15ba871392e4784950f6527c6"
     },
     {
       "path": "lib/widgets/button_glyph_icon.dart",
@@ -21622,27 +21906,31 @@
     },
     {
       "path": "lib/widgets/console_tabs.dart",
-      "sha256": "4a08e8d3ab1a514a08ddc3d381ae660b7b17f88437404548cad2d3593b670f87"
+      "sha256": "37a90a067eec0950f6327c3c9bbedf3d3884d647828ddf14eec789411571650d"
     },
     {
       "path": "lib/widgets/deepl_settings_panel.dart",
-      "sha256": "df39b89945bf75e2befd8c9b2dc1d5740e0d4d68b1c889ab30696d89a8b4be9a"
+      "sha256": "426a0690b808223dce802398841441a7f449973f403490aa34f9891758eaf6bd"
     },
     {
       "path": "lib/widgets/dim_screen_card.dart",
-      "sha256": "41c3395ab3c0dbe3ed5c40f06b032ce565053c7d7aaef8b0cfe640d66c4b42b6"
+      "sha256": "1a33d922f078ff810d2319a96ef21b5450d6188636c532daa27d247a6b127db3"
     },
     {
       "path": "lib/widgets/dubbing_mode_card.dart",
-      "sha256": "c4c973915612be593d3a30e1e8e39009ea9d4068e1394723c679f70426307139"
+      "sha256": "9bb6a4b60d57076ce66332cd9c8179c3d6c10da716015c7efddcf75175ab0905"
+    },
+    {
+      "path": "lib/widgets/dubbing_samples_sheet.dart",
+      "sha256": "cee9c218ba76ebe01109148c1b09fffd1880b29cf5b0516c67ce97ba21709a01"
     },
     {
       "path": "lib/widgets/free_trial_offer_card.dart",
-      "sha256": "8699914f492550d45adee10b26a2863385016146c038774cbc8b0e43da4e998a"
+      "sha256": "ac8126b8ce2e9cc30b0eaebd19b3d252dd105e71327619005ab682f9eb5ae2a1"
     },
     {
       "path": "lib/widgets/game_cover_card.dart",
-      "sha256": "6eaafe3e5b2fce7d105662b492e302e4c94d6a5537411b4b30c31f3e50160fdc"
+      "sha256": "c8f0247e218e9647aa95d100ccb278d43ad6b958961df18661152f284fc04935"
     },
     {
       "path": "lib/widgets/game_subtitle_text.dart",
@@ -21666,7 +21954,7 @@
     },
     {
       "path": "lib/widgets/premium_plan_card.dart",
-      "sha256": "5430c07ed6870f73505ed8fece53d374db5811f9596adc9b56304b0b1bf85928"
+      "sha256": "5e67e1ac5291959fe5644647af21c358f84eeac887ba81ce3ae04ff11bd65ba3"
     },
     {
       "path": "lib/widgets/premium_status_button.dart",
@@ -21674,11 +21962,15 @@
     },
     {
       "path": "lib/widgets/problem_report.dart",
-      "sha256": "dae6f6dbaf41df854e9784193d82d0eb93220163d163e50fcc04d4ea501c2dd9"
+      "sha256": "5beded6a0fe373947fb9ce6e62f6ab1c06e0d1a87bbfe8cd81825ae627cfdfc2"
     },
     {
       "path": "lib/widgets/settings_section.dart",
-      "sha256": "885fbb62ecc3852696f8ab6126d323c1645279016a12027e659ea25657ccc778"
+      "sha256": "221b19652e3255e92463b25aca54952b0dfa03a9b7ca12e05aba6fbdafd6dfd2"
+    },
+    {
+      "path": "lib/widgets/setup_guide_parts.dart",
+      "sha256": "fd8859d814df1955a072162b86730c2787d50b428cf2715b374bbc9a67e466f4"
     },
     {
       "path": "lib/widgets/setup_notice.dart",
@@ -21686,11 +21978,11 @@
     },
     {
       "path": "lib/widgets/smart_tv_setup_dialog.dart",
-      "sha256": "ce86d46aefef6141870282294fc16234df57ef6f942c56a7ca058b05f4659036"
+      "sha256": "d576381a83d8540374fa156e24917f3e207148963305c7417c8740ed81551ddf"
     },
     {
       "path": "lib/widgets/subscription_offer_card.dart",
-      "sha256": "780b1673eee9bb7a6f34ef80b9f343eb958bb534df1258554f2ed2c90b45eb6c"
+      "sha256": "24b11c558815e624f97969bab78c62c346190520d36b3c3ee608047f934a87d8"
     },
     {
       "path": "lib/widgets/subtitle_background_tip_image.dart",
@@ -21698,15 +21990,15 @@
     },
     {
       "path": "lib/widgets/subtitle_option_cards.dart",
-      "sha256": "9a3060c74102b951b16800d28e03b50ad258e046189d3213b7822495c0e38b55"
+      "sha256": "2823e80ee4c89b69ed3db0e6f23f056b23d72bdb838fa4d9d96cdc110c32ae9f"
     },
     {
       "path": "lib/widgets/tab_page_header.dart",
-      "sha256": "11846906d3c91bbe39df6eafab87c475ec4988704330cab9eddfd5a000d57aed"
+      "sha256": "c9519d2fc5525caace1c83f95a6fd696a64fc19c48b0980585afa3da2806d933"
     },
     {
       "path": "lib/widgets/tv_feature_summary.dart",
-      "sha256": "025335c18066a113ea161dd90774b94af436807e76b1fafb2b3f51d016623a6a"
+      "sha256": "0fcaf0ceb81a65d691de42f55033a82563def51a1eddc78a0d4947a06ceb3067"
     },
     {
       "path": "lib/widgets/tv_link_hint.dart",
@@ -21714,23 +22006,23 @@
     },
     {
       "path": "lib/widgets/tv_platform_selector.dart",
-      "sha256": "aba73ee2968a0a1f48137c5666f224e01a2b1dda39a08a59cfbb7ec31bea9e0f"
+      "sha256": "4d3a71bd73c281032a4fffd64857bcca23551ababf7ff3a534e5dba6984a1db9"
     },
     {
       "path": "lib/widgets/tv_setup_frame.dart",
-      "sha256": "d5b3165e97ddb7179892411cc31eb78443a8e98b14835bd3f4f3692a0508b4a4"
+      "sha256": "801c162f95dda9b5227f882569134dcdbeeb01353367a496957d0c066509e348"
     },
     {
       "path": "MODIFICATIONS.md",
-      "sha256": "6bde91dc34c6d78c582a5204b0df8c3fab6f48d4020b6174469df837ac4dede7"
+      "sha256": "248519540d1704b02b2eb83ce7b70a23f55e0834c642bafec757d600545c8a57"
     },
     {
       "path": "publication/legal.html",
-      "sha256": "1075603e43bf44021791d4c5b4c6da54b837c7056208d3ed1826f63bcd65150f"
+      "sha256": "41211741b4a74fb76830c897a7c89206a04beefbb7158dc01d0f36d6f3a86853"
     },
     {
       "path": "publication/NOTICE.tr-en.txt",
-      "sha256": "c5fda488ff17a1153a776ceae1f51a29a54602c60babbb5390ce2a1d87939bf4"
+      "sha256": "dc2f1cb425f6725d13b3fbc620dcc6c64275d20b394da9461fa0737cd37860b9"
     },
     {
       "path": "pubspec.lock",
@@ -21738,15 +22030,15 @@
     },
     {
       "path": "pubspec.yaml",
-      "sha256": "1f8609f71487e8490bf784cef5cc77ef41cf729f20d44193308fd613aea0f981"
+      "sha256": "ae0a5fc89d67dcc0279fcb42a319cadf9a5ec1a6aa4f9bd09c8966aab6b5ab38"
     },
     {
       "path": "README.md",
-      "sha256": "9c74c22c1b36174ca90af379e3a8fc4ec4cb3dbfa25d6fa14a53d8eede057a4d"
+      "sha256": "db294b37a7fe240b77778055e1a51f1830f26e776e9ce42675f96bb5fe3be5ce"
     },
     {
       "path": "release/checks.json",
-      "sha256": "ab3d4d69520671e5e737a21d8456a9577d2cecd566e423901a08f411d824f79b"
+      "sha256": "8c5969b7315ab702bdb60d4684e021cb493817f5381588574dc0fdc24c5793fd"
     },
     {
       "path": "release/cocoapods-dependencies.json",
@@ -21754,7 +22046,7 @@
     },
     {
       "path": "release/manual-sync.json",
-      "sha256": "8102a5f4e77fcdc0cf0361e421bf436506c35e7313047cec61fd484428e67616"
+      "sha256": "cc7d55781b19a96048fbb83c4ba1ef0e2333627e26f53ec820cbd42eee6881f4"
     },
     {
       "path": "release/maven-dependencies.json",
@@ -21774,11 +22066,11 @@
     },
     {
       "path": "release/public-copy-changes.json",
-      "sha256": "22640a3cea570997ec99df7d6061de14a85505ca8bd512ac08215b0a24d63b62"
+      "sha256": "2bdefa9d61e51977d5ed2b540ee4f10737d5a464f1b07e18ecb15cc8fe5d34d8"
     },
     {
       "path": "release/publication.json",
-      "sha256": "c7ce37e0d563edb35c18b4bf4d39b5314cd758b5f1223137311716628082c1c9"
+      "sha256": "955e5a63db2ad96f51df473c512d1e820498d37f712bed66c90e85f9335fc091"
     },
     {
       "path": "release/receiver-source-check.json",
@@ -21790,23 +22082,23 @@
     },
     {
       "path": "release/SHA256SUMS",
-      "sha256": "b0494b686c0aa26f7ca2e24ada1b6a4003d142dc1edd62261e9ccdcf9296414c"
+      "sha256": "f0c1f0acffe0553e8ec5982e2bb9b8d172a548b7a3cb5b82deadc2fabf111921"
     },
     {
       "path": "release/snapshot-files.json",
-      "sha256": "9025e6598ebf1fb4eb5f276a09b22a012403f1528f39d6c48e0ef5de795161f9"
+      "sha256": "8d32a399226f5344bee70aad942742a739ec64f1abdc8efae6577f941dbf2f1d"
     },
     {
       "path": "release/source-sync.json",
-      "sha256": "4e157853e29eb2bd7a421a576ef585b4221344ccf5f72962d8c90676b3321379"
+      "sha256": "765c3c255ac2e8df7ee9c164cd8dbb17fa5f0931febc1e1c3c9901008783e51c"
     },
     {
       "path": "release/validation.json",
-      "sha256": "89f74373cde04e52d2630dfb3d755aa064fb77bf51060482bc4bb219489baf64"
+      "sha256": "324552f369ae26b2d25c18a8997eea9230813f5977634ab1954f2a87d5b12ec8"
     },
     {
       "path": "RELEASE-CHECKLIST.tr.md",
-      "sha256": "b3def92b21f6b3f25a01981769115d62a92a455d2155fdc983e6308914fb06b5"
+      "sha256": "8df1d992322bd0aeab16ac096cec29fe09a4a65ee72a479153a22d3f1a01318e"
     },
     {
       "path": "samsung_tv/app.js",
@@ -22806,11 +23098,11 @@
     },
     {
       "path": "test/app_branding_test.dart",
-      "sha256": "9479c7c70a38c4da61904d3031005d9ed543b33c9f13eec657dc36458b8b3927"
+      "sha256": "3c55081915351667c86abb860fe94ed22929575c39d307d201c4b379178cced8"
     },
     {
       "path": "test/app_language_test.dart",
-      "sha256": "5c4d0cfc76ea7b5039c362be93351cfe28620755967b64ecb90b31cd8ef1d774"
+      "sha256": "51229ee52f83206c49b53f8b03aa4afc1aa16ba40bad9c74726eacf00da2b910"
     },
     {
       "path": "test/app_suspension_test.dart",
@@ -22842,7 +23134,7 @@
     },
     {
       "path": "test/dubbing_tab_test.dart",
-      "sha256": "0f82eb9ee152d77b10680ea8f0157ae5baa0444acf55947c248b1babbdea64fc"
+      "sha256": "fe762c3eac5abc7998b2b32a248976082902e9a421db72f5ccbb83458a068616"
     },
     {
       "path": "test/fixtures/tv_tls/a-cert.pem",
@@ -22914,7 +23206,7 @@
     },
     {
       "path": "test/navigation_test.dart",
-      "sha256": "366c103ad6f53f8747765171104c0a450dff86e6bf14441bbc1b56b1fff648c7"
+      "sha256": "f15226e6086857e1a2942a8a8ef751b5eda5f74be589a4821504e2c70c46317c"
     },
     {
       "path": "test/new_game_notices_test.dart",
@@ -22941,10 +23233,6 @@
       "sha256": "fe813b921417e6baee9f4f5bdcf9b22fd295d96a3dfead2a5b1b43c514dd68cb"
     },
     {
-      "path": "test/psn_setup_flow_test.dart",
-      "sha256": "aaa8358d6620c30447f5800ec2b88cf99dfe50d7f78d7153acadb6bf7176cd2b"
-    },
-    {
       "path": "test/samsung_cover_session_test.dart",
       "sha256": "95827d98aa44a61af74a7d5e271d52f755e2633a8a349f90b78af704cd4216da"
     },
@@ -22957,8 +23245,8 @@
       "sha256": "3de8bab9a696eb40a586c166ec9c342d92583097db6d44abf7eef9129fd3a06f"
     },
     {
-      "path": "test/setup_guide_progress_test.dart",
-      "sha256": "e5e7ca44d0acc5c38a0cc6ae3959630fc72ec2c9389e394189283e9848434725"
+      "path": "test/setup_guide_test.dart",
+      "sha256": "503670a21d6b55102fc9d2064e644c8f246483c024583ce7a533760a62205d70"
     },
     {
       "path": "test/smart_tv_feature_note_test.dart",
@@ -22973,12 +23261,20 @@
       "sha256": "aff6dfdf155c14679994dfe4d0fb0684fb5b5f033f7174c01a6443b615849e27"
     },
     {
+      "path": "test/stop_after_console_off_test.dart",
+      "sha256": "e4652ca06c2bf32144ca08f8e454e6eb7ffda0c98b1c1e2b7bc0503934c7acab"
+    },
+    {
+      "path": "test/store_review_test.dart",
+      "sha256": "a2ff8b68385f880017298a6d9bebbb482aad7b2f8965cd365a35a78574de4eea"
+    },
+    {
       "path": "test/store_screenshots_test.dart",
-      "sha256": "30b84ba7793749e696df2a991facd416f7c76b1b8065560a12f7faac70f9632f"
+      "sha256": "548ef1e17099ac5ca911573f5f9ee1041f79e1b6b76e4935f6c664628a947568"
     },
     {
       "path": "test/subtitle_background_tip_image_test.dart",
-      "sha256": "54da1c51251675f89de5e374362f82d3257828b2511c0ce0f317699721e8318b"
+      "sha256": "8ccf8ab659179edc60f0d59328b435c53c3efc09f6f278326447f15bd7ac0d4b"
     },
     {
       "path": "test/subtitle_region_settings_test.dart",
@@ -23030,15 +23326,19 @@
     },
     {
       "path": "test/tv_setup_link_test.dart",
-      "sha256": "29b280fa235a680c8933910f2f1db4210ff8f67c6f93c13b8b4b271e8efd6c43"
+      "sha256": "4b65fd1bcc49f4da54a3a19e02654d127bcd4215475dea7afa2a519d40a24757"
     },
     {
       "path": "test/tv_subtitle_client_test.dart",
-      "sha256": "84d93d65b075176a1279d2a7421f266944dab9827394e5db87901aff8e806c33"
+      "sha256": "672402b9ad5e88d25ff983ced443fd4a4c9b9cf0f01167d3929e501da91d2b4c"
     },
     {
       "path": "test/voice_pack_service_test.dart",
       "sha256": "ff2d9076817f5569f895d338cca1bf60febc3e3c4ed2ee2dba6e09e67cba815b"
+    },
+    {
+      "path": "test/voice_sample_service_test.dart",
+      "sha256": "264ff51a84593f39455855b7f33ea9a66182c2d60da37498dd6c563a5c23cc0c"
     },
     {
       "path": "test/widget_test.dart",
@@ -23050,7 +23350,7 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "sha256": "1b2c5964baf61b37a00f5d751c1dc2d98f6465f9b2a2ed04b8e59d35c60434d6"
+      "sha256": "5384bfa4f8c5a20d8847fb34b1d1b0d71f7b39ad570a5f75125a1ed7625d801b"
     },
     {
       "path": "third_party/archives/libevent-release-2.1.12-stable.tar.gz",

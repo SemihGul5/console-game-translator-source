@@ -210,9 +210,6 @@ const hungarianMessages = <String, String>{
       "A feliratok a játék képe fölött jelennek meg a tévén",
   "Desteklenen oyunlarda hazır, özenli çeviriler":
       "Gondosan elkészített fordítások a támogatott játékokhoz",
-  "Görsel kurulum rehberi (PDF)": "Képes beállítási útmutató (PDF)",
-  "Oklarla adım adım anlatım • Türkçe • PS5 + Android TV / Google TV":
-      "Lépésről lépésre, nyilakkal • törökül • PS5 + Android TV / Google TV",
   "Oyun iste": "Játék kérése",
   "{0} - Oyun isteği": "{0} – Játékkérés",
   "Oyun adı: {0}\nİstenen dil:\n\nEk not:":
@@ -367,10 +364,6 @@ const hungarianMessages = <String, String>{
       "Nem sikerült ellenőrizni a tévés kapcsolatot. Futtasd újra a tesztet.",
   "LG webOS veya Samsung Tizen TV kullanabilir miyim?":
       "Használhatok LG webOS vagy Samsung Tizen tévét?",
-  "TV eşleştirme ekranında LG webOS veya Samsung Tizen seç. LG, IP adresi ve TV’de izin onayıyla bildirim modunu kullanır; konum ve yazı biçimini TV belirler. Samsung, bilgisayardan kurulan ayrı Tizen alıcısını ve HDMI + örnek altyazı testini gerektirir. Sorun yaşarsan TV modelini ve ekran görüntüsünü destek ekibimize gönder. Philips ve Sony Android TV / Google TV cihazlarında mevcut Android TV seçeneğini kullan.":
-      "A párosítási képernyőn válaszd az LG webOS vagy Samsung Tizen lehetőséget. Az LG IP-címes párosítás és tévés engedélyezés után értesítéseket használ; a helyet és a szöveg megjelenését a tévé szabja meg. A Samsunghoz számítógépről telepített külön Tizen-vevő és HDMI + mintafelirat teszt szükséges. Hiba esetén küldd el a tévé modelljét és egy képernyőképet a támogatásnak. Philips és Sony Android TV / Google TV készülékekhez az Android TV lehetőséget használd.",
-  "Bu rehberdeki TV adımları Android TV içindir. LG webOS ve Samsung Tizen için TV eşleştirme ekranındaki ayrı seçeneği kullan ve kendi TV testini tamamla.":
-      "Az útmutató tévés lépései Android TV-re vonatkoznak. LG webOS és Samsung Tizen esetén használd a párosítási képernyő külön lehetőségét, és végezd el a saját tévés tesztet.",
   "Yazı tipi": "Betűtípus",
   "Oyun fontu": "Játék betűtípusa",
   "Sistem fontu": "Rendszer betűtípusa",
@@ -529,9 +522,6 @@ const hungarianMessages = <String, String>{
   "Model C paketi gerekli": "Model C csomag szükséges",
   "HPLT İngilizce → Türkçe paketini önce indir.":
       "Először töltsd le a HPLT angol → török csomagot.",
-  "Çeviri durdu": "A fordítás leállt",
-  "Remote Play oturumu artık etkin değil.":
-      "A Remote Play munkamenet már nem aktív.",
   "Çeviri durdurulamadı": "Nem sikerült leállítani a fordítást",
   "Önce PlayStation 5’i kurup kaydet.":
       "Először állítsd be és regisztráld a PlayStation 5 konzolt.",
@@ -578,8 +568,6 @@ const hungarianMessages = <String, String>{
   "Profil": "Profil",
   "Ayarlar": "Beállítások",
   "Altyazı görünümü": "Felirat megjelenése",
-  "Yeni veya kullanılmamış PSN hesabı gerekli":
-      "Új vagy nem használt PSN-fiók szükséges",
   "Remote Play bağlı": "A Remote Play csatlakoztatva",
   "Çeviri açık • görüntü yenileniyor": "Fordítás bekapcsolva • képfrissítés",
   "Çeviri açık • PS5 yeniden bağlanıyor, lütfen bekleyin":
@@ -596,9 +584,8 @@ const hungarianMessages = <String, String>{
   "Görüntü yenileniyor…": "Kép frissítése…",
   "PS5 yeniden bağlanıyor…": "Újracsatlakozás a PS5-höz…",
   "PS5’e bağlanıyor…": "Csatlakozás a PS5-höz…",
-  "Remote Play’e dön": "Vissza a Remote Playhez",
-  "Remote Play’i aç": "Remote Play megnyitása",
-  "PS5’i listeden kaldır": "PS5 eltávolítása a listából",
+  "Remote Play’e dön": "Vissza a képhez",
+  "Remote Play’i aç": "Kép megnyitása",
   "Android TV": "Android TV",
   "TV’ye bağlantı kuruluyor": "Csatlakozás a tévéhez",
   "TV’deki uygulamamız kapalı görünüyor. TV’de bir kez aç, kendiliğinden bağlanır.":
@@ -617,7 +604,7 @@ const hungarianMessages = <String, String>{
   "Kontrol ediliyor": "Ellenőrzés",
   "TV’ye bağlanıyor…": "Csatlakozás a tévéhez…",
   "TV durumu kontrol ediliyor…": "Tévé állapotának ellenőrzése…",
-  "TV’yi yeniden eşleştir": "Tévé újbóli párosítása",
+  "Yeniden eşleştir": "Újrapárosítás",
   "TV’yi eşleştir": "Tévé párosítása",
   "Tekrar dene": "Próbáld újra",
   "{0}  •  OYUNUNA KENDİ DİLİNDE DEVAM ET":
@@ -760,40 +747,12 @@ const hungarianMessages = <String, String>{
       "Várj egy kicsit, mielőtt újrapróbálod.",
   "Önceki satın alımlarını Google Play’den geri getir.":
       "Állítsd vissza korábbi Google Play-vásárlásaidat.",
-  "PS5 bulundu. Eşleştirme için 8 haneli konsol PIN’ini gir.":
-      "PS5 található. A párosításhoz add meg a konzol 8 jegyű PIN-kódját.",
-  "PS5 kayıt işlemi başlatılıyor…": "PS5-regisztráció indítása…",
   "PS5 kaydı başarılı.\n{0}": "A PS5 regisztrációja sikeres.\n{0}",
   "Kayıt sonucu alınamadı.": "Nem érkezett regisztrációs eredmény.",
   "{0}\nHata kodu: {1}": "{0}\nHibakód: {1}",
   "PS5 kaydı başarısız.": "A PS5 regisztrációja sikertelen.",
   "Beklenmeyen hata: {0}": "Váratlan hiba: {0}",
-  "PS5 bağlantısı hazır!": "A PS5-kapcsolat készen áll!",
-  "{0} başarıyla eşleştirildi.\n\nArtık ana menüden çeviriyi başlatabilirsin.":
-      "A(z) {0} párosítása sikeres.\n\nMost már elindíthatod a fordítást a kezdőlapról.",
-  "PS5 Bağlantısı": "PS5-kapcsolat",
-  "Adım 2/2": "2/2. lépés",
-  "PS5 konsolunu kaydet": "PS5 regisztrálása",
-  "Telefon ve PS5 aynı yerel ağda olmalı. PS5 IP adresini konsolun ağ ayarlarında bulabilirsin.":
-      "A telefonnak és a PS5-nek ugyanazon a helyi hálózaton kell lennie. A PS5 IP-címét a konzol hálózati beállításaiban találod.",
-  "PS5’te bağladığın PSN hesabına geç. Ayarlar → Sistem → Uzaktan Oynatma → Uzaktan Oynatmayı Etkinleştir seçeneğini aç. Ardından Cihazı Eşleştir ile aldığın 8 haneli kodu aşağıya gir.":
-      "Válts a PS5-ön a csatlakoztatott PSN-fiókra. Nyisd meg a Beállítások → Rendszer → Távoli játék → Távoli játék engedélyezése lehetőséget. Ezután az Eszköz párosítása menüpontban kapott 8 jegyű kódot írd be alább.",
-  "Kayıtlı PS5: {0}": "Regisztrált PS5: {0}",
   "PS5 kayıtlı": "A PS5 regisztrálva",
-  "Remote Play ekranını aç": "Remote Play képernyő megnyitása",
-  "Yerel ağ taranıyor…": "Helyi hálózat keresése…",
-  "Ağda PS5 ara": "PS5 keresése a hálózaton",
-  "PS5 bulunamazsa IP adresini elle yazabilirsin.":
-      "Ha nem található a PS5, kézzel is megadhatod az IP-címét.",
-  "PS5 IPv4 adresini gir.": "Add meg a PS5 IPv4-címét.",
-  "Geçerli bir IPv4 adresi gir.": "Adj meg érvényes IPv4-címet.",
-  "Eşleştirmeden önce PSN hesabını doğrula. Account ID uygulamada güvenli olarak alınır.":
-      "Párosítás előtt igazold a PSN-fiókodat. Az alkalmazás biztonságosan kéri le a fiókazonosítót.",
-  "PSN hesabını doğrula": "PSN-fiók igazolása",
-  "PSN hesabı doğrulandı": "A PSN-fiók igazolva",
-  "Uzaktan erişim PIN kodu": "Távoli hozzáférési PIN-kód",
-  "PIN kodu 8 rakam olmalı.": "A PIN-kódnak 8 számjegyből kell állnia.",
-  "PS5 bağlantısını başlat": "PS5-kapcsolat indítása",
   "OCR bekliyor": "Várakozás az OCR-re",
   "Arka plan dönüşü için Remote Play yeniden kuruluyor.":
       "A Remote Play helyreállítása a háttérből való visszatérés után.",
@@ -927,37 +886,15 @@ const hungarianMessages = <String, String>{
   "PS5 kaydı siliniyor…": "PS5-regisztráció eltávolítása…",
   "Bağlantıyı kes, kayıtları sil ve çık":
       "Kapcsolat bontása, adatok törlése és kilépés",
-  "Doğrulama başarılı. PS5 konsolunu bağlamak için sonraki adıma devam et.":
-      "Sikeres ellenőrzés. A PS5 csatlakoztatásához folytasd a következő lépéssel.",
-  "Güvenli bağlantı doğrulanıyor…": "Biztonságos kapcsolat ellenőrzése…",
-  "PSN Account ID alınıyor…": "PSN-fiókazonosító lekérése…",
   "Tarayıcı açılamadı. Lütfen tekrar dene.":
       "Nem sikerült megnyitni a böngészőt. Próbáld újra.",
-  "PSN giriş sayfası açılamadı.":
-      "Nem sikerült megnyitni a PSN bejelentkezési oldalát.",
   "Panoda yapıştırılacak bir bağlantı yok.":
       "Nincs beilleszthető hivatkozás a vágólapon.",
-  "Panodaki bağlantı okunamadı. Tekrar dene.":
-      "Nem sikerült beolvasni a vágólap hivatkozását. Próbáld újra.",
-  "URL içinde geçerli bir authorization code bulunamadı. Yönlendirme URL’sini kontrol et.":
-      "Nem található érvényes engedélyezési kód az URL-ben. Ellenőrizd az átirányítási URL-t.",
-  "Sony hesabı doğrulanıyor…": "Sony-fiók ellenőrzése…",
   "PSN hesabı doğrulanamadı. Tekrar dene.":
       "Nem sikerült igazolni a PSN-fiókot. Próbáld újra.",
   "PSN doğrulaması başarısız.": "A PSN-ellenőrzés sikertelen.",
-  "PSN Hesap Bağlantısı": "PSN-fiók csatlakoztatása",
-  "Adım 1/2": "1/2. lépés",
   "PSN hesabını bağla": "PSN-fiókod csatlakoztatása",
-  "PSN giriş sayfasını tarayıcıda aç. Giriş yaptıktan sonra \"redirect\" yazan beyaz bir sayfa açılır. Bu sayfa açıkken tarayıcının adres çubuğundaki bağlantının tamamını kopyalayıp buraya yapıştır. Sayfadaki yazıyı değil, adres çubuğundaki linki kopyala.":
-      "Nyisd meg a PSN bejelentkezési oldalát a böngészőben. Bejelentkezés után egy fehér, „redirect” feliratú oldal jelenik meg. Ezen az oldalon másold ki a teljes hivatkozást a böngésző címsorából, és illeszd be ide. A címsorban lévő URL-t másold, ne az oldalon látható szöveget.",
-  "Bu bağlantı için yeni bir PSN hesabı oluştur veya şu anda kullanmadığın bir hesabı bağla, ana hesabını bağlama. Bağlayacağın PSN hesabı PlayStation 5’te de kullanıcı olarak ekli olmalı. Ana hesaptan oyunu oynayacaksın.":
-      "Hozz létre új PSN-fiókot, vagy használj olyat, amelyet jelenleg nem használsz; ne a fő fiókodat csatlakoztasd. A csatlakoztatott PSN-fiókot felhasználóként a PlayStation 5-höz is hozzá kell adni. A fő fiókoddal fogsz játszani.",
-  "Tarayıcı açılıyor...": "Böngésző megnyitása…",
-  "PSN ile giriş yap": "Bejelentkezés a PSN-nel",
-  "Yönlendirme URL’si": "Átirányítási URL",
   "Yapıştır": "Beillesztés",
-  "PSN doğrulanıyor…": "PSN ellenőrzése…",
-  "Sonraki adım: PS5 konsolunu bağla": "Következő lépés: PS5 csatlakoztatása",
   "Yardım": "Súgó",
   "Bağlantı ve çeviri hakkında yanıtlar":
       "Válaszok a kapcsolódással és fordítással kapcsolatban",
@@ -965,17 +902,6 @@ const hungarianMessages = <String, String>{
   "Bize e-posta gönder": "E-mail küldése",
   "Uygulama hakkında": "Az alkalmazásról",
   "Sürüm": "Verzió",
-  "İlerleme bu telefonda saklanır. Konsol veya TV bağlantısını kaldırırsan ilgili adımı yeniden tamamlaman gerekir.":
-      "Az előrehaladást ezen a telefonon tároljuk. Konzol- vagy tévékapcsolat eltávolításakor az érintett lépést újra el kell végezni.",
-  "Kurulum adımları": "Beállítási lépések",
-  "Adımları sırayla uygula. Tamamladıklarını işaretle; uygulama bağlantı adımlarını kendisi de tanır.":
-      "Haladj sorban a lépésekkel. Jelöld meg az elvégzetteket; az alkalmazás a kapcsolódási lépéseket automatikusan is felismeri.",
-  "Kurulum videosu": "Beállítási videó",
-  "Video hazır olduğunda burada görünecek":
-      "A videó itt jelenik meg, amint elkészül",
-  "Videoyu izle": "Videó megtekintése",
-  "PS5 kurulumunu aç": "PS5 beállításának megnyitása",
-  "TV eşleştirmeyi aç": "Tévépárosítás megnyitása",
   "{0} varsayılan profil seçildi.": "A(z) {0} az alapértelmezett profil.",
   "Bu isimde bir oyun profili zaten var.":
       "Már létezik ilyen nevű játékprofil.",
@@ -1129,8 +1055,6 @@ const hungarianMessages = <String, String>{
   "PS5’i kur": "PS5 beállítása",
   "Abonelik": "Előfizetés",
   "Hesap": "Fiók",
-  "PS5 IPv4 adresi": "PS5 IPv4-címe",
-  "PS5 kaydediliyor…": "PS5 regisztrálása…",
   "Ortala": "Középre",
   "Ton": "Színárnyalat",
   "Doygunluk": "Telítettség",
@@ -1360,8 +1284,6 @@ const hungarianMessages = <String, String>{
   "Durdur": "Leállítás",
   "PS5’im bulunmuyor veya bağlanmıyor. Ne yapmalıyım?":
       "Nem található a PS5, vagy nem csatlakozik. Mit tegyek?",
-  "Telefon ve PS5 aynı yerel ağda olmalı; PS5 Ethernet, telefon Wi-Fi kullanabilir. Konsolu açıp Remote Play’i etkinleştir. Ağda bulunmazsa PS5’in Ayarlar → Ağ → Bağlantı Durumu bölümündeki IP adresini elle gir. Kayıtta kullandığın PSN hesabı konsolda kullanıcı olarak da ekli olmalı. Cihazı Bağla ekranındaki güncel 8 haneli PIN ile tekrar dene.":
-      "A telefonnak és a PS5-nek ugyanazon a helyi hálózaton kell lennie; a PS5 használhat Ethernetet, a telefon Wi-Fit. Kapcsold be a konzolt, és engedélyezd a Remote Playt. Ha nem található, add meg kézzel a PS5 Beállítások → Hálózat → Kapcsolat állapota alatt látható IP-címet. A regisztrációhoz használt PSN-fiókot konzolfelhasználóként is hozzá kell adni. Próbáld újra az Eszköz párosítása oldalon látható aktuális 8 jegyű PIN-kóddal.",
   "PS5 bağlı görünüyor ama telefondaki görüntü siyah. Ne yapmalıyım?":
       "A PS5 csatlakoztatva látszik, de a telefon képe fekete. Mit tegyek?",
   "Mobil görüntüyü gizlediysen Görüntüyü göster’e dokun. Ana sayfada olmak veya önizlemeyi gizlemek çeviriyi durdurmaz. Önizleme açıkken de görüntü yoksa PS5 kartından Remote Play’e dön; bağlantı veya görüntü yenileniyorsa bekle. Sorun sürerse çeviriyi durdurup yeniden başlat. PS5’te bağlantı bildirimi görünmesi tek başına video akışının hazır olduğunu göstermez.":
@@ -1418,71 +1340,10 @@ const hungarianMessages = <String, String>{
       "Nem működik a tévés párosítási kód vagy kapcsolat. Mit tegyek?",
   "İlk eşleştirmede TV uygulamasını aç; TV ve telefonu aynı yerel ağa bağla. TV’yi ağda bul ile TV’yi seç veya ekrandaki adresi elle gir, ardından güncel 6 haneli kodu kullan. Kimlik doğrulama ekranı açılırsa değeri TV’deki Güvenli bağlantı kimliği ile karşılaştır. Daha önce eşleşmiş TV bağlanmıyorsa TV uygulamasını yeniden açıp tekrar dene; eşleştirme sıfırlandıysa yeniden eşleştir.":
       "Első párosításkor nyisd meg a tévés alkalmazást, és csatlakoztasd mindkét eszközt ugyanahhoz a helyi hálózathoz. Használd a Tévé keresése a hálózaton lehetőséget, vagy írd be kézzel a megjelenő címet, majd add meg az aktuális 6 jegyű kódot. Azonosítási kérésnél hasonlítsd össze az értéket a tévén látható biztonságos kapcsolatazonosítóval. Ha egy korábban párosított tévé nem kapcsolódik, nyisd meg újra a tévés alkalmazást, és próbáld újra. A párosítás visszaállítása után párosíts újra.",
-  "PSN bağlantısında hangi hesabı ve hangi yönlendirme adresini kullanmalıyım?":
-      "Melyik PSN-fiókot és átirányítási URL-t használjam?",
-  "Remote Play için yeni veya kullanmadığın ayrı bir PSN hesabı kullan ve bu hesabı PS5’e kullanıcı olarak ekle; oyunu ana hesabında oynarsın. PSN ile giriş yap’tan sonra açılan beyaz redirect sayfasında adres çubuğundaki bağlantının tamamını kopyala. Uygulamada Yönlendirme URL’si alanına yapıştırıp PSN hesabını doğrula’ya bas. Kod geçersiz veya kullanılmışsa giriş işlemini yeniden başlatıp yeni adresi kopyala.":
-      "A Remote Playhez használj új vagy nem használt külön PSN-fiókot, és add hozzá PS5-felhasználóként; a fő fiókoddal játssz. A PSN-bejelentkezés után megjelenő fehér redirect oldalon másold ki a teljes URL-t a címsorból. Illeszd az alkalmazás Átirányítási URL mezőjébe, és válaszd a PSN-fiók igazolása lehetőséget. Ha a kód érvénytelen vagy már használt, indítsd újra a bejelentkezést, és másold ki az új URL-t.",
   "Çeviri için internet gerekli mi?":
       "Szükséges internetkapcsolat a fordításhoz?",
   "OCR ve indirilmiş modellerle metin çevirisi telefonda yapılır; metin çevirisi için buluta gönderilmez. Ancak ilk kurulum, Google/PSN girişi, dil veya Oyun Kütüphanesi üzerinden çeviri indirme, erişim ve satın alma doğrulamaları için internet gerekir. Kullanım sırasında telefon, PS5 ve TV’nin aynı yerel ağdaki bağlantısı sürmelidir; uygulamanın bütünü için tamamen çevrimdışı çalışma garantisi yoktur.":
       "Az OCR és a letöltött modellekkel végzett fordítás a telefonon fut; a szöveget nem küldjük a felhőbe fordításra. Internet kell az első beállításhoz, a Google/PSN-bejelentkezéshez, a nyelvek és játékfordítások letöltéséhez, valamint a hozzáférés és a vásárlás ellenőrzéséhez. Használat közben a telefonnak, a PS5-nek és a tévének ugyanazon a helyi hálózaton kell maradnia. A teljes alkalmazás teljesen offline működése nem garantált.",
-  "Telefonu, PS5’i ve TV’yi aynı ağa bağla":
-      "Csatlakoztasd a telefont, a PS5-öt és a tévét ugyanahhoz a hálózathoz",
-  "Telefon, PS5 ve Android TV aynı yönlendiricinin yerel ağına bağlı olmalı. PS5 veya TV Ethernet, telefon Wi-Fi kullanabilir; misafir ağı ya da cihazları birbirinden ayıran ağ ayarları bağlantıyı engelleyebilir.":
-      "A telefonnak, a PS5-nek és az Android TV-nek ugyanazon router helyi hálózatán kell lennie. A PS5 vagy a tévé használhat Ethernetet, a telefon Wi-Fit. A vendéghálózat vagy az eszközök elkülönítése megakadályozhatja a kapcsolódást.",
-  "İlk kurulumda PS5 ve TV açık olsun. Google/PSN girişi, dil paketleri ve gerekiyorsa Oyun Kütüphanesi üzerinden çeviri indirme işlemleri için internet bağlantını hazır tut.":
-      "Az első beállítás során legyen bekapcsolva a PS5 és a tévé. Készíts elő internetkapcsolatot a Google/PSN-bejelentkezéshez, a nyelvi csomagokhoz és a Játékkönyvtár esetleges fordításletöltéseihez.",
-  "PS5’te Remote Play’i etkinleştir": "Remote Play engedélyezése a PS5-ön",
-  "PS5’te Ayarlar → Sistem → Remote Play bölümünü aç ve Remote Play’i Etkinleştir seçeneğini aç.":
-      "A PS5-ön nyisd meg a Beállítások → Rendszer → Távoli játék menüt, és engedélyezd a Távoli játék funkciót.",
-  "Dinlenme modundaki konsola bağlanmak istiyorsan Ayarlar → Sistem → Güç Tasarrufu → Dinlenme Modunda Kullanılabilen Özellikler bölümünde İnternete Bağlı Kal ve PS5’in Ağdan Açılmasını Etkinleştir seçeneklerini aç. İlk kayıt için konsolu açık tut.":
-      "Ha pihenő módban is kapcsolódni szeretnél, a Beállítások → Rendszer → Energiatakarékosság → Pihenő módban elérhető funkciók alatt engedélyezd az internetkapcsolat fenntartását és a PS5 hálózatról történő bekapcsolását. Az első regisztrációhoz tartsd bekapcsolva a konzolt.",
-  "PSN hesabını doğrula ve PS5’i kaydet":
-      "PSN-fiók igazolása és PS5 regisztrálása",
-  "Önemli: Remote Play için yeni veya kullanmadığın ayrı bir PSN hesabı kullan ve bu hesabı PS5’e kullanıcı olarak ekle. Oyunu kendi ana PSN hesabında oynayacaksın.":
-      "Fontos: A Remote Playhez használj új vagy nem használt külön PSN-fiókot, és add hozzá felhasználóként a PS5-höz. A fő PSN-fiókoddal fogsz játszani.",
-  "Ana sayfadaki PlayStation 5 kartında PS5’i kur’a dokun, ardından PSN ile giriş yap’ı aç. Girişten sonra beyaz redirect sayfasındayken tarayıcının adres çubuğundaki bağlantının tamamını kopyala. Uygulamadaki Yönlendirme URL’si alanına yapıştır ve PSN hesabını doğrula’ya bas.":
-      "A kezdőlap PlayStation 5 kártyáján koppints a PS5 beállítása, majd a Bejelentkezés a PSN-nel lehetőségre. Bejelentkezés után másold ki a teljes címsor-URL-t a fehér redirect oldalról. Illeszd az alkalmazás Átirányítási URL mezőjébe, és válaszd a PSN-fiók igazolása lehetőséget.",
-  "Sonraki adım: PS5 konsolunu bağla’ya geç. Konsolda Ayarlar → Sistem → Remote Play → Cihazı Bağla’yı aç. Konsolu ağda bul veya IP adresini elle gir; PS5’in gösterdiği güncel 8 haneli PIN’i yazıp PS5 bağlantısını başlat’a dokun.":
-      "Folytasd a Következő lépés: PS5 csatlakoztatása ponttal. A konzolon nyisd meg a Beállítások → Rendszer → Távoli játék → Eszköz párosítása menüt. Keresd meg a konzolt a hálózaton, vagy add meg az IP-címét kézzel, majd írd be a PS5 aktuális 8 jegyű PIN-kódját, és koppints a PS5-kapcsolat indítása gombra.",
-  "IP adresini PS5’te Ayarlar → Ağ → Bağlantı Durumu bölümünde bulabilirsin. Kayıt tamamlandığında ana sayfadaki PS5 kartında Hazır görünür. PS5’in kayıt PIN’i, TV’nin 6 haneli eşleştirme kodundan farklıdır.":
-      "Az IP-címet a PS5 Beállítások → Hálózat → Kapcsolat állapota menüjében találod. A regisztráció befejezésekor a kezdőlap PS5-kártyáján Kész állapot jelenik meg. A PS5 regisztrációs PIN-kódja nem azonos a tévé 6 jegyű párosítási kódjával.",
-  "Android TV uygulamasını hazırla": "Android TV alkalmazás előkészítése",
-  "TV uygulamasında İzin ver’e bas, İzin ayarlarını aç ile Android’in izin ekranına geç ve diğer uygulamaların üzerinde gösterime izin ver. Uygulamaya dönünce altyazı katmanı hazırlanır. İzin zaten açıksa düğmenin adı Altyazıyı aç / yenile olur.":
-      "A tévés alkalmazásban válaszd az Engedély megadása, majd az Engedélybeállítások megnyitása lehetőséget, és engedélyezd az Androidban a más alkalmazások feletti megjelenítést. Visszatéréskor a feliratréteg előkészül. Ha az engedély már megvan, a gomb neve Feliratok megnyitása / frissítése.",
-  "Altyazı gösterimi duraklatılmışsa Altyazıları sürdür’e bas. Eşleştirmeden sonra TV uygulaması ekranda açık kalmak zorunda değildir; TV açık ve ağa bağlıyken alıcı arka planda çalışabilir. TV yeniden başladıktan veya uygulama zorla durdurulduktan sonra bağlantı kurulmazsa uygulamayı yeniden aç.":
-      "Ha a feliratmegjelenítés szünetel, válaszd a Feliratok folytatása lehetőséget. Párosítás után a tévés alkalmazásnak nem kell a képernyőn maradnia; a vevő a háttérben futhat, ha a tévé be van kapcsolva és hálózaton van. Ha újraindítás vagy kényszerített leállítás után nem kapcsolódik, nyisd meg újra az alkalmazást.",
-  "Telefonu TV ile eşleştir": "Telefon párosítása a tévével",
-  "Ana sayfadaki Android TV kartında TV’yi eşleştir’e bas. TV uygulaması açıkken TV’yi ağda bul’u kullan veya TV ekranındaki adresi elle gir. Birden fazla sonuç varsa ekrandaki adresle aynı olanı seç.":
-      "A kezdőlap Android TV kártyáján koppints a Tévé párosítása gombra. Nyitott tévés alkalmazás mellett használd a Tévé keresése a hálózaton lehetőséget, vagy add meg kézzel a tévén látható címet. Több találatnál a tévén látható címmel egyezőt válaszd.",
-  "TV’deki güncel 6 haneli kodu girip Eşleştir ve bağlan’a dokun. TV kimliğini doğrula ekranı açılırsa telefondaki değerin TV’deki Güvenli bağlantı kimliği ile tamamının eşleştiğini kontrol ederek onayla.":
-      "Add meg a tévén látható aktuális 6 jegyű kódot, és koppints a Párosítás és kapcsolódás gombra. Ha megjelenik a tévéazonosítás, csak akkor erősítsd meg, ha a telefonon és a tévén a teljes biztonságos kapcsolatazonosító megegyezik.",
-  "Telefonun Android TV kartında Bağlı durumunu gör. Eşleştirme kayıtlı • TV bağlı değil yazması çeviri için yeterli değildir. Sonraki kullanımda kayıtlı eşleştirme ile yeniden bağlantı denenir; bağlanmazsa TV uygulamasını açıp tekrar dene.":
-      "Ellenőrizd, hogy a telefon Android TV kártyáján Csatlakoztatva állapot látható. A mentett párosítás önmagában, csatlakoztatott tévé nélkül nem elég a fordításhoz. A következő használatkor a mentett párosítással próbálunk újracsatlakozni. Ha nem sikerül, nyisd meg a tévés alkalmazást, és próbáld újra.",
-  "Çeviri modelini ve dil paketlerini hazırla":
-      "Fordítási modell és nyelvi csomagok előkészítése",
-  "Ana sayfada Model A veya Model B’yi seç. Model A daha yavaş çalışır ancak daha doğru ve kaliteli çeviriler sunar. Model B daha hızlıdır; çevirileri zaman zaman daha az isabetli olabilir.":
-      "A kezdőlapon válaszd a Model A vagy Model B lehetőséget. A Model A lassabb, de pontosabb és jobb minőségű fordítást ad. A Model B gyorsabb, de néha kevésbé pontos.",
-  "Dilleri görüntüle ve indir’i aç. Model A için İngilizceden çevireceğin hedef dil paketini, Model B için kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
-      "Nyisd meg a Nyelvek megtekintése és letöltése részt. A Model A-hoz az angolról a célnyelvre fordító csomagot, a Model B-hez a forrás- és célnyelvi csomagot töltsd le. Ezután válaszd ki a nyelveket, például angol → magyar. Minden modell külön csomagokat használ.",
-  "Daha hızlı ve kaliteli bir çeviri deneyimi için Oyunlar sekmesindeki Oyun Kütüphanesi bölümünden oyununu seç. Hazır oyun çevirileri, hikâyeyi daha doğal ve akıcı biçimde takip etmene yardımcı olur.":
-      "A gyorsabb és jobb minőségű fordításhoz válaszd ki a játékodat a Játékok lap Játékkönyvtár részében. Az előkészített játékfordítások természetesebben és gördülékenyebben segítenek követni a történetet.",
-  "OCR ve altyazı alanlarını ayarla": "OCR- és feliratterületek beállítása",
-  "Ayarlar sekmesinde Altyazı görünümü’nü aç. Canlı oyun görüntüsünü görmek için PS5 kartından Remote Play’i açabilirsin. Sarı OCR alanını oyundaki metni tam kapsayacak şekilde yerleştir; yalnızca bu alanlardaki metin okunur.":
-      "A Beállítások lapon nyisd meg a Felirat megjelenése részt. A PS5-kártyáról megnyithatod a Remote Playt az élő játékképhez. A sárga OCR-terület teljesen fogja közre a játék szövegét; csak ezeken a területeken olvasunk.",
-  "Çevrilmiş metnin yerini, boyutunu ve görünümünü altyazı ayarlarından düzenle. Sarı OCR alanı ile turkuaz altyazı alanı birbirinden bağımsızdır; birden fazla alan ekleyebilir, alanları sürükleyip boyutlandırabilirsin.":
-      "A feliratbeállításokban módosíthatod a fordított szöveg helyét, méretét és megjelenését. A sárga OCR- és a türkiz feliratterületek függetlenek. Többet is hozzáadhatsz, mozgathatod és átméretezheted őket.",
-  "Konuşma altyazıları için diyalog filtresini deneyebilirsin; görev ve menü metinlerinde kapalı tut. Ön işleme ve OCR ölçeği her alan için ayrı ayarlanır. Değişiklikler otomatik kaydedilir; Kaydet ile de saklayabilirsin.":
-      "Beszédfeliratokhoz próbáld ki a párbeszédszűrőt, küldetés- és menüszövegeknél hagyd kikapcsolva. Az előfeldolgozás és az OCR-nagyítás területenként külön állítható. A változások automatikusan mentődnek; a Mentés gombot is használhatod.",
-  "Çeviriyi başlat ve PS5’te oyna": "Fordítás indítása és játék a PS5-ön",
-  "Ana sayfada PS5 kaydı hazır, Android TV Bağlı ve dil paketleri indirilmişken Çeviriyi Başlat’a dokun. Google hesabınla giriş yapıp kullanılabilir deneme süresine veya Premium erişime sahip olmalısın.":
-      "A kezdőlapon, ha a PS5 regisztrációja kész, az Android TV csatlakoztatva van, és a nyelvi csomagok letöltődtek, koppints a Fordítás indítása gombra. Google-bejelentkezés és fennmaradó próbaidő vagy Premium-hozzáférés szükséges.",
-  "Remote Play ve çeviri hazır olunca uygulama ana sayfaya döner. İlk kullanımda Alanları ayarla önerisi çıkarsa oyundaki metne göre OCR ve altyazı alanlarını düzenle. Sonradan Altyazı → Altyazı görünümü’nden aynı ayarlara dönebilirsin.":
-      "Ha a Remote Play és a fordítás készen áll, az alkalmazás visszatér a kezdőlapra. Első használatkor a Területek beállítása javaslatnál igazítsd az OCR- és feliratterületeket a játékhoz. Később a Feliratok → Felirat megjelenése alatt térhetsz vissza ide.",
-  "Oyunu ana PSN hesabında oyna ve TV’yi PS5’in HDMI girişine al. TV uygulamasını ekranda açık tutman gerekmez. Telefon arka plandayken veya ekranı kapalıyken çeviri sürebilir; kesinti olursa bağlantıları ve telefonun pil kısıtlamalarını kontrol et.":
-      "Játssz a fő PSN-fiókoddal, és válts a tévén a PS5 HDMI-bemenetére. A tévés alkalmazásnak nem kell a képernyőn maradnia. A fordítás a telefon háttérben futó alkalmazásával vagy kikapcsolt képernyővel is folytatódhat; megszakadáskor ellenőrizd a kapcsolatokat és az akkumulátorkorlátozásokat.",
-  "Bitirirken telefonda Çeviriyi Durdur’a veya çeviri bildirimindeki Durdur’a bas. Remote Play ve çeviri durur; PS5 kaydı, TV eşleştirmesi ve ayarların korunur.":
-      "Befejezéskor koppints a telefonon a Fordítás leállítása, vagy az értesítésben a Leállítás gombra. A Remote Play és a fordítás leáll; a PS5 regisztrációja, a tévépárosítás és a beállítások megmaradnak.",
   "TV’de Play Store’dan **Oyun Çevirmeni TV**’yi kur. TV İngilizceyse **Console Game Translator TV** ara. En güncel sürüm her zaman sitede.":
       "Telepítsd a **Console Game Translator TV** alkalmazást a tévéd Play Áruházából. A legfrissebb verzió mindig elérhető a webhelyünkön.",
   "TV ve telefon aynı Wi-Fi ağında olsun; TV uygulamasını aç.":
@@ -1756,10 +1617,6 @@ const hungarianMessages = <String, String>{
       "A fájl feliratszövegeket tartalmaz, API-kulcsokat és fiókadatokat nem. Az importálás egyesíti a mentett bejegyzéseket, a beállításaidat nem változtatja meg. A helyi fordítás munkamenet-gyorsítótára nem része a mentésnek.",
   "Dil menüleri seçili modelin desteklediği tüm dilleri gösterir; indirilmemiş olanlar “indirilmedi” olarak işaretlenir. Dili seçtikten sonra altındaki İndir’e dokun veya Dilleri görüntüle ve indir’den paketi indir. Kaynak ve hedef dil paketleri ayrı gerekir. Bir modelin listesinde bulunmayan dil için diğer modellerin desteklediği dilleri kontrol et.":
       "A nyelvi menük a kiválasztott modell által támogatott összes nyelvet mutatják; a még le nem töltöttek „nincs letöltve” jelölést kapnak. Kiválasztás után koppints az alatta lévő Letöltés gombra, vagy töltsd le a csomagot a Nyelvek megtekintése és letöltése részből. A forrás- és célnyelvi csomagokra külön-külön szükség van. Ha egy modell nem sorol fel egy nyelvet, nézd meg a többi modell által támogatott nyelveket.",
-  "Ana sayfada çeviri modelini seç: Yerel - Hızlı, Apple Çeviri (iOS 26 ve sonrası), DeepL veya Gemini.":
-      "A kezdőképernyőn válassz fordítási modellt: Helyi – gyors, Apple Fordító (iOS 26 vagy újabb), DeepL vagy Gemini.",
-  "Dilleri görüntüle ve indir’i aç. Kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
-      "Nyisd meg a Nyelvek megtekintése és letöltése részt. Töltsd le a forrás- és célnyelvi csomagokat. Ezután válaszd ki a nyelveket, például English → Turkish. Minden modell külön csomagokat használ.",
   "DeepL {0} dilini desteklemiyor. Bu dile DeepL ile çeviri yapılmaz; başka bir model seç ya da hedef dili değiştir.":
       "A DeepL nem támogatja ezt a nyelvet: {0}. A DeepL nem fordít erre a nyelvre; válassz másik modellt, vagy módosítsd a célnyelvet.",
   "DeepL seçilen hedef dile çeviri yapmıyor. Çeviri yapılmadı; başka bir model ya da hedef dil seç.":
@@ -2124,4 +1981,204 @@ const hungarianMessages = <String, String>{
       "Ha nem jelenik meg a Samsung logó, húzd ki a tévét 30 másodpercre.",
   "Henüz kurulu değil":
       "Még nincs telepítve",
+  "TV’ye bağlanılamadı. TV’deki uygulama açık mı ve kod doğru mu bak, sonra tekrar dene.":
+      "Nem sikerült csatlakozni a tévéhez. Nézd meg, hogy nyitva van-e az alkalmazás a tévén, és jó-e a kód, majd próbáld újra.",
+  "Sony’nin sayfası açılmıyorsa internetini kontrol et ya da tarayıcıda giriş yap.":
+      "Ha a Sony oldala nem nyílik meg, ellenőrizd az internetet, vagy jelentkezz be a böngészőben.",
+  "Google hesabınla giriş yapıyorsan giriş tarayıcıda açılır.":
+      "Ha Google-fiókkal lépsz be, a bejelentkezés a böngészőben nyílik meg.",
+  "Hesap PS5’te zaten varsa yeniden ekleme, yalnız o kullanıcıya geç.":
+      "Ha a fiók már rajta van a PS5-ön, ne add hozzá újra, csak válts arra a felhasználóra.",
+  "PS5’te ikinci hesabın açık olmalı. Ana hesabın açıksa eşleştirme olmaz.":
+      "A PS5-ön a második fiókodnak kell aktívnak lennie. Ha a fő fiókod aktív, a párosítás nem sikerül.",
+  "Kod birkaç dakika geçerlidir. Süresi dolduysa “Cihazı Eşleştir”i yeniden aç.":
+      "A kód néhány percig érvényes. Ha lejárt, nyisd meg újra az „Eszköz párosítása” menüpontot.",
+  "PS5 bulunmadıysa adresini elle yaz. Adres, PS5’te Ayarlar › Ağ › Bağlantı Durumu’nda yazar.":
+      "Ha a PS5 nem található, írd be kézzel a címét. A PS5-ön itt látod: Beállítások › Hálózat › Kapcsolat állapota.",
+  "TV’deki uygulamamız açık olmalı. İzin isterse ver; altyazı bu izinle oyunun üstünde görünür.":
+      "Az alkalmazásunknak nyitva kell lennie a tévén. Ha engedélyt kér, add meg: ezzel jelenik meg a felirat a játék felett.",
+  "TV bulunmadıysa TV ekranındaki adresi elle yaz.":
+      "Ha a tévé nem található, írd be kézzel a tévé képernyőjén látható címet.",
+  "Dil paketi inmediyse Wi-Fi bağlantını kontrol edip tekrar dene.":
+      "Ha a nyelvi csomag nem töltődött le, ellenőrizd a Wi-Fi-t, és próbáld újra.",
+  "Telefon, {0} ve TV evde aynı ağa bağlı olsun. Misafir ağı kullanma.":
+      "A telefon, a(z) {0} és a tévé ugyanazon az otthoni hálózaton legyen. Ne használj vendéghálózatot.",
+  "Tarayıcıda giriş yap":
+      "Bejelentkezés a böngészőben",
+  "Konsolu veya TV’yi değiştir":
+      "Másik konzol vagy tévé",
+  "Sık sorulan sorular":
+      "Gyakori kérdések",
+  "İkinci hesap aç":
+      "Második fiók létrehozása",
+  "Sony’nin sayfasında yeni hesap oluşturmayı seç.":
+      "A Sony oldalán válaszd az új fiók létrehozását.",
+  "Ana hesabındakinden farklı bir e-posta adresi yaz.":
+      "A fő fiókodétól eltérő e-mail-címet adj meg.",
+  "Hesap açılınca aynı sayfada giriş yap.":
+      "Ha a fiók elkészült, jelentkezz be ugyanazon az oldalon.",
+  "Hesap ücretsizdir, PS Plus gerekmez.":
+      "A fiók ingyenes, PS Plus nem kell hozzá.",
+  "Sony sayfasını aç":
+      "A Sony oldalának megnyitása",
+  "Cihazlarını seç":
+      "Válaszd ki az eszközeidet",
+  "Yalnız sana gereken adımları göstereceğiz. Birkaç dakika sürer, yarıda bırakırsan kaldığın yerden devam edersin.":
+      "Csak a neked szükséges lépéseket mutatjuk. Néhány perc az egész, és ha félbehagyod, onnan folytathatod.",
+  "Oyun konsolun":
+      "A konzolod",
+  "Sony, Philips, TCL, Xiaomi ve benzerleri":
+      "Sony, Philips, TCL, Xiaomi és mások",
+  "Televizyonun":
+      "A tévéd",
+  "Telefon, konsol ve TV açık ve evde aynı ağa bağlı olsun.":
+      "A telefon, a konzol és a tévé legyen bekapcsolva, ugyanazon az otthoni hálózaton.",
+  "Başla":
+      "Kezdés",
+  "Bu hesabı PS5’e ekle":
+      "Add hozzá ezt a fiókot a PS5-höz",
+  "Telefonda girdiğin hesap PS5’te de kullanıcı olmalı.":
+      "A telefonon megadott fióknak a PS5-ön is felhasználónak kell lennie.",
+  "PS5’in ana ekranında sağ üstteki profil resmini seç.":
+      "A PS5 kezdőképernyőjén válaszd ki a jobb felső profilképet.",
+  "Kullanıcı Değiştir › Kullanıcı Ekle’yi seç.":
+      "Válaszd a Felhasználóváltás › Felhasználó hozzáadása lehetőséget.",
+  "Telefonda girdiğin ikinci hesapla oturum aç.":
+      "Jelentkezz be a telefonon megadott második fiókkal.",
+  "Hesap PS5’te zaten varsa yalnız o kullanıcıya geç.":
+      "Ha a fiók már rajta van a PS5-ön, csak válts arra a felhasználóra.",
+  "Xbox’ını bağla":
+      "Csatlakoztasd az Xboxodat",
+  "Xbox’ta kullandığın Microsoft hesabıyla giriş yap ve evdeki Xbox’ını seç.":
+      "Jelentkezz be az Xboxodon használt Microsoft-fiókkal, és válaszd ki az otthoni Xboxodat.",
+  "Xbox bağlandı":
+      "Az Xbox csatlakozott",
+  "İkinci PSN hesabınla giriş yap":
+      "Jelentkezz be a második PSN-fiókoddal",
+  "Telefon oyunu bu hesapla görür. Sen ana hesabınla oynamaya devam edersin.":
+      "A telefon ezzel a fiókkal látja a játékot. Te továbbra is a fő fiókoddal játszol.",
+  "Ana hesabını bağlama. Bağlarsan oyun sırasında bağlantı kopar.":
+      "Ne a fő fiókodat csatold. Ha azt csatolod, játék közben megszakad a kapcsolat.",
+  "Hesap bağlandı":
+      "A fiók csatolva",
+  "Başka hesap bağla":
+      "Másik fiók csatolása",
+  "Şifreni yalnız Sony görür.":
+      "A jelszavadat csak a Sony látja.",
+  "İkinci hesabım yok":
+      "Nincs második fiókom",
+  "PS5’teki kodu yaz":
+      "Írd be a PS5-ön látható kódot",
+  "PS5 eşleştirildi":
+      "A PS5 párosítva",
+  "PS5’te ikinci hesabın açık olsun.":
+      "A PS5-ön a második fiókod legyen aktív.",
+  "Ayarlar › Sistem › Uzaktan Oynama’ya gir ve Uzaktan Oynama’yı Etkinleştir’i aç.":
+      "Nyisd meg a Beállítások › Rendszer › Távoli játék menüt, és kapcsold be a Távoli játék engedélyezését.",
+  "Cihazı Eşleştir’i seç. Ekranda 8 haneli bir kod çıkar.":
+      "Válaszd az Eszköz párosítása lehetőséget. Egy 8 jegyű kód jelenik meg.",
+  "PS5 aranıyor…":
+      "PS5 keresése…",
+  "PS5 henüz bulunamadı. PS5 açık mı ve telefonla aynı ağda mı bak.":
+      "A PS5 még nem található. Nézd meg, hogy be van-e kapcsolva, és a telefonnal azonos hálózaton van-e.",
+  "Uyku modunda, PS5’i aç":
+      "Nyugalmi módban van, kapcsold be a PS5-öt",
+  "PS5 adresini elle yaz":
+      "A PS5 címének beírása",
+  "PS5 ekranındaki 8 haneli kod":
+      "A PS5-ön látható 8 jegyű kód",
+  "TV’ni bağla":
+      "Csatlakoztasd a tévédet",
+  "TV bağlandı":
+      "A tévé csatlakozott",
+  "Başka TV bağla":
+      "Másik tévé csatlakoztatása",
+  "LG TV’ye uygulama kurman gerekmez. TV’nin adresini yazarsın, TV’de çıkan isteği kumandayla onaylarsın.":
+      "LG tévére nem kell alkalmazást telepíteni. Beírod a tévé címét, majd a távirányítóval jóváhagyod a tévén megjelenő kérést.",
+  "Uygulamamızı TV’ye kur. Kuruluysa bu adımı geç.":
+      "Telepítsd az alkalmazásunkat a tévére. Ha már fent van, ezt kihagyhatod.",
+  "TV’ye telefondan kur":
+      "Telepítés a tévére a telefonról",
+  "TV’de uygulamamızı aç.":
+      "Nyisd meg az alkalmazásunkat a tévén.",
+  "TV’de çıkan 6 haneli kodu buraya yaz.":
+      "Írd be ide a tévén megjelenő 6 jegyű kódot.",
+  "TV henüz bulunamadı. TV’de uygulamamız açık mı bak.":
+      "A tévé még nem található. Nézd meg, hogy nyitva van-e rajta az alkalmazásunk.",
+  "TV adresini elle yaz":
+      "A tévé címének beírása",
+  "Xbox’ta oyununu aç.":
+      "Indítsd el a játékodat az Xboxon.",
+  "PS5’te ana hesabına geç ve oyununu aç.":
+      "A PS5-ön válts a fő fiókodra, és indítsd el a játékodat.",
+  "Aşağıdan oyununu seç, çeviriler daha hızlı ve doğru olur.":
+      "Válaszd ki lent a játékodat, így gyorsabb és pontosabb a fordítás.",
+  "Kolu açınca PS5’te ana hesabını seç. İkinci hesapla oynarsan bağlantı kopar.":
+      "A kontroller bekapcsolásakor a fő fiókodat válaszd a PS5-ön. Ha a második fiókkal játszol, megszakad a kapcsolat.",
+  "Oyununu seç":
+      "Válaszd ki a játékodat",
+  "Henüz seçilmedi":
+      "Még nincs kiválasztva",
+  "Dil paketi indiriliyor…":
+      "Nyelvi csomag letöltése…",
+  "Dil paketi indirilemedi. Tekrar denemek için dokun.":
+      "A nyelvi csomag nem töltődött le. Koppints az újrapróbáláshoz.",
+  "Devam et":
+      "Tovább",
+  "Hesap doğrulanıyor…":
+      "Fiók ellenőrzése…",
+  "Sony ile giriş yap":
+      "Bejelentkezés a Sonyval",
+  "Ekledim":
+      "Hozzáadtam",
+  "Eşleştir":
+      "Párosítás",
+  "Xbox’ı bağla":
+      "Xbox csatlakoztatása",
+  "TV’yi bağla":
+      "Tévé csatlakoztatása",
+  "Çeviriyi başlat":
+      "Fordítás indítása",
+  "Adım {0} / {1}":
+      "{0}. lépés / {1}",
+  "Bu, girişten sonraki sayfanın adresi değil. Beyaz sayfa açıkken adres çubuğundaki bağlantının tamamını kopyala.":
+      "Ez nem a bejelentkezés utáni oldal címe. Amíg a fehér oldal nyitva van, másold ki a teljes hivatkozást a címsorból.",
+  "Google ile giriş yalnız tarayıcıda çalışır.":
+      "A Google-bejelentkezés csak a böngészőben működik.",
+  "Sony’nin sayfasını aç ve ikinci hesabınla giriş yap.":
+      "Nyisd meg a Sony oldalát, és jelentkezz be a második fiókoddal.",
+  "Giriş bitince beyaz bir sayfa açılır. Adres çubuğundaki bağlantının tamamını kopyala.":
+      "A bejelentkezés után egy fehér oldal nyílik meg. Másold ki a teljes hivatkozást a címsorból.",
+  "Uygulamaya dön ve bağlantıyı yapıştır.":
+      "Térj vissza az alkalmazásba, és illeszd be a hivatkozást.",
+  "Kopyaladığın bağlantı":
+      "A kimásolt hivatkozás",
+  "Yapıştır ve devam et":
+      "Beillesztés és tovább",
+  "Sony girişi tamamlanmadı. Tekrar dene.":
+      "A Sony-bejelentkezés nem fejeződött be. Próbáld újra.",
+  "PS5 bağlantıyı kapatıyor. Büyük olasılıkla telefona bağladığın hesapla oynuyorsun. PS5’te ana hesabına geç; bağladığın zaten ana hesabınsa ikinci bir hesap bağla.":
+      "A PS5 bontja a kapcsolatot. Valószínűleg a telefonhoz csatolt fiókkal játszol. Válts a PS5-ön a fő fiókodra; ha a fő fiókodat csatoltad, csatolj helyette egy másodikat.",
+  "PS5 bağlantıyı kapattı. Oyunu PS5’te ana hesabınla oyna.":
+      "A PS5 bontotta a kapcsolatot. A fő fiókoddal játssz a PS5-ön.",
+  "İkinci bir PSN hesabıyla bağlanır":
+      "Egy második PSN-fiókkal csatlakozik",
+  "Hangi PSN hesabını bağlamalıyım? Bağlantı oynarken neden kopuyor?":
+      "Melyik PSN-fiókot csatoljam? Miért szakad meg a kapcsolat játék közben?",
+  "Telefona ana hesabını değil, ikinci bir PSN hesabı bağla. Hesap ücretsizdir, PS Plus gerekmez. Bu hesabı PS5’e kullanıcı olarak ekle, oyunu ise ana hesabınla oyna. Telefona bağladığın hesapla oynarsan PS5 bağlantıyı kapatır. Yanlış hesabı bağladıysan kurulum rehberinin ilk adımında “Başka hesap bağla”ya dokun.":
+      "Ne a fő fiókodat, hanem egy második PSN-fiókot csatolj a telefonhoz. A fiók ingyenes, PS Plus nem kell hozzá. Add hozzá felhasználóként a PS5-höz, de a fő fiókoddal játssz. Ha a telefonhoz csatolt fiókkal játszol, a PS5 bontja a kapcsolatot. Ha rossz fiókot csatoltál, a beállítási útmutató első lépésében koppints a „Másik fiók csatolása” lehetőségre.",
+  "Telefon ve PS5 evde aynı ağda olmalı; PS5 kabloyla, telefon Wi-Fi ile bağlanabilir. PS5’i aç ve bağladığın ikinci hesaba geç. Ayarlar › Sistem › Uzaktan Oynama’da Uzaktan Oynama’yı Etkinleştir açık olsun. PS5 bulunmazsa adresini elle yaz: Ayarlar › Ağ › Bağlantı Durumu. Sonra Cihazı Eşleştir’deki yeni 8 haneli kodla tekrar dene.":
+      "A telefonnak és a PS5-nek ugyanazon az otthoni hálózaton kell lennie; a PS5 kábellel, a telefon Wi-Fi-vel is csatlakozhat. Kapcsold be a PS5-öt, és válts a csatolt második fiókra. A Beállítások › Rendszer › Távoli játék menüben legyen bekapcsolva a Távoli játék engedélyezése. Ha a PS5 nem található, írd be kézzel a címét: Beállítások › Hálózat › Kapcsolat állapota. Ezután próbáld újra az Eszköz párosítása menüpont új 8 jegyű kódjával.",
+  "Uygulamamızı Samsung TV’ne kurarız. Sonra telefonda çıkan kodu TV’ye yazarsın.":
+      "Telepítjük az alkalmazásunkat a Samsung tévédre. Ezután a telefonon megjelenő kódot beírod a tévén.",
+  "TV eşleştirme ekranında LG webOS veya Samsung Tizen seç. LG, IP adresi ve TV’de izin onayıyla bildirim modunu kullanır; konum ve yazı biçimini TV belirler. Samsung’da uygulamamız TV’ye Android telefondan ya da bilgisayardan kurulur, sonra telefonda çıkan kod TV’ye yazılır. Sorun yaşarsan TV modelini ve ekran görüntüsünü destek ekibimize gönder. Philips ve Sony Android TV / Google TV cihazlarında mevcut Android TV seçeneğini kullan.":
+      "A párosítási képernyőn válaszd az LG webOS vagy Samsung Tizen lehetőséget. Az LG IP-címes párosítás és tévés engedélyezés után értesítéseket használ; a helyet és a szöveg megjelenését a tévé szabja meg. Samsungnál az alkalmazásunk Android-telefonról vagy számítógépről telepíthető a tévére, majd a telefonon megjelenő kódot be kell írni a tévén. Hiba esetén küldd el a tévé modelljét és egy képernyőképet a támogatásnak. Philips és Sony Android TV / Google TV készülékekhez az Android TV lehetőséget használd.",
+  "Oyununu seç ve başla": "Válaszd ki a játékodat, és kezdd el",
+  "Hesabınla giriş yap": "Jelentkezz be a fiókoddal",
+  "Giriş yapıldı": "Bejelentkezve",
+  "Oyun çevirileri ve ücretsiz deneme için gerekli.": "A játékfordításokhoz és az ingyenes próbához szükséges.",
+  "Örnek dinle": "Minták meghallgatása",
+  "{0} dublajdan kısa sahneler": "Rövid jelenetek a(z) {0} szinkronból",
+  "{0} sn": "{0} mp",
+  "Örnek çalınamadı. İnternet bağlantını kontrol edip yeniden dene.": "A mintát nem sikerült lejátszani. Ellenőrizd az internetkapcsolatot, és próbáld újra.",
 };

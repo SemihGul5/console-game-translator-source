@@ -21,7 +21,6 @@ import 'widgets/dim_screen_card.dart';
 import 'models/game_ocr_areas.dart';
 import 'models/subtitle_settings.dart';
 import 'models/game_catalog_entry.dart';
-import 'screens/psn_login_screen.dart';
 import 'screens/ps5_stream_screen.dart';
 import 'screens/help_screen.dart';
 import 'screens/setup_guide_screen.dart';
@@ -31,6 +30,10 @@ import 'services/new_game_notices.dart';
 import 'services/game_library_search.dart';
 import 'services/app_links.dart';
 import 'services/tv_output_service.dart';
+import 'services/ps5_account_hint.dart';
+import 'services/psn_sign_in.dart';
+import 'services/setup_progress.dart';
+import 'services/store_review.dart';
 import 'services/lan_tv_address.dart';
 import 'services/tv_subtitle_client.dart';
 import 'services/tv_app_update.dart';
@@ -47,6 +50,7 @@ import 'widgets/settings_section.dart';
 import 'widgets/live_subtitle_settings.dart';
 import 'widgets/subtitle_option_cards.dart';
 import 'widgets/account_help_buttons.dart';
+import 'widgets/account_provider_sheet.dart';
 import 'widgets/app_settings_entries.dart';
 import 'services/subtitle_settings_hub.dart';
 import 'widgets/setup_notice.dart';
@@ -64,11 +68,12 @@ void main() {
   runApp(const GameTranslateApp());
 }
 
-const bg = Color(0xFF090D18);
-const panel = Color(0xFF131A2B);
-const purple = Color(0xFF0070D1);
-const cyan = Color(0xFF4DE2D0);
-const muted = Color(0xFF929DB4);
+const bg = Color(0xFF0A0F1E);
+const panel = Color(0xFF151D33);
+const purple = Color(0xFF2B6BF0);
+const cyan = Color(0xFF8AB6FF);
+const success = Color(0xFF4FD995);
+const muted = Color(0xFF9FABC6);
 
 class GameTranslateApp extends StatefulWidget {
   const GameTranslateApp({super.key, this.gameCatalog});
@@ -148,6 +153,19 @@ class _GameTranslateAppState extends State<GameTranslateApp>
           colorScheme: ColorScheme.fromSeed(
             seedColor: purple,
             brightness: Brightness.dark,
+          ).copyWith(
+            primary: cyan,
+            onPrimary: const Color(0xFF0A1B45),
+            secondaryContainer: const Color(0xFF274FA8),
+            onSecondaryContainer: Colors.white,
+            surface: const Color(0xFF101729),
+            surfaceContainerLow: panel,
+            surfaceContainer: panel,
+            surfaceContainerHigh: const Color(0xFF1A2440),
+            surfaceContainerHighest: const Color(0xFF222E4E),
+            surfaceTint: Colors.transparent,
+            outline: const Color(0xFF50608A),
+            outlineVariant: const Color(0xFF2A3654),
           ),
           fontFamily: 'Roboto',
         ),
@@ -190,7 +208,7 @@ class _BrandSplash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFF001028),
+    backgroundColor: const Color(0xFF0B1533),
     body: Stack(
       children: [
         Positioned(
@@ -285,9 +303,9 @@ class _BrandSplash extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                       child: const LinearProgressIndicator(
                         minHeight: 3,
-                        backgroundColor: Color(0xFF1D3558),
+                        backgroundColor: Color(0xFF23305B),
                         valueColor: AlwaysStoppedAnimation<Color>(
-                          Color(0xFF62B8FF),
+                          Color(0xFF8AB6FF),
                         ),
                       ),
                     ),
@@ -431,10 +449,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool _remotePlayConnected = false;
   bool _translationRunning = false;
   Timer? _translationStateTimer;
-  List<bool> _setupGuideChecklist = List<bool>.filled(
-    SetupGuideScreen.totalSteps,
-    false,
-  );
+  SetupProgress _setupProgress = const SetupProgress();
+  bool _psnAccountLinked = false;
   bool _refreshingAccess = false;
 
   String sourceLanguageCode = 'en';
@@ -514,11 +530,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
     _loadSavedPs5();
     XboxService.instance.addListener(_accessChanged);
+    Ps5AccountHint.instance.addListener(_accessChanged);
     unawaited(XboxService.instance.load());
     _initializeTranslationPreferences();
     _loadTranslationModels();
     _loadTvPairingAddress();
-    _loadSetupGuideChecklist();
+    _loadSetupProgress();
     _tvPairing = TvOutputService.instance.isConnected;
     _tvConnecting = TvOutputService.instance.isConnecting;
     // "TV uygulaması güncellendi": checks the website's newest TV app whenever
@@ -1075,6 +1092,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _gameRefreshCooldownTimer?.cancel();
     _tvStatusSubscription?.cancel();
     XboxService.instance.removeListener(_accessChanged);
+    Ps5AccountHint.instance.removeListener(_accessChanged);
     TvAppUpdates.instance.removeListener(_tvAppUpdatesChanged);
     _gameSearchController.dispose();
     super.dispose();
@@ -1239,15 +1257,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  Future<void> _openAccess() async {
-    await Navigator.of(
+  /// Opens the plans. Someone who signs in there for the free trial before the
+  /// phone is set up goes on to the guide, unless they came for Dublaj.
+  Future<void> _openAccess({bool forDubbing = false}) async {
+    final leadsToSetup =
+        !forDubbing && !_translationRunning && !_setupState.complete;
+    final signedIn = await Navigator.of(
       context,
     ).push<bool>(
       MaterialPageRoute(
-        builder: (_) => AccessScreen(offersDubbing: _dubbingOffered),
+        builder: (_) => AccessScreen(
+          offersDubbing: _dubbingOffered,
+          leadsToSetup: leadsToSetup,
+        ),
       ),
     );
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    if (leadsToSetup && signedIn == true) await _openSetupGuide();
   }
 
   Future<bool> _ensureTranslationAccess() async {
@@ -1311,21 +1338,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _loadSetupGuideChecklist() async {
-    try {
-      final saved = await _ps5Channel.invokeListMethod<bool>(
-        'getSetupChecklist',
-      );
-      if (!mounted) return;
-      setState(() {
-        _setupGuideChecklist = List<bool>.generate(
-          SetupGuideScreen.totalSteps,
-          (index) => index < (saved?.length ?? 0) && saved![index],
-        );
-      });
-    } on PlatformException {
-      // Keep the guide progress available when checklist storage is unavailable.
-    }
+  Future<void> _loadSetupProgress() async {
+    final progress = await SetupProgress.load();
+    final linked = await PsnSignIn.accountLinked();
+    if (!mounted) return;
+    setState(() {
+      _setupProgress = progress;
+      _psnAccountLinked = linked;
+    });
   }
 
   /// Mirrors the model checks in [_startOrStopTranslation]: true when the
@@ -1354,38 +1374,108 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  int get _setupGuideCompletedCount => SetupGuideScreen.completedCount(
-    _setupGuideChecklist,
-    ps5Ready: _savedPs5 != null || _xboxReady,
+  SetupState get _setupState => SetupState(
+    xbox: XboxService.instance.selected,
+    accountLinked: _psnAccountLinked,
+    consoleReady: XboxService.instance.selected
+        ? _xboxReady
+        : _savedPs5 != null,
     tvReady: _tvPairing || _hasSavedTvPairing,
-    modelReady: _translationModelReady,
+    languagesReady: _translationModelReady,
+    progress: _setupProgress,
   );
 
-  Future<bool> _openPs5FromSetup() async {
-    await _openPs5();
-    return _savedPs5 != null;
-  }
-
-  Future<bool> _pairTvFromSetup() async {
-    await _pairTv();
-    return _tvPairing;
-  }
-
-  Future<void> _openSetupGuide() async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
+  Future<void> _openSetupGuide({bool openAccount = false}) async {
+    final exit = await Navigator.of(context).push<SetupGuideExit>(
+      MaterialPageRoute<SetupGuideExit>(
         builder: (_) => SetupGuideScreen(
-          ps5Ready: _savedPs5 != null || _xboxReady,
+          ps5Ready: _savedPs5 != null,
           tvReady: _tvPairing || _hasSavedTvPairing,
-          modelReady: _translationModelReady,
-          onSetupPs5: _openPs5FromSetup,
-          onPairTv: _pairTvFromSetup,
+          languagesReady: !_loadingTranslationModels && _translationModelReady,
+          openAccount: openAccount,
+          languages: '$sourceLanguage → $targetLanguage',
+          gameTitle: _games
+              .where((game) => game.id == _selectedGameId)
+              .firstOrNull
+              ?.name,
+          actions: SetupGuideActions(
+            selectConsole: (xbox) async {
+              await _selectConsole(xbox);
+              return XboxService.instance.selected == xbox;
+            },
+            setUpXbox: () async {
+              await _openXboxSetup();
+              return _xboxReady;
+            },
+            forgetPs5: _confirmAndRemoveSavedPs5,
+            findAndroidTvs: TvOutputService.instance.discoverReceivers,
+            connectAndroidTv: _connectAndroidTv,
+            setUpSmartTv: (kind) async {
+              await _openSmartTv(kind);
+              return TvOutputService.instance.kind == kind &&
+                  TvOutputService.instance.isConnected;
+            },
+            prepareLanguages: _prepareSetupLanguages,
+            needsSignIn: () =>
+                AccessService.instance.user == null &&
+                !AccessService.instance.status.premium,
+            signIn: _signInFromSetup,
+          ),
         ),
       ),
     );
     await _loadSavedPs5();
     await _loadTvPairingAddress();
-    await _loadSetupGuideChecklist();
+    await _loadSetupProgress();
+    if (!mounted) return;
+    switch (exit) {
+      case SetupGuideExit.chooseGame:
+        _selectTab(_AppTab.games);
+        _guideAwaitsGame = true;
+      case SetupGuideExit.startTranslation:
+        await _startOrStopTranslation();
+      case null:
+        break;
+    }
+  }
+
+  /// The guide sent the user to the games: it comes back once one is chosen.
+  bool _guideAwaitsGame = false;
+
+  Future<String?> _signInFromSetup(BuildContext context) async {
+    try {
+      final provider = await chooseAccountProvider(context);
+      if (provider == null) return '';
+      await AccessService.instance.signIn(provider);
+    } catch (error) {
+      return AccessService.errorMessage(error);
+    }
+    await _refreshAccessStatus();
+    return null;
+  }
+
+  /// A translation runs, so the setup is over and the guide leaves the home
+  /// page (it stays under Profil).
+  Future<void> _finishSetup() async {
+    if (_setupProgress.finished) return;
+    final progress = _setupProgress.copyWith(finished: true);
+    setState(() => _setupProgress = progress);
+    await progress.save();
+  }
+
+  /// The guide downloads the packs of the default, on-device translation by
+  /// itself. Other engines are set up on the home page.
+  Future<bool> _prepareSetupLanguages() async {
+    if (_translationEngine != 'mlkit') return _translationModelReady;
+    if (_translationModels.isEmpty) await _loadTranslationModels();
+    for (final code in {sourceLanguageCode, targetLanguageCode}) {
+      if (!mounted) return false;
+      if (code.isEmpty || _isLanguageDownloaded(code)) continue;
+      await _downloadLanguage(code, quiet: true);
+    }
+    return mounted &&
+        _isLanguageDownloaded(sourceLanguageCode) &&
+        _isLanguageDownloaded(targetLanguageCode);
   }
 
   Future<void> _openHelpScreen() async {
@@ -1626,84 +1716,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         errorText = null;
                       });
                       try {
-                        await TvOutputService.instance.connect(
+                        await _connectAndroidTv(
+                          dialogContext,
                           addressController.text,
                           codeController.text,
-                          verifyCertificate: (verificationCode) async {
-                            if (!dialogContext.mounted) return false;
-                            return await showDialog<bool>(
-                                  context: dialogContext,
-                                  barrierDismissible: false,
-                                  builder: (verificationContext) => AlertDialog(
-                                    title: Text(
-                                      verificationContext.tr(
-                                        'TV kimliğini doğrula',
-                                      ),
-                                    ),
-                                    content: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          verificationContext.tr(
-                                            'Bu değer TV ekranındaki “Güvenli bağlantı kimliği” ile aynı mı? Yalnızca tamamı eşleşiyorsa onayla.',
-                                          ),
-                                        ),
-                                        const SizedBox(height: 16),
-                                        SelectableText(
-                                          verificationCode,
-                                          textDirection: TextDirection.ltr,
-                                          style: const TextStyle(
-                                            fontSize: 22,
-                                            fontWeight: FontWeight.bold,
-                                            fontFamily: 'monospace',
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () => Navigator.pop(
-                                          verificationContext,
-                                          false,
-                                        ),
-                                        child: Text(
-                                          verificationContext.tr(
-                                            'Eşleşmiyor / İptal',
-                                          ),
-                                        ),
-                                      ),
-                                      FilledButton(
-                                        onPressed: () => Navigator.pop(
-                                          verificationContext,
-                                          true,
-                                        ),
-                                        child: Text(
-                                          verificationContext.tr(
-                                            'Tamamı eşleşiyor',
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ) ==
-                                true;
-                          },
                         );
-                        await _ps5Channel.invokeMethod<void>('saveTvPairing', {
-                          'address': TvOutputService.instance.address,
-                          'sessionToken': TvOutputService.instance.sessionToken,
-                          'certificateFingerprint':
-                              TvOutputService.instance.certificateFingerprint,
-                        });
                         if (!mounted || !dialogContext.mounted) return;
-                        setState(() {
-                          _savedTvAddress = TvOutputService.instance.address;
-                          _tvPairing = true;
-                          _hasSavedTvPairing = true;
-                          _tvConnecting = false;
-                        });
                         Navigator.pop(dialogContext);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
@@ -1753,6 +1771,93 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     await Future<void>.delayed(const Duration(milliseconds: 350));
     addressController.dispose();
     codeController.dispose();
+  }
+
+  /// Pairs with the Android TV app and saves the pairing; throws when it fails.
+  /// [dialogContext] shows the certificate question.
+  Future<void> _connectAndroidTv(
+    BuildContext dialogContext,
+    String address,
+    String code,
+  ) async {
+    await TvOutputService.instance.connect(
+      address,
+      code,
+      verifyCertificate: (verificationCode) async {
+        if (!dialogContext.mounted) return false;
+        return await showDialog<bool>(
+              context: dialogContext,
+              barrierDismissible: false,
+              builder: (verificationContext) => AlertDialog(
+                title: Text(
+                  verificationContext.tr(
+                    'TV kimliğini doğrula',
+                  ),
+                ),
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      verificationContext.tr(
+                        'Bu değer TV ekranındaki “Güvenli bağlantı kimliği” ile aynı mı? Yalnızca tamamı eşleşiyorsa onayla.',
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    SelectableText(
+                      verificationCode,
+                      textDirection: TextDirection.ltr,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'monospace',
+                      ),
+                    ),
+                  ],
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(
+                      verificationContext,
+                      false,
+                    ),
+                    child: Text(
+                      verificationContext.tr(
+                        'Eşleşmiyor / İptal',
+                      ),
+                    ),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(
+                      verificationContext,
+                      true,
+                    ),
+                    child: Text(
+                      verificationContext.tr(
+                        'Tamamı eşleşiyor',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ) ==
+            true;
+      },
+    );
+    await _ps5Channel.invokeMethod<void>('saveTvPairing', {
+      'address': TvOutputService.instance.address,
+      'sessionToken': TvOutputService.instance.sessionToken,
+      'certificateFingerprint':
+          TvOutputService.instance.certificateFingerprint,
+    });
+    if (!mounted) return;
+    setState(() {
+      _savedTvAddress = TvOutputService.instance.address;
+      _tvPairing = true;
+      _hasSavedTvPairing = true;
+      _tvConnecting = false;
+    });
   }
 
   Widget _pairStep(int number, String text) => Padding(
@@ -2040,6 +2145,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
     _gameMemoryLoadFuture = operation;
     await operation;
+    if (_guideAwaitsGame &&
+        mounted &&
+        game != null &&
+        _selectedTab == _AppTab.games &&
+        _selectedGameId == game.id &&
+        _gameMemoryError == null) {
+      _selectTab(_AppTab.home);
+      await _openSetupGuide();
+    }
   }
 
   /// The voice pack the native player uses: the selected game's, while its
@@ -2109,7 +2223,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> _setDubbingMode(DubbingMode mode) async {
     if (mode.speaks && !await _dubbingAllowedNow()) {
       if (!mounted) return;
-      await _openAccess();
+      await _openAccess(forDubbing: true);
       if (!mounted || !_dubbingAllowed()) return;
     }
     if (!mounted) return;
@@ -2129,7 +2243,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> _downloadDubbing(VoicePackInfo pack) async {
     if (!await _dubbingAllowedNow()) {
       if (!mounted) return;
-      await _openAccess();
+      await _openAccess(forDubbing: true);
       if (!mounted || !_dubbingAllowed()) return;
     }
     setState(() => _dubbingMessage = null);
@@ -2149,7 +2263,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           );
           return;
         }
-        await _openAccess();
+        await _openAccess(forDubbing: true);
         if (mounted && !AccessService.instance.status.premium) {
           await _setDubbingMode(DubbingMode.subtitle);
         }
@@ -2164,7 +2278,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             'Dublaj aylık, yıllık ve süresiz planlarda. Haftalık planda altyazı çevirisi aynen devam eder.',
           ),
         );
-        await _openAccess();
+        await _openAccess(forDubbing: true);
         if (mounted && !_dubbingAllowed()) {
           await _setDubbingMode(DubbingMode.subtitle);
         }
@@ -2272,7 +2386,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       upgrade: AccessService.instance.needsDubbingUpgrade,
       loadCover: _gameCatalog.loadCover,
       showCovers: GameTranslationCatalog.coversEnabled,
-      onOpenPremium: () => unawaited(_openAccess()),
+      onOpenPremium: () => unawaited(_openAccess(forDubbing: true)),
       onDownload: _downloadDubbing,
       onDelete: _deleteDubbing,
     ),
@@ -2992,7 +3106,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _downloadLanguage(String code) async {
+  Future<void> _downloadLanguage(String code, {bool quiet = false}) async {
     setState(() {
       _downloadingLanguageCodes.add(code);
       _translationModelsError = null;
@@ -3006,13 +3120,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           () => _translationModelsError =
               error.message ?? 'Dil paketi indirilemedi.',
         );
-        showMessage(
-          "Dil paketi indirilemedi",
-          error.message ?? "Bağlantını kontrol edip tekrar dene.",
-        );
+        if (!quiet) {
+          showMessage(
+            "Dil paketi indirilemedi",
+            error.message ?? "Bağlantını kontrol edip tekrar dene.",
+          );
+        }
       }
     } catch (_) {
-      if (mounted) {
+      if (mounted && !quiet) {
         showMessage(
           "Dil paketi indirilemedi",
           "Bağlantını kontrol edip tekrar dene.",
@@ -3052,7 +3168,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(
                     _hpltModelInstalled ? Icons.check_circle : Icons.download,
-                    color: _hpltModelInstalled ? cyan : muted,
+                    color: _hpltModelInstalled ? success : muted,
                   ),
                   title: Text(context.tr("HPLT İngilizce → Türkçe")),
                   subtitle: Text(
@@ -3217,7 +3333,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               dense: true,
                               leading: Icon(
                                 installed ? Icons.check_circle : Icons.language,
-                                color: installed ? cyan : muted,
+                                color: installed ? success : muted,
                               ),
                               title: Text(
                                 context.tr(model['label'] as String? ?? code),
@@ -3283,7 +3399,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               model.downloaded
                                   ? Icons.check_circle
                                   : Icons.language,
-                              color: model.downloaded ? cyan : muted,
+                              color: model.downloaded ? success : muted,
                             ),
                             title: Text(_translationLanguageName(model)),
                             subtitle: Text(
@@ -3368,6 +3484,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
+  /// Back on the home screen after a translation: the moment a store rating
+  /// may be asked for ([StoreReview]).
+  Future<void> _afterTranslation() async {
+    if (!StoreReview.instance.due) return;
+    // Lets the closing screen's animation finish; the home screen on top of
+    // the translation is gone by then and leaves this to the one below.
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+    if (!mounted) return;
+    await StoreReview.instance.afterSession(
+      mayAsk:
+          !_translationRunning &&
+          ModalRoute.of(context)?.isCurrent == true &&
+          WidgetsBinding.instance.lifecycleState ==
+              AppLifecycleState.resumed &&
+          AccessService.instance.status.canStart,
+    );
+  }
+
   Future<void> _startOrStopTranslation() async {
     if (_openingPs5 || _loadingPs5) return;
     // Dublaj: the selected game's pack (if any) is ready before lines come.
@@ -3445,16 +3579,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     } on PlatformException {
       // Fall back to the last known screen state.
     }
-    if (!sessionIsActive && _translationRunning) {
-      await _ps5Channel.invokeMethod<bool>('stopTranslationForeground');
-      if (mounted) setState(() => _translationRunning = false);
-      showMessage("Çeviri durdu", "Remote Play oturumu artık etkin değil.");
-      return;
-    }
-    if (_translationRunning && sessionIsActive) {
+    // Also when the console was switched off first: 'stopSession' then ends the
+    // reconnect that is still waiting.
+    if (_translationRunning) {
       setState(() => _openingPs5 = true);
       try {
         await _ps5Channel.invokeMethod<bool>('stopSession');
+        StoreReview.instance.userStopped();
         TvOutputService.instance.updateSubtitle('', _translationSettings);
         if (mounted) {
           setState(() {
@@ -3465,7 +3596,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             _remotePlayConnected = false;
           });
           await _ps5Channel.invokeMethod<bool>('stopTranslationForeground');
-          if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+          if (mounted) {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+            unawaited(_afterTranslation());
+          }
         }
       } on PlatformException catch (error) {
         if (mounted) {
@@ -3590,6 +3724,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         return;
       }
       setState(() => _translationRunning = true);
+      StoreReview.instance.sessionStarted();
       await _ps5Channel.invokeMethod<bool>('startTranslationForeground');
       // Let the home button's InkWell/Overlay animation finish before pushing
       // the native video route. On some Android builds an immediate push while
@@ -3613,6 +3748,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 _remotePlayVideoReady = true;
                 _remotePlayConnected = true;
               });
+              unawaited(_finishSetup());
               return openTranslationHome(showSetupPrompt: true);
             },
             onBackgroundTranslation: () =>
@@ -3640,6 +3776,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         // was pushed on top of this one; show the stored choice again.
         await _loadTranslationPreferences();
         await _loadTranslationEngine();
+        if (!sessionStillActive) unawaited(_afterTranslation());
       }
     } on PlatformException catch (error) {
       if (mounted) {
@@ -3659,6 +3796,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Future<void> _openPs5({bool openSubtitleSettings = false}) async {
     if (_openingPs5 || _loadingPs5) return;
+    if (_savedPs5 == null && !openSubtitleSettings) return _openSetupGuide();
     // Starting a session with the wrong pack is the costly moment to miss it.
     final languageWarning = _gameLanguageWarning;
     if (languageWarning != null && !openSubtitleSettings) {
@@ -3688,17 +3826,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     setState(() => _openingPs5 = true);
     try {
       final hasSavedPs5 = _savedPs5 != null;
-      final Widget screen = !hasSavedPs5 && !openSubtitleSettings
-          ? const PsnLoginScreen()
-          : Ps5StreamScreen(
-              autoConnect: hasSavedPs5 && !openSubtitleSettings,
-              openSubtitleSettingsOnStart: openSubtitleSettings,
-            );
+      final screen = Ps5StreamScreen(
+        autoConnect: hasSavedPs5 && !openSubtitleSettings,
+        openSubtitleSettingsOnStart: openSubtitleSettings,
+      );
       await Navigator.push<void>(
         context,
         MaterialPageRoute<void>(builder: (_) => screen),
       );
       await _loadSavedPs5();
+      await _loadSetupProgress();
     } finally {
       if (mounted) setState(() => _openingPs5 = false);
     }
@@ -3853,7 +3990,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _confirmAndRemoveSavedPs5() async {
+  /// True when the PS5 and its account were removed.
+  Future<bool> _confirmAndRemoveSavedPs5() async {
     final shouldRemove = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -3879,7 +4017,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ],
       ),
     );
-    if (!mounted || shouldRemove != true) return;
+    if (!mounted || shouldRemove != true) return false;
     try {
       final state = await _ps5Channel.invokeMapMethod<String, dynamic>(
         'getSessionState',
@@ -3892,12 +4030,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             "Önce Remote Play bağlantısını kes. PS5 kaydı bağlantı kapandıktan sonra kaldırılabilir.",
           );
         }
-        return;
+        return false;
       }
       await _ps5Channel.invokeMethod<bool>('deleteSavedConsole');
       await _ps5Channel.invokeMethod<bool>('stopTranslationForeground');
       TvOutputService.instance.updateSubtitle('', _translationSettings);
+      Ps5AccountHint.instance.clear();
       await _loadSavedPs5();
+      await _loadSetupProgress();
       if (mounted) setState(() => _translationRunning = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -3906,11 +4046,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
         );
       }
+      return true;
     } on PlatformException catch (error) {
       if (mounted) {
         showMessage("PS5 kaldırılamadı", error.message ?? error.code);
       }
     }
+    return false;
   }
 
   void showMessage(String title, String message, {bool accountHelp = false}) {
@@ -4048,7 +4190,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF15162C), bg, bg],
+              colors: [Color(0xFF13224A), bg, bg],
               stops: [0, 0.42, 1],
             ),
           ),
@@ -4077,9 +4219,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     enabled: _selectedTab == _AppTab.profile,
                     child: ProfileTab(
                       onOpenSubscription: _openAccess,
-                      setupCompleted:
-                          _setupGuideCompletedCount >=
-                          SetupGuideScreen.totalSteps,
+                      setupCompleted: _setupState.complete,
                       onOpenSetup: _openSetupGuide,
                       onOpenFaq: _openHelpScreen,
                     ),
@@ -4097,6 +4237,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void _selectTab(_AppTab tab) {
     if (_selectedTab == tab) return;
     FocusScope.of(context).unfocus();
+    // Off to something else; signing in under Profil still leads back.
+    if (tab != _AppTab.games && tab != _AppTab.profile) {
+      _guideAwaitsGame = false;
+    }
     setState(() {
       _selectedTab = tab;
       _visitedTabs.add(tab);
@@ -4108,12 +4252,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Widget _buildBottomNavigation() => DecoratedBox(
     decoration: const BoxDecoration(
-      border: Border(top: BorderSide(color: Color(0xFF263047))),
+      border: Border(top: BorderSide(color: Color(0xFF27304F))),
     ),
     child: NavigationBarTheme(
       data: NavigationBarThemeData(
         height: 76,
-        backgroundColor: const Color(0xFF101727),
+        backgroundColor: const Color(0xFF12172B),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         indicatorColor: purple.withValues(alpha: 0.24),
@@ -4129,7 +4273,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             color: states.contains(WidgetState.selected)
-                ? const Color(0xFF71BFFF)
+                ? const Color(0xFF8AB6FF)
                 : muted,
             size: 24,
           ),
@@ -4265,7 +4409,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     SettingsToggleEntry(
                       switchKey: const ValueKey('screen-text'),
                       icon: Icons.translate_rounded,
-                      color: const Color(0xFF71BFFF),
+                      color: const Color(0xFF8AB6FF),
                       title: context.tr("Ekran yazıları"),
                       subtitle: context.tr(
                         "Menüler, harita, görev ve yardım yazıları",
@@ -4411,7 +4555,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 const SizedBox(height: 12),
                 const DimScreenCard(),
               ],
-              if (_setupGuideCompletedCount < SetupGuideScreen.totalSteps) ...[
+              if (!_setupState.complete) ...[
                 const SizedBox(height: 16),
                 _buildHelp(),
               ],
@@ -4421,7 +4565,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   xbox: XboxService.instance.selected,
                   onChanged: _selectConsole,
                   color: panel.withValues(alpha: 0.92),
-                  border: const Color(0xFF293249),
+                  border: const Color(0xFF2A3654),
                 ),
               if (XboxService.instance.selected)
                 _buildXboxCard()
@@ -4464,7 +4608,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     : _loadingTvAddress
                     ? context.tr("TV durumu kontrol ediliyor…")
                     : _tvPairing
-                    ? context.tr("TV’yi yeniden eşleştir")
+                    ? context.tr("Yeniden eşleştir")
                     : context.tr("TV’yi eşleştir"),
                 onTap: _pairTv,
                 secondaryButtonText: _tvConnecting
@@ -4502,7 +4646,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ]),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: Color(0xFF626D85),
+                    color: Color(0xFF7F8FBC),
                     fontSize: 9,
                     letterSpacing: 1.2,
                   ),
@@ -4519,7 +4663,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     icon: Icons.sports_esports_rounded,
     title: 'PlayStation 5',
     subtitle: _savedPs5 == null
-        ? context.tr("Yeni veya kullanılmamış PSN hesabı gerekli")
+        ? context.tr("İkinci bir PSN hesabıyla bağlanır")
         : '${_remotePlayConnected
               ? context.tr("Remote Play bağlı")
               : _translationRunning && _remotePlaySessionConnected
@@ -4554,7 +4698,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ? context.tr("Görüntü yenileniyor")
               : context.tr("Lütfen bekleyin")
         : context.tr("Bağlanıyor"),
-    accent: purple,
+    accent: cyan,
     buttonText: _loadingPs5
         ? context.tr("PS5 kaydı kontrol ediliyor…")
         : _openingPs5
@@ -4572,6 +4716,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         : context.tr("Remote Play’i aç"),
     underTabs: XboxService.instance.enabled,
     onTap: _openPs5,
+    footer: _savedPs5 != null && Ps5AccountHint.instance.value
+        ? _buildAccountHint()
+        : null,
     secondaryButtonText: _savedPs5 == null || _loadingPs5
         ? null
         : (_remotePlayActive || _translationRunning) &&
@@ -4579,7 +4726,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ? context.tr("Bağlanıyor…")
         : _remotePlayConnected
         ? context.tr("Bağlantıyı kes")
-        : context.tr("PS5’i listeden kaldır"),
+        : context.tr("PS5’i kaldır"),
     secondaryIcon: _remotePlayConnected
         ? Icons.link_off_rounded
         : Icons.delete_outline_rounded,
@@ -4589,6 +4736,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 !_remotePlayConnected)
         ? null
         : _managePs5Connection,
+  );
+
+  Widget _buildAccountHint() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        context.tr(Ps5AccountHint.text),
+        style: const TextStyle(
+          color: Colors.orangeAccent,
+          fontSize: 12.5,
+          height: 1.4,
+        ),
+      ),
+      TextButton(
+        onPressed: () => _openSetupGuide(openAccount: true),
+        style: TextButton.styleFrom(padding: EdgeInsets.zero),
+        child: Text(context.tr('Başka hesap bağla')),
+      ),
+    ],
   );
 
   /// Xbox (Beta), in the PS5 card's place and look.
@@ -4731,11 +4897,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             : BorderRadius.circular(22),
         border: underTabs
             ? const Border(
-                left: BorderSide(color: Color(0xFF293249)),
-                right: BorderSide(color: Color(0xFF293249)),
-                bottom: BorderSide(color: Color(0xFF293249)),
+                left: BorderSide(color: Color(0xFF2A3654)),
+                right: BorderSide(color: Color(0xFF2A3654)),
+                bottom: BorderSide(color: Color(0xFF2A3654)),
               )
-            : Border.all(color: const Color(0xFF293249)),
+            : Border.all(color: const Color(0xFF2A3654)),
       ),
       child: Column(
         children: [
@@ -4841,12 +5007,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     child: OutlinedButton.icon(
                       onPressed: loading ? null : onTap,
                       icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                      label: Text(
-                        buttonText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      label: _cardButtonLabel(buttonText),
                       style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
                         foregroundColor: accent,
                         side: BorderSide(color: accent.withValues(alpha: 0.4)),
                         shape: RoundedRectangleBorder(
@@ -4865,12 +5028,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           ? null
                           : onSecondaryTap,
                       icon: Icon(secondaryIcon, size: 18),
-                      label: Text(
-                        secondaryButtonText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      label: _cardButtonLabel(secondaryButtonText),
                       style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
                         foregroundColor:
                             secondaryColor ?? const Color(0xFFFF9B9B),
                         side: BorderSide(
@@ -4891,6 +5051,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  /// Half the card wide: a long word (another language, large system text)
+  /// gets smaller instead of losing its end.
+  Widget _cardButtonLabel(String text) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(text, maxLines: 1),
+  );
+
   Widget _statusPill(
     bool connected, {
     bool loading = false,
@@ -4900,7 +5067,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final color = loading
         ? muted
         : connected
-        ? cyan
+        ? success
         : const Color(0xFFFFC56D);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
@@ -5411,9 +5578,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF111A29),
+        color: const Color(0xFF13192D),
         borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: const Color(0xFF263247)),
+        border: Border.all(color: const Color(0xFF27304F)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -5547,7 +5714,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
           // The languages, below the model; their packs' notes and download button follow.
           const SizedBox(height: 8),
-          const Divider(height: 1, color: Color(0xFF263247)),
+          const Divider(height: 1, color: Color(0xFF27304F)),
           const SizedBox(height: 14),
           ..._buildLanguageSection(),
           const SizedBox(height: 8),
@@ -5573,8 +5740,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 icon: const Icon(Icons.download_rounded, size: 18),
                 label: Text(context.tr("Dilleri görüntüle ve indir")),
                 style: FilledButton.styleFrom(
-                  foregroundColor: const Color(0xFFB9F6ED),
-                  backgroundColor: const Color(0xFF12312F),
+                  foregroundColor: const Color(0xFFE3EDFF),
+                  backgroundColor: const Color(0xFF1E3A86),
                 ),
               ),
             ),
@@ -5777,7 +5944,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             color: _loadingTranslationModels
                 ? muted
                 : downloaded
-                ? cyan
+                ? success
                 : const Color(0xFFFFC56D),
           ),
           const SizedBox(width: 6),
@@ -5848,7 +6015,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       key: const ValueKey('translation-start-stop'),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF0070D1), Color(0xFF0056A8)],
+          colors: [Color(0xFF2B6BF0), Color(0xFF1A4FD0)],
         ),
         borderRadius: BorderRadius.circular(19),
         boxShadow: [
@@ -5949,7 +6116,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         onPressed: _openSetupGuide,
         style: FilledButton.styleFrom(
           foregroundColor: const Color(0xFFEAF4FF),
-          backgroundColor: const Color(0xFF12345A),
+          backgroundColor: const Color(0xFF1E3A86),
           alignment: AlignmentDirectional.centerStart,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
           minimumSize: const Size.fromHeight(58),
@@ -5958,7 +6125,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             side: BorderSide(color: purple.withValues(alpha: 0.45)),
           ),
         ),
-        icon: const Icon(Icons.checklist_rounded, color: Color(0xFF71BFFF)),
+        icon: const Icon(Icons.checklist_rounded, color: Color(0xFF8AB6FF)),
         label: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -5970,8 +6137,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             const SizedBox(height: 3),
             Text(
               context.tr("{0} / {1} adım tamamlandı", [
-                _setupGuideCompletedCount,
-                SetupGuideScreen.totalSteps,
+                _setupState.doneCount,
+                _setupState.steps.length,
               ]),
               style: const TextStyle(color: muted, fontSize: 11),
             ),

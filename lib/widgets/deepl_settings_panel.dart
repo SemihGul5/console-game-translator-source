@@ -261,7 +261,7 @@ class _DeepLSettingsPanelState extends State<DeepLSettingsPanel> {
           context.trMessage(_status!),
           style: TextStyle(
             fontSize: 12,
-            color: _failed ? const Color(0xFFFFC56D) : const Color(0xFF4DE2D0),
+            color: _failed ? const Color(0xFFFFC56D) : const Color(0xFF8AB6FF),
           ),
         ),
     ],

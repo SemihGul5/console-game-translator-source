@@ -331,7 +331,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.textContaining(
-        'Your phone and PS5 must be on the same local network',
+        'The phone and PS5 must be on the same home network',
       ),
       findsOneWidget,
     );
@@ -354,10 +354,9 @@ void main() {
     await tester.tap(find.text('Setup guide'));
     await tester.pumpAndSettle();
     expect(
-      find.text('1. Connect your phone, PS5, and TV to the same network'),
+      find.text('Choose your devices'),
       findsOneWidget,
     );
-    expect(find.text('Setup video'), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -588,13 +587,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Set up PS5'));
       await tester.pumpAndSettle();
-      expect(find.text('PSN account connection'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('Sign in with PSN'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('Sign in with PSN'), findsOneWidget);
+      expect(find.text('Choose your devices'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },
@@ -700,7 +693,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.textContaining(
-          'โทรศัพท์และ PS5 ต้องอยู่ในเครือข่ายท้องถิ่นเดียวกัน',
+          'โทรศัพท์และ PS5 ต้องอยู่ในเครือข่ายบ้านเดียวกัน',
         ),
         findsOneWidget,
       );
@@ -791,7 +784,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.textContaining(
-          'A telefonnak és a PS5-nek ugyanazon a helyi hálózaton kell lennie',
+          'A telefonnak és a PS5-nek ugyanazon az otthoni hálózaton kell lennie',
         ),
         findsOneWidget,
       );
@@ -872,7 +865,7 @@ void main() {
     await tester.tap(question);
     await tester.pumpAndSettle();
     expect(
-      find.textContaining('گوشی و PS5 شما باید در یک شبکه محلی باشند'),
+      find.textContaining('گوشی و PS5 باید در یک شبکه خانگی باشند'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
@@ -978,7 +971,7 @@ void main() {
     await tester.tap(question);
     await tester.pumpAndSettle();
     expect(
-      find.textContaining('يجب أن يكون الهاتف وPS5 على الشبكة المحلية نفسها'),
+      find.textContaining('يجب أن يكون الهاتف وPS5 على شبكة المنزل نفسها'),
       findsOneWidget,
     );
     await tester.tap(find.byType(BackButton));
@@ -989,15 +982,7 @@ void main() {
     await tester.ensureVisible(find.text('دليل الإعداد'));
     await tester.tap(find.text('دليل الإعداد'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('1. توصيل الهاتف وPS5 والتلفزيون بالشبكة نفسها'),
-      180,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(
-      find.text('1. توصيل الهاتف وPS5 والتلفزيون بالشبكة نفسها'),
-      findsOneWidget,
-    );
+    expect(find.text('اختر أجهزتك'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });

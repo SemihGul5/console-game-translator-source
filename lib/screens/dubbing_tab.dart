@@ -7,13 +7,14 @@ import '../l10n/app_language.dart';
 import '../l10n/app_localizations.dart';
 import '../models/game_catalog_entry.dart';
 import '../services/voice_pack_service.dart';
+import '../services/voice_sample_service.dart';
 import '../widgets/dubbing_mode_card.dart';
+import '../widgets/dubbing_samples_sheet.dart';
 import '../widgets/tab_page_header.dart';
 
-const _panel = Color(0xFF151D30);
-const _border = Color(0xFF293249);
-const _muted = Color(0xFF929DB4);
-const _accent = Color(0xFF36D6BE);
+const _panel = Color(0xFF151D33);
+const _border = Color(0xFF2A3654);
+const _muted = Color(0xFF9FABC6);
 const _dubbingColor = Color(0xFFFFAB91);
 
 /// The name a dubbing language is listed under: its own name, and the
@@ -38,7 +39,8 @@ String dubbingLanguageLabel(BuildContext context, String code) {
 /// (İndir /
 /// İndiriliyor % / Hazır / Güncelle / Sil). Without Premium on a monthly or
 /// longer plan the cards are locked and open the Premium screen (on the weekly
-/// plan, to upgrade: [upgrade]).
+/// plan, to upgrade: [upgrade]). "Örnek dinle" plays a few short scenes of a
+/// game's dubbing to everyone, with or without Premium ([VoiceSampleService]).
 class DubbingTab extends StatefulWidget {
   const DubbingTab({
     super.key,
@@ -78,12 +80,14 @@ class DubbingTab extends StatefulWidget {
 
 class _DubbingTabState extends State<DubbingTab> {
   final _service = VoicePackService.instance;
+  final _samples = VoiceSampleService.instance;
 
   @override
   void initState() {
     super.initState();
     // Without the voice folder the packs already known stay listed.
     _service.refresh().ignore();
+    unawaited(_samples.refresh());
   }
 
   GameCatalogEntry? _game(VoicePackInfo pack) {
@@ -98,7 +102,7 @@ class _DubbingTabState extends State<DubbingTab> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _service,
+    listenable: Listenable.merge([_service, _samples]),
     builder: (context, _) {
       final languages = _service.languages;
       // An app in a dubbing language (Turkish, Arabic) lists that language's
@@ -114,8 +118,14 @@ class _DubbingTabState extends State<DubbingTab> {
       final packs = _service.packs
           .where((pack) => pack.lang == language)
           .toList();
+      final samplesOffered = VoiceSampleService.interfaceLanguages.contains(
+        Localizations.localeOf(context).languageCode,
+      );
       return RefreshIndicator(
-        onRefresh: () => _service.refresh(force: true),
+        onRefresh: () => Future.wait([
+          _service.refresh(force: true),
+          _samples.refresh(force: true),
+        ]),
         child: ListView(
           key: const PageStorageKey('dubbing-scroll'),
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
@@ -176,6 +186,9 @@ class _DubbingTabState extends State<DubbingTab> {
                 status: _service.statusFor(pack.game, pack.lang),
                 premium: widget.premium,
                 upgrade: widget.upgrade,
+                samples: samplesOffered
+                    ? _samples.samplesFor(pack.game, pack.lang)
+                    : const [],
                 showCover: widget.showCovers,
                 loadCover: widget.loadCover,
                 onOpenPremium: widget.onOpenPremium,
@@ -199,6 +212,7 @@ class _DubbingPackCard extends StatelessWidget {
     required this.status,
     required this.premium,
     required this.upgrade,
+    required this.samples,
     required this.showCover,
     required this.loadCover,
     required this.onOpenPremium,
@@ -211,6 +225,9 @@ class _DubbingPackCard extends StatelessWidget {
   final VoicePackStatus status;
   final bool premium;
   final bool upgrade;
+
+  /// Short scenes anyone may hear; empty: no "Örnek dinle".
+  final List<VoiceSample> samples;
   final bool showCover;
   final Future<Uint8List?> Function(GameCatalogEntry) loadCover;
   final VoidCallback onOpenPremium;
@@ -286,6 +303,18 @@ class _DubbingPackCard extends StatelessWidget {
                       details,
                       style: const TextStyle(color: _muted, fontSize: 12),
                     ),
+                    if (samples.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        key: ValueKey('dubbing-samples-${pack.packId}'),
+                        style: OutlinedButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        onPressed: () => unawaited(_openSamples(context, name)),
+                        icon: const Icon(Icons.play_arrow_rounded, size: 20),
+                        label: Text(context.tr('Örnek dinle')),
+                      ),
+                    ],
                     const SizedBox(height: 10),
                     if (!premium)
                       Row(
@@ -320,6 +349,18 @@ class _DubbingPackCard extends StatelessWidget {
       ),
     );
   }
+
+  Future<void> _openSamples(BuildContext context, String name) =>
+      showDubbingSamples(
+        context,
+        gameName: name,
+        languageLabel: dubbingLanguageLabel(context, pack.lang),
+        samples: samples,
+        premiumLabel: premium
+            ? null
+            : context.tr(upgrade ? 'Aylık plana geç' : 'Premium ile aç'),
+        onOpenPremium: onOpenPremium,
+      );
 
   Widget _actions(BuildContext context) {
     switch (status.state) {
@@ -367,13 +408,13 @@ class _DubbingPackCard extends StatelessWidget {
                   const Icon(
                     Icons.check_circle_rounded,
                     size: 18,
-                    color: _accent,
+                    color: Color(0xFF4FD995),
                   ),
                   const SizedBox(width: 6),
                   Text(
                     context.tr('Hazır'),
                     style: const TextStyle(
-                      color: _accent,
+                      color: Color(0xFF4FD995),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -421,7 +462,7 @@ class _CoverState extends State<_Cover> {
   @override
   Widget build(BuildContext context) {
     final placeholder = Container(
-      color: const Color(0xFF1E2840),
+      color: const Color(0xFF202945),
       alignment: Alignment.center,
       child: const Icon(
         Icons.record_voice_over_rounded,
@@ -451,7 +492,7 @@ class _CoverState extends State<_Cover> {
               ),
             if (widget.locked)
               Container(
-                color: const Color(0x99101829),
+                color: const Color(0x9912182D),
                 alignment: Alignment.center,
                 child: const Icon(
                   Icons.lock_rounded,

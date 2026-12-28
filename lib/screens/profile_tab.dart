@@ -174,7 +174,7 @@ class _ProfileTabState extends State<ProfileTab> with WidgetsBindingObserver {
             margin: const EdgeInsets.only(bottom: 20),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF163052), settingsPanel],
+                colors: [Color(0xFF1F2B51), settingsPanel],
               ),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: const Color(0xFF2C4260)),
@@ -186,7 +186,7 @@ class _ProfileTabState extends State<ProfileTab> with WidgetsBindingObserver {
                   children: [
                     const CircleAvatar(
                       radius: 20,
-                      backgroundColor: Color(0xFF234365),
+                      backgroundColor: Color(0xFF293869),
                       child: Icon(
                         Icons.person_outline_rounded,
                         color: Colors.white,
@@ -225,7 +225,7 @@ class _ProfileTabState extends State<ProfileTab> with WidgetsBindingObserver {
                                   ),
                                 ),
                             style: const TextStyle(
-                              color: Color(0xFFB4C5DD),
+                              color: Color(0xFFB7C6E6),
                               fontSize: 12,
                               height: 1.35,
                             ),

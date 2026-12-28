@@ -7,7 +7,6 @@ import 'package:gametranslate/l10n/app_localizations.dart';
 import 'package:gametranslate/models/subtitle_settings.dart';
 import 'package:gametranslate/screens/help_screen.dart';
 import 'package:gametranslate/screens/ps5_stream_screen.dart';
-import 'package:gametranslate/screens/setup_guide_screen.dart';
 import 'package:gametranslate/widgets/subtitle_background_tip_image.dart';
 
 const _expectedAssets = {
@@ -92,35 +91,6 @@ void main() {
       await tester.tap(question);
       await tester.pumpAndSettle();
       expect(find.byType(SubtitleBackgroundTipImage), findsOneWidget);
-      expect(_shownAsset(tester), entry.value);
-      expect(tester.takeException(), isNull);
-    });
-  }
-
-  for (final entry in _expectedAssets.entries) {
-    testWidgets('setup guide OCR step opens the ${entry.key} picture', (
-      tester,
-    ) async {
-      final locale = Locale(entry.key);
-      await tester.pumpWidget(
-        _app(
-          locale,
-          SetupGuideScreen(
-            ps5Ready: false,
-            tvReady: false,
-            onSetupPs5: () async => true,
-            onPairTv: () async => true,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle(); // the saved checklist loads first
-      final card = find.byKey(const ValueKey('subtitle-background-tip'));
-      await tester.scrollUntilVisible(card, 200);
-      await tester.ensureVisible(card);
-      await tester.pumpAndSettle();
-      await tester.tap(card);
-      await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsOneWidget);
       expect(_shownAsset(tester), entry.value);
       expect(tester.takeException(), isNull);
     });

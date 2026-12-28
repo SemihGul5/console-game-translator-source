@@ -199,9 +199,6 @@ const thaiMessages = <String, String>{
   "Altyazılar TV’de oyunun üstünde görünür": "แสดงคำแปลทับบนเกมบนทีวี",
   "Desteklenen oyunlarda hazır, özenli çeviriler":
       "คำแปลสำเร็จรูปที่จัดทำอย่างพิถีพิถันสำหรับเกมที่รองรับ",
-  "Görsel kurulum rehberi (PDF)": "คู่มือตั้งค่าพร้อมภาพ (PDF)",
-  "Oklarla adım adım anlatım • Türkçe • PS5 + Android TV / Google TV":
-      "อธิบายทีละขั้นตอนพร้อมลูกศร • ภาษาตุรกี • PS5 + Android TV / Google TV",
   "Oyun iste": "ขอเพิ่มเกม",
   "{0} - Oyun isteği": "{0} - ขอเพิ่มเกม",
   "Oyun adı: {0}\nİstenen dil:\n\nEk not:":
@@ -354,10 +351,6 @@ const thaiMessages = <String, String>{
       "ยืนยันการเชื่อมต่อทีวีไม่ได้ ทดสอบอีกครั้ง",
   "LG webOS veya Samsung Tizen TV kullanabilir miyim?":
       "ใช้ทีวี LG webOS หรือ Samsung Tizen ได้ไหม?",
-  "TV eşleştirme ekranında LG webOS veya Samsung Tizen seç. LG, IP adresi ve TV’de izin onayıyla bildirim modunu kullanır; konum ve yazı biçimini TV belirler. Samsung, bilgisayardan kurulan ayrı Tizen alıcısını ve HDMI + örnek altyazı testini gerektirir. Sorun yaşarsan TV modelini ve ekran görüntüsünü destek ekibimize gönder. Philips ve Sony Android TV / Google TV cihazlarında mevcut Android TV seçeneğini kullan.":
-      "เลือก LG webOS หรือ Samsung Tizen ในหน้าจับคู่ทีวี LG ใช้โหมดแจ้งเตือนหลังจับคู่ด้วย IP และอนุญาตบนทีวี โดยทีวีกำหนดตำแหน่งและรูปแบบข้อความ Samsung ต้องใช้แอปรับสัญญาณ Tizen แยกต่างหากที่ติดตั้งจากคอมพิวเตอร์ และทดสอบ HDMI พร้อมคำบรรยายตัวอย่าง หากพบปัญหา ส่งรุ่นทีวีและภาพหน้าจอให้ทีมสนับสนุน สำหรับ Philips และ Sony ที่ใช้ Android TV / Google TV ให้เลือก Android TV",
-  "Bu rehberdeki TV adımları Android TV içindir. LG webOS ve Samsung Tizen için TV eşleştirme ekranındaki ayrı seçeneği kullan ve kendi TV testini tamamla.":
-      "ขั้นตอนทีวีในคู่มือนี้ใช้กับ Android TV สำหรับ LG webOS และ Samsung Tizen ให้ใช้ตัวเลือกเฉพาะในหน้าจับคู่ทีวีและทำการทดสอบของทีวีนั้นให้เสร็จ",
   "Yazı tipi": "แบบอักษร",
   "Oyun fontu": "แบบอักษรเกม",
   "Sistem fontu": "แบบอักษรระบบ",
@@ -508,8 +501,6 @@ const thaiMessages = <String, String>{
   "Model C paketi gerekli": "ต้องใช้แพ็ก Model C",
   "HPLT İngilizce → Türkçe paketini önce indir.":
       "ดาวน์โหลดแพ็ก HPLT อังกฤษ → ตุรกีก่อน",
-  "Çeviri durdu": "หยุดการแปลแล้ว",
-  "Remote Play oturumu artık etkin değil.": "เซสชัน Remote Play สิ้นสุดแล้ว",
   "Çeviri durdurulamadı": "หยุดการแปลไม่ได้",
   "Önce PlayStation 5’i kurup kaydet.":
       "ตั้งค่าและลงทะเบียน PlayStation 5 ก่อน",
@@ -551,8 +542,6 @@ const thaiMessages = <String, String>{
   "Profil": "โปรไฟล์",
   "Ayarlar": "การตั้งค่า",
   "Altyazı görünümü": "รูปแบบคำบรรยาย",
-  "Yeni veya kullanılmamış PSN hesabı gerekli":
-      "ต้องใช้บัญชี PSN ใหม่หรือบัญชีที่ไม่ได้ใช้งาน",
   "Remote Play bağlı": "เชื่อมต่อ Remote Play แล้ว",
   "Çeviri açık • görüntü yenileniyor": "กำลังแปล • กำลังรีเฟรชภาพ",
   "Çeviri açık • PS5 yeniden bağlanıyor, lütfen bekleyin":
@@ -571,7 +560,6 @@ const thaiMessages = <String, String>{
   "PS5’e bağlanıyor…": "กำลังเชื่อมต่อ PS5…",
   "Remote Play’e dön": "กลับไปที่ Remote Play",
   "Remote Play’i aç": "เปิด Remote Play",
-  "PS5’i listeden kaldır": "ลบ PS5 ออกจากรายการ",
   "Android TV": "Android TV",
   "TV’ye bağlantı kuruluyor": "กำลังเชื่อมต่อทีวี",
   "TV’deki uygulamamız kapalı görünüyor. TV’de bir kez aç, kendiliğinden bağlanır.":
@@ -590,7 +578,7 @@ const thaiMessages = <String, String>{
   "Kontrol ediliyor": "กำลังตรวจสอบ",
   "TV’ye bağlanıyor…": "กำลังเชื่อมต่อทีวี…",
   "TV durumu kontrol ediliyor…": "กำลังตรวจสอบสถานะทีวี…",
-  "TV’yi yeniden eşleştir": "จับคู่ทีวีใหม่",
+  "Yeniden eşleştir": "จับคู่ใหม่",
   "TV’yi eşleştir": "จับคู่ทีวี",
   "Tekrar dene": "ลองอีกครั้ง",
   "{0}  •  OYUNUNA KENDİ DİLİNDE DEVAM ET": "{0}  •  เล่นต่อในภาษาของคุณ",
@@ -725,40 +713,12 @@ const thaiMessages = <String, String>{
   "Tekrar denemeden önce kısa bir süre bekle.": "รอสักครู่ก่อนลองอีกครั้ง",
   "Önceki satın alımlarını Google Play’den geri getir.":
       "กู้คืนการซื้อเดิมจาก Google Play",
-  "PS5 bulundu. Eşleştirme için 8 haneli konsol PIN’ini gir.":
-      "พบ PS5 แล้ว ป้อน PIN 8 หลักของคอนโซลเพื่อจับคู่",
-  "PS5 kayıt işlemi başlatılıyor…": "กำลังเริ่มลงทะเบียน PS5…",
   "PS5 kaydı başarılı.\n{0}": "ลงทะเบียน PS5 สำเร็จ\n{0}",
   "Kayıt sonucu alınamadı.": "ไม่ได้รับผลการลงทะเบียน",
   "{0}\nHata kodu: {1}": "{0}\nรหัสข้อผิดพลาด: {1}",
   "PS5 kaydı başarısız.": "ลงทะเบียน PS5 ไม่สำเร็จ",
   "Beklenmeyen hata: {0}": "ข้อผิดพลาดที่ไม่คาดคิด: {0}",
-  "PS5 bağlantısı hazır!": "การเชื่อมต่อ PS5 พร้อมแล้ว!",
-  "{0} başarıyla eşleştirildi.\n\nArtık ana menüden çeviriyi başlatabilirsin.":
-      "จับคู่ {0} สำเร็จ\n\nเริ่มแปลจากหน้าหลักได้แล้ว",
-  "PS5 Bağlantısı": "การเชื่อมต่อ PS5",
-  "Adım 2/2": "ขั้นตอน 2/2",
-  "PS5 konsolunu kaydet": "ลงทะเบียน PS5",
-  "Telefon ve PS5 aynı yerel ağda olmalı. PS5 IP adresini konsolun ağ ayarlarında bulabilirsin.":
-      "โทรศัพท์และ PS5 ต้องอยู่ในเครือข่ายท้องถิ่นเดียวกัน ดูที่อยู่ IP ของ PS5 ได้ในการตั้งค่าเครือข่ายคอนโซล",
-  "PS5’te bağladığın PSN hesabına geç. Ayarlar → Sistem → Uzaktan Oynatma → Uzaktan Oynatmayı Etkinleştir seçeneğini aç. Ardından Cihazı Eşleştir ile aldığın 8 haneli kodu aşağıya gir.":
-      "สลับไปยังบัญชี PSN ที่ผูกไว้บน PS5 ไปที่ การตั้งค่า → ระบบ → Remote Play → เปิดใช้ Remote Play จากนั้นเลือกจับคู่อุปกรณ์แล้วป้อนรหัส 8 หลักด้านล่าง",
-  "Kayıtlı PS5: {0}": "PS5 ที่ลงทะเบียน: {0}",
   "PS5 kayıtlı": "ลงทะเบียน PS5 แล้ว",
-  "Remote Play ekranını aç": "เปิดหน้าจอ Remote Play",
-  "Yerel ağ taranıyor…": "กำลังสแกนเครือข่ายท้องถิ่น…",
-  "Ağda PS5 ara": "ค้นหา PS5 ในเครือข่าย",
-  "PS5 bulunamazsa IP adresini elle yazabilirsin.":
-      "หากไม่พบ PS5 คุณสามารถป้อนที่อยู่ IP เองได้",
-  "PS5 IPv4 adresini gir.": "ป้อนที่อยู่ IPv4 ของ PS5",
-  "Geçerli bir IPv4 adresi gir.": "ป้อนที่อยู่ IPv4 ที่ถูกต้อง",
-  "Eşleştirmeden önce PSN hesabını doğrula. Account ID uygulamada güvenli olarak alınır.":
-      "ยืนยันบัญชี PSN ก่อนจับคู่ แอปจะรับ Account ID อย่างปลอดภัย",
-  "PSN hesabını doğrula": "ยืนยันบัญชี PSN",
-  "PSN hesabı doğrulandı": "ยืนยันบัญชี PSN แล้ว",
-  "Uzaktan erişim PIN kodu": "PIN สำหรับเข้าถึงระยะไกล",
-  "PIN kodu 8 rakam olmalı.": "PIN ต้องมี 8 หลัก",
-  "PS5 bağlantısını başlat": "เริ่มเชื่อมต่อ PS5",
   "OCR bekliyor": "กำลังรอ OCR",
   "Arka plan dönüşü için Remote Play yeniden kuruluyor.":
       "กำลังกู้คืน Remote Play หลังกลับจากการทำงานเบื้องหลัง",
@@ -886,51 +846,20 @@ const thaiMessages = <String, String>{
   "PS5’e bağlan": "เชื่อมต่อ PS5",
   "PS5 kaydı siliniyor…": "กำลังลบการลงทะเบียน PS5…",
   "Bağlantıyı kes, kayıtları sil ve çık": "ตัดการเชื่อมต่อ ลบข้อมูล และออก",
-  "Doğrulama başarılı. PS5 konsolunu bağlamak için sonraki adıma devam et.":
-      "ยืนยันสำเร็จ ไปยังขั้นตอนถัดไปเพื่อเชื่อมต่อ PS5",
-  "Güvenli bağlantı doğrulanıyor…": "กำลังยืนยันการเชื่อมต่อที่ปลอดภัย…",
-  "PSN Account ID alınıyor…": "กำลังรับ Account ID ของ PSN…",
   "Tarayıcı açılamadı. Lütfen tekrar dene.":
       "เปิดเบราว์เซอร์ไม่ได้ ลองอีกครั้ง",
-  "PSN giriş sayfası açılamadı.": "เปิดหน้าลงชื่อเข้าใช้ PSN ไม่ได้",
   "Panoda yapıştırılacak bir bağlantı yok.": "ไม่มีลิงก์ในคลิปบอร์ดให้วาง",
-  "Panodaki bağlantı okunamadı. Tekrar dene.":
-      "อ่านลิงก์จากคลิปบอร์ดไม่ได้ ลองอีกครั้ง",
-  "URL içinde geçerli bir authorization code bulunamadı. Yönlendirme URL’sini kontrol et.":
-      "ไม่พบรหัสอนุญาตที่ถูกต้องใน URL ตรวจสอบ URL เปลี่ยนเส้นทาง",
-  "Sony hesabı doğrulanıyor…": "กำลังยืนยันบัญชี Sony…",
   "PSN hesabı doğrulanamadı. Tekrar dene.":
       "ยืนยันบัญชี PSN ไม่ได้ ลองอีกครั้ง",
   "PSN doğrulaması başarısız.": "ยืนยัน PSN ไม่สำเร็จ",
-  "PSN Hesap Bağlantısı": "การเชื่อมต่อบัญชี PSN",
-  "Adım 1/2": "ขั้นตอน 1/2",
   "PSN hesabını bağla": "เชื่อมต่อบัญชี PSN",
-  "PSN giriş sayfasını tarayıcıda aç. Giriş yaptıktan sonra \"redirect\" yazan beyaz bir sayfa açılır. Bu sayfa açıkken tarayıcının adres çubuğundaki bağlantının tamamını kopyalayıp buraya yapıştır. Sayfadaki yazıyı değil, adres çubuğundaki linki kopyala.":
-      "เปิดหน้าลงชื่อเข้าใช้ PSN ในเบราว์เซอร์ หลังลงชื่อเข้าใช้จะมีหน้าสีขาวที่เขียนว่า “redirect” ขณะอยู่หน้านั้น ให้คัดลอกลิงก์ทั้งหมดจากแถบที่อยู่แล้ววางที่นี่ คัดลอกลิงก์ในแถบที่อยู่ ไม่ใช่ข้อความบนหน้าเว็บ",
-  "Bu bağlantı için yeni bir PSN hesabı oluştur veya şu anda kullanmadığın bir hesabı bağla, ana hesabını bağlama. Bağlayacağın PSN hesabı PlayStation 5’te de kullanıcı olarak ekli olmalı. Ana hesaptan oyunu oynayacaksın.":
-      "สร้างบัญชี PSN ใหม่หรือใช้บัญชีที่คุณไม่ได้ใช้อยู่ อย่าเชื่อมต่อบัญชีหลัก บัญชีที่เชื่อมต่อต้องถูกเพิ่มเป็นผู้ใช้บน PlayStation 5 ด้วย คุณจะเล่นเกมด้วยบัญชีหลัก",
-  "Tarayıcı açılıyor...": "กำลังเปิดเบราว์เซอร์…",
-  "PSN ile giriş yap": "ลงชื่อเข้าใช้ด้วย PSN",
-  "Yönlendirme URL’si": "URL เปลี่ยนเส้นทาง",
   "Yapıştır": "วาง",
-  "PSN doğrulanıyor…": "กำลังยืนยัน PSN…",
-  "Sonraki adım: PS5 konsolunu bağla": "ขั้นตอนถัดไป: เชื่อมต่อ PS5",
   "Yardım": "ความช่วยเหลือ",
   "Bağlantı ve çeviri hakkında yanıtlar": "คำตอบเรื่องการเชื่อมต่อและการแปล",
   "Tamamladığın adımları yeniden incele": "ทบทวนขั้นตอนที่ทำเสร็จแล้ว",
   "Bize e-posta gönder": "ส่งอีเมลหาเรา",
   "Uygulama hakkında": "เกี่ยวกับแอป",
   "Sürüm": "เวอร์ชัน",
-  "İlerleme bu telefonda saklanır. Konsol veya TV bağlantısını kaldırırsan ilgili adımı yeniden tamamlaman gerekir.":
-      "บันทึกความคืบหน้าบนโทรศัพท์เครื่องนี้ หากลบการเชื่อมต่อคอนโซลหรือทีวี จะต้องทำขั้นตอนนั้นอีกครั้ง",
-  "Kurulum adımları": "ขั้นตอนตั้งค่า",
-  "Adımları sırayla uygula. Tamamladıklarını işaretle; uygulama bağlantı adımlarını kendisi de tanır.":
-      "ทำตามขั้นตอนตามลำดับและทำเครื่องหมายขั้นตอนที่เสร็จ แอปจะตรวจจับขั้นตอนการเชื่อมต่อโดยอัตโนมัติด้วย",
-  "Kurulum videosu": "วิดีโอตั้งค่า",
-  "Video hazır olduğunda burada görünecek": "วิดีโอจะแสดงที่นี่เมื่อพร้อม",
-  "Videoyu izle": "ดูวิดีโอ",
-  "PS5 kurulumunu aç": "เปิดการตั้งค่า PS5",
-  "TV eşleştirmeyi aç": "เปิดการจับคู่ทีวี",
   "{0} varsayılan profil seçildi.": "เลือก {0} เป็นโปรไฟล์เริ่มต้นแล้ว",
   "Bu isimde bir oyun profili zaten var.": "มีโปรไฟล์เกมชื่อนี้แล้ว",
   "Altyazı ayarları": "การตั้งค่าคำบรรยาย",
@@ -1072,8 +1001,6 @@ const thaiMessages = <String, String>{
   "PS5’i kur": "ตั้งค่า PS5",
   "Abonelik": "การสมัครสมาชิก",
   "Hesap": "บัญชี",
-  "PS5 IPv4 adresi": "ที่อยู่ IPv4 ของ PS5",
-  "PS5 kaydediliyor…": "กำลังลงทะเบียน PS5…",
   "Ortala": "กึ่งกลาง",
   "Ton": "เฉดสี",
   "Doygunluk": "ความอิ่มตัวของสี",
@@ -1273,8 +1200,6 @@ const thaiMessages = <String, String>{
   "Durdur": "หยุด",
   "PS5’im bulunmuyor veya bağlanmıyor. Ne yapmalıyım?":
       "ไม่พบ PS5 หรือเชื่อมต่อไม่ได้ ควรทำอย่างไร?",
-  "Telefon ve PS5 aynı yerel ağda olmalı; PS5 Ethernet, telefon Wi-Fi kullanabilir. Konsolu açıp Remote Play’i etkinleştir. Ağda bulunmazsa PS5’in Ayarlar → Ağ → Bağlantı Durumu bölümündeki IP adresini elle gir. Kayıtta kullandığın PSN hesabı konsolda kullanıcı olarak da ekli olmalı. Cihazı Bağla ekranındaki güncel 8 haneli PIN ile tekrar dene.":
-      "โทรศัพท์และ PS5 ต้องอยู่ในเครือข่ายท้องถิ่นเดียวกัน PS5 ใช้ Ethernet และโทรศัพท์ใช้ Wi-Fi ได้ เปิดคอนโซลและ Remote Play หากค้นหาไม่พบ ให้ป้อน IP จาก การตั้งค่า → เครือข่าย → สถานะการเชื่อมต่อ บน PS5 บัญชี PSN ที่ลงทะเบียนต้องเพิ่มเป็นผู้ใช้คอนโซลด้วย ลองใหม่ด้วย PIN 8 หลักปัจจุบันจากหน้าจับคู่อุปกรณ์",
   "PS5 bağlı görünüyor ama telefondaki görüntü siyah. Ne yapmalıyım?":
       "PS5 เชื่อมต่อแล้วแต่ภาพบนโทรศัพท์เป็นสีดำ ควรทำอย่างไร?",
   "Mobil görüntüyü gizlediysen Görüntüyü göster’e dokun. Ana sayfada olmak veya önizlemeyi gizlemek çeviriyi durdurmaz. Önizleme açıkken de görüntü yoksa PS5 kartından Remote Play’e dön; bağlantı veya görüntü yenileniyorsa bekle. Sorun sürerse çeviriyi durdurup yeniden başlat. PS5’te bağlantı bildirimi görünmesi tek başına video akışının hazır olduğunu göstermez.":
@@ -1330,68 +1255,9 @@ const thaiMessages = <String, String>{
       "รหัสจับคู่ทีวีหรือการเชื่อมต่อใช้ไม่ได้ ควรทำอย่างไร?",
   "İlk eşleştirmede TV uygulamasını aç; TV ve telefonu aynı yerel ağa bağla. TV’yi ağda bul ile TV’yi seç veya ekrandaki adresi elle gir, ardından güncel 6 haneli kodu kullan. Kimlik doğrulama ekranı açılırsa değeri TV’deki Güvenli bağlantı kimliği ile karşılaştır. Daha önce eşleşmiş TV bağlanmıyorsa TV uygulamasını yeniden açıp tekrar dene; eşleştirme sıfırlandıysa yeniden eşleştir.":
       "สำหรับการจับคู่ครั้งแรก ให้เปิดแอปทีวีและใช้เครือข่ายท้องถิ่นเดียวกันทั้งสองอุปกรณ์ เลือกค้นหาทีวีในเครือข่ายหรือป้อนที่อยู่เอง แล้วใช้รหัส 6 หลักปัจจุบัน หากมีการยืนยันตัวตน ให้เทียบกับรหัสยืนยันการเชื่อมต่อที่ปลอดภัยบนทีวี หากทีวีที่เคยจับคู่ไม่เชื่อมต่อ ให้เปิดแอปทีวีใหม่แล้วลองอีกครั้ง หากรีเซ็ตการจับคู่แล้วต้องจับคู่ใหม่",
-  "PSN bağlantısında hangi hesabı ve hangi yönlendirme adresini kullanmalıyım?":
-      "ควรใช้บัญชี PSN และ URL เปลี่ยนเส้นทางใด?",
-  "Remote Play için yeni veya kullanmadığın ayrı bir PSN hesabı kullan ve bu hesabı PS5’e kullanıcı olarak ekle; oyunu ana hesabında oynarsın. PSN ile giriş yap’tan sonra açılan beyaz redirect sayfasında adres çubuğundaki bağlantının tamamını kopyala. Uygulamada Yönlendirme URL’si alanına yapıştırıp PSN hesabını doğrula’ya bas. Kod geçersiz veya kullanılmışsa giriş işlemini yeniden başlatıp yeni adresi kopyala.":
-      "ใช้บัญชี PSN แยกที่ใหม่หรือไม่ได้ใช้งานสำหรับ Remote Play และเพิ่มเป็นผู้ใช้ PS5 ส่วนเกมให้เล่นด้วยบัญชีหลัก หลังลงชื่อเข้าใช้ PSN และเห็นหน้า redirect สีขาว ให้คัดลอก URL ทั้งหมดจากแถบที่อยู่ วางในช่อง URL เปลี่ยนเส้นทางในแอปแล้วเลือกยืนยันบัญชี PSN หากรหัสไม่ถูกต้องหรือใช้แล้ว ให้เริ่มลงชื่อเข้าใช้ใหม่และคัดลอก URL ใหม่",
   "Çeviri için internet gerekli mi?": "ต้องใช้อินเทอร์เน็ตเพื่อแปลหรือไม่?",
   "OCR ve indirilmiş modellerle metin çevirisi telefonda yapılır; metin çevirisi için buluta gönderilmez. Ancak ilk kurulum, Google/PSN girişi, dil veya Oyun Kütüphanesi üzerinden çeviri indirme, erişim ve satın alma doğrulamaları için internet gerekir. Kullanım sırasında telefon, PS5 ve TV’nin aynı yerel ağdaki bağlantısı sürmelidir; uygulamanın bütünü için tamamen çevrimdışı çalışma garantisi yoktur.":
       "OCR และการแปลด้วยโมเดลที่ดาวน์โหลดจะทำงานบนโทรศัพท์ ไม่ส่งข้อความไปแปลบนคลาวด์ แต่ต้องใช้อินเทอร์เน็ตเพื่อตั้งค่าครั้งแรก ลงชื่อเข้าใช้ Google/PSN ดาวน์โหลดภาษาหรือคำแปลจากคลังเกม และยืนยันสิทธิ์กับการซื้อ ระหว่างใช้งานโทรศัพท์ PS5 และทีวีต้องเชื่อมต่อเครือข่ายท้องถิ่นเดียวกัน ไม่รับประกันว่าทั้งแอปจะทำงานแบบออฟไลน์ได้ทั้งหมด",
-  "Telefonu, PS5’i ve TV’yi aynı ağa bağla":
-      "เชื่อมต่อโทรศัพท์ PS5 และทีวีกับเครือข่ายเดียวกัน",
-  "Telefon, PS5 ve Android TV aynı yönlendiricinin yerel ağına bağlı olmalı. PS5 veya TV Ethernet, telefon Wi-Fi kullanabilir; misafir ağı ya da cihazları birbirinden ayıran ağ ayarları bağlantıyı engelleyebilir.":
-      "โทรศัพท์ PS5 และ Android TV ต้องอยู่ในเครือข่ายท้องถิ่นของเราเตอร์เดียวกัน PS5 หรือทีวีใช้ Ethernet และโทรศัพท์ใช้ Wi-Fi ได้ เครือข่ายแขกหรือการตั้งค่าแยกอุปกรณ์อาจขัดขวางการเชื่อมต่อ",
-  "İlk kurulumda PS5 ve TV açık olsun. Google/PSN girişi, dil paketleri ve gerekiyorsa Oyun Kütüphanesi üzerinden çeviri indirme işlemleri için internet bağlantını hazır tut.":
-      "เปิด PS5 และทีวีไว้ขณะตั้งค่าครั้งแรก เตรียมอินเทอร์เน็ตสำหรับลงชื่อเข้าใช้ Google/PSN ดาวน์โหลดแพ็กภาษา และคำแปลจากคลังเกมหากต้องการ",
-  "PS5’te Remote Play’i etkinleştir": "เปิดใช้ Remote Play บน PS5",
-  "PS5’te Ayarlar → Sistem → Remote Play bölümünü aç ve Remote Play’i Etkinleştir seçeneğini aç.":
-      "บน PS5 เปิด การตั้งค่า → ระบบ → Remote Play แล้วเปิดใช้ Remote Play",
-  "Dinlenme modundaki konsola bağlanmak istiyorsan Ayarlar → Sistem → Güç Tasarrufu → Dinlenme Modunda Kullanılabilen Özellikler bölümünde İnternete Bağlı Kal ve PS5’in Ağdan Açılmasını Etkinleştir seçeneklerini aç. İlk kayıt için konsolu açık tut.":
-      "หากต้องการเชื่อมต่อขณะคอนโซลอยู่ในโหมดพัก ให้เปิด การตั้งค่า → ระบบ → การประหยัดพลังงาน → คุณสมบัติที่ใช้งานได้ในโหมดพัก แล้วเปิดคงการเชื่อมต่ออินเทอร์เน็ตและเปิด PS5 ผ่านเครือข่ายได้ เปิดคอนโซลไว้สำหรับการลงทะเบียนครั้งแรก",
-  "PSN hesabını doğrula ve PS5’i kaydet": "ยืนยันบัญชี PSN และลงทะเบียน PS5",
-  "Önemli: Remote Play için yeni veya kullanmadığın ayrı bir PSN hesabı kullan ve bu hesabı PS5’e kullanıcı olarak ekle. Oyunu kendi ana PSN hesabında oynayacaksın.":
-      "สำคัญ: ใช้บัญชี PSN แยกที่ใหม่หรือไม่ได้ใช้งานสำหรับ Remote Play และเพิ่มเป็นผู้ใช้ PS5 คุณจะเล่นเกมด้วยบัญชี PSN หลัก",
-  "Ana sayfadaki PlayStation 5 kartında PS5’i kur’a dokun, ardından PSN ile giriş yap’ı aç. Girişten sonra beyaz redirect sayfasındayken tarayıcının adres çubuğundaki bağlantının tamamını kopyala. Uygulamadaki Yönlendirme URL’si alanına yapıştır ve PSN hesabını doğrula’ya bas.":
-      "บนหน้าหลัก แตะตั้งค่า PS5 ในการ์ด PlayStation 5 แล้วลงชื่อเข้าใช้ด้วย PSN หลังลงชื่อเข้าใช้ ให้คัดลอก URL ทั้งหมดจากแถบที่อยู่ของหน้า redirect สีขาว วางในช่อง URL เปลี่ยนเส้นทางของแอปแล้วเลือกยืนยันบัญชี PSN",
-  "Sonraki adım: PS5 konsolunu bağla’ya geç. Konsolda Ayarlar → Sistem → Remote Play → Cihazı Bağla’yı aç. Konsolu ağda bul veya IP adresini elle gir; PS5’in gösterdiği güncel 8 haneli PIN’i yazıp PS5 bağlantısını başlat’a dokun.":
-      "ไปยังขั้นตอนถัดไป: เชื่อมต่อ PS5 บนคอนโซลเปิด การตั้งค่า → ระบบ → Remote Play → จับคู่อุปกรณ์ ค้นหาคอนโซลในเครือข่ายหรือป้อน IP เอง แล้วป้อน PIN 8 หลักปัจจุบันบน PS5 และแตะเริ่มเชื่อมต่อ PS5",
-  "IP adresini PS5’te Ayarlar → Ağ → Bağlantı Durumu bölümünde bulabilirsin. Kayıt tamamlandığında ana sayfadaki PS5 kartında Hazır görünür. PS5’in kayıt PIN’i, TV’nin 6 haneli eşleştirme kodundan farklıdır.":
-      "ดู IP ได้ที่ การตั้งค่า → เครือข่าย → สถานะการเชื่อมต่อ บน PS5 เมื่อลงทะเบียนเสร็จ การ์ด PS5 ที่หน้าหลักจะแสดงว่าพร้อม PIN ลงทะเบียน PS5 ต่างจากรหัสจับคู่ทีวี 6 หลัก",
-  "Android TV uygulamasını hazırla": "เตรียมแอป Android TV",
-  "TV uygulamasında İzin ver’e bas, İzin ayarlarını aç ile Android’in izin ekranına geç ve diğer uygulamaların üzerinde gösterime izin ver. Uygulamaya dönünce altyazı katmanı hazırlanır. İzin zaten açıksa düğmenin adı Altyazıyı aç / yenile olur.":
-      "ในแอปทีวี เลือกอนุญาตสิทธิ์ จากนั้นเปิดการตั้งค่าสิทธิ์และอนุญาตให้แสดงทับแอปอื่นในการตั้งค่า Android เมื่อกลับมา ระบบจะเตรียมชั้นแสดงคำบรรยาย หากอนุญาตแล้ว ปุ่มจะชื่อเปิด / รีเฟรชคำบรรยาย",
-  "Altyazı gösterimi duraklatılmışsa Altyazıları sürdür’e bas. Eşleştirmeden sonra TV uygulaması ekranda açık kalmak zorunda değildir; TV açık ve ağa bağlıyken alıcı arka planda çalışabilir. TV yeniden başladıktan veya uygulama zorla durdurulduktan sonra bağlantı kurulmazsa uygulamayı yeniden aç.":
-      "หากพักคำบรรยายไว้ ให้เลือกแสดงคำบรรยายต่อ หลังจับคู่ ไม่ต้องเปิดแอปทีวีค้างบนหน้าจอ ตัวรับทำงานเบื้องหลังได้เมื่อทีวีเปิดและเชื่อมต่อเครือข่าย หากไม่เชื่อมต่อใหม่หลังรีสตาร์ตทีวีหรือบังคับหยุดแอป ให้เปิดแอปทีวีใหม่",
-  "Telefonu TV ile eşleştir": "จับคู่โทรศัพท์กับทีวี",
-  "Ana sayfadaki Android TV kartında TV’yi eşleştir’e bas. TV uygulaması açıkken TV’yi ağda bul’u kullan veya TV ekranındaki adresi elle gir. Birden fazla sonuç varsa ekrandaki adresle aynı olanı seç.":
-      "ที่หน้าหลัก แตะจับคู่ทีวีในการ์ด Android TV ขณะเปิดแอปทีวี ให้ค้นหาทีวีในเครือข่ายหรือป้อนที่อยู่บนทีวีเอง หากมีหลายผลลัพธ์ ให้เลือกที่อยู่ที่ตรงกับทีวี",
-  "TV’deki güncel 6 haneli kodu girip Eşleştir ve bağlan’a dokun. TV kimliğini doğrula ekranı açılırsa telefondaki değerin TV’deki Güvenli bağlantı kimliği ile tamamının eşleştiğini kontrol ederek onayla.":
-      "ป้อนรหัส 6 หลักปัจจุบันบนทีวีแล้วแตะจับคู่และเชื่อมต่อ หากมีหน้ายืนยันตัวตนทีวี ให้ยืนยันหลังตรวจสอบว่าค่าทั้งหมดตรงกับรหัสยืนยันการเชื่อมต่อที่ปลอดภัยบนทีวี",
-  "Telefonun Android TV kartında Bağlı durumunu gör. Eşleştirme kayıtlı • TV bağlı değil yazması çeviri için yeterli değildir. Sonraki kullanımda kayıtlı eşleştirme ile yeniden bağlantı denenir; bağlanmazsa TV uygulamasını açıp tekrar dene.":
-      "ตรวจสอบว่าการ์ด Android TV บนโทรศัพท์แสดงว่าเชื่อมต่อแล้ว สถานะบันทึกการจับคู่แล้วแต่ทีวียังไม่เชื่อมต่อไม่เพียงพอให้เริ่มแปล ครั้งต่อไปจะพยายามใช้การจับคู่ที่บันทึกไว้ หากไม่เชื่อมต่อ ให้เปิดแอปทีวีแล้วลองอีกครั้ง",
-  "Çeviri modelini ve dil paketlerini hazırla": "เตรียมโมเดลแปลและแพ็กภาษา",
-  "Ana sayfada Model A veya Model B’yi seç. Model A daha yavaş çalışır ancak daha doğru ve kaliteli çeviriler sunar. Model B daha hızlıdır; çevirileri zaman zaman daha az isabetli olabilir.":
-      "เลือก Model A หรือ Model B ที่หน้าหลัก Model A ช้ากว่า แต่ให้คำแปลแม่นยำและคุณภาพสูงกว่า Model B เร็วกว่า แต่อาจแปลแม่นยำน้อยกว่าในบางครั้ง",
-  "Dilleri görüntüle ve indir’i aç. Model A için İngilizceden çevireceğin hedef dil paketini, Model B için kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
-      "เปิดดูและดาวน์โหลดภาษา สำหรับ Model A ดาวน์โหลดแพ็กจากอังกฤษเป็นภาษาปลายทาง ส่วน Model B ดาวน์โหลดแพ็กต้นทางและปลายทาง จากนั้นเลือกภาษา เช่น อังกฤษ → ไทย แต่ละโมเดลใช้แพ็กแยกกัน",
-  "Daha hızlı ve kaliteli bir çeviri deneyimi için Oyunlar sekmesindeki Oyun Kütüphanesi bölümünden oyununu seç. Hazır oyun çevirileri, hikâyeyi daha doğal ve akıcı biçimde takip etmene yardımcı olur.":
-      "เพื่อการแปลที่เร็วและคุณภาพดีขึ้น ให้เลือกเกมจากคลังเกมในแท็บเกม คำแปลสำเร็จรูปช่วยให้ติดตามเรื่องราวได้เป็นธรรมชาติและลื่นไหลยิ่งขึ้น",
-  "OCR ve altyazı alanlarını ayarla": "ปรับพื้นที่ OCR และคำบรรยาย",
-  "Ayarlar sekmesinde Altyazı görünümü’nü aç. Canlı oyun görüntüsünü görmek için PS5 kartından Remote Play’i açabilirsin. Sarı OCR alanını oyundaki metni tam kapsayacak şekilde yerleştir; yalnızca bu alanlardaki metin okunur.":
-      "เปิดรูปแบบคำบรรยายในแท็บการตั้งค่า เปิด Remote Play จากการ์ด PS5 เพื่อดูภาพเกมสดได้ วางพื้นที่ OCR สีเหลืองให้ครอบข้อความเกมทั้งหมด ระบบจะอ่านเฉพาะข้อความในพื้นที่เหล่านี้",
-  "Çevrilmiş metnin yerini, boyutunu ve görünümünü altyazı ayarlarından düzenle. Sarı OCR alanı ile turkuaz altyazı alanı birbirinden bağımsızdır; birden fazla alan ekleyebilir, alanları sürükleyip boyutlandırabilirsin.":
-      "ปรับตำแหน่ง ขนาด และรูปแบบข้อความแปลในการตั้งค่าคำบรรยาย พื้นที่ OCR สีเหลืองแยกจากพื้นที่คำบรรยายสีฟ้าอมเขียว เพิ่ม ย้าย และปรับขนาดได้หลายพื้นที่",
-  "Konuşma altyazıları için diyalog filtresini deneyebilirsin; görev ve menü metinlerinde kapalı tut. Ön işleme ve OCR ölçeği her alan için ayrı ayarlanır. Değişiklikler otomatik kaydedilir; Kaydet ile de saklayabilirsin.":
-      "ลองตัวกรองบทสนทนาสำหรับบทพูด และปิดสำหรับข้อความภารกิจหรือเมนู การประมวลผลภาพและอัตราขยาย OCR ตั้งแยกแต่ละพื้นที่ การเปลี่ยนแปลงบันทึกอัตโนมัติ หรือกดบันทึกได้",
-  "Çeviriyi başlat ve PS5’te oyna": "เริ่มแปลและเล่นบน PS5",
-  "Ana sayfada PS5 kaydı hazır, Android TV Bağlı ve dil paketleri indirilmişken Çeviriyi Başlat’a dokun. Google hesabınla giriş yapıp kullanılabilir deneme süresine veya Premium erişime sahip olmalısın.":
-      "ที่หน้าหลัก เมื่อการลงทะเบียน PS5 พร้อม Android TV เชื่อมต่อแล้ว และดาวน์โหลดแพ็กภาษาแล้ว ให้แตะเริ่มแปล คุณต้องลงชื่อเข้าใช้ Google และมีเวลาทดลองเหลือหรือสิทธิ์ Premium",
-  "Remote Play ve çeviri hazır olunca uygulama ana sayfaya döner. İlk kullanımda Alanları ayarla önerisi çıkarsa oyundaki metne göre OCR ve altyazı alanlarını düzenle. Sonradan Altyazı → Altyazı görünümü’nden aynı ayarlara dönebilirsin.":
-      "เมื่อ Remote Play และการแปลพร้อม แอปจะกลับหน้าหลัก หากครั้งแรกมีคำแนะนำให้ปรับพื้นที่ ให้ตั้งพื้นที่ OCR และคำบรรยายตามข้อความเกม กลับมาปรับได้ที่ คำบรรยาย → รูปแบบคำบรรยาย",
-  "Oyunu ana PSN hesabında oyna ve TV’yi PS5’in HDMI girişine al. TV uygulamasını ekranda açık tutman gerekmez. Telefon arka plandayken veya ekranı kapalıyken çeviri sürebilir; kesinti olursa bağlantıları ve telefonun pil kısıtlamalarını kontrol et.":
-      "เล่นด้วยบัญชี PSN หลักและสลับทีวีไปยัง HDMI ของ PS5 ไม่ต้องเปิดแอปทีวีค้างบนหน้าจอ การแปลทำงานต่อได้เมื่อแอปโทรศัพท์อยู่เบื้องหลังหรือปิดหน้าจอ หากสะดุด ให้ตรวจสอบการเชื่อมต่อและข้อจำกัดแบตเตอรี่ของโทรศัพท์",
-  "Bitirirken telefonda Çeviriyi Durdur’a veya çeviri bildirimindeki Durdur’a bas. Remote Play ve çeviri durur; PS5 kaydı, TV eşleştirmesi ve ayarların korunur.":
-      "เมื่อเสร็จ ให้แตะหยุดแปลบนโทรศัพท์ หรือหยุดในการแจ้งเตือน การแปลและ Remote Play จะหยุด โดยเก็บการลงทะเบียน PS5 การจับคู่ทีวี และการตั้งค่าไว้",
   "TV’de Play Store’dan **Oyun Çevirmeni TV**’yi kur. TV İngilizceyse **Console Game Translator TV** ara. En güncel sürüm her zaman sitede.":
       "ติดตั้ง **Console Game Translator TV** จาก Play Store บนทีวี เวอร์ชันล่าสุดมีบนเว็บไซต์ของเราเสมอ",
   "TV ve telefon aynı Wi-Fi ağında olsun; TV uygulamasını aç.":
@@ -1664,10 +1530,6 @@ const thaiMessages = <String, String>{
       "ไฟล์มีข้อความคำบรรยาย แต่ไม่มีคีย์ API หรือข้อมูลบัญชี การนำเข้าจะรวมรายการที่บันทึกไว้โดยไม่เปลี่ยนการตั้งค่าของคุณ ไม่รวมแคชเซสชันของการแปลในเครื่อง",
   "Dil menüleri seçili modelin desteklediği tüm dilleri gösterir; indirilmemiş olanlar “indirilmedi” olarak işaretlenir. Dili seçtikten sonra altındaki İndir’e dokun veya Dilleri görüntüle ve indir’den paketi indir. Kaynak ve hedef dil paketleri ayrı gerekir. Bir modelin listesinde bulunmayan dil için diğer modellerin desteklediği dilleri kontrol et.":
       "เมนูภาษาแสดงทุกภาษาที่โมเดลที่เลือกรองรับ ภาษาที่ยังไม่ได้ดาวน์โหลดจะมีป้าย “ยังไม่ได้ดาวน์โหลด” หลังเลือกภาษาแล้ว แตะดาวน์โหลดด้านล่าง หรือดาวน์โหลดแพ็กจาก ดูและดาวน์โหลดภาษา ต้องใช้ชุดภาษาต้นทางและปลายทางแยกกัน หากโมเดลใดไม่มีภาษาที่ต้องการ ให้ตรวจดูภาษาที่โมเดลอื่นรองรับ",
-  "Ana sayfada çeviri modelini seç: Yerel - Hızlı, Apple Çeviri (iOS 26 ve sonrası), DeepL veya Gemini.":
-      "ที่หน้าหลัก เลือกโมเดลการแปล: ในเครื่อง - รวดเร็ว, Apple แปล (iOS 26 ขึ้นไป), DeepL หรือ Gemini",
-  "Dilleri görüntüle ve indir’i aç. Kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
-      "เปิด ดูและดาวน์โหลดภาษา ดาวน์โหลดชุดภาษาต้นทางและปลายทาง จากนั้นเลือกภาษา เช่น English → Turkish แต่ละโมเดลใช้แพ็กแยกกัน",
   "DeepL {0} dilini desteklemiyor. Bu dile DeepL ile çeviri yapılmaz; başka bir model seç ya da hedef dili değiştir.":
       "DeepL ไม่รองรับภาษา {0} DeepL จะไม่แปลเป็นภาษานี้ เลือกโมเดลอื่นหรือเปลี่ยนภาษาปลายทาง",
   "DeepL seçilen hedef dile çeviri yapmıyor. Çeviri yapılmadı; başka bir model ya da hedef dil seç.":
@@ -2032,4 +1894,204 @@ const thaiMessages = <String, String>{
       "หากโลโก้ Samsung ไม่ขึ้น ให้ถอดปลั๊กทีวี 30 วินาที",
   "Henüz kurulu değil":
       "ยังไม่ได้ติดตั้ง",
+  "TV’ye bağlanılamadı. TV’deki uygulama açık mı ve kod doğru mu bak, sonra tekrar dene.":
+      "เชื่อมต่อทีวีไม่ได้ ตรวจสอบว่าแอปบนทีวีเปิดอยู่และรหัสถูกต้อง แล้วลองอีกครั้ง",
+  "Sony’nin sayfası açılmıyorsa internetini kontrol et ya da tarayıcıda giriş yap.":
+      "หากหน้าของ Sony ไม่เปิด ให้ตรวจสอบอินเทอร์เน็ตหรือลงชื่อเข้าใช้ในเบราว์เซอร์",
+  "Google hesabınla giriş yapıyorsan giriş tarayıcıda açılır.":
+      "หากลงชื่อเข้าใช้ด้วย Google หน้าลงชื่อเข้าใช้จะเปิดในเบราว์เซอร์",
+  "Hesap PS5’te zaten varsa yeniden ekleme, yalnız o kullanıcıya geç.":
+      "หากมีบัญชีนี้ใน PS5 อยู่แล้ว ไม่ต้องเพิ่มอีก แค่สลับไปที่ผู้ใช้นั้น",
+  "PS5’te ikinci hesabın açık olmalı. Ana hesabın açıksa eşleştirme olmaz.":
+      "บัญชีที่สองของคุณต้องใช้งานอยู่บน PS5 หากใช้บัญชีหลักอยู่จะจับคู่ไม่ได้",
+  "Kod birkaç dakika geçerlidir. Süresi dolduysa “Cihazı Eşleştir”i yeniden aç.":
+      "รหัสใช้ได้ไม่กี่นาที หากหมดอายุแล้ว ให้เปิด “จับคู่อุปกรณ์” อีกครั้ง",
+  "PS5 bulunmadıysa adresini elle yaz. Adres, PS5’te Ayarlar › Ağ › Bağlantı Durumu’nda yazar.":
+      "หากไม่พบ PS5 ให้พิมพ์ที่อยู่เอง ดูได้ที่ PS5 ใน การตั้งค่า › เครือข่าย › สถานะการเชื่อมต่อ",
+  "TV’deki uygulamamız açık olmalı. İzin isterse ver; altyazı bu izinle oyunun üstünde görünür.":
+      "แอปของเราบนทีวีต้องเปิดอยู่ หากขอสิทธิ์ให้อนุญาต เพื่อให้คำบรรยายแสดงทับบนเกมได้",
+  "TV bulunmadıysa TV ekranındaki adresi elle yaz.":
+      "หากไม่พบทีวี ให้พิมพ์ที่อยู่ที่แสดงบนหน้าจอทีวี",
+  "Dil paketi inmediyse Wi-Fi bağlantını kontrol edip tekrar dene.":
+      "หากดาวน์โหลดแพ็กภาษาไม่สำเร็จ ให้ตรวจสอบ Wi-Fi แล้วลองอีกครั้ง",
+  "Telefon, {0} ve TV evde aynı ağa bağlı olsun. Misafir ağı kullanma.":
+      "ให้โทรศัพท์ {0} และทีวีอยู่ในเครือข่ายบ้านเดียวกัน อย่าใช้เครือข่ายแขก",
+  "Tarayıcıda giriş yap":
+      "ลงชื่อเข้าใช้ในเบราว์เซอร์",
+  "Konsolu veya TV’yi değiştir":
+      "เปลี่ยนคอนโซลหรือทีวี",
+  "Sık sorulan sorular":
+      "คำถามที่พบบ่อย",
+  "İkinci hesap aç":
+      "สร้างบัญชีที่สอง",
+  "Sony’nin sayfasında yeni hesap oluşturmayı seç.":
+      "ในหน้าของ Sony เลือกสร้างบัญชีใหม่",
+  "Ana hesabındakinden farklı bir e-posta adresi yaz.":
+      "ใช้อีเมลที่ต่างจากบัญชีหลักของคุณ",
+  "Hesap açılınca aynı sayfada giriş yap.":
+      "เมื่อสร้างบัญชีแล้ว ให้ลงชื่อเข้าใช้ในหน้าเดียวกัน",
+  "Hesap ücretsizdir, PS Plus gerekmez.":
+      "บัญชีนี้ฟรีและไม่ต้องมี PS Plus",
+  "Sony sayfasını aç":
+      "เปิดหน้าของ Sony",
+  "Cihazlarını seç":
+      "เลือกอุปกรณ์ของคุณ",
+  "Yalnız sana gereken adımları göstereceğiz. Birkaç dakika sürer, yarıda bırakırsan kaldığın yerden devam edersin.":
+      "เราจะแสดงเฉพาะขั้นตอนที่คุณต้องใช้ ใช้เวลาไม่กี่นาที หากหยุดกลางคันก็กลับมาทำต่อจากเดิมได้",
+  "Oyun konsolun":
+      "คอนโซลของคุณ",
+  "Sony, Philips, TCL, Xiaomi ve benzerleri":
+      "Sony, Philips, TCL, Xiaomi และอื่น ๆ",
+  "Televizyonun":
+      "ทีวีของคุณ",
+  "Telefon, konsol ve TV açık ve evde aynı ağa bağlı olsun.":
+      "เปิดโทรศัพท์ คอนโซล และทีวี และให้อยู่ในเครือข่ายบ้านเดียวกัน",
+  "Başla":
+      "เริ่ม",
+  "Bu hesabı PS5’e ekle":
+      "เพิ่มบัญชีนี้ใน PS5",
+  "Telefonda girdiğin hesap PS5’te de kullanıcı olmalı.":
+      "บัญชีที่ลงชื่อเข้าใช้บนโทรศัพท์ต้องเป็นผู้ใช้บน PS5 ด้วย",
+  "PS5’in ana ekranında sağ üstteki profil resmini seç.":
+      "ที่หน้าจอหลักของ PS5 เลือกรูปโปรไฟล์มุมขวาบน",
+  "Kullanıcı Değiştir › Kullanıcı Ekle’yi seç.":
+      "เลือกสลับผู้ใช้ › เพิ่มผู้ใช้",
+  "Telefonda girdiğin ikinci hesapla oturum aç.":
+      "ลงชื่อเข้าใช้ด้วยบัญชีที่สองที่ใช้บนโทรศัพท์",
+  "Hesap PS5’te zaten varsa yalnız o kullanıcıya geç.":
+      "หากมีบัญชีนี้ใน PS5 อยู่แล้ว แค่สลับไปที่ผู้ใช้นั้น",
+  "Xbox’ını bağla":
+      "เชื่อมต่อ Xbox ของคุณ",
+  "Xbox’ta kullandığın Microsoft hesabıyla giriş yap ve evdeki Xbox’ını seç.":
+      "ลงชื่อเข้าใช้ด้วยบัญชี Microsoft ที่ใช้บน Xbox แล้วเลือก Xbox ที่บ้าน",
+  "Xbox bağlandı":
+      "เชื่อมต่อ Xbox แล้ว",
+  "İkinci PSN hesabınla giriş yap":
+      "ลงชื่อเข้าใช้ด้วยบัญชี PSN ที่สอง",
+  "Telefon oyunu bu hesapla görür. Sen ana hesabınla oynamaya devam edersin.":
+      "โทรศัพท์จะเห็นเกมผ่านบัญชีนี้ ส่วนคุณเล่นด้วยบัญชีหลักได้ตามเดิม",
+  "Ana hesabını bağlama. Bağlarsan oyun sırasında bağlantı kopar.":
+      "อย่าเชื่อมบัญชีหลักของคุณ มิฉะนั้นการเชื่อมต่อจะหลุดระหว่างเล่น",
+  "Hesap bağlandı":
+      "เชื่อมบัญชีแล้ว",
+  "Başka hesap bağla":
+      "เชื่อมบัญชีอื่น",
+  "Şifreni yalnız Sony görür.":
+      "มีเพียง Sony เท่านั้นที่เห็นรหัสผ่านของคุณ",
+  "İkinci hesabım yok":
+      "ฉันไม่มีบัญชีที่สอง",
+  "PS5’teki kodu yaz":
+      "ใส่รหัสจาก PS5",
+  "PS5 eşleştirildi":
+      "จับคู่ PS5 แล้ว",
+  "PS5’te ikinci hesabın açık olsun.":
+      "ใช้บัญชีที่สองบน PS5",
+  "Ayarlar › Sistem › Uzaktan Oynama’ya gir ve Uzaktan Oynama’yı Etkinleştir’i aç.":
+      "ไปที่ การตั้งค่า › ระบบ › Remote Play แล้วเปิดใช้ Remote Play",
+  "Cihazı Eşleştir’i seç. Ekranda 8 haneli bir kod çıkar.":
+      "เลือกจับคู่อุปกรณ์ แล้วรหัส 8 หลักจะแสดงบนหน้าจอ",
+  "PS5 aranıyor…":
+      "กำลังค้นหา PS5…",
+  "PS5 henüz bulunamadı. PS5 açık mı ve telefonla aynı ağda mı bak.":
+      "ยังไม่พบ PS5 ตรวจสอบว่าเปิดอยู่และอยู่ในเครือข่ายเดียวกับโทรศัพท์",
+  "Uyku modunda, PS5’i aç":
+      "อยู่ในโหมดพัก เปิด PS5 ก่อน",
+  "PS5 adresini elle yaz":
+      "พิมพ์ที่อยู่ PS5 เอง",
+  "PS5 ekranındaki 8 haneli kod":
+      "รหัส 8 หลักบนหน้าจอ PS5",
+  "TV’ni bağla":
+      "เชื่อมต่อทีวีของคุณ",
+  "TV bağlandı":
+      "เชื่อมต่อทีวีแล้ว",
+  "Başka TV bağla":
+      "เชื่อมต่อทีวีเครื่องอื่น",
+  "LG TV’ye uygulama kurman gerekmez. TV’nin adresini yazarsın, TV’de çıkan isteği kumandayla onaylarsın.":
+      "ทีวี LG ไม่ต้องติดตั้งแอป แค่พิมพ์ที่อยู่ของทีวีแล้วกดยอมรับคำขอบนทีวีด้วยรีโมท",
+  "Uygulamamızı TV’ye kur. Kuruluysa bu adımı geç.":
+      "ติดตั้งแอปของเราบนทีวี หากติดตั้งแล้วข้ามขั้นตอนนี้ได้",
+  "TV’ye telefondan kur":
+      "ติดตั้งลงทีวีจากโทรศัพท์",
+  "TV’de uygulamamızı aç.":
+      "เปิดแอปของเราบนทีวี",
+  "TV’de çıkan 6 haneli kodu buraya yaz.":
+      "ใส่รหัส 6 หลักจากทีวีที่นี่",
+  "TV henüz bulunamadı. TV’de uygulamamız açık mı bak.":
+      "ยังไม่พบทีวี ตรวจสอบว่าเปิดแอปของเราบนทีวีอยู่",
+  "TV adresini elle yaz":
+      "พิมพ์ที่อยู่ทีวีเอง",
+  "Xbox’ta oyununu aç.":
+      "เปิดเกมบน Xbox",
+  "PS5’te ana hesabına geç ve oyununu aç.":
+      "บน PS5 ให้สลับไปบัญชีหลักแล้วเปิดเกม",
+  "Aşağıdan oyununu seç, çeviriler daha hızlı ve doğru olur.":
+      "เลือกเกมด้านล่างเพื่อให้แปลได้เร็วและแม่นยำขึ้น",
+  "Kolu açınca PS5’te ana hesabını seç. İkinci hesapla oynarsan bağlantı kopar.":
+      "เมื่อเปิดจอย ให้เลือกบัญชีหลักบน PS5 หากเล่นด้วยบัญชีที่สอง การเชื่อมต่อจะหลุด",
+  "Oyununu seç":
+      "เลือกเกมของคุณ",
+  "Henüz seçilmedi":
+      "ยังไม่ได้เลือก",
+  "Dil paketi indiriliyor…":
+      "กำลังดาวน์โหลดแพ็กภาษา…",
+  "Dil paketi indirilemedi. Tekrar denemek için dokun.":
+      "ดาวน์โหลดแพ็กภาษาไม่สำเร็จ แตะเพื่อลองอีกครั้ง",
+  "Devam et":
+      "ดำเนินการต่อ",
+  "Hesap doğrulanıyor…":
+      "กำลังตรวจสอบบัญชี…",
+  "Sony ile giriş yap":
+      "ลงชื่อเข้าใช้กับ Sony",
+  "Ekledim":
+      "เพิ่มแล้ว",
+  "Eşleştir":
+      "จับคู่",
+  "Xbox’ı bağla":
+      "เชื่อมต่อ Xbox",
+  "TV’yi bağla":
+      "เชื่อมต่อทีวี",
+  "Çeviriyi başlat":
+      "เริ่มแปล",
+  "Adım {0} / {1}":
+      "ขั้นตอนที่ {0} จาก {1}",
+  "Bu, girişten sonraki sayfanın adresi değil. Beyaz sayfa açıkken adres çubuğundaki bağlantının tamamını kopyala.":
+      "นี่ไม่ใช่ที่อยู่ของหน้าหลังลงชื่อเข้าใช้ ขณะที่หน้าสีขาวเปิดอยู่ ให้คัดลอกลิงก์ทั้งหมดจากแถบที่อยู่",
+  "Google ile giriş yalnız tarayıcıda çalışır.":
+      "การลงชื่อเข้าใช้ด้วย Google ใช้ได้เฉพาะในเบราว์เซอร์",
+  "Sony’nin sayfasını aç ve ikinci hesabınla giriş yap.":
+      "เปิดหน้าของ Sony แล้วลงชื่อเข้าใช้ด้วยบัญชีที่สอง",
+  "Giriş bitince beyaz bir sayfa açılır. Adres çubuğundaki bağlantının tamamını kopyala.":
+      "เมื่อลงชื่อเข้าใช้แล้วหน้าสีขาวจะเปิดขึ้น ให้คัดลอกลิงก์ทั้งหมดจากแถบที่อยู่",
+  "Uygulamaya dön ve bağlantıyı yapıştır.":
+      "กลับมาที่แอปแล้ววางลิงก์",
+  "Kopyaladığın bağlantı":
+      "ลิงก์ที่คัดลอกมา",
+  "Yapıştır ve devam et":
+      "วางแล้วดำเนินการต่อ",
+  "Sony girişi tamamlanmadı. Tekrar dene.":
+      "ลงชื่อเข้าใช้ Sony ไม่สำเร็จ ลองอีกครั้ง",
+  "PS5 bağlantıyı kapatıyor. Büyük olasılıkla telefona bağladığın hesapla oynuyorsun. PS5’te ana hesabına geç; bağladığın zaten ana hesabınsa ikinci bir hesap bağla.":
+      "PS5 ปิดการเชื่อมต่อซ้ำ ๆ คุณน่าจะกำลังเล่นด้วยบัญชีที่เชื่อมกับโทรศัพท์ ให้สลับไปบัญชีหลักบน PS5 หากบัญชีที่เชื่อมไว้คือบัญชีหลัก ให้เชื่อมบัญชีที่สองแทน",
+  "PS5 bağlantıyı kapattı. Oyunu PS5’te ana hesabınla oyna.":
+      "PS5 ปิดการเชื่อมต่อ ให้เล่นด้วยบัญชีหลักบน PS5",
+  "İkinci bir PSN hesabıyla bağlanır":
+      "เชื่อมต่อด้วยบัญชี PSN ที่สอง",
+  "Hangi PSN hesabını bağlamalıyım? Bağlantı oynarken neden kopuyor?":
+      "ควรเชื่อมบัญชี PSN ใด ทำไมการเชื่อมต่อหลุดระหว่างเล่น",
+  "Telefona ana hesabını değil, ikinci bir PSN hesabı bağla. Hesap ücretsizdir, PS Plus gerekmez. Bu hesabı PS5’e kullanıcı olarak ekle, oyunu ise ana hesabınla oyna. Telefona bağladığın hesapla oynarsan PS5 bağlantıyı kapatır. Yanlış hesabı bağladıysan kurulum rehberinin ilk adımında “Başka hesap bağla”ya dokun.":
+      "เชื่อมบัญชี PSN ที่สองกับโทรศัพท์ ไม่ใช่บัญชีหลัก บัญชีนี้ฟรีและไม่ต้องมี PS Plus เพิ่มบัญชีนี้เป็นผู้ใช้บน PS5 แต่ให้เล่นด้วยบัญชีหลัก PS5 จะปิดการเชื่อมต่อหากคุณเล่นด้วยบัญชีที่เชื่อมกับโทรศัพท์ หากเชื่อมผิดบัญชี ให้แตะ “เชื่อมบัญชีอื่น” ในขั้นตอนแรกของคู่มือการตั้งค่า",
+  "Telefon ve PS5 evde aynı ağda olmalı; PS5 kabloyla, telefon Wi-Fi ile bağlanabilir. PS5’i aç ve bağladığın ikinci hesaba geç. Ayarlar › Sistem › Uzaktan Oynama’da Uzaktan Oynama’yı Etkinleştir açık olsun. PS5 bulunmazsa adresini elle yaz: Ayarlar › Ağ › Bağlantı Durumu. Sonra Cihazı Eşleştir’deki yeni 8 haneli kodla tekrar dene.":
+      "โทรศัพท์และ PS5 ต้องอยู่ในเครือข่ายบ้านเดียวกัน PS5 ใช้สายและโทรศัพท์ใช้ Wi-Fi ได้ เปิด PS5 แล้วสลับไปบัญชีที่สองที่เชื่อมไว้ ใน การตั้งค่า › ระบบ › Remote Play ต้องเปิดใช้ Remote Play หากไม่พบ PS5 ให้พิมพ์ที่อยู่เอง: การตั้งค่า › เครือข่าย › สถานะการเชื่อมต่อ จากนั้นลองอีกครั้งด้วยรหัส 8 หลักใหม่จากจับคู่อุปกรณ์",
+  "Uygulamamızı Samsung TV’ne kurarız. Sonra telefonda çıkan kodu TV’ye yazarsın.":
+      "เราจะติดตั้งแอปลงทีวี Samsung จากนั้นคุณใส่รหัสที่แสดงบนโทรศัพท์ลงในทีวี",
+  "TV eşleştirme ekranında LG webOS veya Samsung Tizen seç. LG, IP adresi ve TV’de izin onayıyla bildirim modunu kullanır; konum ve yazı biçimini TV belirler. Samsung’da uygulamamız TV’ye Android telefondan ya da bilgisayardan kurulur, sonra telefonda çıkan kod TV’ye yazılır. Sorun yaşarsan TV modelini ve ekran görüntüsünü destek ekibimize gönder. Philips ve Sony Android TV / Google TV cihazlarında mevcut Android TV seçeneğini kullan.":
+      "เลือก LG webOS หรือ Samsung Tizen ในหน้าจับคู่ทีวี LG ใช้โหมดแจ้งเตือนหลังจับคู่ด้วย IP และอนุญาตบนทีวี โดยทีวีกำหนดตำแหน่งและรูปแบบข้อความ สำหรับ Samsung แอปของเราติดตั้งลงทีวีจากโทรศัพท์ Android หรือคอมพิวเตอร์ จากนั้นใส่รหัสที่แสดงบนโทรศัพท์ลงในทีวี หากพบปัญหา ส่งรุ่นทีวีและภาพหน้าจอให้ทีมสนับสนุน สำหรับ Philips และ Sony ที่ใช้ Android TV / Google TV ให้เลือก Android TV",
+  "Oyununu seç ve başla": "เลือกเกมของคุณแล้วเริ่มเลย",
+  "Hesabınla giriş yap": "ลงชื่อเข้าใช้ด้วยบัญชีของคุณ",
+  "Giriş yapıldı": "ลงชื่อเข้าใช้แล้ว",
+  "Oyun çevirileri ve ücretsiz deneme için gerekli.": "จำเป็นสำหรับคำแปลเกมและการทดลองใช้ฟรี",
+  "Örnek dinle": "ฟังตัวอย่าง",
+  "{0} dublajdan kısa sahneler": "ฉากสั้น ๆ จากเสียงพากย์ {0}",
+  "{0} sn": "{0} วิ",
+  "Örnek çalınamadı. İnternet bağlantını kontrol edip yeniden dene.": "เล่นตัวอย่างไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง",
 };

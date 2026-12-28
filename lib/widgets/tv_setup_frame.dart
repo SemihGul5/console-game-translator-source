@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-const _accent = Color(0xFF4DE2D0);
+const _accent = Color(0xFF8AB6FF);
 
 /// The window of every TV setup (Android TV, LG, Samsung): the same width,
 /// corners and title, so changing the TV type does not change its size.
@@ -18,7 +18,7 @@ class TvSetupFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: const Color(0xFF131A2B),
+    backgroundColor: const Color(0xFF151D33),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
     insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
     titlePadding: const EdgeInsets.fromLTRB(22, 20, 22, 0),

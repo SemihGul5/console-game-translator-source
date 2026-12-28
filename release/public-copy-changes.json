@@ -31,8 +31,8 @@
   },
   {
     "path": "lib/services/voice_pack_service.dart",
-    "originalSha256": "39d23896d2447380ea3595733a0d0eb33900c6b734f35fe2cd2d32b016463405",
-    "publicCopySha256": "4f1d447743ddb67d7e78bd18dd4fab23f7468b9b39cd9f364f95e7b770ba362c",
+    "originalSha256": "1f7473f5f999de40c3b4c6e00bb4fc2fa397863731cbe34b555dd12d6572bddd",
+    "publicCopySha256": "555f19f8bee31735422b0e7c0c10b5d0d2c632fc9e6d6b8d91b3c804133da3f5",
     "reason": "Publisher service address replaced by a placeholder (BUILDING.md)."
   }
 ]

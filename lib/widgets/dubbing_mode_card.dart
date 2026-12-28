@@ -6,7 +6,7 @@ import '../services/voice_pack_service.dart';
 import 'settings_section.dart';
 
 const _dubbingColor = Color(0xFFFFAB91);
-const _muted = Color(0xFF929DB4);
+const _muted = Color(0xFF9FABC6);
 
 /// A pack's size as the store shows it: decimal megabytes, rounded.
 String voicePackMegabytes(int bytes) => (bytes / 1000000).round().toString();
@@ -48,9 +48,9 @@ class DubbingModeCard extends StatelessWidget {
       key: const ValueKey('dubbing-mode-card'),
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF151D30),
+        color: const Color(0xFF151D33),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF293249)),
+        border: Border.all(color: const Color(0xFF2A3654)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

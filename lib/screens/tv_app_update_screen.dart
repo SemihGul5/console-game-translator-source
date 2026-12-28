@@ -8,10 +8,10 @@ import '../services/lan_tv_address.dart';
 import '../services/tv_app_update.dart';
 import '../services/tv_output_service.dart';
 
-const _background = Color(0xFF090D18);
-const _panel = Color(0xFF131A2B);
-const _cyan = Color(0xFF4DE2D0);
-const _muted = Color(0xFF929DB4);
+const _background = Color(0xFF0A0F1E);
+const _panel = Color(0xFF151D33);
+const _cyan = Color(0xFF8AB6FF);
+const _muted = Color(0xFF9FABC6);
 const _warning = Color(0xFFFFC46B);
 const _danger = Color(0xFFFF7A7A);
 
@@ -466,7 +466,7 @@ class _TvAppUpdateScreenState extends State<TvAppUpdateScreen> {
     decoration: BoxDecoration(
       color: _panel,
       borderRadius: BorderRadius.circular(15),
-      border: Border.all(color: const Color(0xFF293249)),
+      border: Border.all(color: const Color(0xFF2A3654)),
     ),
     child: child,
   );

@@ -10,7 +10,7 @@
 This repository contains the Flutter application, the Android (Kotlin/Java, JNI)
 and iOS (Swift) integrations, the Kotlin Multiplatform engine shared by both, and
 the modified Chiaki/chiaki-ng core used by Console Game Translator.
-It is a source snapshot prepared on **2026-12-26** from version **1.4.4+39** of the
+It is a source snapshot prepared on **2026-12-28** from version **1.5.1+41** of the
 working tree. It is not a copy of the private development repository's history.
 
 **Publication status:** source preparation, not a completed binary compliance
@@ -20,7 +20,7 @@ Do not describe this snapshot as a compliance certificate for an existing APK/AA
 
 ## Latest source synchronization
 
-Manually refreshed on **2026-12-26** for **1.4.4+39**.
+Manually refreshed on **2026-12-28** for **1.5.1+41**.
 See `release/source-sync.json` for changed, added and removed source paths.
 The development checkout and previous snapshots were not modified.
 

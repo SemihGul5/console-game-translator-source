@@ -131,7 +131,7 @@ class _GameCoverCardState extends State<GameCoverCard> {
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF183A5E), Color(0xFF101A2E)],
+        colors: [Color(0xFF24315C), Color(0xFF131A31)],
       ),
     ),
     alignment: Alignment.center,
@@ -173,7 +173,7 @@ class _GameCoverCardState extends State<GameCoverCard> {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [tone, const Color(0xFF101A2E)],
+          colors: [tone, const Color(0xFF131A31)],
         ),
       ),
       child: Stack(
@@ -292,7 +292,7 @@ class _GameCoverCardState extends State<GameCoverCard> {
             progress: widget.progress,
           )
         : null;
-    const accent = Color(0xFF4DE2D0);
+    const accent = Color(0xFF8AB6FF);
     return Semantics(
       button: true,
       selected: widget.selected,
@@ -311,11 +311,11 @@ class _GameCoverCardState extends State<GameCoverCard> {
               : const [],
         ),
         child: Material(
-          color: const Color(0xFF131E30),
+          color: const Color(0xFF151C34),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
             side: BorderSide(
-              color: widget.selected ? accent : const Color(0xFF293B54),
+              color: widget.selected ? accent : const Color(0xFF2C375A),
               width: widget.selected ? 1.5 : 1,
             ),
           ),
@@ -353,7 +353,7 @@ class _GameCoverCardState extends State<GameCoverCard> {
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             stops: [0.5, 1],
-                            colors: [Colors.transparent, Color(0x55101829)],
+                            colors: [Colors.transparent, Color(0x5512182D)],
                           ),
                         ),
                       ),
@@ -377,7 +377,7 @@ class _GameCoverCardState extends State<GameCoverCard> {
                             ),
                             child: const Icon(
                               Icons.check_rounded,
-                              color: Color(0xFF062E2C),
+                              color: Color(0xFF0A0F1E),
                               size: 14,
                             ),
                           ),
@@ -393,7 +393,7 @@ class _GameCoverCardState extends State<GameCoverCard> {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xE6101729),
+                              color: const Color(0xE612182D),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
                                 color: const Color(0xFFFFAB91),
@@ -433,7 +433,7 @@ class _GameCoverCardState extends State<GameCoverCard> {
                             child: Container(
                               padding: const EdgeInsets.all(5),
                               decoration: BoxDecoration(
-                                color: const Color(0xE6101729),
+                                color: const Color(0xE612182D),
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
                                   color: accent.withValues(alpha: 0.6),
@@ -452,7 +452,7 @@ class _GameCoverCardState extends State<GameCoverCard> {
                           child: Container(
                             padding: const EdgeInsets.all(6),
                             decoration: const BoxDecoration(
-                              color: Color(0xE60A1624),
+                              color: Color(0xE60E1325),
                               shape: BoxShape.circle,
                             ),
                             child: SizedBox(

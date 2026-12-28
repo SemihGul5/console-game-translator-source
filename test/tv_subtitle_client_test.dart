@@ -354,7 +354,12 @@ void main() {
     expect(scans, hasLength(1));
 
     network = ['127.0.0.1'];
-    await client.retrySavedPairing();
+    // Does nothing while the client's own attempt is still under way.
+    for (var i = 0; i < 20 && !client.isConnected; i++) {
+      await client.retrySavedPairing();
+      if (client.isConnected) break;
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
     expect(client.isConnected, isTrue);
     expect(client.address, '127.0.0.1:${server.port}');
     expect(saved.single['address'], '127.0.0.1:${server.port}');

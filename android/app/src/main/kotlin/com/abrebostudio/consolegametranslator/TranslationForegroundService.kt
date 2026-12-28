@@ -33,11 +33,18 @@ internal class TranslationForegroundService : Service() {
     }
     @Volatile private var lastFrameCopiedAt = 0L
     @Volatile private var staleNoticeShown = false
+    private val idle = IdleLimit(NO_SESSION_TIMEOUT_MS)
+    private var stoppedByItself = false
 
     private val frameWatchdog = object : Runnable {
         override fun run() {
             if (!notifications.isRunning) return
             val now = SystemClock.elapsedRealtime()
+            if (idle.passed(busy = RemotePlayController.hasSession(), now = now)) {
+                SessionLog.add("servis", "konsol bağlantısı yok, çeviri kapatıldı")
+                stopByItself()
+                return
+            }
             val lastFrame = lastFrameCopiedAt
             val reference = if (lastFrame == 0L) serviceStartedAt else lastFrame
             val timeout = if (lastFrame == 0L) FIRST_FRAME_TIMEOUT_MS else FRAME_STALE_TIMEOUT_MS
@@ -64,6 +71,8 @@ internal class TranslationForegroundService : Service() {
         private const val WATCHDOG_INTERVAL_MS = 3_000L
         private const val FIRST_FRAME_TIMEOUT_MS = 60_000L
         private const val FRAME_STALE_TIMEOUT_MS = 15_000L
+        /** Longer than the longest wait between two reconnects (80 s, _scheduleReconnect in ps5_stream_screen.dart). */
+        private const val NO_SESSION_TIMEOUT_MS = 180_000L
         const val ACTION_STOP = "com.abrebostudio.consolegametranslator.STOP_TRANSLATION"
         @Volatile private var instance: TranslationForegroundService? = null
 
@@ -106,8 +115,7 @@ internal class TranslationForegroundService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            removeForegroundNotification()
-            stopSelf()
+            stopByItself()
             return START_NOT_STICKY
         }
         val notification = buildNotification(
@@ -123,6 +131,7 @@ internal class TranslationForegroundService : Service() {
                 serviceStartedAt = SystemClock.elapsedRealtime()
                 lastFrameCopiedAt = 0L
                 staleNoticeShown = false
+                idle.reset()
             }
             notifications.start()
             heat.start()
@@ -160,6 +169,12 @@ internal class TranslationForegroundService : Service() {
             getSystemService(NotificationManager::class.java)
                 .notify(NOTIFICATION_ID, buildNotification(title, text))
         }
+    }
+
+    private fun stopByItself() {
+        stoppedByItself = true
+        removeForegroundNotification()
+        stopSelf()
     }
 
     private fun removeForegroundNotification() {
@@ -242,7 +257,7 @@ internal class TranslationForegroundService : Service() {
         if (instance === this) instance = null
         access.disarm()
         releaseBackgroundLocks()
-        RemotePlayController.onServiceStopped()
+        RemotePlayController.onServiceStopped(stoppedByItself)
         super.onDestroy()
     }
 }

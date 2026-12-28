@@ -14,8 +14,13 @@ class AccessScreen extends StatefulWidget {
     super.key,
     this.forTranslation = false,
     this.offersDubbing = false,
+    this.leadsToSetup = false,
   });
   final bool forTranslation;
+
+  /// The phone is not set up yet: signing in for the free trial closes the
+  /// plans with true, and the caller goes on to the setup guide.
+  final bool leadsToSetup;
 
   /// Dublaj exists in the user's language: the plans say which include it, and
   /// a weekly subscriber is offered the longer plans.
@@ -101,7 +106,14 @@ class _AccessScreenState extends State<AccessScreen> {
       final status = await _service.prepareTranslation();
       if (status.canPrepareTranslation && mounted) Navigator.pop(context, true);
     } else {
-      await _service.refresh(force: true);
+      final status = await _service.refresh(force: true);
+      // A used trial stays here, where the plans are.
+      if (widget.leadsToSetup &&
+          !status.premium &&
+          status.canPrepareTranslation) {
+        if (mounted) Navigator.pop(context, true);
+        return;
+      }
       if (!_service.status.premium || _upgrade) await _service.loadPackages();
     }
   });
@@ -248,7 +260,7 @@ class _AccessScreenState extends State<AccessScreen> {
         !status.canStart &&
         status.state != 'expired' &&
         status.state != 'verification_required';
-    const muted = Color(0xFF929DB4);
+    const muted = Color(0xFF9FABC6);
     const small = TextStyle(fontSize: 12, color: Colors.white60, height: 1.4);
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('Premium'))),
@@ -510,7 +522,7 @@ class _PremiumHero extends StatelessWidget {
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF0B2747), Color(0xFF121A2C), Color(0xFF0D2A31)],
+        colors: [Color(0xFF192240), Color(0xFF141A30), Color(0xFF131A31)],
       ),
       border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
     ),
@@ -565,7 +577,7 @@ class _Feature extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 18, color: const Color(0xFF4DE2D0)),
+        Icon(icon, size: 18, color: const Color(0xFF8AB6FF)),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
@@ -589,7 +601,7 @@ class _TrialSignInCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const cyan = Color(0xFF4DE2D0);
+    const cyan = Color(0xFF8AB6FF);
     return Container(
       key: const ValueKey('trial-sign-in-card'),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -698,11 +710,11 @@ class _PurchaseButton extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: radius,
             gradient: const LinearGradient(
-              colors: [Color(0xFF0070D1), Color(0xFF00A6C8)],
+              colors: [Color(0xFF2B6BF0), Color(0xFF2B6BF0)],
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF00A6C8).withValues(alpha: 0.3),
+                color: const Color(0xFF2B6BF0).withValues(alpha: 0.3),
                 blurRadius: 18,
                 offset: const Offset(0, 8),
               ),
@@ -761,7 +773,7 @@ class _TrustItem extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(icon, size: 14, color: const Color(0xFF4DE2D0)),
+      Icon(icon, size: 14, color: const Color(0xFF8AB6FF)),
       const SizedBox(width: 5),
       Flexible(
         child: Text(

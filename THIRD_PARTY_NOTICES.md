@@ -29,6 +29,7 @@ v3.0 only, `AGPL-3.0-only`, the same license family as the Chiaki code above):
 | `shared/src/commonMain/kotlin/com/abrebostudio/consolegametranslator/ScreenMapPanel.kt` | `couchsubs-android/app/src/main/java/com/couchsubs/mobile/core/ScreenTextDetector.kt` (commit `b077ade`) | adapted |
 | `android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/xbox/` (all files except `XboxStore.kt` and `XboxRemotePlay.kt`) | `couchsubs-android/app/src/main/java/com/couchsubs/mobile/xbox/` (commit `b077ade`) | Xbox (Beta): copied; `XboxStreamSession.kt`, `XboxTokens.kt`, `XboxFrameAcks.kt` and `XboxSessionHealth.kt` modified |
 | `android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/samsungtv/` (all files except `SamsungReceiverPackage.kt`) | `couchsubs-android/app/src/main/java/com/couchsubs/mobile/tv/samsung/`, `couchsubs-android/app/src/main/java/com/couchsubs/mobile/tv/TvStall.kt` (commit `b077ade`) | "Install on Samsung TV from the phone (Beta)": copied, modified |
+| `android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/PsnSignInDialog.kt` | `couchsubs-android/app/src/main/java/com/couchsubs/mobile/ui/PsnLoginScreen.kt`, `remoteplay/PsnAccount.kt` (commit `b077ade`) | adapted |
 | `android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SamsungSignInDialog.kt`; texts in `lib/screens/samsung_tv_install_screen.dart` | `couchsubs-android/app/src/main/java/com/couchsubs/mobile/ui/TvInstallScreen.kt` (`SamsungSignIn`), `strings.xml` (`tvinstall_*`) (commit `b077ade`) | adapted |
 | `android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/xbox/`, `android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/samsungtv/` (except `SamsungInstallFlowTest.kt`), `android/app/src/test/resources/fixtures/xbox-idle-guard.json` | the tests of the same two folders (commit `b077ade`) | copied, modified |
 | `samsung_tv/receiver.test.cjs` (`TV_PRIVILEGES`) | `scripts/tv-tizen.test.js` (commit `5031881`) | table copied, extended |
@@ -100,6 +101,10 @@ Added since that inventory was reviewed (app 1.4.4), not in `third_party/maven-s
   Android SDK license.
 - `androidx.documentfile`, `androidx.legacy:legacy-support-core-utils` and
   `androidx.print` 1.0.0: Apache-2.0, <https://android.googlesource.com/platform/frameworks/support>.
+- `com.google.android.play:review:2.0.2` with `core-common:2.0.4` (app 1.5.0, the store
+  rating window): closed-source, no source JAR is published;
+  [Play Core SDK terms](https://developer.android.com/guide/playcore/license). It also
+  uses Google Play services (`play-services-basement`, `play-services-tasks`).
 - Tests only, not in the app: Bouncy Castle `bcpkix-jdk18on` 1.78.1 (MIT) and Apache
   Santuario `xmlsec` 3.0.4 (Apache-2.0).
 

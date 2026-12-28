@@ -271,10 +271,6 @@ const persianMessages = <String, String>{
       "زیرنویس‌ها روی بازی در تلویزیون شما نمایش داده می‌شوند",
   "Desteklenen oyunlarda hazır, özenli çeviriler":
       "ترجمه‌های با دقت آماده‌شده برای بازی‌های پشتیبانی‌شده",
-  "Görsel kurulum rehberi (PDF)":
-      "راهنمای تصویری راه‌اندازی (PDF)",
-  "Oklarla adım adım anlatım • Türkçe • PS5 + Android TV / Google TV":
-      "دستورالعمل گام‌به‌گام با فلش • ترکی • PS5 + Android TV / Google TV",
   "Oyun iste":
       "درخواست بازی",
   "{0} - Oyun isteği":
@@ -605,10 +601,6 @@ const persianMessages = <String, String>{
       "بسته Model C لازم است",
   "HPLT İngilizce → Türkçe paketini önce indir.":
       "ابتدا بسته HPLT انگلیسی → ترکی را دانلود کنید.",
-  "Çeviri durdu":
-      "ترجمه متوقف شد",
-  "Remote Play oturumu artık etkin değil.":
-      "جلسه Remote Play دیگر فعال نیست.",
   "Çeviri durdurulamadı":
       "ترجمه متوقف نشد",
   "Önce PlayStation 5’i kurup kaydet.":
@@ -675,8 +667,6 @@ const persianMessages = <String, String>{
       "تنظیمات",
   "Altyazı görünümü":
       "ظاهر زیرنویس",
-  "Yeni veya kullanılmamış PSN hesabı gerekli":
-      "یک حساب PSN جدید یا استفاده‌نشده لازم است",
   "Remote Play bağlı":
       "Remote Play متصل است",
   "Çeviri açık • görüntü yenileniyor":
@@ -711,8 +701,6 @@ const persianMessages = <String, String>{
       "بازگشت به Remote Play",
   "Remote Play’i aç":
       "باز کردن Remote Play",
-  "PS5’i listeden kaldır":
-      "حذف PS5 از فهرست",
   "Android TV":
       "Android TV",
   "TV’ye bağlantı kuruluyor":
@@ -741,8 +729,7 @@ const persianMessages = <String, String>{
       "در حال اتصال به تلویزیون…",
   "TV durumu kontrol ediliyor…":
       "در حال بررسی وضعیت تلویزیون…",
-  "TV’yi yeniden eşleştir":
-      "جفت کردن دوباره تلویزیون",
+  "Yeniden eşleştir": "جفت کردن دوباره",
   "TV’yi eşleştir":
       "جفت کردن تلویزیون",
   "Tekrar dene":
@@ -943,10 +930,6 @@ const persianMessages = <String, String>{
       "پیش از تلاش دوباره کمی صبر کنید.",
   "Önceki satın alımlarını Google Play’den geri getir.":
       "خریدهای قبلی Google Play خود را بازیابی کنید.",
-  "PS5 bulundu. Eşleştirme için 8 haneli konsol PIN’ini gir.":
-      "PS5 پیدا شد. برای جفت کردن، PIN هشت‌رقمی کنسول را وارد کنید.",
-  "PS5 kayıt işlemi başlatılıyor…":
-      "در حال شروع ثبت PS5…",
   "PS5 kaydı başarılı.\n{0}":
       "PS5 با موفقیت ثبت شد.\n{0}",
   "Kayıt sonucu alınamadı.":
@@ -957,48 +940,8 @@ const persianMessages = <String, String>{
       "ثبت PS5 ناموفق بود.",
   "Beklenmeyen hata: {0}":
       "خطای غیرمنتظره: {0}",
-  "PS5 bağlantısı hazır!":
-      "اتصال PS5 آماده است!",
-  "{0} başarıyla eşleştirildi.\n\nArtık ana menüden çeviriyi başlatabilirsin.":
-      "{0} با موفقیت جفت شد.\n\nاکنون می‌توانید ترجمه را از صفحه اصلی شروع کنید.",
-  "PS5 Bağlantısı":
-      "اتصال PS5",
-  "Adım 2/2":
-      "مرحله ۲/۲",
-  "PS5 konsolunu kaydet":
-      "PS5 خود را ثبت کنید",
-  "Telefon ve PS5 aynı yerel ağda olmalı. PS5 IP adresini konsolun ağ ayarlarında bulabilirsin.":
-      "گوشی و PS5 شما باید در یک شبکه محلی باشند. نشانی IP دستگاه PS5 را می‌توانید در تنظیمات شبکه کنسول پیدا کنید.",
-  "PS5’te bağladığın PSN hesabına geç. Ayarlar → Sistem → Uzaktan Oynatma → Uzaktan Oynatmayı Etkinleştir seçeneğini aç. Ardından Cihazı Eşleştir ile aldığın 8 haneli kodu aşağıya gir.":
-      "به حساب PSN که روی PS5 خود پیوند داده‌اید بروید. به Settings → System → Remote Play → Enable Remote Play بروید. سپس Link Device را انتخاب کنید و کد هشت‌رقمی زیر را وارد کنید.",
-  "Kayıtlı PS5: {0}":
-      "PS5 ثبت‌شده: {0}",
   "PS5 kayıtlı":
       "PS5 ثبت شد",
-  "Remote Play ekranını aç":
-      "باز کردن صفحه Remote Play",
-  "Yerel ağ taranıyor…":
-      "در حال اسکن شبکه محلی…",
-  "Ağda PS5 ara":
-      "یافتن PS5 در شبکه",
-  "PS5 bulunamazsa IP adresini elle yazabilirsin.":
-      "اگر PS5 شما پیدا نشد، می‌توانید نشانی IP آن را دستی وارد کنید.",
-  "PS5 IPv4 adresini gir.":
-      "نشانی IPv4 دستگاه PS5 خود را وارد کنید.",
-  "Geçerli bir IPv4 adresi gir.":
-      "یک نشانی IPv4 معتبر وارد کنید.",
-  "Eşleştirmeden önce PSN hesabını doğrula. Account ID uygulamada güvenli olarak alınır.":
-      "پیش از جفت‌سازی، حساب PSN خود را تأیید کنید. Account ID شما به‌صورت امن در برنامه دریافت می‌شود.",
-  "PSN hesabını doğrula":
-      "تأیید حساب PSN",
-  "PSN hesabı doğrulandı":
-      "حساب PSN تأیید شد",
-  "Uzaktan erişim PIN kodu":
-      "PIN دسترسی از راه دور",
-  "PIN kodu 8 rakam olmalı.":
-      "PIN باید ۸ رقم باشد.",
-  "PS5 bağlantısını başlat":
-      "شروع اتصال PS5",
   "OCR bekliyor":
       "در انتظار OCR",
   "Arka plan dönüşü için Remote Play yeniden kuruluyor.":
@@ -1212,50 +1155,18 @@ const persianMessages = <String, String>{
       "در حال حذف ثبت PS5…",
   "Bağlantıyı kes, kayıtları sil ve çık":
       "قطع اتصال، حذف سوابق و خروج",
-  "Doğrulama başarılı. PS5 konsolunu bağlamak için sonraki adıma devam et.":
-      "تأیید موفق بود. برای اتصال PS5 به مرحله بعد بروید.",
-  "Güvenli bağlantı doğrulanıyor…":
-      "در حال تأیید اتصال امن…",
-  "PSN Account ID alınıyor…":
-      "در حال دریافت Account ID حساب PSN…",
   "Tarayıcı açılamadı. Lütfen tekrar dene.":
       "مرورگر باز نشد. لطفاً دوباره امتحان کنید.",
-  "PSN giriş sayfası açılamadı.":
-      "صفحه ورود PSN باز نشد.",
   "Panoda yapıştırılacak bir bağlantı yok.":
       "هیچ پیوندی برای جای‌گذاری در کلیپ‌بورد نیست.",
-  "Panodaki bağlantı okunamadı. Tekrar dene.":
-      "پیوند کلیپ‌بورد خوانده نشد. دوباره امتحان کنید.",
-  "URL içinde geçerli bir authorization code bulunamadı. Yönlendirme URL’sini kontrol et.":
-      "هیچ کد مجوز معتبری در نشانی پیدا نشد. نشانی تغییر مسیر را بررسی کنید.",
-  "Sony hesabı doğrulanıyor…":
-      "در حال تأیید حساب Sony…",
   "PSN hesabı doğrulanamadı. Tekrar dene.":
       "حساب PSN تأیید نشد. دوباره امتحان کنید.",
   "PSN doğrulaması başarısız.":
       "تأیید PSN ناموفق بود.",
-  "PSN Hesap Bağlantısı":
-      "اتصال حساب PSN",
-  "Adım 1/2":
-      "مرحله ۱/۲",
   "PSN hesabını bağla":
       "حساب PSN خود را متصل کنید",
-  "PSN giriş sayfasını tarayıcıda aç. Giriş yaptıktan sonra \"redirect\" yazan beyaz bir sayfa açılır. Bu sayfa açıkken tarayıcının adres çubuğundaki bağlantının tamamını kopyalayıp buraya yapıştır. Sayfadaki yazıyı değil, adres çubuğundaki linki kopyala.":
-      "صفحه ورود PSN را در مرورگر باز کنید. پس از ورود، صفحه‌ای سفید با عبارت «redirect» نمایش داده می‌شود. وقتی در آن صفحه هستید، کل پیوند را از نوار نشانی مرورگر کپی و اینجا جای‌گذاری کنید. پیوند نوار نشانی را کپی کنید، نه متن روی صفحه را.",
-  "Bu bağlantı için yeni bir PSN hesabı oluştur veya şu anda kullanmadığın bir hesabı bağla, ana hesabını bağlama. Bağlayacağın PSN hesabı PlayStation 5’te de kullanıcı olarak ekli olmalı. Ana hesaptan oyunu oynayacaksın.":
-      "یک حساب PSN جدید بسازید یا حسابی را که در حال حاضر از آن استفاده نمی‌کنید متصل کنید؛ حساب اصلی خود را متصل نکنید. حساب PSN متصل‌شده باید به‌عنوان کاربر روی PlayStation 5 شما هم اضافه شده باشد. شما با حساب اصلی خود بازی می‌کنید.",
-  "Tarayıcı açılıyor...":
-      "در حال باز کردن مرورگر…",
-  "PSN ile giriş yap":
-      "ورود با PSN",
-  "Yönlendirme URL’si":
-      "نشانی تغییر مسیر",
   "Yapıştır":
       "جای‌گذاری",
-  "PSN doğrulanıyor…":
-      "در حال تأیید PSN…",
-  "Sonraki adım: PS5 konsolunu bağla":
-      "مرحله بعد: PS5 خود را متصل کنید",
   "Yardım":
       "راهنما",
   "Bağlantı ve çeviri hakkında yanıtlar":
@@ -1268,22 +1179,6 @@ const persianMessages = <String, String>{
       "درباره برنامه",
   "Sürüm":
       "نسخه",
-  "İlerleme bu telefonda saklanır. Konsol veya TV bağlantısını kaldırırsan ilgili adımı yeniden tamamlaman gerekir.":
-      "پیشرفت روی این گوشی ذخیره می‌شود. اگر اتصال کنسول یا تلویزیون را حذف کنید، باید مرحله مربوطه را دوباره انجام دهید.",
-  "Kurulum adımları":
-      "مراحل راه‌اندازی",
-  "Adımları sırayla uygula. Tamamladıklarını işaretle; uygulama bağlantı adımlarını kendisi de tanır.":
-      "مراحل را به ترتیب دنبال کنید. مراحل انجام‌شده را علامت بزنید؛ برنامه مراحل اتصال را هم به‌طور خودکار تشخیص می‌دهد.",
-  "Kurulum videosu":
-      "ویدیوی راه‌اندازی",
-  "Video hazır olduğunda burada görünecek":
-      "ویدیو وقتی آماده شود اینجا نمایش داده می‌شود",
-  "Videoyu izle":
-      "تماشای ویدیو",
-  "PS5 kurulumunu aç":
-      "باز کردن راه‌اندازی PS5",
-  "TV eşleştirmeyi aç":
-      "باز کردن جفت‌سازی تلویزیون",
   "{0} varsayılan profil seçildi.":
       "{0} به‌عنوان نمایه پیش‌فرض انتخاب شد.",
   "Bu isimde bir oyun profili zaten var.":
@@ -1492,10 +1387,6 @@ const persianMessages = <String, String>{
       "اشتراک",
   "Hesap":
       "حساب",
-  "PS5 IPv4 adresi":
-      "نشانی IPv4 ‏PS5",
-  "PS5 kaydediliyor…":
-      "در حال ثبت PS5…",
   "Ortala":
       "مرکز",
   "Ton":
@@ -1798,8 +1689,6 @@ const persianMessages = <String, String>{
       "توقف",
   "PS5’im bulunmuyor veya bağlanmıyor. Ne yapmalıyım?":
       "PS5 من پیدا نمی‌شود یا وصل نمی‌شود. چه کنم؟",
-  "Telefon ve PS5 aynı yerel ağda olmalı; PS5 Ethernet, telefon Wi-Fi kullanabilir. Konsolu açıp Remote Play’i etkinleştir. Ağda bulunmazsa PS5’in Ayarlar → Ağ → Bağlantı Durumu bölümündeki IP adresini elle gir. Kayıtta kullandığın PSN hesabı konsolda kullanıcı olarak da ekli olmalı. Cihazı Bağla ekranındaki güncel 8 haneli PIN ile tekrar dene.":
-      "گوشی و PS5 شما باید در یک شبکه محلی باشند؛ PS5 می‌تواند از Ethernet استفاده کند و گوشی از Wi-Fi. کنسول را روشن کنید و Remote Play را فعال کنید. اگر کشف ناموفق بود، نشانی IP را از Settings → Network → Connection Status روی PS5 وارد کنید. حساب PSN استفاده‌شده برای ثبت باید به‌عنوان کاربر کنسول هم اضافه شده باشد. با PIN هشت‌رقمی فعلی از Link Device دوباره امتحان کنید.",
   "PS5 bağlı görünüyor ama telefondaki görüntü siyah. Ne yapmalıyım?":
       "PS5 من متصل به نظر می‌رسد، اما پیش‌نمایش گوشی سیاه است. چه کنم؟",
   "Mobil görüntüyü gizlediysen Görüntüyü göster’e dokun. Ana sayfada olmak veya önizlemeyi gizlemek çeviriyi durdurmaz. Önizleme açıkken de görüntü yoksa PS5 kartından Remote Play’e dön; bağlantı veya görüntü yenileniyorsa bekle. Sorun sürerse çeviriyi durdurup yeniden başlat. PS5’te bağlantı bildirimi görünmesi tek başına video akışının hazır olduğunu göstermez.":
@@ -1856,76 +1745,10 @@ const persianMessages = <String, String>{
       "کد جفت‌سازی یا اتصال تلویزیون کار نمی‌کند. چه کنم؟",
   "İlk eşleştirmede TV uygulamasını aç; TV ve telefonu aynı yerel ağa bağla. TV’yi ağda bul ile TV’yi seç veya ekrandaki adresi elle gir, ardından güncel 6 haneli kodu kullan. Kimlik doğrulama ekranı açılırsa değeri TV’deki Güvenli bağlantı kimliği ile karşılaştır. Daha önce eşleşmiş TV bağlanmıyorsa TV uygulamasını yeniden açıp tekrar dene; eşleştirme sıfırlandıysa yeniden eşleştir.":
       "برای جفت‌سازی اولیه، برنامه تلویزیون را باز کنید و هر دو دستگاه را به یک شبکه محلی وصل کنید. از «یافتن تلویزیون در شبکه» استفاده کنید یا نشانی نمایش‌داده‌شده را دستی وارد کنید، سپس کد ۶ رقمی فعلی را وارد کنید. اگر تأیید هویت نمایش داده شد، آن را با «شناسه اتصال امن» روی تلویزیون مقایسه کنید. اگر تلویزیونی که قبلاً جفت شده وصل نمی‌شود، برنامه تلویزیون را دوباره باز کنید و دوباره امتحان کنید. اگر جفت‌سازی بازنشانی شده، دوباره جفت کنید.",
-  "PSN bağlantısında hangi hesabı ve hangi yönlendirme adresini kullanmalıyım?":
-      "از کدام حساب PSN و نشانی تغییر مسیر استفاده کنم؟",
-  "Remote Play için yeni veya kullanmadığın ayrı bir PSN hesabı kullan ve bu hesabı PS5’e kullanıcı olarak ekle; oyunu ana hesabında oynarsın. PSN ile giriş yap’tan sonra açılan beyaz redirect sayfasında adres çubuğundaki bağlantının tamamını kopyala. Uygulamada Yönlendirme URL’si alanına yapıştırıp PSN hesabını doğrula’ya bas. Kod geçersiz veya kullanılmışsa giriş işlemini yeniden başlatıp yeni adresi kopyala.":
-      "برای Remote Play از یک حساب PSN جداگانه جدید یا استفاده‌نشده استفاده کنید و آن را به‌عنوان کاربر PS5 اضافه کنید؛ بازی را با حساب اصلی خود انجام دهید. وقتی «ورود با PSN» صفحه سفید redirect را باز کرد، کل نشانی را از نوار نشانی مرورگر کپی کنید. آن را در «نشانی تغییر مسیر» در برنامه جای‌گذاری کنید و «تأیید حساب PSN» را انتخاب کنید. اگر کد نامعتبر است یا قبلاً استفاده شده، ورود را از نو شروع کنید و نشانی جدید را کپی کنید.",
   "Çeviri için internet gerekli mi?":
       "آیا ترجمه به اتصال اینترنت نیاز دارد؟",
   "OCR ve indirilmiş modellerle metin çevirisi telefonda yapılır; metin çevirisi için buluta gönderilmez. Ancak ilk kurulum, Google/PSN girişi, dil veya Oyun Kütüphanesi üzerinden çeviri indirme, erişim ve satın alma doğrulamaları için internet gerekir. Kullanım sırasında telefon, PS5 ve TV’nin aynı yerel ağdaki bağlantısı sürmelidir; uygulamanın bütünü için tamamen çevrimdışı çalışma garantisi yoktur.":
       "OCR و ترجمه با مدل‌های دانلودشده روی گوشی شما اجرا می‌شوند؛ متن برای ترجمه به فضای ابری ارسال نمی‌شود. اینترنت برای راه‌اندازی اولیه، ورود به Google/PSN، دانلود زبان‌ها یا ترجمه‌ها از کتابخانه بازی و تأیید دسترسی و خرید لازم است. در حین استفاده، گوشی، PS5 و تلویزیون شما باید در یک شبکه محلی متصل بمانند. کارکرد کاملاً آفلاین کل برنامه تضمین نمی‌شود.",
-  "Telefonu, PS5’i ve TV’yi aynı ağa bağla":
-      "گوشی، PS5 و تلویزیون را به یک شبکه وصل کنید",
-  "Telefon, PS5 ve Android TV aynı yönlendiricinin yerel ağına bağlı olmalı. PS5 veya TV Ethernet, telefon Wi-Fi kullanabilir; misafir ağı ya da cihazları birbirinden ayıran ağ ayarları bağlantıyı engelleyebilir.":
-      "گوشی، PS5 و Android TV شما باید در شبکه محلی یک روتر باشند. PS5 یا تلویزیون می‌توانند از Ethernet استفاده کنند و گوشی از Wi-Fi. شبکه مهمان یا تنظیماتی که دستگاه‌ها را از هم جدا می‌کنند ممکن است مانع اتصال شوند.",
-  "İlk kurulumda PS5 ve TV açık olsun. Google/PSN girişi, dil paketleri ve gerekiyorsa Oyun Kütüphanesi üzerinden çeviri indirme işlemleri için internet bağlantını hazır tut.":
-      "در طول راه‌اندازی اولیه PS5 و تلویزیون را روشن نگه دارید. برای ورود به Google/PSN، بسته‌های زبان و هر دانلود ترجمه از کتابخانه بازی، اتصال اینترنت آماده داشته باشید.",
-  "PS5’te Remote Play’i etkinleştir":
-      "Remote Play را روی PS5 فعال کنید",
-  "PS5’te Ayarlar → Sistem → Remote Play bölümünü aç ve Remote Play’i Etkinleştir seçeneğini aç.":
-      "روی PS5، به Settings → System → Remote Play بروید و Enable Remote Play را روشن کنید.",
-  "Dinlenme modundaki konsola bağlanmak istiyorsan Ayarlar → Sistem → Güç Tasarrufu → Dinlenme Modunda Kullanılabilen Özellikler bölümünde İnternete Bağlı Kal ve PS5’in Ağdan Açılmasını Etkinleştir seçeneklerini aç. İlk kayıt için konsolu açık tut.":
-      "برای اتصال وقتی کنسول در حالت استراحت است، به Settings → System → Power Saving → Features Available in Rest Mode بروید و Stay Connected to the Internet و Enable Turning On PS5 from Network را فعال کنید. برای ثبت اولیه کنسول را روشن نگه دارید.",
-  "PSN hesabını doğrula ve PS5’i kaydet":
-      "حساب PSN خود را تأیید و PS5 را ثبت کنید",
-  "Önemli: Remote Play için yeni veya kullanmadığın ayrı bir PSN hesabı kullan ve bu hesabı PS5’e kullanıcı olarak ekle. Oyunu kendi ana PSN hesabında oynayacaksın.":
-      "مهم: برای Remote Play از یک حساب PSN جداگانه جدید یا استفاده‌نشده استفاده کنید و آن را به‌عنوان کاربر روی PS5 اضافه کنید. شما با حساب PSN اصلی خود بازی می‌کنید.",
-  "Ana sayfadaki PlayStation 5 kartında PS5’i kur’a dokun, ardından PSN ile giriş yap’ı aç. Girişten sonra beyaz redirect sayfasındayken tarayıcının adres çubuğundaki bağlantının tamamını kopyala. Uygulamadaki Yönlendirme URL’si alanına yapıştır ve PSN hesabını doğrula’ya bas.":
-      "در کارت PlayStation 5 صفحه اصلی، «راه‌اندازی PS5» و سپس «ورود با PSN» را بزنید. پس از ورود، کل نشانی نوار نشانی مرورگر را از صفحه سفید redirect کپی کنید. آن را در «نشانی تغییر مسیر» در برنامه جای‌گذاری کنید و «تأیید حساب PSN» را انتخاب کنید.",
-  "Sonraki adım: PS5 konsolunu bağla’ya geç. Konsolda Ayarlar → Sistem → Remote Play → Cihazı Bağla’yı aç. Konsolu ağda bul veya IP adresini elle gir; PS5’in gösterdiği güncel 8 haneli PIN’i yazıp PS5 bağlantısını başlat’a dokun.":
-      "با «مرحله بعد: PS5 خود را متصل کنید» ادامه دهید. روی کنسول، به Settings → System → Remote Play → Link Device بروید. کنسول را در شبکه پیدا کنید یا نشانی IP آن را دستی وارد کنید، سپس PIN هشت‌رقمی فعلی نمایش‌داده‌شده روی PS5 را وارد کنید و «شروع اتصال PS5» را بزنید.",
-  "IP adresini PS5’te Ayarlar → Ağ → Bağlantı Durumu bölümünde bulabilirsin. Kayıt tamamlandığında ana sayfadaki PS5 kartında Hazır görünür. PS5’in kayıt PIN’i, TV’nin 6 haneli eşleştirme kodundan farklıdır.":
-      "نشانی IP را در Settings → Network → Connection Status روی PS5 پیدا کنید. وقتی ثبت کامل شد، کارت PS5 در صفحه اصلی «آماده» را نشان می‌دهد. PIN ثبت PS5 با کد ۶ رقمی جفت‌سازی تلویزیون متفاوت است.",
-  "Android TV uygulamasını hazırla":
-      "برنامه Android TV را آماده کنید",
-  "TV uygulamasında İzin ver’e bas, İzin ayarlarını aç ile Android’in izin ekranına geç ve diğer uygulamaların üzerinde gösterime izin ver. Uygulamaya dönünce altyazı katmanı hazırlanır. İzin zaten açıksa düğmenin adı Altyazıyı aç / yenile olur.":
-      "در برنامه تلویزیون، «اعطای مجوز» و سپس «باز کردن تنظیمات مجوز» را انتخاب کنید و در تنظیمات Android نمایش روی برنامه‌های دیگر را مجاز کنید. وقتی برگردید، لایه زیرنویس آماده می‌شود. اگر مجوز قبلاً داده شده، نام دکمه «باز کردن / تازه‌سازی زیرنویس‌ها» است.",
-  "Altyazı gösterimi duraklatılmışsa Altyazıları sürdür’e bas. Eşleştirmeden sonra TV uygulaması ekranda açık kalmak zorunda değildir; TV açık ve ağa bağlıyken alıcı arka planda çalışabilir. TV yeniden başladıktan veya uygulama zorla durdurulduktan sonra bağlantı kurulmazsa uygulamayı yeniden aç.":
-      "اگر نمایش زیرنویس متوقف شده، «ادامه زیرنویس‌ها» را انتخاب کنید. پس از جفت‌سازی، لازم نیست برنامه تلویزیون روی صفحه بماند؛ گیرنده می‌تواند تا وقتی تلویزیون روشن و متصل است در پس‌زمینه اجرا شود. اگر پس از راه‌اندازی دوباره تلویزیون یا توقف اجباری دوباره وصل نشد، برنامه تلویزیون را دوباره باز کنید.",
-  "Telefonu TV ile eşleştir":
-      "گوشی را با تلویزیون جفت کنید",
-  "Ana sayfadaki Android TV kartında TV’yi eşleştir’e bas. TV uygulaması açıkken TV’yi ağda bul’u kullan veya TV ekranındaki adresi elle gir. Birden fazla sonuç varsa ekrandaki adresle aynı olanı seç.":
-      "در کارت Android TV صفحه اصلی، «جفت کردن تلویزیون» را بزنید. در حالی که برنامه تلویزیون باز است، از «یافتن تلویزیون در شبکه» استفاده کنید یا نشانی نمایش‌داده‌شده روی تلویزیون را دستی وارد کنید. اگر چند نتیجه وجود دارد، موردی را انتخاب کنید که با نشانی تلویزیون مطابقت دارد.",
-  "TV’deki güncel 6 haneli kodu girip Eşleştir ve bağlan’a dokun. TV kimliğini doğrula ekranı açılırsa telefondaki değerin TV’deki Güvenli bağlantı kimliği ile tamamının eşleştiğini kontrol ederek onayla.":
-      "کد ۶ رقمی فعلی تلویزیون را وارد کنید و «جفت کردن و اتصال» را بزنید. اگر «تأیید هویت تلویزیون» نمایش داده شد، فقط پس از بررسی اینکه کل مقدار با «شناسه اتصال امن» روی تلویزیون شما مطابقت دارد تأیید کنید.",
-  "Telefonun Android TV kartında Bağlı durumunu gör. Eşleştirme kayıtlı • TV bağlı değil yazması çeviri için yeterli değildir. Sonraki kullanımda kayıtlı eşleştirme ile yeniden bağlantı denenir; bağlanmazsa TV uygulamasını açıp tekrar dene.":
-      "بررسی کنید که کارت Android TV در گوشی «متصل» را نشان دهد. «جفت‌سازی ذخیره شد • اتصال تلویزیون قطع است» برای شروع ترجمه کافی نیست. جلسه‌های بعدی تلاش می‌کنند با جفت‌سازی ذخیره‌شده دوباره وصل شوند. اگر ناموفق بود، برنامه تلویزیون را باز کنید و دوباره امتحان کنید.",
-  "Çeviri modelini ve dil paketlerini hazırla":
-      "مدل ترجمه و بسته‌های زبان خود را آماده کنید",
-  "Ana sayfada Model A veya Model B’yi seç. Model A daha yavaş çalışır ancak daha doğru ve kaliteli çeviriler sunar. Model B daha hızlıdır; çevirileri zaman zaman daha az isabetli olabilir.":
-      "در صفحه اصلی، Model A یا Model B را انتخاب کنید. Model A کندتر است اما ترجمه‌های دقیق‌تر و باکیفیت‌تری ارائه می‌دهد. Model B سریع‌تر است، اما ترجمه‌هایش ممکن است دقت کمتری داشته باشند.",
-  "Dilleri görüntüle ve indir’i aç. Model A için İngilizceden çevireceğin hedef dil paketini, Model B için kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
-      "«مشاهده و دانلود زبان‌ها» را باز کنید. برای Model A، بسته ترجمه از انگلیسی به زبان مقصد خود را دانلود کنید. برای Model B، بسته‌های زبان مبدأ و مقصد را دانلود کنید. سپس زبان‌های خود را انتخاب کنید، برای مثال انگلیسی → فارسی. هر مدل از بسته‌های جداگانه استفاده می‌کند.",
-  "Daha hızlı ve kaliteli bir çeviri deneyimi için Oyunlar sekmesindeki Oyun Kütüphanesi bölümünden oyununu seç. Hazır oyun çevirileri, hikâyeyi daha doğal ve akıcı biçimde takip etmene yardımcı olur.":
-      "برای ترجمه‌های سریع‌تر و باکیفیت‌تر، بازی خود را از کتابخانه بازی در زبانه بازی‌ها انتخاب کنید. ترجمه‌های آماده بازی کمک می‌کنند داستان را طبیعی‌تر و روان‌تر دنبال کنید.",
-  "OCR ve altyazı alanlarını ayarla":
-      "ناحیه‌های OCR و زیرنویس را تنظیم کنید",
-  "Ayarlar sekmesinde Altyazı görünümü’nü aç. Canlı oyun görüntüsünü görmek için PS5 kartından Remote Play’i açabilirsin. Sarı OCR alanını oyundaki metni tam kapsayacak şekilde yerleştir; yalnızca bu alanlardaki metin okunur.":
-      "تنظیمات → ظاهر زیرنویس را باز کنید. می‌توانید از کارت PS5 ‏Remote Play را باز کنید تا تصویر زنده بازی را ببینید. ناحیه زرد OCR را طوری قرار دهید که متن بازی را کامل در بر بگیرد؛ فقط متن داخل این ناحیه‌ها خوانده می‌شود.",
-  "Çevrilmiş metnin yerini, boyutunu ve görünümünü altyazı ayarlarından düzenle. Sarı OCR alanı ile turkuaz altyazı alanı birbirinden bağımsızdır; birden fazla alan ekleyebilir, alanları sürükleyip boyutlandırabilirsin.":
-      "موقعیت، اندازه و ظاهر متن ترجمه‌شده را در تنظیمات زیرنویس تنظیم کنید. ناحیه‌های زرد OCR و ناحیه‌های فیروزه‌ای زیرنویس مستقل‌اند. می‌توانید چند ناحیه اضافه، جابه‌جا و تغییر اندازه کنید.",
-  "Konuşma altyazıları için diyalog filtresini deneyebilirsin; görev ve menü metinlerinde kapalı tut. Ön işleme ve OCR ölçeği her alan için ayrı ayarlanır. Değişiklikler otomatik kaydedilir; Kaydet ile de saklayabilirsin.":
-      "برای زیرنویس‌های گفتاری فیلتر دیالوگ را امتحان کنید و برای متن مأموریت‌ها و منوها آن را خاموش بگذارید. پیش‌پردازش و بزرگ‌نمایی OCR برای هر ناحیه جداگانه پیکربندی می‌شوند. تغییرات خودکار ذخیره می‌شوند؛ می‌توانید از «ذخیره» هم استفاده کنید.",
-  "Çeviriyi başlat ve PS5’te oyna":
-      "ترجمه را شروع کنید و روی PS5 بازی کنید",
-  "Ana sayfada PS5 kaydı hazır, Android TV Bağlı ve dil paketleri indirilmişken Çeviriyi Başlat’a dokun. Google hesabınla giriş yapıp kullanılabilir deneme süresine veya Premium erişime sahip olmalısın.":
-      "در صفحه اصلی، وقتی ثبت PS5 آماده است، Android TV متصل است و بسته‌های زبان دانلود شده‌اند، «شروع ترجمه» را بزنید. باید با Google وارد شده باشید و زمان آزمایشی باقی‌مانده یا دسترسی Premium داشته باشید.",
-  "Remote Play ve çeviri hazır olunca uygulama ana sayfaya döner. İlk kullanımda Alanları ayarla önerisi çıkarsa oyundaki metne göre OCR ve altyazı alanlarını düzenle. Sonradan Altyazı → Altyazı görünümü’nden aynı ayarlara dönebilirsin.":
-      "وقتی Remote Play و ترجمه آماده شدند، برنامه به صفحه اصلی برمی‌گردد. اگر در اولین استفاده پیام «تنظیم ناحیه‌ها» نمایش داده شد، ناحیه‌های OCR و زیرنویس را برای بازی خود پیکربندی کنید. می‌توانید از زیرنویس‌ها → ظاهر زیرنویس به این تنظیمات برگردید.",
-  "Oyunu ana PSN hesabında oyna ve TV’yi PS5’in HDMI girişine al. TV uygulamasını ekranda açık tutman gerekmez. Telefon arka plandayken veya ekranı kapalıyken çeviri sürebilir; kesinti olursa bağlantıları ve telefonun pil kısıtlamalarını kontrol et.":
-      "با حساب PSN اصلی خود بازی کنید و تلویزیون را روی ورودی HDMI ‏PS5 بگذارید. لازم نیست برنامه تلویزیون روی صفحه بماند. ترجمه می‌تواند با برنامه گوشی در پس‌زمینه یا با صفحه خاموش ادامه یابد؛ اگر قطع شد، اتصال‌ها و محدودیت‌های باتری گوشی را بررسی کنید.",
-  "Bitirirken telefonda Çeviriyi Durdur’a veya çeviri bildirimindeki Durdur’a bas. Remote Play ve çeviri durur; PS5 kaydı, TV eşleştirmesi ve ayarların korunur.":
-      "برای پایان، «توقف ترجمه» را روی گوشی یا «توقف» را در اعلان ترجمه بزنید. Remote Play و ترجمه متوقف می‌شوند؛ ثبت PS5، جفت‌سازی تلویزیون و تنظیمات شما حفظ می‌شوند.",
   "TV’de Play Store’dan **Oyun Çevirmeni TV**’yi kur. TV İngilizceyse **Console Game Translator TV** ara. En güncel sürüm her zaman sitede.":
       "**Console Game Translator TV** را از Play Store روی تلویزیون خود نصب کنید. آخرین نسخه همیشه در وب‌سایت ما موجود است.",
   "TV ve telefon aynı Wi-Fi ağında olsun; TV uygulamasını aç.":
@@ -2075,10 +1898,6 @@ const persianMessages = <String, String>{
       "اتصال تلویزیون تأیید نشد. آزمون را دوباره اجرا کنید.",
   "LG webOS veya Samsung Tizen TV kullanabilir miyim?":
       "آیا می‌توانم از تلویزیون LG webOS یا Samsung Tizen استفاده کنم؟",
-  "TV eşleştirme ekranında LG webOS veya Samsung Tizen seç. LG, IP adresi ve TV’de izin onayıyla bildirim modunu kullanır; konum ve yazı biçimini TV belirler. Samsung, bilgisayardan kurulan ayrı Tizen alıcısını ve HDMI + örnek altyazı testini gerektirir. Sorun yaşarsan TV modelini ve ekran görüntüsünü destek ekibimize gönder. Philips ve Sony Android TV / Google TV cihazlarında mevcut Android TV seçeneğini kullan.":
-      "در صفحه جفت‌سازی تلویزیون، LG webOS یا Samsung Tizen را انتخاب کنید. LG پس از جفت‌سازی با IP و یک درخواست مجوز روی تلویزیون از اعلان‌ها استفاده می‌کند؛ تلویزیون محل نمایش و تایپوگرافی را کنترل می‌کند. Samsung به یک گیرنده Tizen جداگانه نیاز دارد که از رایانه نصب می‌شود و یک آزمون HDMI + زیرنویس نمونه. اگر مشکلی دارید، مدل تلویزیون و یک نماگرفت را برای تیم پشتیبانی ما بفرستید. برای دستگاه‌های Philips و Sony با Android TV / Google TV از گزینه موجود Android TV استفاده کنید.",
-  "Bu rehberdeki TV adımları Android TV içindir. LG webOS ve Samsung Tizen için TV eşleştirme ekranındaki ayrı seçeneği kullan ve kendi TV testini tamamla.":
-      "مراحل تلویزیون در این راهنما برای Android TV است. برای LG webOS و Samsung Tizen از گزینه جداگانه در صفحه جفت‌سازی تلویزیون استفاده کنید و آزمون تلویزیون آن را کامل کنید.",
   "GTA 6 telefonunu çevir":
       "ترجمه گوشی GTA 6",
   "Telefon çevirisi nerede gösterilsin?":
@@ -2310,10 +2129,6 @@ const persianMessages = <String, String>{
       "این فایل فقط متن زیرنویس‌ها را دارد و شامل کلیدهای API یا اطلاعات حساب نیست. وارد کردن، رکوردهای ذخیره‌شده را ادغام می‌کند و تنظیماتت را تغییر نمی‌دهد. حافظه جلسه ترجمه محلی در پشتیبان نیست.",
   "Dil menüleri seçili modelin desteklediği tüm dilleri gösterir; indirilmemiş olanlar “indirilmedi” olarak işaretlenir. Dili seçtikten sonra altındaki İndir’e dokun veya Dilleri görüntüle ve indir’den paketi indir. Kaynak ve hedef dil paketleri ayrı gerekir. Bir modelin listesinde bulunmayan dil için diğer modellerin desteklediği dilleri kontrol et.":
       "منوهای زبان همه زبان‌هایی را که مدل انتخاب‌شده پشتیبانی می‌کند نشان می‌دهند؛ زبان‌های دانلودنشده با «دانلود نشده» مشخص می‌شوند. پس از انتخاب زبان، روی دانلود زیر آن بزن یا بسته را از مشاهده و دانلود زبان‌ها دانلود کن. بسته‌های زبان مبدأ و مقصد جداگانه لازم‌اند. اگر زبانی در فهرست یک مدل نیست، زبان‌های پشتیبانی‌شده مدل‌های دیگر را بررسی کن.",
-  "Ana sayfada çeviri modelini seç: Yerel - Hızlı, Apple Çeviri (iOS 26 ve sonrası), DeepL veya Gemini.":
-      "در صفحه اصلی مدل ترجمه را انتخاب کن: محلی - سریع، ترجمه Apple (iOS 26 و بالاتر)، DeepL یا Gemini.",
-  "Dilleri görüntüle ve indir’i aç. Kaynak ve hedef dil paketlerini indir. Ardından dil seçimlerini yap; örneğin English → Türkçe. Her modelin paketleri ayrıdır.":
-      "مشاهده و دانلود زبان‌ها را باز کن. بسته‌های زبان مبدأ و مقصد را دانلود کن. سپس زبان‌ها را انتخاب کن؛ مثلاً English → Turkish. هر مدل بسته‌های جداگانه دارد.",
   "DeepL {0} dilini desteklemiyor. Bu dile DeepL ile çeviri yapılmaz; başka bir model seç ya da hedef dili değiştir.":
       "DeepL از زبان {0} پشتیبانی نمی‌کند. DeepL به این زبان ترجمه نمی‌کند؛ مدل دیگری انتخاب کن یا زبان مقصد را تغییر بده.",
   "DeepL seçilen hedef dile çeviri yapmıyor. Çeviri yapılmadı; başka bir model ya da hedef dil seç.":
@@ -2678,4 +2493,204 @@ const persianMessages = <String, String>{
       "اگر نشان Samsung دیده نشد، تلویزیون را ۳۰ ثانیه از برق بکشید.",
   "Henüz kurulu değil":
       "هنوز نصب نیست",
+  "TV’ye bağlanılamadı. TV’deki uygulama açık mı ve kod doğru mu bak, sonra tekrar dene.":
+      "اتصال به تلویزیون برقرار نشد. ببینید برنامه روی تلویزیون باز و کد درست باشد، سپس دوباره تلاش کنید.",
+  "Sony’nin sayfası açılmıyorsa internetini kontrol et ya da tarayıcıda giriş yap.":
+      "اگر صفحه Sony باز نمی‌شود، اینترنت را بررسی کنید یا از مرورگر وارد شوید.",
+  "Google hesabınla giriş yapıyorsan giriş tarayıcıda açılır.":
+      "اگر با حساب Google وارد می‌شوید، ورود در مرورگر باز می‌شود.",
+  "Hesap PS5’te zaten varsa yeniden ekleme, yalnız o kullanıcıya geç.":
+      "اگر حساب از قبل روی PS5 هست، دوباره اضافه‌اش نکنید؛ فقط به همان کاربر بروید.",
+  "PS5’te ikinci hesabın açık olmalı. Ana hesabın açıksa eşleştirme olmaz.":
+      "حساب دوم شما باید روی PS5 فعال باشد. اگر حساب اصلی فعال باشد، جفت‌سازی انجام نمی‌شود.",
+  "Kod birkaç dakika geçerlidir. Süresi dolduysa “Cihazı Eşleştir”i yeniden aç.":
+      "کد چند دقیقه معتبر است. اگر منقضی شد، «Link Device» را دوباره باز کنید.",
+  "PS5 bulunmadıysa adresini elle yaz. Adres, PS5’te Ayarlar › Ağ › Bağlantı Durumu’nda yazar.":
+      "اگر PS5 پیدا نشد، نشانی آن را دستی بنویسید. نشانی در PS5 در Settings › Network › Connection Status است.",
+  "TV’deki uygulamamız açık olmalı. İzin isterse ver; altyazı bu izinle oyunun üstünde görünür.":
+      "برنامه ما باید روی تلویزیون باز باشد. اگر مجوز خواست، بدهید؛ با این مجوز زیرنویس روی بازی دیده می‌شود.",
+  "TV bulunmadıysa TV ekranındaki adresi elle yaz.":
+      "اگر تلویزیون پیدا نشد، نشانی روی صفحه تلویزیون را دستی بنویسید.",
+  "Dil paketi inmediyse Wi-Fi bağlantını kontrol edip tekrar dene.":
+      "اگر بسته زبان دانلود نشد، Wi-Fi را بررسی کنید و دوباره تلاش کنید.",
+  "Telefon, {0} ve TV evde aynı ağa bağlı olsun. Misafir ağı kullanma.":
+      "گوشی، {0} و تلویزیون باید در یک شبکه خانگی باشند. از شبکه مهمان استفاده نکنید.",
+  "Tarayıcıda giriş yap":
+      "ورود از مرورگر",
+  "Konsolu veya TV’yi değiştir":
+      "تغییر کنسول یا تلویزیون",
+  "Sık sorulan sorular":
+      "پرسش‌های متداول",
+  "İkinci hesap aç":
+      "ساخت حساب دوم",
+  "Sony’nin sayfasında yeni hesap oluşturmayı seç.":
+      "در صفحه Sony گزینه ساخت حساب جدید را انتخاب کنید.",
+  "Ana hesabındakinden farklı bir e-posta adresi yaz.":
+      "ایمیلی متفاوت با ایمیل حساب اصلی بنویسید.",
+  "Hesap açılınca aynı sayfada giriş yap.":
+      "وقتی حساب ساخته شد، در همان صفحه وارد شوید.",
+  "Hesap ücretsizdir, PS Plus gerekmez.":
+      "حساب رایگان است و به PS Plus نیاز ندارد.",
+  "Sony sayfasını aç":
+      "باز کردن صفحه Sony",
+  "Cihazlarını seç":
+      "دستگاه‌هایتان را انتخاب کنید",
+  "Yalnız sana gereken adımları göstereceğiz. Birkaç dakika sürer, yarıda bırakırsan kaldığın yerden devam edersin.":
+      "فقط مراحلی را که لازم دارید نشان می‌دهیم. چند دقیقه طول می‌کشد و اگر نیمه‌کاره بگذارید، از همان‌جا ادامه می‌دهید.",
+  "Oyun konsolun":
+      "کنسول شما",
+  "Sony, Philips, TCL, Xiaomi ve benzerleri":
+      "Sony، Philips، TCL، Xiaomi و مشابه آن‌ها",
+  "Televizyonun":
+      "تلویزیون شما",
+  "Telefon, konsol ve TV açık ve evde aynı ağa bağlı olsun.":
+      "گوشی، کنسول و تلویزیون روشن و در یک شبکه خانگی باشند.",
+  "Başla":
+      "شروع",
+  "Bu hesabı PS5’e ekle":
+      "این حساب را به PS5 اضافه کنید",
+  "Telefonda girdiğin hesap PS5’te de kullanıcı olmalı.":
+      "حسابی که در گوشی وارد کردید باید روی PS5 هم کاربر باشد.",
+  "PS5’in ana ekranında sağ üstteki profil resmini seç.":
+      "در صفحه اصلی PS5 تصویر نمایه در بالا سمت راست را انتخاب کنید.",
+  "Kullanıcı Değiştir › Kullanıcı Ekle’yi seç.":
+      "گزینه Switch User › Add User را انتخاب کنید.",
+  "Telefonda girdiğin ikinci hesapla oturum aç.":
+      "با همان حساب دومی که در گوشی وارد کردید وارد شوید.",
+  "Hesap PS5’te zaten varsa yalnız o kullanıcıya geç.":
+      "اگر حساب از قبل روی PS5 هست، فقط به همان کاربر بروید.",
+  "Xbox’ını bağla":
+      "Xbox خود را وصل کنید",
+  "Xbox’ta kullandığın Microsoft hesabıyla giriş yap ve evdeki Xbox’ını seç.":
+      "با حساب Microsoft که در Xbox استفاده می‌کنید وارد شوید و Xbox خانه را انتخاب کنید.",
+  "Xbox bağlandı":
+      "Xbox وصل شد",
+  "İkinci PSN hesabınla giriş yap":
+      "با حساب دوم PSN وارد شوید",
+  "Telefon oyunu bu hesapla görür. Sen ana hesabınla oynamaya devam edersin.":
+      "گوشی بازی را با این حساب می‌بیند. شما با حساب اصلی به بازی ادامه می‌دهید.",
+  "Ana hesabını bağlama. Bağlarsan oyun sırasında bağlantı kopar.":
+      "حساب اصلی خود را پیوند ندهید. اگر بدهید، اتصال هنگام بازی قطع می‌شود.",
+  "Hesap bağlandı":
+      "حساب پیوند شد",
+  "Başka hesap bağla":
+      "پیوند حساب دیگر",
+  "Şifreni yalnız Sony görür.":
+      "رمز عبور شما را فقط Sony می‌بیند.",
+  "İkinci hesabım yok":
+      "حساب دوم ندارم",
+  "PS5’teki kodu yaz":
+      "کد روی PS5 را بنویسید",
+  "PS5 eşleştirildi":
+      "PS5 جفت شد",
+  "PS5’te ikinci hesabın açık olsun.":
+      "در PS5 با حساب دوم خود باشید.",
+  "Ayarlar › Sistem › Uzaktan Oynama’ya gir ve Uzaktan Oynama’yı Etkinleştir’i aç.":
+      "به Settings › System › Remote Play بروید و Enable Remote Play را روشن کنید.",
+  "Cihazı Eşleştir’i seç. Ekranda 8 haneli bir kod çıkar.":
+      "Link Device را انتخاب کنید. یک کد هشت‌رقمی روی صفحه می‌آید.",
+  "PS5 aranıyor…":
+      "در حال جستجوی PS5…",
+  "PS5 henüz bulunamadı. PS5 açık mı ve telefonla aynı ağda mı bak.":
+      "PS5 هنوز پیدا نشده است. ببینید روشن و با گوشی در یک شبکه باشد.",
+  "Uyku modunda, PS5’i aç":
+      "در حالت استراحت است، PS5 را روشن کنید",
+  "PS5 adresini elle yaz":
+      "نوشتن دستی نشانی PS5",
+  "PS5 ekranındaki 8 haneli kod":
+      "کد هشت‌رقمی روی صفحه PS5",
+  "TV’ni bağla":
+      "تلویزیون خود را وصل کنید",
+  "TV bağlandı":
+      "تلویزیون وصل شد",
+  "Başka TV bağla":
+      "اتصال تلویزیون دیگر",
+  "LG TV’ye uygulama kurman gerekmez. TV’nin adresini yazarsın, TV’de çıkan isteği kumandayla onaylarsın.":
+      "روی تلویزیون LG لازم نیست برنامه‌ای نصب کنید. نشانی تلویزیون را می‌نویسید و درخواست روی تلویزیون را با کنترل تأیید می‌کنید.",
+  "Uygulamamızı TV’ye kur. Kuruluysa bu adımı geç.":
+      "برنامه ما را روی تلویزیون نصب کنید. اگر نصب است، از این مرحله بگذرید.",
+  "TV’ye telefondan kur":
+      "نصب روی تلویزیون از گوشی",
+  "TV’de uygulamamızı aç.":
+      "برنامه ما را روی تلویزیون باز کنید.",
+  "TV’de çıkan 6 haneli kodu buraya yaz.":
+      "کد شش‌رقمی روی تلویزیون را اینجا بنویسید.",
+  "TV henüz bulunamadı. TV’de uygulamamız açık mı bak.":
+      "تلویزیون هنوز پیدا نشده است. ببینید برنامه ما روی آن باز باشد.",
+  "TV adresini elle yaz":
+      "نوشتن دستی نشانی تلویزیون",
+  "Xbox’ta oyununu aç.":
+      "بازی خود را روی Xbox باز کنید.",
+  "PS5’te ana hesabına geç ve oyununu aç.":
+      "در PS5 به حساب اصلی بروید و بازی خود را باز کنید.",
+  "Aşağıdan oyununu seç, çeviriler daha hızlı ve doğru olur.":
+      "بازی خود را از پایین انتخاب کنید تا ترجمه سریع‌تر و دقیق‌تر باشد.",
+  "Kolu açınca PS5’te ana hesabını seç. İkinci hesapla oynarsan bağlantı kopar.":
+      "وقتی دسته را روشن می‌کنید، در PS5 حساب اصلی را انتخاب کنید. اگر با حساب دوم بازی کنید، اتصال قطع می‌شود.",
+  "Oyununu seç":
+      "بازی خود را انتخاب کنید",
+  "Henüz seçilmedi":
+      "هنوز انتخاب نشده",
+  "Dil paketi indiriliyor…":
+      "در حال دانلود بسته زبان…",
+  "Dil paketi indirilemedi. Tekrar denemek için dokun.":
+      "بسته زبان دانلود نشد. برای تلاش دوباره ضربه بزنید.",
+  "Devam et":
+      "ادامه",
+  "Hesap doğrulanıyor…":
+      "در حال بررسی حساب…",
+  "Sony ile giriş yap":
+      "ورود با Sony",
+  "Ekledim":
+      "اضافه کردم",
+  "Eşleştir":
+      "جفت‌سازی",
+  "Xbox’ı bağla":
+      "اتصال Xbox",
+  "TV’yi bağla":
+      "اتصال تلویزیون",
+  "Çeviriyi başlat":
+      "شروع ترجمه",
+  "Adım {0} / {1}":
+      "مرحله {0} از {1}",
+  "Bu, girişten sonraki sayfanın adresi değil. Beyaz sayfa açıkken adres çubuğundaki bağlantının tamamını kopyala.":
+      "این نشانی صفحه پس از ورود نیست. وقتی صفحه سفید باز است، کل پیوند را از نوار نشانی کپی کنید.",
+  "Google ile giriş yalnız tarayıcıda çalışır.":
+      "ورود با Google فقط در مرورگر کار می‌کند.",
+  "Sony’nin sayfasını aç ve ikinci hesabınla giriş yap.":
+      "صفحه Sony را باز کنید و با حساب دوم وارد شوید.",
+  "Giriş bitince beyaz bir sayfa açılır. Adres çubuğundaki bağlantının tamamını kopyala.":
+      "پس از ورود یک صفحه سفید باز می‌شود. کل پیوند را از نوار نشانی کپی کنید.",
+  "Uygulamaya dön ve bağlantıyı yapıştır.":
+      "به برنامه برگردید و پیوند را بچسبانید.",
+  "Kopyaladığın bağlantı":
+      "پیوندی که کپی کردید",
+  "Yapıştır ve devam et":
+      "چسباندن و ادامه",
+  "Sony girişi tamamlanmadı. Tekrar dene.":
+      "ورود به Sony کامل نشد. دوباره تلاش کنید.",
+  "PS5 bağlantıyı kapatıyor. Büyük olasılıkla telefona bağladığın hesapla oynuyorsun. PS5’te ana hesabına geç; bağladığın zaten ana hesabınsa ikinci bir hesap bağla.":
+      "PS5 اتصال را می‌بندد. به احتمال زیاد با حسابی بازی می‌کنید که به گوشی پیوند داده‌اید. در PS5 به حساب اصلی بروید؛ اگر همان حساب اصلی را پیوند داده‌اید، یک حساب دوم پیوند دهید.",
+  "PS5 bağlantıyı kapattı. Oyunu PS5’te ana hesabınla oyna.":
+      "PS5 اتصال را بست. در PS5 با حساب اصلی بازی کنید.",
+  "İkinci bir PSN hesabıyla bağlanır":
+      "با یک حساب دوم PSN وصل می‌شود",
+  "Hangi PSN hesabını bağlamalıyım? Bağlantı oynarken neden kopuyor?":
+      "کدام حساب PSN را پیوند دهم؟ چرا اتصال هنگام بازی قطع می‌شود؟",
+  "Telefona ana hesabını değil, ikinci bir PSN hesabı bağla. Hesap ücretsizdir, PS Plus gerekmez. Bu hesabı PS5’e kullanıcı olarak ekle, oyunu ise ana hesabınla oyna. Telefona bağladığın hesapla oynarsan PS5 bağlantıyı kapatır. Yanlış hesabı bağladıysan kurulum rehberinin ilk adımında “Başka hesap bağla”ya dokun.":
+      "به گوشی یک حساب دوم PSN پیوند دهید، نه حساب اصلی. حساب رایگان است و به PS Plus نیاز ندارد. آن را به‌عنوان کاربر به PS5 اضافه کنید، اما با حساب اصلی بازی کنید. اگر با حساب پیوندشده به گوشی بازی کنید، PS5 اتصال را می‌بندد. اگر حساب اشتباهی پیوند داده‌اید، در مرحله اول راهنمای راه‌اندازی روی «پیوند حساب دیگر» بزنید.",
+  "Telefon ve PS5 evde aynı ağda olmalı; PS5 kabloyla, telefon Wi-Fi ile bağlanabilir. PS5’i aç ve bağladığın ikinci hesaba geç. Ayarlar › Sistem › Uzaktan Oynama’da Uzaktan Oynama’yı Etkinleştir açık olsun. PS5 bulunmazsa adresini elle yaz: Ayarlar › Ağ › Bağlantı Durumu. Sonra Cihazı Eşleştir’deki yeni 8 haneli kodla tekrar dene.":
+      "گوشی و PS5 باید در یک شبکه خانگی باشند؛ PS5 می‌تواند با کابل و گوشی با Wi-Fi وصل شود. PS5 را روشن کنید و به حساب دومی که پیوند دادید بروید. در Settings › System › Remote Play گزینه Enable Remote Play باید روشن باشد. اگر PS5 پیدا نشد، نشانی آن را دستی بنویسید: Settings › Network › Connection Status. سپس با کد هشت‌رقمی جدید از Link Device دوباره تلاش کنید.",
+  "Uygulamamızı Samsung TV’ne kurarız. Sonra telefonda çıkan kodu TV’ye yazarsın.":
+      "برنامه را روی تلویزیون Samsung نصب می‌کنیم. سپس کد روی گوشی را در تلویزیون می‌نویسید.",
+  "TV eşleştirme ekranında LG webOS veya Samsung Tizen seç. LG, IP adresi ve TV’de izin onayıyla bildirim modunu kullanır; konum ve yazı biçimini TV belirler. Samsung’da uygulamamız TV’ye Android telefondan ya da bilgisayardan kurulur, sonra telefonda çıkan kod TV’ye yazılır. Sorun yaşarsan TV modelini ve ekran görüntüsünü destek ekibimize gönder. Philips ve Sony Android TV / Google TV cihazlarında mevcut Android TV seçeneğini kullan.":
+      "در صفحه جفت‌سازی تلویزیون، LG webOS یا Samsung Tizen را انتخاب کنید. LG پس از جفت‌سازی با IP و یک درخواست مجوز روی تلویزیون از اعلان‌ها استفاده می‌کند؛ تلویزیون محل نمایش و تایپوگرافی را کنترل می‌کند. در Samsung برنامه ما از گوشی Android یا رایانه روی تلویزیون نصب می‌شود، سپس کد روی گوشی در تلویزیون وارد می‌شود. اگر مشکلی دارید، مدل تلویزیون و یک نماگرفت را برای تیم پشتیبانی ما بفرستید. برای دستگاه‌های Philips و Sony با Android TV / Google TV از گزینه موجود Android TV استفاده کنید.",
+  "Oyununu seç ve başla": "بازی خود را انتخاب و شروع کنید",
+  "Hesabınla giriş yap": "با حساب خود وارد شوید",
+  "Giriş yapıldı": "وارد شدید",
+  "Oyun çevirileri ve ücretsiz deneme için gerekli.": "برای ترجمه بازی‌ها و دوره آزمایشی رایگان لازم است.",
+  "Örnek dinle": "شنیدن نمونه",
+  "{0} dublajdan kısa sahneler": "صحنه‌های کوتاه از دوبله {0}",
+  "{0} sn": "{0} ثانیه",
+  "Örnek çalınamadı. İnternet bağlantını kontrol edip yeniden dene.": "پخش نمونه ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.",
 };

@@ -79,7 +79,7 @@ class ConsoleTabs extends StatelessWidget {
                           fontWeight: FontWeight.w800,
                           color: chosen
                               ? Colors.white
-                              : const Color(0xFF929DB4),
+                              : const Color(0xFF9FABC6),
                         ),
                       ),
                       if (isXbox)
