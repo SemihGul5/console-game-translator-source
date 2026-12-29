@@ -3209,6 +3209,19 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       await _ps5Channel.invokeMethod<bool>('startSession');
     } on PlatformException catch (error) {
       if (!mounted) return;
+      if (error.code == 'XBOX_NOT_READY') {
+        // Signed out or no console: trying again changes nothing.
+        final problem = XboxProblem(error.message ?? '');
+        setState(() {
+          _manualDisconnectRequested = true;
+          _starting = false;
+          _hidePreviewDuringAutoStart = false;
+          _status = "Bağlantı başlatılamadı";
+          _error = problem.text;
+          _reportLabel = problem.reportLabel;
+        });
+        return;
+      }
       final shouldRetry =
           (_hasConnectedThisScreen || _starting) &&
           !_manualDisconnectRequested &&

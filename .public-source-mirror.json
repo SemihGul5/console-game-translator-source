@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "kind": "anlaoyna-public-source-mirror",
-  "snapshot": "console-game-translator-source-v1.5.2-build42-20261229T201142608Z",
-  "sourceInventorySha256": "e1cbd7fbdac83e444781c16dfcccced616b3bb26c6c6d86bf2d07620d5c6a95b",
+  "snapshot": "console-game-translator-source-v1.5.3-build43-20261229T212125243Z",
+  "sourceInventorySha256": "b67db4d5067ddc31b828cd6034386a9218a7e27299904d8ea1e0ea8a8473c970",
   "files": [
     {
       "path": ".gitignore",
@@ -50,7 +50,7 @@
     },
     {
       "path": "android/app/src/androidTest/kotlin/com/abrebostudio/consolegametranslator/XboxLoopbackTest.kt",
-      "sha256": "69796284ed36d73c9938616e5c83ae3f8892f7804c817285f591caba556ed98a"
+      "sha256": "3c047e9a50bb2695092deb3404ce519018d64d4ae169622352196ea55fb2a037"
     },
     {
       "path": "android/app/src/debug/AndroidManifest.xml",
@@ -382,7 +382,7 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/TrialClaims.kt",
-      "sha256": "d0ce96b0cc16a4f61f8daf7d0ebfb97ad1358c8a05e73a5d4ba82b87f0c3f1db"
+      "sha256": "3791ee38d2d5d82f125139392277f0f715a9faafb400cc4a06be0d4dc7e8453a"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/TrialNotifications.kt",
@@ -407,6 +407,10 @@
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/WhatsNew.kt",
       "sha256": "b7e3f5c4c779c1414b795808660ec7fea72ed9c6bc0c0009fe16edc5e3942cb7"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/xbox/DeviceNetwork.kt",
+      "sha256": "72fd2b260da1b7168946133392e1f2f69f52fe2f86b9757bee4442f555c8f6d2"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/xbox/MicrosoftSignIn.kt",
@@ -462,15 +466,15 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/xbox/XboxRemotePlay.kt",
-      "sha256": "c83d7b951bd19b9658a617e8e5ab1c3c4ef768d026c856dec9e8521e10c12a2d"
+      "sha256": "763d497b9481348186998eb32892571d38f3b7a0f54f00c2fa58f52d52bf5ea8"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/xbox/XboxSessionHealth.kt",
-      "sha256": "6490ec3e2023efcf334581402b3b16dd5b6b9937c1addfc77adc2f9024179847"
+      "sha256": "988645e11e9e98ed6bd7cdd3a845125618b1626352c4ac9ca3e6f361c75d834d"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/xbox/XboxSessionMachine.kt",
-      "sha256": "35e0bef5bb1ea7f3832442da945e03726f6c5db34132e3044cde3ae299b49a02"
+      "sha256": "f36f41fe9c348a257e34e2b6399c06427d3e62057fe113e1325573637ae264da"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/xbox/XboxStore.kt",
@@ -478,11 +482,11 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/xbox/XboxStreamSession.kt",
-      "sha256": "d56506ed6c6f3acafd2f725975cc1fea02d386ad868521e3469ef43e9016edf2"
+      "sha256": "97413e1294f73ecf64be9cab4c489236a6158a9bd451728af7014a3c92549011"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/xbox/XboxTokens.kt",
-      "sha256": "35c60c5ae3e0fbcbd29991b953f1c6edf0cd00bd8f768bb77c7ffce81e1d4997"
+      "sha256": "da37f0a2f3aac39e0d6b0bbd97dd588cd8550ff443ff427b47402fc9cc1ee05f"
     },
     {
       "path": "android/app/src/main/res/drawable/launch_background.xml",
@@ -858,11 +862,19 @@
     },
     {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/TrialClaimsTest.kt",
-      "sha256": "20bccb00d96914e3f1dfb39c084172fcc2711b28b5686e535f50e32c31efd2e2"
+      "sha256": "7281d2bdbaeb67767029a8a322a5e2a080812f21bdb5bc64ce35480a30059f41"
     },
     {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/WhatsNewTest.kt",
       "sha256": "5ff8732e0a1e96bc850a6b11bc1f2437d70a7154d07d959205b551db2cdabedc"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/xbox/DeviceNetworkTest.kt",
+      "sha256": "46344e52817095e687a8e76db1fbb08ee7e5b0235b7c93ce3cd36251618bbcc7"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/xbox/XboxAccountTest.kt",
+      "sha256": "95665d0c819c4c9126f6126f5a93019bc4155b54e7e74807903ce75945920880"
     },
     {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/xbox/XboxCloseGateTest.kt",
@@ -907,6 +919,10 @@
     {
       "path": "android/app/src/test/resources/deepl-ocr-2026-11-17-no-game.json",
       "sha256": "bd18d19246ab5bc4cbe56861fb11b1432cbf3b17c921dea37c8db31571035f0e"
+    },
+    {
+      "path": "android/app/src/test/resources/fixtures/device-network.json",
+      "sha256": "927dce6677e35909fd75c51c8e6e8f70f7ff9af408868d6b8692ad1f6cc46a57"
     },
     {
       "path": "android/app/src/test/resources/fixtures/xbox-idle-guard.json",
@@ -21754,23 +21770,23 @@
     },
     {
       "path": "lib/l10n/messages_ar.dart",
-      "sha256": "56137e5847bfdd6f7c8bd17282fb210bdb3856509862eae1bfaca7f5b7a7e99a"
+      "sha256": "8b048699e4c8da3140191178bc0e365a9fe2c92f2647e8160eb6eeadf773c5d2"
     },
     {
       "path": "lib/l10n/messages_en.dart",
-      "sha256": "62c5d9d0f379bb691c9364dd5515b655bf45233e15eede54de76a4f7204eff86"
+      "sha256": "615388a4cc0c698f69211da1efbd75a03c194978bb7c7d867ddff2b52c27dd6f"
     },
     {
       "path": "lib/l10n/messages_fa.dart",
-      "sha256": "81fa50e00df5db3ad96486a47ba88e268dddbcdff52ab27fe30dc55c3ccede0d"
+      "sha256": "9a10854b80c6cfb87769d03a3bc3d47fdd95c3aacba4a13fbe4209b863616307"
     },
     {
       "path": "lib/l10n/messages_hu.dart",
-      "sha256": "d7682401527b829bc39ada0cf1390cdb56c2f3a0b6a6c6e17d2c3e39813f8684"
+      "sha256": "64dbe4aebc41bc077eafbc18d8c41bdb84d7ec7acd695405b7f230923da32aad"
     },
     {
       "path": "lib/l10n/messages_th.dart",
-      "sha256": "44cebcd2d18bd21f6e88a303d0a1c01025ea32ca294c36e8429bea19c39af14e"
+      "sha256": "1749bf813a81ebe22f7dcf78a97d184258de12f4921da0e86e040615fa53ca9f"
     },
     {
       "path": "lib/l10n/messages_tv_en.dart",
@@ -21802,7 +21818,7 @@
     },
     {
       "path": "lib/screens/access_screen.dart",
-      "sha256": "7c5dbebb5030040e3646bba230c587f88707edef5ebc6d770d9be43bfedd43ef"
+      "sha256": "097909ca9d4bd0ad727c389cb6686a850ec434fc3ba46ed9d402241d2ad9e41f"
     },
     {
       "path": "lib/screens/dubbing_tab.dart",
@@ -21822,7 +21838,7 @@
     },
     {
       "path": "lib/screens/ps5_stream_screen.dart",
-      "sha256": "f898280c691798768047831b86bbfed56d6d663b677a7d50621b0a6a8d2fab91"
+      "sha256": "540b727e056ed9a3316cf10a2cf08025fcd17f51b0992a6ebb7f2572a08476a2"
     },
     {
       "path": "lib/screens/psn_login_screen.dart",
@@ -22034,7 +22050,7 @@
     },
     {
       "path": "lib/services/xbox_service.dart",
-      "sha256": "7155f921c22269b8733f6abe047e22e5948be7451016062ae111127d46390dcd"
+      "sha256": "939d7a855a8ab08cf119cd7ad3e3c2eeaf411d7b07efb92a97e6eefaeeef8471"
     },
     {
       "path": "lib/widgets/account_help_buttons.dart",
@@ -22154,7 +22170,7 @@
     },
     {
       "path": "lib/widgets/subscription_offer_card.dart",
-      "sha256": "24b11c558815e624f97969bab78c62c346190520d36b3c3ee608047f934a87d8"
+      "sha256": "2e4776013098c30338b48726e37d5fa12872ddbae2d716cc85654b882bea1323"
     },
     {
       "path": "lib/widgets/subtitle_background_tip_image.dart",
@@ -22190,15 +22206,15 @@
     },
     {
       "path": "MODIFICATIONS.md",
-      "sha256": "230cb96185621bd8da0f43d0d9b2b6c01380ecd25afab19843142711c7dee201"
+      "sha256": "97edac5fe1e7a7d785d8e3ff672b5b70420eccfdb35c20418bb6d6af03818e3c"
     },
     {
       "path": "publication/legal.html",
-      "sha256": "9b9a6bc8c81d6660ca3b428b64bfd33eb0ebf6cb7d2ab7c65ac1406c610bc65e"
+      "sha256": "ca29498fda3ded7c7d7cbef88e0feabe1148c8e223d66fb18c7cea4801cbe783"
     },
     {
       "path": "publication/NOTICE.tr-en.txt",
-      "sha256": "dd395fac0646f458cf52fb6ba5843649cbf0b87614ea87590be0b51337c48c36"
+      "sha256": "c1ae8274a05090dfb133890be68f34e207c16ef5e42f07229792433b4699677b"
     },
     {
       "path": "pubspec.lock",
@@ -22206,15 +22222,15 @@
     },
     {
       "path": "pubspec.yaml",
-      "sha256": "a18d8746a4e6bb218d2eb52e95498f0a143be1d0a0c064791c36334ea0628474"
+      "sha256": "7f36f63de9ad7c6c18a4eefe7435418b8113d0b9a3af2b144caf00d139143dc6"
     },
     {
       "path": "README.md",
-      "sha256": "f7d531ed3e31dc5ebc89380c117a99f3d7f1fe192ba0d5e74097ec3272c29690"
+      "sha256": "73cd90ef482da7bcf00ea70b7ceeffd011c24da336317adc3f42c9f4330cfa64"
     },
     {
       "path": "release/checks.json",
-      "sha256": "53ca7272bd3cbf676608cf0bb6fc4bd7e8ac9bef3c8711665ff460567bd09e4a"
+      "sha256": "c5bdb5532eafdc066f7f23a54fabc3f31bb2874c83624385636c1f558db3371c"
     },
     {
       "path": "release/cocoapods-dependencies.json",
@@ -22222,7 +22238,7 @@
     },
     {
       "path": "release/manual-sync.json",
-      "sha256": "d30e627603598d9f7d97602f0db65c99a00f78378fb103b4918d8c01a056c275"
+      "sha256": "a5cc069e554c49ed71ea91a1307532abbad9cc4d827ace0861b06db9d25ab1c8"
     },
     {
       "path": "release/maven-dependencies.json",
@@ -22246,7 +22262,7 @@
     },
     {
       "path": "release/publication.json",
-      "sha256": "72b8cbcf0531b698d398e7f83803ee4f526356160c8869f5be647ba2d9b863ab"
+      "sha256": "7a2a85808b9d6cd185bb6683042f9f0e039bb1b6d12396f57106087d6533f1c9"
     },
     {
       "path": "release/receiver-source-check.json",
@@ -22258,23 +22274,23 @@
     },
     {
       "path": "release/SHA256SUMS",
-      "sha256": "e1cbd7fbdac83e444781c16dfcccced616b3bb26c6c6d86bf2d07620d5c6a95b"
+      "sha256": "b67db4d5067ddc31b828cd6034386a9218a7e27299904d8ea1e0ea8a8473c970"
     },
     {
       "path": "release/snapshot-files.json",
-      "sha256": "fd2f9835c99ede1a924a370aa4293d2db5e4622f404dffe8ddebf1dc067c405a"
+      "sha256": "780574cc0f1b93c5be0610b403b031f6d9f66e0bdd0177ccf36c3da76a9e611b"
     },
     {
       "path": "release/source-sync.json",
-      "sha256": "3c28632daf94c8e12f248aae47ddbb158b609ab91ac489107de6ed8f44ab4789"
+      "sha256": "63fdfb721aa9feadb5296fa41994095d48a43563fe60fd1a6d1b0aa72e120071"
     },
     {
       "path": "release/validation.json",
-      "sha256": "dc6a705049ad706b46f0b86d71d9b781f0762d75eb7b2dc7423f4171b8fe4e99"
+      "sha256": "5ffd78eb93e3fd536636c329944f65dd245753435494585b880156a40e40daff"
     },
     {
       "path": "RELEASE-CHECKLIST.tr.md",
-      "sha256": "b60efe675919152a2ab2d8e753125da234d6420b1130d4cca1487da0c1612d49"
+      "sha256": "75f02c46bdb2dc424da00f4c2768710098c4df5c1a45b997ec6b10d99d9cc305"
     },
     {
       "path": "samsung_tv/app.js",
@@ -23590,7 +23606,11 @@
     },
     {
       "path": "test/xbox_beta_test.dart",
-      "sha256": "cd0884e60ab07c7d5d41b14b0b2f425efc6cb661173ab81d9e12a58880bdd985"
+      "sha256": "fda4bec2e8e654c7f17a61d6cdb901b828d361048d10373dd0fb4b5f7dd8737e"
+    },
+    {
+      "path": "test/xbox_stream_screen_test.dart",
+      "sha256": "19749c0f75b1c2961a904b7e182fddc0ae09f8cfad0d7284a2d4986ce8a278f9"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",

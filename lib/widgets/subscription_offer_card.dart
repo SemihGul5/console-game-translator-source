@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/access_service.dart';
+import '../services/xbox_service.dart';
 
 class SubscriptionOfferCard extends StatelessWidget {
   const SubscriptionOfferCard({
@@ -21,7 +22,9 @@ class SubscriptionOfferCard extends StatelessWidget {
     }
     if (status.state == 'expired' && status.trialUsedElsewhere) {
       return context.tr(
-        'Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.',
+        XboxService.instance.selected
+            ? 'Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.'
+            : 'Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.',
       );
     }
     if (status.state == 'expired') {

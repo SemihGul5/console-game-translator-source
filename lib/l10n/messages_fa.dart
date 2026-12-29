@@ -1771,6 +1771,10 @@ const persianMessages = <String, String>{
       "انتخاب رنگ سفارشی نام",
   "Sabit renk yok":
       "بدون رنگ ثابت",
+  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
+      "این حساب Xbox، گوشی یا Xbox قبلاً از دوره آزمایشی رایگان استفاده کرده است. برای ادامه ترجمه یک طرح انتخاب کنید.",
+  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
+      "این حساب Xbox، گوشی یا Xbox قبلاً از دوره آزمایشی رایگان استفاده کرده است. برای ادامه یک طرح انتخاب کنید.",
   "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
       "این حساب PSN، گوشی یا PS5 قبلاً از دوره آزمایشی رایگان استفاده کرده است. برای ادامه ترجمه یک طرح انتخاب کنید.",
   "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
@@ -2341,6 +2345,10 @@ const persianMessages = <String, String>{
       "Xbox نتوانست بازی از راه دور را شروع کند. دکمهٔ روشن/خاموش را ۱۰ ثانیه نگه دار تا خاموش شود، دوباره روشنش کن و امتحان کن.",
   "Xbox bağlantısı koptu. Sık oluyorsa Xbox’ı modeme kabloyla bağla.":
       "اتصال Xbox قطع شد. اگر زیاد پیش می‌آید، Xbox را با کابل به مودم وصل کن.",
+  "Telefonun Wi-Fi bağlantısı koptu. Bağlantı dönünce kendiliğinden yeniden bağlanılacak.":
+      "اتصال Wi-Fi گوشی قطع شد. با برگشتن اتصال، خودکار دوباره وصل می‌شود.",
+  "Telefonun Wi-Fi bağlantısı sık sık kopuyor ya da geri gelmiyor. Telefonu modeme yaklaştır. Düzelmezse modemi ve telefonu yeniden başlatıp tekrar bağlan.":
+      "اتصال Wi-Fi گوشی مدام قطع می‌شود یا برنمی‌گردد. گوشی را به مودم نزدیک‌تر کن. اگر درست نشد، مودم و گوشی را دوباره راه‌اندازی کن و باز وصل شو.",
   "Xbox hizmeti beklenmedik bir yanıt verdi. Biraz sonra yeniden dene.":
       "سرویس Xbox پاسخ غیرمنتظره‌ای داد. کمی بعد دوباره امتحان کن.",
   "Sorun bildir":

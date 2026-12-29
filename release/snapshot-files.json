@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "date": "2026-12-29",
-  "applicationVersion": "1.5.2+42",
+  "date": "2026-12-30",
+  "applicationVersion": "1.5.3+43",
   "kind": "manually refreshed source snapshot; binary/source pairing not verified",
   "files": [
     {
@@ -72,8 +72,8 @@
     },
     {
       "path": "android/app/src/androidTest/kotlin/com/abrebostudio/consolegametranslator/XboxLoopbackTest.kt",
-      "sha256": "69796284ed36d73c9938616e5c83ae3f8892f7804c817285f591caba556ed98a",
-      "bytes": 21288,
+      "sha256": "3c047e9a50bb2695092deb3404ce519018d64d4ae169622352196ea55fb2a037",
+      "bytes": 29662,
       "category": "application"
     },
     {
@@ -570,8 +570,8 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/TrialClaims.kt",
-      "sha256": "d0ce96b0cc16a4f61f8daf7d0ebfb97ad1358c8a05e73a5d4ba82b87f0c3f1db",
-      "bytes": 2793,
+      "sha256": "3791ee38d2d5d82f125139392277f0f715a9faafb400cc4a06be0d4dc7e8453a",
+      "bytes": 2990,
       "category": "application"
     },
     {
@@ -608,6 +608,12 @@
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/WhatsNew.kt",
       "sha256": "b7e3f5c4c779c1414b795808660ec7fea72ed9c6bc0c0009fe16edc5e3942cb7",
       "bytes": 1202,
+      "category": "application"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/xbox/DeviceNetwork.kt",
+      "sha256": "72fd2b260da1b7168946133392e1f2f69f52fe2f86b9757bee4442f555c8f6d2",
+      "bytes": 8716,
       "category": "application"
     },
     {
@@ -690,20 +696,20 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/xbox/XboxRemotePlay.kt",
-      "sha256": "c83d7b951bd19b9658a617e8e5ab1c3c4ef768d026c856dec9e8521e10c12a2d",
-      "bytes": 9441,
+      "sha256": "763d497b9481348186998eb32892571d38f3b7a0f54f00c2fa58f52d52bf5ea8",
+      "bytes": 9885,
       "category": "application"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/xbox/XboxSessionHealth.kt",
-      "sha256": "6490ec3e2023efcf334581402b3b16dd5b6b9937c1addfc77adc2f9024179847",
-      "bytes": 5072,
+      "sha256": "988645e11e9e98ed6bd7cdd3a845125618b1626352c4ac9ca3e6f361c75d834d",
+      "bytes": 5098,
       "category": "application"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/xbox/XboxSessionMachine.kt",
-      "sha256": "35e0bef5bb1ea7f3832442da945e03726f6c5db34132e3044cde3ae299b49a02",
-      "bytes": 20591,
+      "sha256": "f36f41fe9c348a257e34e2b6399c06427d3e62057fe113e1325573637ae264da",
+      "bytes": 23295,
       "category": "application"
     },
     {
@@ -714,14 +720,14 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/xbox/XboxStreamSession.kt",
-      "sha256": "d56506ed6c6f3acafd2f725975cc1fea02d386ad868521e3469ef43e9016edf2",
-      "bytes": 46072,
+      "sha256": "97413e1294f73ecf64be9cab4c489236a6158a9bd451728af7014a3c92549011",
+      "bytes": 49007,
       "category": "application"
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/xbox/XboxTokens.kt",
-      "sha256": "35c60c5ae3e0fbcbd29991b953f1c6edf0cd00bd8f768bb77c7ffce81e1d4997",
-      "bytes": 8592,
+      "sha256": "da37f0a2f3aac39e0d6b0bbd97dd588cd8550ff443ff427b47402fc9cc1ee05f",
+      "bytes": 8785,
       "category": "application"
     },
     {
@@ -1284,14 +1290,26 @@
     },
     {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/TrialClaimsTest.kt",
-      "sha256": "20bccb00d96914e3f1dfb39c084172fcc2711b28b5686e535f50e32c31efd2e2",
-      "bytes": 1138,
+      "sha256": "7281d2bdbaeb67767029a8a322a5e2a080812f21bdb5bc64ce35480a30059f41",
+      "bytes": 2432,
       "category": "application"
     },
     {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/WhatsNewTest.kt",
       "sha256": "5ff8732e0a1e96bc850a6b11bc1f2437d70a7154d07d959205b551db2cdabedc",
       "bytes": 659,
+      "category": "application"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/xbox/DeviceNetworkTest.kt",
+      "sha256": "46344e52817095e687a8e76db1fbb08ee7e5b0235b7c93ce3cd36251618bbcc7",
+      "bytes": 7165,
+      "category": "application"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/xbox/XboxAccountTest.kt",
+      "sha256": "95665d0c819c4c9126f6126f5a93019bc4155b54e7e74807903ce75945920880",
+      "bytes": 3570,
       "category": "application"
     },
     {
@@ -1358,6 +1376,12 @@
       "path": "android/app/src/test/resources/deepl-ocr-2026-11-17-no-game.json",
       "sha256": "bd18d19246ab5bc4cbe56861fb11b1432cbf3b17c921dea37c8db31571035f0e",
       "bytes": 42339,
+      "category": "application"
+    },
+    {
+      "path": "android/app/src/test/resources/fixtures/device-network.json",
+      "sha256": "927dce6677e35909fd75c51c8e6e8f70f7ff9af408868d6b8692ad1f6cc46a57",
+      "bytes": 12222,
       "category": "application"
     },
     {
@@ -32628,32 +32652,32 @@
     },
     {
       "path": "lib/l10n/messages_ar.dart",
-      "sha256": "56137e5847bfdd6f7c8bd17282fb210bdb3856509862eae1bfaca7f5b7a7e99a",
-      "bytes": 209490,
+      "sha256": "8b048699e4c8da3140191178bc0e365a9fe2c92f2647e8160eb6eeadf773c5d2",
+      "bytes": 210789,
       "category": "application"
     },
     {
       "path": "lib/l10n/messages_en.dart",
-      "sha256": "62c5d9d0f379bb691c9364dd5515b655bf45233e15eede54de76a4f7204eff86",
-      "bytes": 147534,
+      "sha256": "615388a4cc0c698f69211da1efbd75a03c194978bb7c7d867ddff2b52c27dd6f",
+      "bytes": 148583,
       "category": "application"
     },
     {
       "path": "lib/l10n/messages_fa.dart",
-      "sha256": "81fa50e00df5db3ad96486a47ba88e268dddbcdff52ab27fe30dc55c3ccede0d",
-      "bytes": 222676,
+      "sha256": "9a10854b80c6cfb87769d03a3bc3d47fdd95c3aacba4a13fbe4209b863616307",
+      "bytes": 224000,
       "category": "application"
     },
     {
       "path": "lib/l10n/messages_hu.dart",
-      "sha256": "d7682401527b829bc39ada0cf1390cdb56c2f3a0b6a6c6e17d2c3e39813f8684",
-      "bytes": 185703,
+      "sha256": "64dbe4aebc41bc077eafbc18d8c41bdb84d7ec7acd695405b7f230923da32aad",
+      "bytes": 186827,
       "category": "application"
     },
     {
       "path": "lib/l10n/messages_th.dart",
-      "sha256": "44cebcd2d18bd21f6e88a303d0a1c01025ea32ca294c36e8429bea19c39af14e",
-      "bytes": 261801,
+      "sha256": "1749bf813a81ebe22f7dcf78a97d184258de12f4921da0e86e040615fa53ca9f",
+      "bytes": 263501,
       "category": "application"
     },
     {
@@ -32700,8 +32724,8 @@
     },
     {
       "path": "lib/screens/access_screen.dart",
-      "sha256": "7c5dbebb5030040e3646bba230c587f88707edef5ebc6d770d9be43bfedd43ef",
-      "bytes": 28412,
+      "sha256": "097909ca9d4bd0ad727c389cb6686a850ec434fc3ba46ed9d402241d2ad9e41f",
+      "bytes": 28648,
       "category": "application"
     },
     {
@@ -32730,8 +32754,8 @@
     },
     {
       "path": "lib/screens/ps5_stream_screen.dart",
-      "sha256": "f898280c691798768047831b86bbfed56d6d663b677a7d50621b0a6a8d2fab91",
-      "bytes": 140607,
+      "sha256": "540b727e056ed9a3316cf10a2cf08025fcd17f51b0992a6ebb7f2572a08476a2",
+      "bytes": 141085,
       "category": "application"
     },
     {
@@ -33048,8 +33072,8 @@
     },
     {
       "path": "lib/services/xbox_service.dart",
-      "sha256": "7155f921c22269b8733f6abe047e22e5948be7451016062ae111127d46390dcd",
-      "bytes": 7840,
+      "sha256": "939d7a855a8ab08cf119cd7ad3e3c2eeaf411d7b07efb92a97e6eefaeeef8471",
+      "bytes": 8354,
       "category": "application"
     },
     {
@@ -33228,8 +33252,8 @@
     },
     {
       "path": "lib/widgets/subscription_offer_card.dart",
-      "sha256": "24b11c558815e624f97969bab78c62c346190520d36b3c3ee608047f934a87d8",
-      "bytes": 3751,
+      "sha256": "2e4776013098c30338b48726e37d5fa12872ddbae2d716cc85654b882bea1323",
+      "bytes": 3979,
       "category": "application"
     },
     {
@@ -33282,19 +33306,19 @@
     },
     {
       "path": "MODIFICATIONS.md",
-      "sha256": "230cb96185621bd8da0f43d0d9b2b6c01380ecd25afab19843142711c7dee201",
+      "sha256": "97edac5fe1e7a7d785d8e3ff672b5b70420eccfdb35c20418bb6d6af03818e3c",
       "bytes": 4229,
       "category": "retained-public-source"
     },
     {
       "path": "publication/legal.html",
-      "sha256": "9b9a6bc8c81d6660ca3b428b64bfd33eb0ebf6cb7d2ab7c65ac1406c610bc65e",
+      "sha256": "ca29498fda3ded7c7d7cbef88e0feabe1148c8e223d66fb18c7cea4801cbe783",
       "bytes": 2048,
       "category": "retained-public-source"
     },
     {
       "path": "publication/NOTICE.tr-en.txt",
-      "sha256": "dd395fac0646f458cf52fb6ba5843649cbf0b87614ea87590be0b51337c48c36",
+      "sha256": "c1ae8274a05090dfb133890be68f34e207c16ef5e42f07229792433b4699677b",
       "bytes": 2036,
       "category": "retained-public-source"
     },
@@ -33306,19 +33330,19 @@
     },
     {
       "path": "pubspec.yaml",
-      "sha256": "a18d8746a4e6bb218d2eb52e95498f0a143be1d0a0c064791c36334ea0628474",
+      "sha256": "7f36f63de9ad7c6c18a4eefe7435418b8113d0b9a3af2b144caf00d139143dc6",
       "bytes": 4493,
       "category": "application"
     },
     {
       "path": "README.md",
-      "sha256": "f7d531ed3e31dc5ebc89380c117a99f3d7f1fe192ba0d5e74097ec3272c29690",
+      "sha256": "73cd90ef482da7bcf00ea70b7ceeffd011c24da336317adc3f42c9f4330cfa64",
       "bytes": 5573,
       "category": "retained-public-source"
     },
     {
       "path": "RELEASE-CHECKLIST.tr.md",
-      "sha256": "b60efe675919152a2ab2d8e753125da234d6420b1130d4cca1487da0c1612d49",
+      "sha256": "75f02c46bdb2dc424da00f4c2768710098c4df5c1a45b997ec6b10d99d9cc305",
       "bytes": 5999,
       "category": "retained-public-source"
     },
@@ -35340,8 +35364,14 @@
     },
     {
       "path": "test/xbox_beta_test.dart",
-      "sha256": "cd0884e60ab07c7d5d41b14b0b2f425efc6cb661173ab81d9e12a58880bdd985",
-      "bytes": 11641,
+      "sha256": "fda4bec2e8e654c7f17a61d6cdb901b828d361048d10373dd0fb4b5f7dd8737e",
+      "bytes": 16866,
+      "category": "application"
+    },
+    {
+      "path": "test/xbox_stream_screen_test.dart",
+      "sha256": "19749c0f75b1c2961a904b7e182fddc0ae09f8cfad0d7284a2d4986ce8a278f9",
+      "bytes": 7866,
       "category": "application"
     },
     {

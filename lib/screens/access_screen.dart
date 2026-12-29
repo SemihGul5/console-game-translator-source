@@ -8,6 +8,7 @@ import '../widgets/premium_plan_card.dart';
 import '../widgets/free_trial_offer_card.dart';
 import '../widgets/account_provider_sheet.dart';
 import '../services/store_platform.dart';
+import '../services/xbox_service.dart';
 
 class AccessScreen extends StatefulWidget {
   const AccessScreen({
@@ -181,7 +182,9 @@ class _AccessScreenState extends State<AccessScreen> {
         ),
       ),
       'expired' when status.trialUsedElsewhere => context.tr(
-        "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.",
+        XboxService.instance.selected
+            ? "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin."
+            : "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.",
       ),
       'expired' => context.tr(
         "Ücretsiz denemen sona erdi. Çeviriye devam etmek için bir paket seçebilirsin.",

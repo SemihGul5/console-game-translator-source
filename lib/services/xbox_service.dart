@@ -64,6 +64,10 @@ class XboxProblem implements Exception {
       'Xbox ses gönderdi ama görüntü göndermedi. Oyunu tamamen kapatıp yeniden aç. Düzelmezse Xbox’ı güç düğmesine 10 saniye basılı tutarak kapat, sonra tekrar aç.',
     'STOPPED_SERVICE_NOT_READY' || 'STOPPED_START_FAILED' =>
       'Xbox uzaktan oynatmayı başlatamadı. Xbox’ı güç düğmesine 10 saniye basılı tutarak kapat, tekrar açıp yeniden dene.',
+    'DEVICE_NETWORK' =>
+      'Telefonun Wi-Fi bağlantısı koptu. Bağlantı dönünce kendiliğinden yeniden bağlanılacak.',
+    'STOPPED_DEVICE_NETWORK' =>
+      'Telefonun Wi-Fi bağlantısı sık sık kopuyor ya da geri gelmiyor. Telefonu modeme yaklaştır. Düzelmezse modemi ve telefonu yeniden başlatıp tekrar bağlan.',
     'SERVER_CLOSED' || 'STOPPED_DROPPED' =>
       'Xbox bağlantısı koptu. Sık oluyorsa Xbox’ı modeme kabloyla bağla.',
     _ => 'Xbox hizmeti beklenmedik bir yanıt verdi. Biraz sonra yeniden dene.',
@@ -112,6 +116,8 @@ class XboxService extends ChangeNotifier {
         await load();
       case 'signInFinished':
         final error = arguments['error']?.toString();
+        // "The sign-in has ended" is over.
+        if (error == null) problem = null;
         await load();
         onSignInFinished?.call(error == null ? null : XboxProblem(error));
       case 'problem':
@@ -192,6 +198,8 @@ class XboxService extends ChangeNotifier {
 
   Future<List<XboxConsole>> consoles() => _run(() async {
     final found = await _channel.invokeListMethod<Object?>('consoles');
+    // The list may rename the chosen console, or drop another account's.
+    await load();
     return [
       for (final item in found ?? const [])
         if (item is Map) XboxConsole.fromMap(item),

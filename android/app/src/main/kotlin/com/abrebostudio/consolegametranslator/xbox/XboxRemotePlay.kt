@@ -65,11 +65,11 @@ internal class XboxRemotePlay(context: Context, private val http: XboxHttp = Url
             "cancelSignIn" -> { signInRound++; result.success(null) }
             "consoles" -> background(result) {
                 val found = XboxHome(auth, http).consoles()
-                auth.xsts(XboxAuth.RP_XBOXLIVE).let { token -> token.xuid.ifEmpty { token.userHash } }
-                    .takeIf { it.isNotEmpty() }?.let { store.xuid = it }
+                val account = auth.xsts(XboxAuth.RP_XBOXLIVE).let { token -> token.xuid.ifEmpty { token.userHash } }
+                val accountChanged = account.isNotEmpty() && store.xuid.let { it != null && it != account }
+                if (account.isNotEmpty()) store.xuid = account
                 SessionLog.add("xbox", "konsol listesi: ${found.size}, uzaktan oynatması açık ${found.count { it.streamingEnabled }}")
-                // The chosen console may have been renamed or its remote features switched on meanwhile.
-                store.console?.let { chosen -> found.firstOrNull { it.id == chosen.id }?.let { store.console = it } }
+                store.console = chosenAfter(store.console, found, accountChanged)
                 found.map(::describe)
             }
             "chooseConsole" -> {
@@ -193,6 +193,13 @@ internal class XboxRemotePlay(context: Context, private val http: XboxHttp = Url
 
     companion object {
         private const val SWITCH_EVERY_MS = 10 * 60_000L
+
+        /**
+         * The chosen console once the list came: it may have been renamed or its remote features switched on. One that is
+         * missing stays (the list can be incomplete) unless another Microsoft account signed in; it cannot reach it.
+         */
+        fun chosenAfter(chosen: XboxConsole?, found: List<XboxConsole>, accountChanged: Boolean): XboxConsole? =
+            found.firstOrNull { it.id == chosen?.id } ?: chosen?.takeUnless { accountChanged }
 
         /** The app's texts are chosen by this name (lib/services/xbox_service.dart). */
         fun XboxSessionState.Problem.name(): String = when {

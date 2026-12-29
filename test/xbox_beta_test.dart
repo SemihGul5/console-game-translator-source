@@ -6,9 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gametranslate/l10n/messages_en.dart';
 import 'package:gametranslate/main.dart';
 import 'package:gametranslate/screens/xbox_setup_screen.dart';
+import 'package:gametranslate/services/access_service.dart';
 import 'package:gametranslate/services/xbox_service.dart';
 import 'package:gametranslate/widgets/console_tabs.dart';
 import 'package:gametranslate/widgets/problem_report.dart';
+import 'package:gametranslate/widgets/subscription_offer_card.dart';
 
 import 'support/offline_game_catalog.dart';
 import 'support/turkish_test_app.dart';
@@ -270,6 +272,140 @@ void main() {
     await native('signInFinished', {'error': 'CODE_EXPIRED'});
     await tester.pumpAndSettle();
     expect(find.text('Kodun süresi doldu. Yeni kod al.'), findsOneWidget);
+  });
+
+  testWidgets('signing in again takes the old sign-in problem away', (
+    tester,
+  ) async {
+    state.addAll({'selected': true, 'signedIn': true, 'console': _console});
+    await openHome(tester);
+    // Microsoft ended the sign-in while the Xbox was being used.
+    state['signedIn'] = false;
+    await native('problem', {'problem': 'SIGN_IN_REQUIRED', 'final': true});
+    await native('changed', null);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Microsoft girişinin süresi doldu.'),
+      findsOneWidget,
+    );
+    expect(find.text('Xbox’ı kur'), findsOneWidget);
+    state['signedIn'] = true;
+    await native('signInFinished', <String, Object?>{'error': null});
+    await tester.pumpAndSettle();
+    expect(find.text('Xbox hazır • Salon'), findsOneWidget);
+    expect(find.textContaining('Microsoft girişinin'), findsNothing);
+  });
+
+  testWidgets('another account’s Xbox takes the place of the old one', (
+    tester,
+  ) async {
+    state.addAll({'signedIn': true, 'console': _console});
+    await XboxService.instance.load();
+    // The phone forgets the console of the account that was left.
+    found = [
+      {..._console, 'id': 'B', 'name': 'Yeni'},
+    ];
+    state['console'] = null;
+    await tester.pumpWidget(const TurkishTestApp(home: XboxSetupScreen()));
+    await tester.pumpAndSettle();
+    expect(XboxService.instance.console!.id, 'B');
+    expect(calls.map((call) => call.method), contains('chooseConsole'));
+  });
+
+  testWidgets('of two Xboxes the user chooses, and signs out', (tester) async {
+    found = [
+      _console,
+      {'id': 'B', 'name': 'Oda', 'model': 'XboxOneS', 'ready': false},
+    ];
+    state['signedIn'] = true;
+    await XboxService.instance.load();
+    await tester.pumpWidget(const TurkishTestApp(home: XboxSetupScreen()));
+    await tester.pumpAndSettle();
+    expect(calls.map((call) => call.method), isNot(contains('chooseConsole')));
+    expect(find.text('Tamam'), findsNothing);
+    expect(find.text('Xbox Series X • Uzaktan oynatma açık'), findsOneWidget);
+    expect(find.text('Xbox One S • Uzaktan oynatma kapalı'), findsOneWidget);
+    await tester.tap(find.text('Oda'));
+    await tester.pumpAndSettle();
+    expect(XboxService.instance.console!.id, 'B');
+    await tester.scrollUntilVisible(
+      find.text('Microsoft hesabından çık'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Microsoft hesabından çık'));
+    await tester.pumpAndSettle();
+    expect(XboxService.instance.ready, isFalse);
+    expect(find.text('Microsoft ile giriş yap'), findsOneWidget);
+  });
+
+  testWidgets('leaving the page ends the waiting sign-in', (tester) async {
+    await XboxService.instance.load();
+    await tester.pumpWidget(const TurkishTestApp(home: XboxSetupScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Microsoft ile giriş yap'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pumpWidget(const SizedBox());
+    expect(calls.last.method, 'cancelSignIn');
+  });
+
+  testWidgets('a refused change of the console keeps the running one', (
+    tester,
+  ) async {
+    state.addAll({'selected': true, 'signedIn': true, 'console': _console});
+    await XboxService.instance.load();
+    messenger.setMockMethodCallHandler(_xbox, (call) async {
+      if (call.method == 'select') {
+        throw PlatformException(code: 'SESSION_BUSY');
+      }
+      return state;
+    });
+    await XboxService.instance.select(false);
+    expect(XboxService.instance.selected, isTrue);
+  });
+
+  testWidgets('a used free trial names the console that is chosen', (
+    tester,
+  ) async {
+    Future<void> show() => tester.pumpWidget(
+      TurkishTestApp(
+        home: Scaffold(
+          body: SubscriptionOfferCard(
+            key: UniqueKey(),
+            status: const AccessStatus('expired', trialUsedElsewhere: true),
+            onViewPlans: () {},
+          ),
+        ),
+      ),
+    );
+    await XboxService.instance.load();
+    await show();
+    expect(find.textContaining('Bu PSN hesabı, telefon'), findsOneWidget);
+    state['selected'] = true;
+    await XboxService.instance.load();
+    await show();
+    expect(find.textContaining('Bu Xbox hesabı, telefon'), findsOneWidget);
+    expect(find.textContaining('PSN'), findsNothing);
+  });
+
+  test('without a picture the game is closed before the Xbox', () {
+    for (final name in ['STOPPED_NO_PICTURE', 'STOPPED_STUCK_PICTURE']) {
+      final text = XboxProblem(name).text;
+      final game = text.indexOf('Oyunu tamamen kapatıp yeniden aç');
+      expect(game, greaterThan(0));
+      expect(text.indexOf('10 saniye'), greaterThan(game));
+    }
+  });
+
+  test('the phone’s own Wi-Fi is not blamed on the Xbox', () {
+    for (final name in ['DEVICE_NETWORK', 'STOPPED_DEVICE_NETWORK']) {
+      final text = XboxProblem(name).text;
+      expect(text, contains('Telefonun Wi-Fi bağlantısı'));
+      expect(text, isNot(contains('Xbox')));
+    }
   });
 
   testWidgets('the screens fit a small phone with large text', (tester) async {

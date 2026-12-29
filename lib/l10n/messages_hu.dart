@@ -1363,6 +1363,10 @@ const hungarianMessages = <String, String>{
       "Egyéni névszín kiválasztása",
   "Sabit renk yok":
       "Nincs állandó szín",
+  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
+      "Ezzel az Xbox-fiókkal, telefonnal vagy Xboxszal az ingyenes próbát már felhasználták. A fordítás folytatásához válassz csomagot.",
+  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
+      "Ezzel az Xbox-fiókkal, telefonnal vagy Xboxszal az ingyenes próbát már felhasználták. A folytatáshoz válasszon csomagot.",
   "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
       "Ezzel a PSN-fiókkal, telefonnal vagy PS5-tel az ingyenes próbát már felhasználták. A fordítás folytatásához válassz csomagot.",
   "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
@@ -1829,6 +1833,10 @@ const hungarianMessages = <String, String>{
       "Az Xbox nem tudta elindítani a távoli játékot. Tartsd nyomva a bekapcsológombját 10 másodpercig, kapcsold be újra, és próbáld meg ismét.",
   "Xbox bağlantısı koptu. Sık oluyorsa Xbox’ı modeme kabloyla bağla.":
       "Megszakadt az Xbox-kapcsolat. Ha gyakran előfordul, kösd az Xboxot kábellel a routerhez.",
+  "Telefonun Wi-Fi bağlantısı koptu. Bağlantı dönünce kendiliğinden yeniden bağlanılacak.":
+      "Megszakadt a telefon Wi-Fi-kapcsolata. Ha visszatér, a kapcsolat magától helyreáll.",
+  "Telefonun Wi-Fi bağlantısı sık sık kopuyor ya da geri gelmiyor. Telefonu modeme yaklaştır. Düzelmezse modemi ve telefonu yeniden başlatıp tekrar bağlan.":
+      "A telefon Wi-Fi-kapcsolata gyakran megszakad, vagy nem tér vissza. Vidd közelebb a telefont a routerhez. Ha nem segít, indítsd újra a routert és a telefont, majd csatlakozz újra.",
   "Xbox hizmeti beklenmedik bir yanıt verdi. Biraz sonra yeniden dene.":
       "Az Xbox szolgáltatása váratlan választ adott. Próbáld újra kicsit később.",
   "Sorun bildir":

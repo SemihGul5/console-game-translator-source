@@ -1296,6 +1296,10 @@ const arabicMessages = <String, String>{
       "اختيار لون اسم مخصّص",
   "Sabit renk yok":
       "بلا لون ثابت",
+  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
+      "سبق استخدام التجربة المجانية مع حساب Xbox هذا أو هذا الهاتف أو جهاز Xbox هذا. اختر باقة لمواصلة الترجمة.",
+  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
+      "سبق استخدام التجربة المجانية مع حساب Xbox هذا أو هذا الهاتف أو جهاز Xbox هذا. اختر باقة للمتابعة.",
   "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
       "سبق استخدام التجربة المجانية مع حساب PSN هذا أو هذا الهاتف أو جهاز PS5 هذا. اختر باقة لمواصلة الترجمة.",
   "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
@@ -1760,6 +1764,10 @@ const arabicMessages = <String, String>{
       "تعذّر على Xbox بدء اللعب عن بُعد. اضغط زر الطاقة 10 ثوانٍ لإيقافه، ثم شغّله وحاول مجدداً.",
   "Xbox bağlantısı koptu. Sık oluyorsa Xbox’ı modeme kabloyla bağla.":
       "انقطع اتصال Xbox. إذا تكرر ذلك، صِل Xbox بالموجّه عبر كابل.",
+  "Telefonun Wi-Fi bağlantısı koptu. Bağlantı dönünce kendiliğinden yeniden bağlanılacak.":
+      "انقطع اتصال الهاتف بشبكة Wi-Fi. سيُعاد الاتصال تلقائيًا عند عودة الشبكة.",
+  "Telefonun Wi-Fi bağlantısı sık sık kopuyor ya da geri gelmiyor. Telefonu modeme yaklaştır. Düzelmezse modemi ve telefonu yeniden başlatıp tekrar bağlan.":
+      "اتصال الهاتف بشبكة Wi-Fi ينقطع كثيرًا أو لا يعود. قرّب الهاتف من الموجّه. إذا استمرت المشكلة، أعد تشغيل الموجّه والهاتف ثم اتصل مجددًا.",
   "Xbox hizmeti beklenmedik bir yanıt verdi. Biraz sonra yeniden dene.":
       "أعادت خدمة Xbox رداً غير متوقع. حاول مجدداً بعد قليل.",
   "Sorun bildir":

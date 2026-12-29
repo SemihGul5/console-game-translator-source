@@ -58,6 +58,8 @@ class XboxStreamSession(
      */
     playAudio: Boolean = true,
     http: XboxHttp = UrlConnectionHttp,
+    /** Bu telefonun ağının durumu: kopma ondansa Xbox için tanınan hak harcanmaz, deneme ağ dönünce yapılır (#1965). */
+    private val deviceNetwork: DeviceNetwork = DeviceNetwork(),
 ) {
     /** Çeviri sürerken [setPlayAudio] ile değişir. */
     @Volatile private var playAudio = playAudio
@@ -131,6 +133,8 @@ class XboxStreamSession(
     /** Son karenin ve son kare onayı paketinin anı (kapanma satırı için: Xbox kapattığında akış ve onay sürüyor muydu). */
     @Volatile private var lastFrameAt = 0L
     @Volatile private var lastAckAt = 0L
+    /** Bu bağlantı denemesinin başı; kopmanın telefonun ağından olup olmadığı bununla bilinir. */
+    @Volatile private var attemptAt = 0L
     /** Shared by the decoder and the renderer; created and released on [worker]. */
     private var egl: EglBase? = null
     private val outputLock = Any()
@@ -180,6 +184,7 @@ class XboxStreamSession(
         machine.stop()
         stopSignal.countDown()
         ended?.countDown()
+        deviceNetwork.close()
         // At once, before any network answer: the caller may close the surface right after this.
         releaseRenderer()
         log("oturum durduruluyor: bağlantı ve Xbox oturumu kapatılıyor")
@@ -210,10 +215,12 @@ class XboxStreamSession(
     private fun run() {
         log("konsol: ${console.model}, uzaktan oynatma ${console.streamingEnabled}, güç ${console.powerState}")
         openOutput()
+        deviceNetwork.watch(appContext)
         while (!stopped.get()) {
             var action: XboxSessionMachine.Action = machine.start()
             // Makine `/state` yanıtında kendisi karar verdiyse (Failed, errorDetails) aynı hata yeniden sayılmaz.
             var decided: XboxSessionMachine.Action? = null
+            attemptAt = deviceNetwork.nowMs
             onState(XboxSessionState.Connecting)
             try {
                 // Önceki oturum (eski nesne, "Yeniden bağlan") kapanırken yenisi açılmaz: Xbox eskisini açık sayıyordu.
@@ -266,11 +273,13 @@ class XboxStreamSession(
             } catch (error: InterruptedException) {
                 if (stopped.get()) break
             } catch (error: XboxException) {
-                action = decided ?: machine.fail(error.kind, error.message ?: "")
-                report(error.kind, error.message, (action as? XboxSessionMachine.Action.Retry)?.delayMs)
+                val outage = deviceOutage()
+                action = decided ?: machine.fail(error.kind, error.message ?: "", deviceNetwork = outage != null)
+                report(error.kind, error.message, (action as? XboxSessionMachine.Action.Retry)?.delayMs, outage)
             } catch (error: Exception) {
-                action = machine.fail(XboxError.SERVICE, error.message ?: error.javaClass.simpleName)
-                report(XboxError.SERVICE, error.message, (action as? XboxSessionMachine.Action.Retry)?.delayMs)
+                val outage = deviceOutage()
+                action = machine.fail(XboxError.SERVICE, error.message ?: error.javaClass.simpleName, deviceNetwork = outage != null)
+                report(XboxError.SERVICE, error.message, (action as? XboxSessionMachine.Action.Retry)?.delayMs, outage)
             } finally {
                 summarize()
                 closePeer()
@@ -280,8 +289,41 @@ class XboxStreamSession(
             val retry = (action as? XboxSessionMachine.Action.Retry)?.delayMs ?: break
             try {
                 pause(retry)
+                if (!deviceNetworkReady()) break
             } catch (error: InterruptedException) {
                 break
+            }
+        }
+    }
+
+    /** Bu bağlantı telefonun kendi ağı koptuğu için mi bitti (ya da görüntü bu yüzden mi durdu). */
+    private fun deviceOutage(): DeviceNetwork.Cause? = deviceNetwork.cause(lastFrameAt.takeIf { it > 0 }, attemptAt)
+
+    /**
+     * Yeniden denemeden önce: bu telefonun ağı yoksa dönmesi beklenir, ağsız yapılan deneme boşa gidiyordu. Ağ varken hemen
+     * döner. Ağ [DeviceNetworkState.MAX_WAIT_MS] içinde dönmezse yayın durur (false).
+     */
+    private fun deviceNetworkReady(): Boolean {
+        val since = deviceNetwork.nowMs
+        var told = false
+        while (true) {
+            when (val step = deviceNetwork.retryStep(since)) {
+                DeviceNetworkState.RetryStep.Ready -> {
+                    if (told) log(DeviceNetworkState.returnedLine(deviceNetwork.lastOutageSeconds))
+                    return true
+                }
+                DeviceNetworkState.RetryStep.GiveUp -> {
+                    log(DeviceNetworkState.WAIT_LIMIT_LINE)
+                    onState(XboxSessionState.Problem(XboxError.DEVICE_NETWORK, XboxSessionMachine.StopKind.DEVICE_NETWORK, null))
+                    return false
+                }
+                is DeviceNetworkState.RetryStep.Wait -> {
+                    if (!told && deviceNetwork.isOffline) {
+                        told = true
+                        onState(XboxSessionState.Problem(XboxError.DEVICE_NETWORK, null, null))
+                    }
+                    pause(step.ms)
+                }
             }
         }
     }
@@ -305,7 +347,7 @@ class XboxStreamSession(
     /** Son tanıda ses geliyordu, görüntü 0 bayttı ([XboxStreamStats.audioOnly], #1432); ilk kare sınırının nedenine girer. */
     @Volatile private var lastAudioOnly = false
 
-    private fun report(kind: XboxError, detail: String?, retryDelayMs: Long?) {
+    private fun report(kind: XboxError, detail: String?, retryDelayMs: Long?, outage: DeviceNetwork.Cause?) {
         lastError = "$kind: $detail"
         lastKind = kind
         if (stopped.get()) return
@@ -326,6 +368,15 @@ class XboxStreamSession(
         }
         val failed = machine.phase as? XboxSessionMachine.Phase.Failed
         when {
+            // Bu telefonun ağı koptu: Xbox'ın hakkından düşülmedi, ekranda Xbox değil telefonun ağı yazar.
+            machine.deviceNetworkAttempt > 0 && outage != null -> {
+                log(DeviceNetworkState.dropLine(outage.seconds, outage.offline, machine.deviceNetworkAttempt))
+                onState(XboxSessionState.Problem(XboxError.DEVICE_NETWORK, null, null))
+            }
+            machine.deviceNetworkLimitReached -> {
+                log(DeviceNetworkState.LIMIT_LINE)
+                onState(XboxSessionState.Problem(XboxError.DEVICE_NETWORK, XboxSessionMachine.StopKind.DEVICE_NETWORK, null))
+            }
             failed == null || failed.willRetry -> {
                 failed?.let { log(XboxEndCause.retryLine(it.attempt, machine.maxRetries, retryDelayMs ?: 0L)) }
                 onState(XboxSessionState.Problem(kind, null, null))
@@ -590,7 +641,7 @@ class XboxStreamSession(
             XboxPictureVerdict.Fine -> {}
             XboxPictureVerdict.Warn -> {
                 log("görüntü kesildi (${XboxPictureWatch.WARN_AFTER_MS / 1000} sn kare yok ya da ICE takıldı); toparlanması bekleniyor")
-                onState(XboxSessionState.Problem(XboxError.NO_PICTURE, null, null))
+                onState(XboxSessionState.Problem(if (deviceOutage() == null) XboxError.NO_PICTURE else XboxError.DEVICE_NETWORK, null, null))
             }
             XboxPictureVerdict.Recovered -> {
                 log("görüntü yeniden geliyor")

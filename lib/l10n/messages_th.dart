@@ -1277,6 +1277,10 @@ const thaiMessages = <String, String>{
       "เลือกสีชื่อเอง",
   "Sabit renk yok":
       "ไม่มีสีคงที่",
+  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
+      "บัญชี Xbox โทรศัพท์ หรือเครื่อง Xbox นี้เคยใช้สิทธิ์ทดลองใช้ฟรีไปแล้ว เลือกแพ็กเกจเพื่อแปลต่อ",
+  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
+      "บัญชี Xbox โทรศัพท์ หรือเครื่อง Xbox นี้เคยใช้สิทธิ์ทดลองใช้ฟรีไปแล้ว เลือกแพ็กเกจเพื่อดำเนินการต่อ",
   "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
       "บัญชี PSN โทรศัพท์ หรือ PS5 นี้เคยใช้สิทธิ์ทดลองใช้ฟรีไปแล้ว เลือกแพ็กเกจเพื่อแปลต่อ",
   "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
@@ -1742,6 +1746,10 @@ const thaiMessages = <String, String>{
       "Xbox เริ่มการเล่นระยะไกลไม่ได้ กดปุ่มเปิดปิดค้างไว้ 10 วินาทีเพื่อปิดเครื่อง เปิดใหม่แล้วลองอีกครั้ง",
   "Xbox bağlantısı koptu. Sık oluyorsa Xbox’ı modeme kabloyla bağla.":
       "การเชื่อมต่อ Xbox ขาดหาย หากเกิดบ่อย ให้ต่อ Xbox กับเราเตอร์ด้วยสาย",
+  "Telefonun Wi-Fi bağlantısı koptu. Bağlantı dönünce kendiliğinden yeniden bağlanılacak.":
+      "การเชื่อมต่อ Wi-Fi ของโทรศัพท์ขาดหาย เมื่อสัญญาณกลับมา ระบบจะเชื่อมต่อใหม่เอง",
+  "Telefonun Wi-Fi bağlantısı sık sık kopuyor ya da geri gelmiyor. Telefonu modeme yaklaştır. Düzelmezse modemi ve telefonu yeniden başlatıp tekrar bağlan.":
+      "Wi-Fi ของโทรศัพท์หลุดบ่อยหรือไม่กลับมา ให้นำโทรศัพท์เข้าใกล้เราเตอร์ หากยังไม่หาย ให้รีสตาร์ตเราเตอร์และโทรศัพท์ แล้วเชื่อมต่ออีกครั้ง",
   "Xbox hizmeti beklenmedik bir yanıt verdi. Biraz sonra yeniden dene.":
       "บริการ Xbox ตอบกลับผิดปกติ ลองอีกครั้งในอีกสักครู่",
   "Sorun bildir":

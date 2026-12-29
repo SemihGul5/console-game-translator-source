@@ -11,6 +11,10 @@ import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.abrebostudio.consolegametranslator.xbox.*
+import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.FlutterException
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.StandardMethodCodec
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
@@ -18,6 +22,7 @@ import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.webrtc.*
+import java.nio.ByteBuffer
 import java.time.Instant
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
@@ -86,6 +91,35 @@ class XboxLoopbackTest {
         }
     }
 
+    /** The phone itself goes offline and comes back; nobody is asked anything and the Xbox is not blamed. */
+    @Test
+    fun thePhonesOwnWifiGoesAwayAndComesBack() {
+        val plays = { console.calls.count { it.startsWith("POST play") } }
+        BackgroundVideoFrameReader().use { output ->
+            start(output)
+            waitUntil(30_000, "görüntü") { XboxSessionState.Streaming in states }
+            try {
+                airplaneMode(true)
+                waitUntil(20_000, "ağ yok") { DeviceNetwork.homeAddresses().isEmpty() }
+                console.dropStream()
+                waitUntil(30_000, "telefonun ağı") { states.any { it is XboxSessionState.Problem && it.kind == XboxError.DEVICE_NETWORK } }
+                // Longer than both of the Xbox's own retries (5 and 15 seconds): nothing is tried without a network.
+                SystemClock.sleep(25_000)
+                assertEquals(1, plays())
+                assertTrue("$states", states.none { it is XboxSessionState.Problem && it.stop != null })
+                states.clear()
+            } finally {
+                airplaneMode(false)
+            }
+            waitUntil(60_000, "yeniden görüntü") { XboxSessionState.Streaming in states }
+            assertEquals(2, plays())
+            assertPicture(output)
+        }
+    }
+
+    private fun airplaneMode(on: Boolean) = InstrumentationRegistry.getInstrumentation().uiAutomation
+        .executeShellCommand("cmd connectivity airplane-mode ${if (on) "enable" else "disable"}").close()
+
     @Test
     fun aBusyXboxIsToldOnceAndTheSessionEnds() {
         console.refuse = 409 to """{"code":"ConsoleInUse","message":"InUse"}"""
@@ -118,6 +152,117 @@ class XboxLoopbackTest {
         }
         waitUntil(10_000, "kapatma") { "DELETE fake1" in console.calls }
         assertFalse(XboxSessionState.Streaming in states)
+    }
+
+    /**
+     * The whole way of the user, through the channel the app's screens use: code, console, translation, stop, sign-out;
+     * with the real encrypted store and the free trial's claims. "state" is not asked: it reads the live remote switch.
+     */
+    @Test
+    fun fromTheSignInToTheSignOut() {
+        val store = XboxStore(context)
+        fun forget() {
+            store.saveUserToken(null)
+            context.getSharedPreferences("xbox_remote_play", android.content.Context.MODE_PRIVATE).edit().clear().commit()
+        }
+        forget()
+        try {
+            val app = Channel()
+            val xbox = onMain { XboxRemotePlay(context, console).also { it.configure(app) } }
+            assertFalse("PS5 is the default", xbox.selected)
+            val ps5 = TrialClaims.collect(context)
+            assertNull(ps5.psn)
+            assertEquals(XboxError.SIGN_IN_REQUIRED, onMain { xbox.missing() })
+            assertEquals(null, app.call("select", mapOf("xbox" to true)))
+            assertEquals("ABCD1234", (app.call("signIn") as Map<*, *>)["code"])
+            waitUntil(15_000, "giriş") { app.sent.any { it.method == "signInFinished" } }
+            assertNull(app.sent.last { it.method == "signInFinished" }.argument<String>("error"))
+            assertEquals(XboxError.CONSOLE_UNAVAILABLE, onMain { xbox.missing() })
+            assertFalse("no trial without the Xbox account", TrialClaims.collect(context).canStart)
+
+            val listed = (app.call("consoles") as List<*>).map { it as Map<*, *> }
+            assertEquals(listOf("FAKE"), listed.map { it["id"] })
+            app.call("chooseConsole", listed.single().mapKeys { it.key.toString() })
+            assertNull(onMain { xbox.missing() })
+
+            val claims = TrialClaims.collect(context)
+            assertTrue(claims.canStart)
+            assertEquals("the same phone on both consoles", ps5.device, claims.device)
+            assertEquals(TrialClaims.forXbox("1", "FAKE", ps5.device), claims)
+
+            // The app is closed and opened again: nothing has to be done twice.
+            assertNull(onMain { XboxRemotePlay(context, console).missing() })
+            assertFalse("not readable in the file", String(java.io.File(context.noBackupFilesDir, "xbox_sign_in").readBytes()).contains("refresh"))
+
+            val heard = CopyOnWriteArrayList<String>()
+            BackgroundVideoFrameReader().use { output ->
+                onMain {
+                    xbox.start(output.surface, object : XboxRemotePlay.Listener {
+                        override fun onConnecting() { heard += "connecting" }
+                        override fun onStreaming() { heard += "streaming" }
+                        override fun onProblem(problem: String, code: String?, reconnecting: Boolean) { heard += problem }
+                    })
+                }
+                waitUntil(30_000, "görüntü") { "streaming" in heard }
+                assertPicture(output)
+                for (method in listOf("select", "signOut")) assertEquals("SESSION_BUSY", app.call(method, mapOf("xbox" to false)))
+                assertTrue(xbox.selected)
+                app.call("setPlayAudio", mapOf("on" to false))
+                assertFalse(store.playAudio)
+                xbox.stop()
+                assertFalse(xbox.running)
+            }
+            waitUntil(10_000, "kapatma") { "DELETE fake1" in console.calls && store.openSession == null }
+            assertEquals(listOf("connecting", "streaming"), heard.distinct())
+
+            // Back to the PS5: its claims again, and the Xbox stays set up.
+            app.call("select", mapOf("xbox" to false))
+            assertEquals(ps5, TrialClaims.collect(context))
+            assertNull(onMain { xbox.missing() })
+            app.call("signOut")
+            assertEquals(XboxError.SIGN_IN_REQUIRED, onMain { xbox.missing() })
+            assertNull(store.userToken())
+            assertNull(store.console)
+            assertNull(store.xuid)
+        } finally {
+            forget()
+        }
+    }
+
+    private fun <T> onMain(work: () -> T): T {
+        val result = AtomicReference<Result<T>>()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { result.set(runCatching(work)) }
+        return result.get().getOrThrow()
+    }
+
+    /** The Flutter side of the "xbox" channel. */
+    private inner class Channel : BinaryMessenger {
+        private var handler: BinaryMessenger.BinaryMessageHandler? = null
+        val sent = CopyOnWriteArrayList<MethodCall>()
+
+        override fun setMessageHandler(channel: String, handler: BinaryMessenger.BinaryMessageHandler?) { this.handler = handler }
+        override fun send(channel: String, message: ByteBuffer?) = send(channel, message, null)
+        override fun send(channel: String, message: ByteBuffer?, callback: BinaryMessenger.BinaryReply?) {
+            message?.let { it.rewind(); sent += StandardMethodCodec.INSTANCE.decodeMethodCall(it) }
+            callback?.reply(null)
+        }
+
+        /** The answer, or the error's code. */
+        fun call(method: String, arguments: Any? = null): Any? {
+            val answer = AtomicReference<Any?>()
+            val done = CountDownLatch(1)
+            onMain {
+                val message = StandardMethodCodec.INSTANCE.encodeMethodCall(MethodCall(method, arguments)).apply { rewind() }
+                handler!!.onMessage(message) { reply ->
+                    reply!!.rewind()
+                    answer.set(runCatching { StandardMethodCodec.INSTANCE.decodeEnvelope(reply) }
+                        .getOrElse { (it as FlutterException).code })
+                    done.countDown()
+                }
+            }
+            assertTrue("$method yanıtsız", done.await(15, TimeUnit.SECONDS))
+            return answer.get()
+        }
     }
 
     private fun waitUntil(timeoutMs: Long, what: String, done: () -> Boolean) {
@@ -157,6 +302,7 @@ class XboxLoopbackTest {
         @Volatile var stayProvisioning = false
         @Volatile var codec: String? = null
         private val sessions = AtomicInteger()
+        private val signInAsked = AtomicInteger()
         @Volatile private var connected = false
         private val answer = AtomicReference<String?>()
         private val candidates = CopyOnWriteArrayList<IceCandidate>()
@@ -168,6 +314,12 @@ class XboxLoopbackTest {
             val ok = { json: JSONObject -> XboxHttpResponse(200, json.toString()) }
             val later = Instant.ofEpochMilli(System.currentTimeMillis() + 3_600_000).toString()
             return when {
+                url.endsWith("/devicecode") -> ok(JSONObject().put("user_code", "ABCD1234").put("device_code", "d")
+                    .put("verification_uri", "https://www.microsoft.com/link").put("expires_in", 900).put("interval", 1))
+                url.endsWith("/v2.0/token") -> if (signInAsked.incrementAndGet() == 1) XboxHttpResponse(400, """{"error":"authorization_pending"}""")
+                    else ok(JSONObject().put("access_token", "a").put("refresh_token", "refresh").put("expires_in", 3600))
+                "/lists/devices" in url -> ok(JSONObject().put("result", JSONArray().put(JSONObject().put("id", "FAKE").put("name", "Salon")
+                    .put("consoleType", "XboxSeriesX").put("consoleStreamingEnabled", true).put("remoteManagementEnabled", true))))
                 "user.auth.xboxlive.com" in url || "xsts.auth.xboxlive.com" in url -> ok(JSONObject().put("Token", "t").put("NotAfter", later)
                     .put("DisplayClaims", JSONObject().put("xui", JSONArray().put(JSONObject().put("uhs", "u").put("xid", "1")))))
                 "/v2/login/user" in url -> ok(JSONObject().put("gsToken", "g").put("durationInSeconds", 3600).put("offeringSettings",

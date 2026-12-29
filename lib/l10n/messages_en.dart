@@ -1241,6 +1241,10 @@ const englishMessages = <String, String>{
       "Choose custom name color",
   "Sabit renk yok":
       "No fixed color",
+  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
+      "This Xbox account, phone or Xbox has already used the free trial. Choose a plan to keep translating.",
+  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
+      "This Xbox account, phone or Xbox has already used the free trial. Choose a plan to continue.",
   "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
       "This PSN account, phone or PS5 has already used the free trial. Choose a plan to keep translating.",
   "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
@@ -1706,6 +1710,10 @@ const englishMessages = <String, String>{
       "The Xbox could not start remote play. Hold its power button for 10 seconds to turn it off, turn it on again and retry.",
   "Xbox bağlantısı koptu. Sık oluyorsa Xbox’ı modeme kabloyla bağla.":
       "The Xbox connection was lost. If this happens often, connect the Xbox to the router with a cable.",
+  "Telefonun Wi-Fi bağlantısı koptu. Bağlantı dönünce kendiliğinden yeniden bağlanılacak.":
+      "The phone lost its Wi-Fi connection. It will reconnect on its own when the connection is back.",
+  "Telefonun Wi-Fi bağlantısı sık sık kopuyor ya da geri gelmiyor. Telefonu modeme yaklaştır. Düzelmezse modemi ve telefonu yeniden başlatıp tekrar bağlan.":
+      "The phone's Wi-Fi connection keeps dropping or isn't coming back. Move the phone closer to the router. If that doesn't help, restart the router and the phone, then connect again.",
   "Xbox hizmeti beklenmedik bir yanıt verdi. Biraz sonra yeniden dene.":
       "The Xbox service gave an unexpected answer. Try again a little later.",
   "Sorun bildir":
