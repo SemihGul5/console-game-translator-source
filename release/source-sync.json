@@ -3,7 +3,7 @@
   "applicationVersion": "1.5.3+43",
   "comparison": "reviewed seed snapshot",
   "applicationSourceRef": "origin/master",
-  "applicationSourceCommit": "eb9416ed86bf8a27e4d925115ec14b42e26532f4",
+  "applicationSourceCommit": "941ca35e4dae352b0738f67ff5b5e59b48e303a3",
   "added": [
     "LICENSES/existing-notices/JSch-LICENSES.txt",
     "LICENSES/existing-notices/Samsung-install-projects-MIT.txt",
