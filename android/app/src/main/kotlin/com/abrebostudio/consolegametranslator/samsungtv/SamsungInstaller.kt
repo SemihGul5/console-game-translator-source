@@ -32,9 +32,10 @@ enum class InstallStep { CONNECTING, READING, SIGN_IN, CERTIFICATE, SIGNING, INS
 
 /**
  * sdb `0 was_execute` yanıtının anlamı (Windows SamsungAppLaunch, Mac/iPhone SamsungSdbOpen ile aynı). FAILED: açılamadı;
- * LAUNCHED: kapalıydı, yeni açıldı; RESUMED: zaten çalışıyordu, yalnız öne geldi (sayfa yeniden yüklenmez).
+ * LAUNCHED: kapalıydı, yeni açıldı; RESUMED: zaten çalışıyordu, yalnız öne geldi (sayfa yeniden yüklenmez); UNREACHABLE:
+ * sdb'ye bağlanılamadı ya da bağlantı koptu (geliştirici modu kapalı, Host PC IP başka cihaz, TV o an ağda değil).
  */
-enum class SdbOpen { FAILED, LAUNCHED, RESUMED }
+enum class SdbOpen { FAILED, LAUNCHED, RESUMED, UNREACHABLE }
 
 /**
  * Samsung TV uygulamamızı geliştirici modu açık TV'ye bu telefondan kurar: TV'nin DUID'ini okur, gerekirse
@@ -52,6 +53,7 @@ class SamsungInstaller(
     private val log: InstallLog = InstallLog(null),
     private val port: Int = SdbConnection.PORT,
     private val killSettleMs: Long = KILL_SETTLE_MS,
+    private val wideScreen: Boolean = false,
 ) {
     private val report = progress
 
@@ -290,6 +292,19 @@ class SamsungInstaller(
         }
     }
 
+    /**
+     * Kurulu TV uygulamasını geliştirici bağlantısıyla (sdb, `was_execute`) açar; arka plandaysa öne getirir. sdb izin
+     * sormaz, TV'de bildirim çıkarmaz. [restart]: önce `was_kill` ile kapatılır, sonra açılır (sayfa temiz yüklenir).
+     */
+    fun openApp(restart: Boolean = false): SdbOpen = try {
+        connect(quick = true).use { device ->
+            openOverSdb(restart, shell = { device.shell(it) }, pause = { Thread.sleep(killSettleMs) }, log = log::write)
+        }
+    } catch (error: Exception) {
+        log.write("Uygulama açılamadı: ${error.message}")
+        SdbOpen.UNREACHABLE
+    }
+
     private fun installCore(wgt: () -> ByteArray, version: String?, replace: Boolean): Result {
         step(InstallStep.CONNECTING)
         connect().use { device ->
@@ -353,7 +368,9 @@ class SamsungInstaller(
                     log.write("Tizen $platform: imza SHA-512 ile üretildi (#71'de çalışan paketle aynı).")
                 }
             } else {
-                sign(original)
+                // Yalnız 21:9 / 32:9 Samsung monitörde paket geniş yüzeyle hazırlanır.
+                if (wideScreen) log.write("Ultra geniş monitör: paket geniş yüzeyle hazırlanıyor.")
+                sign(if (wideScreen) WideScreenPackage.adapt(original) else original)
             }
             log.write("Paket imzalandı (${signed.size} bayt).")
             if (onTv != null) {
@@ -451,8 +468,8 @@ class SamsungInstaller(
         }
     }
 
-    private fun connect(): SdbConnection = try {
-        SdbConnection.connect(host, sdbKey(), port).also { log.write("sdb bağlantısı kuruldu ($host:$port).") }
+    private fun connect(quick: Boolean = false): SdbConnection = try {
+        SdbConnection.connect(host, sdbKey(), port, quick = quick).also { log.write("sdb bağlantısı kuruldu ($host:$port).") }
     } catch (error: IOException) {
         throw SamsungInstallException(SamsungInstallError.UNREACHABLE, "sdb $host:$port: ${error.message}")
     }

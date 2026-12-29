@@ -14,8 +14,59 @@ import 'tv_link_log.dart';
 
 /// A session-scoped, explicitly unencrypted LAN channel for the Tizen receiver.
 /// The PIN expires, only one receiver pairs, and reconnect needs a random token.
+/// Samsung: the TV paired before ([tvHost]) is let in from its address alone.
+/// Our LG webOS app (Beta) speaks the same protocol ([SamsungTvSession.lg]).
 class SamsungTvSession {
-  SamsungTvSession({DateTime Function()? now}) : _now = now ?? DateTime.now;
+  SamsungTvSession({
+    DateTime Function()? now,
+    this.onHidden,
+    this.onStranger,
+  }) : _now = now ?? DateTime.now,
+       _logName = 'samsung-tv',
+       _servesReceiver = true,
+       onReceiverLog = null;
+
+  /// For the LG app: it is installed over the TV's developer mode, not fetched
+  /// from here.
+  SamsungTvSession.lg({DateTime Function()? now, this.onReceiverLog})
+    : _now = now ?? DateTime.now,
+      _logName = 'lg-app',
+      _servesReceiver = false,
+      onHidden = null,
+      onStranger = null;
+
+  /// Samsung's developer connection opens the TV app without parameters, so
+  /// the app looks for this phone on the network: at the last address, then on
+  /// these ports of every address (samsung_tv/app.js). Any free port still
+  /// works with the typed address.
+  static const ports = [43824, 43825, 43826];
+
+  /// Loopback in tests, so no firewall asks about them.
+  @visibleForTesting
+  InternetAddress listenOn = InternetAddress.anyIPv4;
+
+  final String _logName;
+  static const _pairingTime = Duration(minutes: 10);
+  final bool _servesReceiver;
+
+  /// The TV left the app (Home, or its own switch to the console's input) and
+  /// how many seconds the app had been open.
+  final void Function(int open)? onHidden;
+
+  /// Our TV app asked for this phone from another address than [tvHost] while
+  /// that TV is not connected: the router may have moved the TV.
+  final void Function(String host)? onStranger;
+
+  /// The paired TV's address. That TV connects without a code, always.
+  String? tvHost;
+
+  /// The connected TV app's own version; null before 1.2.0.
+  String? receiverVersion;
+
+  /// Gets each line the receiver sent for the log.
+  final void Function(String line)? onReceiverLog;
+  static const _maxReceiverLogs = 400;
+  int _receiverLogs = 0;
   final DateTime Function() _now;
   final _changes = StreamController<void>.broadcast();
   final _sockets = <WebSocket>{};
@@ -65,7 +116,17 @@ class SamsungTvSession {
   bool get isListening => _server != null && _listening;
   bool get isConnected => _receiver != null && _ready;
   bool get hasReceiver => _receiver != null;
+
+  /// The HDMI input the LG app shows, and whether the user left the app on the
+  /// TV; for [LgAppKeeper].
+  int? shownInput;
+  bool receiverLeft = false;
+
+  /// Lets the TV that is paired already go on when its app starts anew.
+  String? get resumeToken => _token;
   String? get pairingCode => _code;
+  bool get _pairing =>
+      _code != null && _failures < 5 && _now().isBefore(_pairingDeadline!);
 
   /// Kept at bind time: a listener iOS closed no longer reports its port.
   int get port => _server == null ? 0 : _port;
@@ -77,24 +138,64 @@ class SamsungTvSession {
     InternetAddress? bindAddress,
     List<String>? localAddresses,
     Uint8List? archive,
+    bool pairing = true,
   }) async {
     await stop();
     addresses = localAddresses ?? await LanTvAddress.localAddresses();
     if (addresses.isEmpty) {
       throw const SocketException('Yerel Wi-Fi adresi bulunamadı.');
     }
-    _receiverArchive =
-        archive ??
-        (await rootBundle.load(
-          'assets/tv/samsung-receiver.zip',
-        )).buffer.asUint8List();
-    _code = Random.secure().nextInt(1000000).toString().padLeft(6, '0');
-    _pairingDeadline = _now().add(const Duration(minutes: 2));
-    _failures = 0;
-    _bindAddress = bindAddress ?? InternetAddress.anyIPv4;
-    final server = await HttpServer.bind(_bindAddress, 0);
-    _listen(server);
+    if (_servesReceiver) {
+      _receiverArchive =
+          archive ??
+          (await rootBundle.load(
+            'assets/tv/samsung-receiver.zip',
+          )).buffer.asUint8List();
+    }
+    if (pairing) _newCode();
+    _receiverLogs = 0;
+    shownInput = null;
+    receiverLeft = false;
+    _bindAddress = bindAddress ?? listenOn;
+    _listen(await _bind(_servesReceiver ? ports : const []));
     _changes.add(null);
+  }
+
+  Future<HttpServer> _bind(List<int> wanted) async {
+    for (final port in wanted) {
+      try {
+        return await HttpServer.bind(_bindAddress, port);
+      } on SocketException {
+        // Taken by another app.
+      }
+    }
+    return HttpServer.bind(_bindAddress, 0);
+  }
+
+  void _newCode() {
+    _code = Random.secure().nextInt(1000000).toString().padLeft(6, '0');
+    _pairingDeadline = _now().add(_pairingTime);
+    _failures = 0;
+  }
+
+  /// A fresh code in the running session, for a TV this phone does not know.
+  /// The TV in use stays connected until the other one has typed it.
+  void openPairing() {
+    if (!isRunning) return;
+    _newCode();
+    _changes.add(null);
+  }
+
+  void closePairing() {
+    if (_code == null) return;
+    _code = null;
+    _changes.add(null);
+  }
+
+  /// This phone's addresses may have changed since the start (another Wi-Fi).
+  Future<void> readAddresses() async {
+    final now = await LanTvAddress.localAddresses();
+    if (isRunning && now.isNotEmpty) addresses = now;
   }
 
   void _listen(HttpServer server) {
@@ -218,6 +319,29 @@ class SamsungTvSession {
       await request.response.close();
       return;
     }
+    if (_servesReceiver &&
+        request.method == 'GET' &&
+        request.uri.path == '/hello') {
+      final known = remote.address == tvHost;
+      if (!known && tvHost != null && _receiver == null) {
+        onStranger?.call(remote.address);
+      }
+      // The TV app's page comes from the TV itself, so it may only read the
+      // answer with this header. It says no more than that this is our app.
+      request.response.headers
+        ..set('Access-Control-Allow-Origin', '*')
+        ..set('Cache-Control', 'no-store')
+        ..contentType = ContentType.json;
+      request.response.write(
+        jsonEncode({
+          'app': 'console-game-translator',
+          'known': known,
+          'waiting': _pairing,
+        }),
+      );
+      await request.response.close();
+      return;
+    }
     if (request.uri.path != '/subtitles' ||
         !WebSocketTransformer.isUpgradeRequest(request) ||
         _sockets.length >= 4) {
@@ -256,11 +380,15 @@ class SamsungTvSession {
             if (!authenticated) {
               final pairing =
                   message['type'] == 'pair' &&
-                  _token == null &&
-                  _code != null &&
-                  _failures < 5 &&
-                  _now().isBefore(_pairingDeadline!) &&
+                  _pairing &&
                   message['code'] == _code;
+              // The paired TV's app was opened anew and has no token.
+              final known =
+                  _servesReceiver &&
+                  message['type'] == 'pair' &&
+                  message['known'] == true &&
+                  tvHost != null &&
+                  remote.address == tvHost;
               final resume =
                   message['type'] == 'resume' &&
                   _token != null &&
@@ -269,8 +397,12 @@ class SamsungTvSession {
               // the old connection is dead. Refusing it then ended the whole
               // session on the TV; the token is known to that TV alone, so its
               // new connection replaces the old one.
-              if (resume) _releaseReceiver('yerine yenisi geldi');
-              if ((!pairing && !resume) || _receiver != null) {
+              // The same for a TV app that was opened anew, and for the TV
+              // the user has just typed a fresh code on.
+              if (resume || known || pairing) {
+                _releaseReceiver('yerine yenisi geldi');
+              }
+              if (!pairing && !resume && !known) {
                 _failures++;
                 unawaited(
                   socket.close(
@@ -286,19 +418,43 @@ class SamsungTvSession {
               receiverFeatures = _features(message['features']);
               _sentFont = null;
               _ready = false;
+              receiverLeft = false;
+              // Another TV must not keep the way in that the last one had.
+              if (pairing) {
+                _token = null;
+                shownInput = null;
+              }
               _token ??= base64UrlEncode(
                 List<int>.generate(32, (_) => Random.secure().nextInt(256)),
               );
-              _code = null; // A PIN cannot enroll a second receiver.
+              if (pairing) {
+                _code = null; // A PIN cannot enroll a second receiver.
+                if (_servesReceiver) tvHost = remote.address;
+              }
+              final version = message['app'];
+              receiverVersion =
+                  version is String &&
+                      RegExp(r'^\d+(\.\d+){1,3}$').hasMatch(version)
+                  ? version
+                  : null;
               socket.add(
                 jsonEncode({'type': 'paired', 'sessionToken': _token}),
               );
-              TvLinkLog.add('samsung-tv', resume ? 'yeniden bağlandı' : 'eşleşti');
+              TvLinkLog.add(
+                _logName,
+                '${resume
+                    ? 'yeniden bağlandı'
+                    : known
+                    ? 'kayıtlı TV bağlandı'
+                    : 'eşleşti'}'
+                '${receiverVersion == null ? '' : ' (TV uygulaması $receiverVersion)'}',
+              );
               _changes.add(null);
             } else if (message['type'] == 'ready' &&
                 message['hdmiVisible'] == true) {
               _ready =
                   true; // Sent only after the user's physical HDMI + subtitle check.
+              _noteInput(message['input']);
               if (message['features'] != null) {
                 receiverFeatures = _features(message['features']);
               }
@@ -312,6 +468,26 @@ class SamsungTvSession {
               _heldUntil = null;
               _clearCurrent();
               _changes.add(null);
+            } else if (message['type'] == 'input') {
+              _noteInput(message['input']);
+            } else if (message['type'] == 'left') {
+              receiverLeft = true;
+            } else if (message['type'] == 'hidden') {
+              final open = message['open'];
+              if (open is int && open >= 0) {
+                TvLinkLog.add(
+                  _logName,
+                  'TV uygulaması arka plana geçti, $open sn açıktı',
+                );
+                onHidden?.call(open);
+              }
+            } else if (message['type'] == 'log') {
+              final text = message['text'];
+              if (text is String && _receiverLogs++ < _maxReceiverLogs) {
+                final line = text.length > 200 ? text.substring(0, 200) : text;
+                TvLinkLog.add(_logName, 'TV: $line');
+                onReceiverLog?.call(line);
+              }
             }
           } catch (_) {
             unawaited(
@@ -337,12 +513,16 @@ class SamsungTvSession {
     }
   }
 
+  void _noteInput(Object? input) {
+    if (input is int && input >= 1 && input <= 4) shownInput = input;
+  }
+
   /// Lets the current receiver go. One that keeps its subtitle through a short
   /// drop gets the latest one again if it is back within [holdWindow].
   void _releaseReceiver(String why) {
     final socket = _receiver;
     if (socket == null) return;
-    TvLinkLog.add('samsung-tv', 'bağlantı bitti, $why');
+    TvLinkLog.add(_logName, 'bağlantı bitti, $why');
     final hold = _ready && receiverFeatures.contains('hold');
     _receiver = null;
     _ready = false;
@@ -478,6 +658,7 @@ class SamsungTvSession {
     _rich = const [];
     _heldUntil = null;
     receiverFeatures = const {};
+    receiverVersion = null;
     for (final socket in _sockets.toList()) {
       await TvLinkLog.close(
         socket,

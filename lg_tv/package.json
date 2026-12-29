@@ -1,0 +1,11 @@
+{
+  "name": "cgt-lg-receiver-tests",
+  "private": true,
+  "description": "Tests of the LG webOS app only; nothing here is packaged (tool/package_lg_receiver.py lists the files).",
+  "scripts": {
+    "test": "node --test app.test.cjs platform.hdmi.test.cjs platform.screensaver.test.cjs platform.stale-reload.test.cjs"
+  },
+  "devDependencies": {
+    "acorn": "8.15.0"
+  }
+}

@@ -4,11 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../l10n/app_localizations.dart';
+import '../services/lg_tv_install.dart';
+import '../services/samsung_tv_install.dart';
 import '../services/psn_sign_in.dart';
 import '../services/setup_progress.dart';
 import '../services/tv_output_service.dart';
 import '../services/xbox_service.dart';
+import '../widgets/lg_mode_switch.dart';
 import '../widgets/setup_guide_parts.dart';
+import '../widgets/smart_tv_setup_dialog.dart';
 import 'help_screen.dart';
 import 'psn_login_screen.dart';
 import 'tv_app_update_screen.dart';
@@ -110,7 +114,13 @@ class _SetupGuideScreenState extends State<SetupGuideScreen> {
   /// The page on screen; null is the first page with the two questions.
   SetupStep? _step;
   late bool _chosenXbox = _xbox.selected;
-  late TvOutputKind _chosenTv = TvOutputService.instance.kind;
+  late TvOutputKind _chosenTv = TvOutputService.instance.kind.brand;
+
+  /// LG through our TV app (Beta) instead of notifications.
+  late bool _lgApp =
+      LgTvInstall.supported &&
+      (SmartTvSetupDialog.lastLgApp ??
+          TvOutputService.instance.kind == TvOutputKind.lgApp);
   String? _error;
   bool _signedIn = false;
 
@@ -255,7 +265,7 @@ class _SetupGuideScreenState extends State<SetupGuideScreen> {
     // Looked at again by someone whose setup works: it stays finished.
     final finished = _state.complete;
     // Another TV than the paired one: that step is open again.
-    if (_tvReady && _chosenTv != TvOutputService.instance.kind) {
+    if (_tvReady && _chosenTv != TvOutputService.instance.kind.brand) {
       _tvReady = false;
     }
     _saveProgress(
@@ -454,7 +464,13 @@ class _SetupGuideScreenState extends State<SetupGuideScreen> {
         }
         return;
       }
-    } else if (!await widget.actions.setUpSmartTv(_tvKind)) {
+    } else if (!await widget.actions.setUpSmartTv(
+      _tvKind.brand != TvOutputKind.lg
+          ? _tvKind
+          : _lgApp
+          ? TvOutputKind.lgApp
+          : TvOutputKind.lg,
+    )) {
       return;
     }
     if (!mounted) return;
@@ -867,6 +883,19 @@ class _SetupGuideScreenState extends State<SetupGuideScreen> {
       return [
         SetupTitle(context.tr('TV’ni bağla'), null),
         SetupDone(context.tr('TV bağlandı')),
+        if (LgModeSwitch.available) ...[
+          const SizedBox(height: 14),
+          LgModeSwitch(
+            onSetUp: (kind) => unawaited(widget.actions.setUpSmartTv(kind)),
+          ),
+          const SizedBox(height: 6),
+          SetupHint(
+            Icons.swap_horiz_rounded,
+            context.tr(
+              'Bu iki mod arasında istediğin zaman geçebilirsin; ana sayfadaki TV kartında da durur.',
+            ),
+          ),
+        ],
         SetupLink(
           label: context.tr('Başka TV bağla'),
           onTap: _busy
@@ -879,19 +908,44 @@ class _SetupGuideScreenState extends State<SetupGuideScreen> {
       ];
     }
     return switch (_tvKind) {
-      TvOutputKind.lg => [
+      TvOutputKind.lg || TvOutputKind.lgApp => [
         SetupTitle(
           context.tr('TV’ni bağla'),
           context.tr(
-            'LG TV’ye uygulama kurman gerekmez. TV’nin adresini yazarsın, TV’de çıkan isteği kumandayla onaylarsın.',
+            LgTvInstall.supported
+                ? 'LG’de iki yol var. Birini seç; sonra ikisini de kurup istediğin zaman geçiş yapabilirsin.'
+                : 'LG TV’ye uygulama kurman gerekmez. TV’nin adresini yazarsın, TV’de çıkan isteği kumandayla onaylarsın.',
           ),
         ),
+        if (LgTvInstall.supported) ...[
+          SetupChoice(
+            key: const ValueKey('setup-lg-notifications'),
+            title: context.tr('Bildirim modu'),
+            detail: context.tr(
+              'En kolayı. TV’ye uygulama kurulmaz; altyazı TV bildirimi olarak çıkar, yerini TV belirler.',
+            ),
+            selected: !_lgApp,
+            onTap: () => setState(() => _lgApp = false),
+          ),
+          SetupChoice(
+            key: const ValueKey('setup-lg-app'),
+            title: context.tr('TV uygulaması'),
+            beta: true,
+            detail: context.tr(
+              'Altyazının yerini sen seçersin, menü ve ekran yazıları da çevrilir. Uygulamamızı bu telefondan TV’ye kurarız, yaklaşık 10 dakika.',
+            ),
+            selected: _lgApp,
+            onTap: () => setState(() => _lgApp = true),
+          ),
+        ],
       ],
       TvOutputKind.samsung => [
         SetupTitle(
           context.tr('TV’ni bağla'),
           context.tr(
-            'Uygulamamızı Samsung TV’ne kurarız. Sonra telefonda çıkan kodu TV’ye yazarsın.',
+            SamsungTvInstall.supported
+                ? 'Uygulamamızı bu telefondan Samsung TV’ne kurarız; bilgisayar gerekmez. Sonra TV telefonu kendisi bulur ve bağlanır.'
+                : 'Uygulamamız Samsung TV’ne bir kez bilgisayardan kurulur. Sonra TV telefonu kendisi bulur ve bağlanır.',
           ),
         ),
       ],

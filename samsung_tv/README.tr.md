@@ -5,6 +5,9 @@ uygulamasıdır. Kurulumdan sonra HDMI oyun görüntüsünü ve örnek altyazıy
 kontrol et. Sorun yaşarsan TV modelini, sorunun açıklamasını ve ekran görüntüsünü
 abrebostudio@gmail.com adresine gönder; birlikte çözelim.
 
+Android telefondaki uygulamamız bu uygulamayı TV'ye kendisi kurabilir (TV eşleştirme → Samsung Tizen →
+"Henüz kurulu değil"). Aşağıdaki yol bilgisayar içindir.
+
 ## Bilgisayardan ilk kurulum
 
 1. Samsung'un Tizen Studio, TV Extensions ve Samsung Certificate Extension
@@ -44,14 +47,15 @@ https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/command-
 
 ## Her kullanımda
 
-Telefonda TV eşleştirme → Samsung Tizen → Yerel oturumu aç. TV alıcısına
-**telefonun IPv4:port adresini** ve 6 haneli kodu gir. Kod 2 dakikada sona erer;
-5 yanlış denemeden sonra telefonda yeni oturum oluştur. İlk başarılı eşleşme
-kodu tüketir. Yeniden bağlantı yalnızca o oturumun bellekteki rastgele anahtarıyla
-yapılır; uygulama veya telefon oturumu kapatılırsa yeni kod gerekir.
+Telefonda TV eşleştirme → Samsung Tizen → "TV'de aç ve bağlan". TV telefonu ev
+ağında kendisi bulur; daha önce bağlandığın TV'den kod istenmez. Bulamazsa TV'ye
+**telefonun IPv4:port adresini** ve 6 haneli kodu gir. Kod 10 dakika geçerlidir
+(eski telefon sürümlerinde 2); 5 yanlış denemeden sonra telefonda yeni kod oluştur.
+İlk başarılı eşleşme kodu tüketir.
 
-TV'de PS5'in bağlı HDMI girişini seç, "HDMI + örnek altyazı testi"ne bas.
-**Oyunu ve örnek yazıyı aynı anda görüyorsan** onayla. Telefonda bağlantı
+TV, konsolun bildirilen HDMI girişini kendisi açmayı dener. Görüntü gelmezse doğru
+girişi seçip "Bu HDMI girişini aç"a bas. **Oyunu ve örnek yazıyı aynı anda
+görüyorsan** onayla; bu soru bir kez sorulur. Telefonda bağlantı
 tamamlanmadan çeviri başlatılamaz. Alıcı TV'de açık kalmalı. Home'a ya da başka
 uygulamaya geçince bağlantı bırakılır ve ekran boşalır; geri dönünce son altyazı
 hemen çizilir, aynı HDMI girişi yeniden açılır ve telefon oturumu sürüyorsa yeni

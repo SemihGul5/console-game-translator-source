@@ -410,7 +410,8 @@ class AccessService extends ChangeNotifier {
     AccountProvider provider = AccountProvider.google,
   ]) async {
     await initialize();
-    if (user == null) {
+    final signedOut = user == null;
+    if (signedOut) {
       if (provider == AccountProvider.apple) {
         await FirebaseAuth.instance.signInWithProvider(_appleProvider());
       } else {
@@ -423,7 +424,33 @@ class AccessService extends ChangeNotifier {
     }
     await _syncIdentity();
     _lastRefresh = null;
+    if (signedOut) await _findEarlierPurchase();
     notifyListeners();
+  }
+
+  /// A plan bought without signing in belongs to the phone's anonymous
+  /// customer, which a reinstall loses: signing in alone does not bring it
+  /// back. Ask Google Play once per sign-in when the account has no Premium.
+  /// Not on iPhone, where a restore may open the Apple password prompt.
+  /// Best effort: "Satın alımları geri yükle" stays for everything else.
+  Future<void> _findEarlierPurchase() async {
+    if (StorePlatform.apple) return;
+    final version = _sessionVersion;
+    bool changed() => version != _sessionVersion || _signingOut;
+    try {
+      if ((await refresh(force: true)).premium || changed()) return;
+      final info = await Purchases.restorePurchases().timeout(
+        const Duration(seconds: 15),
+      );
+      // Nothing found is the usual case for a new account: no retries then.
+      if (changed() ||
+          !_premiumEntitlementIds.any(info.entitlements.active.containsKey)) {
+        return;
+      }
+      await _refreshAfterPurchase(info);
+    } catch (_) {
+      // Signing in succeeded; a failed search must not look like a failure.
+    }
   }
 
   Future<AccessStatus> prepareTranslation() async {

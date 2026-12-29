@@ -1,7 +1,7 @@
 // Phone to TV, end to end: TvOutputService sends over real loopback
 // WebSockets to a fake Android TV receiver and to the real Samsung receiver
-// (samsung_tv/app.js + receiver.js running in Node, samsung_tv/e2e/
-// tv_client.cjs). The same calls must give the Android TV and the Samsung TV
+// (app 1.1.1 with today's receiver.js, still on users' TVs, running in Node,
+// samsung_tv/e2e/tv_client.cjs; the current app: samsung_app_e2e_test.dart). The same calls must give the Android TV and the Samsung TV
 // the same packet (covers, rich, texts, presentation), and the Samsung
 // receiver must draw that packet. Needs Node 22+ (`node` on PATH, or NODE).
 @TestOn('vm')
@@ -20,8 +20,11 @@ import 'package:gametranslate/services/tv_output_service.dart';
 String? _node() {
   final configured = Platform.environment['NODE'];
   if (configured != null && File(configured).existsSync()) return configured;
-  for (final dir in (Platform.environment['PATH'] ?? '').split(':')) {
-    final candidate = File('$dir/node');
+  final windows = Platform.isWindows;
+  for (final dir in (Platform.environment['PATH'] ?? '').split(
+    windows ? ';' : ':',
+  )) {
+    final candidate = File('$dir/node${windows ? '.exe' : ''}');
     if (candidate.existsSync()) return candidate.path;
   }
   return null;
@@ -318,6 +321,7 @@ void main() {
     () async {
       final (_, tv) = await both(oldSamsung: true);
       expect(TvOutputService.instance.samsung.receiverFeatures, isEmpty);
+      expect(TvOutputService.instance.samsungAppOutdated, isTrue);
       send(TvOutputKind.samsung);
       await tv.next('packet');
       await _settle();

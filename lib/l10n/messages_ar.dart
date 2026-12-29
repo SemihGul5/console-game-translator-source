@@ -1818,10 +1818,6 @@ const arabicMessages = <String, String>{
       "جارٍ التثبيت على التلفزيون… قد يستغرق دقيقة؛ أبقِ شاشة الهاتف مضاءة.",
   "TV’deki eski kopya kaldırılıyor…":
       "جارٍ إزالة النسخة القديمة من التلفزيون…",
-  "Kuruldu: TV uygulamamız ({0}) TV’de açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.":
-      "تم التثبيت: يُفتح تطبيقنا ({0}) على التلفزيون. ارجع الآن وأنشئ رمز الإقران.",
-  "TV uygulamamız ({0}) TV’de zaten kurulu; açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.":
-      "تطبيقنا ({0}) مثبّت بالفعل على التلفزيون ويُفتح الآن. ارجع وأنشئ رمز الإقران.",
   "TV ({0}) ile bu telefon ({1}) farklı ağlarda. İkisini aynı Wi-Fi’a bağla (misafir ağı değil), sonra adımları yeniden yap.":
       "التلفزيون ({0}) وهذا الهاتف ({1}) على شبكتين مختلفتين. وصّلهما بشبكة Wi-Fi نفسها (ليست شبكة ضيوف) ثم كرّر الخطوات.",
   "TV’de geliştirici modu kapalı. Yukarıdaki adımlarla aç, Host PC IP’ye {0} yaz ve TV’yi tam yeniden başlat.":
@@ -1876,22 +1872,10 @@ const arabicMessages = <String, String>{
       "يلزم كمبيوتر بنظام Windows، ويستغرق التثبيت الأول 30–45 دقيقة. كل الخطوات في الدليل؛ أرسل رابطه إلى كمبيوترك.",
   "Rehberi aç":
       "فتح الدليل",
-  "TV’de “Console Game Translator TV” uygulamasını aç.":
-      "افتح تطبيق «Console Game Translator TV» على التلفزيون.",
-  "Bu adresi ve kodu TV’ye gir:":
-      "أدخل هذا العنوان والرمز على التلفزيون:",
-  "Eşleştirme kodu oluştur ve TV’ye gir.":
-      "أنشئ رمز إقران وأدخله على التلفزيون.",
   "TV ile aynı ağdaki adresi kullan.":
       "استخدم العنوان الموجود على شبكة التلفزيون نفسها.",
-  "Kod 2 dakika geçerli.":
-      "الرمز صالح لمدة دقيقتين.",
-  "Eşleştirme kodu oluştur":
-      "إنشاء رمز الإقران",
   "TV’de konsolunun HDMI girişini seç ve örnek altyazıyı onayla.":
       "على التلفزيون اختر منفذ HDMI الخاص بجهاز الألعاب وأكّد الترجمة التجريبية.",
-  "Oyun sırasında TV uygulaması açık kalsın. Yazılar ev ağında şifresiz gider.":
-      "أبقِ تطبيق التلفزيون مفتوحًا أثناء اللعب. تنتقل النصوص دون تشفير داخل شبكة المنزل.",
   "Bilgisayar gerekmez. 2016 ve sonrası Samsung TV’ler için.":
       "لا حاجة إلى كمبيوتر. لتلفزيونات Samsung من 2016 وما بعدها.",
   "TV’m listede yok":
@@ -2100,10 +2084,8 @@ const arabicMessages = <String, String>{
       "اربط بالهاتف حساب PSN ثانيًا، لا حسابك الرئيسي. الحساب مجاني ولا يحتاج إلى PS Plus. أضفه إلى PS5 كمستخدم، لكن العب بحسابك الرئيسي. يغلق PS5 الاتصال إن لعبت بالحساب المرتبط بالهاتف. إن ربطت الحساب الخطأ فاضغط على «ربط حساب آخر» في الخطوة الأولى من دليل الإعداد.",
   "Telefon ve PS5 evde aynı ağda olmalı; PS5 kabloyla, telefon Wi-Fi ile bağlanabilir. PS5’i aç ve bağladığın ikinci hesaba geç. Ayarlar › Sistem › Uzaktan Oynama’da Uzaktan Oynama’yı Etkinleştir açık olsun. PS5 bulunmazsa adresini elle yaz: Ayarlar › Ağ › Bağlantı Durumu. Sonra Cihazı Eşleştir’deki yeni 8 haneli kodla tekrar dene.":
       "يجب أن يكون الهاتف وPS5 على شبكة المنزل نفسها، ويمكن توصيل PS5 بكابل والهاتف عبر Wi-Fi. شغّل PS5 وانتقل إلى الحساب الثاني الذي ربطته. تأكد من تفعيل «تمكين اللعب عن بُعد» في الإعدادات › النظام › اللعب عن بُعد. إن لم يُعثر على PS5 فاكتب عنوانه يدويًا: الإعدادات › الشبكة › حالة الاتصال. ثم حاول مجددًا برمز جديد من 8 أرقام من «إقران الجهاز».",
-  "Uygulamamızı Samsung TV’ne kurarız. Sonra telefonda çıkan kodu TV’ye yazarsın.":
-      "نثبّت تطبيقنا على تلفزيون Samsung، ثم تكتب على التلفزيون الرمز الظاهر على الهاتف.",
-  "TV eşleştirme ekranında LG webOS veya Samsung Tizen seç. LG, IP adresi ve TV’de izin onayıyla bildirim modunu kullanır; konum ve yazı biçimini TV belirler. Samsung’da uygulamamız TV’ye Android telefondan ya da bilgisayardan kurulur, sonra telefonda çıkan kod TV’ye yazılır. Sorun yaşarsan TV modelini ve ekran görüntüsünü destek ekibimize gönder. Philips ve Sony Android TV / Google TV cihazlarında mevcut Android TV seçeneğini kullan.":
-      "اختر LG webOS أو Samsung Tizen في شاشة اقتران التلفزيون. يستخدم LG وضع الإشعارات بعد الاقتران عبر عنوان IP والموافقة على الإذن على التلفزيون؛ ويحدّد التلفزيون الموضع وتنسيق النص. على Samsung يُثبَّت تطبيقنا على التلفزيون من هاتف Android أو من الكمبيوتر، ثم يُكتب على التلفزيون الرمز الظاهر على الهاتف. إذا واجهت مشكلة، فأرسل طراز التلفزيون ولقطة شاشة إلى فريق الدعم. استخدم خيار Android TV الحالي لأجهزة Philips وSony التي تعمل بنظام Android TV / Google TV.",
+  "TV eşleştirme ekranında LG webOS veya Samsung Tizen seç. LG’de iki yol var: bildirim modu TV’ye uygulama kurmadan, TV’de verdiğin izinle çalışır, altyazının yerini TV belirler. TV uygulamamız (Beta) Android telefondan TV’ye kurulur; altyazının yerini sen seçersin, menüler de çevrilir. İkisi arasında ana sayfadaki TV kartından geçebilirsin. Samsung’da uygulamamız TV’ye Android telefondan ya da bilgisayardan kurulur; sonra TV telefonu kendisi bulur ve telefon uygulamayı TV’de açabilir. Sorun yaşarsan TV modelini ve ekran görüntüsünü destek ekibimize gönder. Philips ve Sony Android TV / Google TV cihazlarında mevcut Android TV seçeneğini kullan.":
+      "اختر LG webOS أو Samsung Tizen في شاشة اقتران التلفزيون. على LG طريقتان: وضع الإشعارات لا يحتاج إلى تطبيق على التلفزيون بل إلى موافقتك عليه فقط، ويحدّد التلفزيون موضع الترجمة. أما تطبيقنا للتلفزيون (تجريبي) فيُثبَّت من هاتف Android؛ فتختار أنت موضع الترجمة وتُترجم القوائم أيضًا. بدّل بينهما من بطاقة التلفزيون في الصفحة الرئيسية. على Samsung يُثبَّت تطبيقنا على التلفزيون من هاتف Android أو من الكمبيوتر، ثم يعثر التلفزيون على الهاتف تلقائيًا ويمكن للهاتف فتح التطبيق على التلفزيون. إذا واجهت مشكلة، فأرسل طراز التلفزيون ولقطة شاشة إلى فريق الدعم. استخدم خيار Android TV الحالي لأجهزة Philips وSony التي تعمل بنظام Android TV / Google TV.",
   "Oyununu seç ve başla": "اختر لعبتك وابدأ",
   "Hesabınla giriş yap": "سجّل الدخول بحسابك",
   "Giriş yapıldı": "تم تسجيل الدخول",
@@ -2112,4 +2094,127 @@ const arabicMessages = <String, String>{
   "{0} dublajdan kısa sahneler": "مشاهد قصيرة من دبلجة {0}",
   "{0} sn": "{0} ث",
   "Örnek çalınamadı. İnternet bağlantını kontrol edip yeniden dene.": "تعذّر تشغيل العينة. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.",
+  "Bildirim modu":
+      "وضع الإشعارات",
+  "Kurulum yok, altyazı TV bildirimi olarak çıkar":
+      "بلا تثبيت، تظهر الترجمة كإشعار على التلفزيون",
+  "TV uygulaması • Beta":
+      "تطبيق التلفزيون • تجريبي",
+  "Altyazı yeri, menü ve ekran yazıları":
+      "موضع الترجمة والقوائم ونصوص الشاشة",
+  "Uygulamamızı bu telefondan LG TV’ne kurarız. Bir kez ücretsiz LG geliştirici hesabı gerekir; yaklaşık 10 dakika sürer.":
+      "نثبّت تطبيقنا على تلفزيون LG من هذا الهاتف. تحتاج مرة واحدة إلى حساب مطوّر مجاني من LG، ويستغرق ذلك نحو 10 دقائق.",
+  "Uygulamamızı TV’de telefondan aç; kendisi bağlanır.":
+      "افتح تطبيقنا على التلفزيون من هذا الهاتف، وسيتصل تلقائيًا.",
+  "TV’de aç ve bağlan":
+      "افتح على التلفزيون واتصل",
+  "Kendisi bağlanmazsa TV’ye bu adresi ve kodu yaz: {0} • {1}":
+      "إذا لم يتصل تلقائيًا، فأدخل هذا العنوان والرمز على التلفزيون: {0} • {1}",
+  "Yeniden kur ya da başka TV seç":
+      "أعد التثبيت أو اختر تلفزيونًا آخر",
+  "Oyun uygulamamızın içinde görünür; oynarken TV uygulaması açık kalsın. TV başka girişe geçerse buradan yeniden aç. Yazılar ev ağında şifresiz gider.":
+      "تظهر اللعبة داخل تطبيقنا؛ أبقِ تطبيق التلفزيون مفتوحًا أثناء اللعب. إذا انتقل التلفزيون إلى مدخل آخر، فافتحه من هنا مجددًا. تنتقل النصوص دون تشفير داخل شبكة منزلك.",
+  "Bu mod yeni. Olmazsa Bildirim modunu kullan ve “Sorun bildir” ile bize yaz.":
+      "هذا الوضع جديد. إذا لم يعمل، فاستخدم وضع الإشعارات واكتب لنا عبر «الإبلاغ عن مشكلة».",
+  "TV bulunamadı. TV açık ve aynı Wi-Fi’da mı? Adresini aşağıya elle de yazabilirsin.":
+      "لم يُعثر على تلفزيون. هل هو قيد التشغيل وعلى شبكة Wi-Fi نفسها؟ يمكنك أيضًا كتابة عنوانه أدناه.",
+  "TV olabilecek birden çok cihaz bulundu. TV’nin adresini seç; TV’de Ayarlar > Ağ bölümünde yazar.":
+      "عُثر على عدة أجهزة قد تكون التلفزيون. اختر عنوان تلفزيونك؛ تجده على التلفزيون في الإعدادات > الشبكة.",
+  "TV uygulamamız ({0}) TV’de hazır. Şimdi telefonla bağlayalım.":
+      "تطبيقنا ({0}) جاهز على التلفزيون. لنوصله الآن بالهاتف.",
+  "LG TV kurulumu":
+      "إعداد تلفزيون LG",
+  "Bilgisayar gerekmez. webOS 4 (2018) ve sonrası LG TV’ler için.":
+      "لا حاجة إلى كمبيوتر. لتلفزيونات LG بنظام webOS 4 (2018) أو أحدث.",
+  "Passphrase":
+      "Passphrase",
+  "TV ekranında yazan 6 karakter":
+      "الأحرف الستة الظاهرة على شاشة التلفزيون",
+  "LG geliştirici modunu 1000 saatle sınırlar; süre dolarsa uygulama TV’den silinir. TV’ye her bağlandığında bu süreyi kendimiz uzatırız.":
+      "تحدّ LG وضع المطوّر بـ 1000 ساعة، وعند انتهائها يُزال التطبيق من التلفزيون. نمدّد هذه المدة كلما اتصلت بالتلفزيون.",
+  "webostv.developer.lge.com adresinde ücretsiz LG geliştirici hesabı aç.":
+      "أنشئ حساب مطوّر مجانيًا من LG على webostv.developer.lge.com.",
+  "TV’de LG Content Store’dan “Developer Mode” uygulamasını kur. Aç, bu hesapla giriş yap ve Dev Mode Status’u aç. TV yeniden başlar.":
+      "ثبّت على التلفزيون تطبيق «Developer Mode» من LG Content Store. افتحه وسجّل الدخول بهذا الحساب وفعّل Dev Mode Status. سيُعاد تشغيل التلفزيون.",
+  "Developer Mode uygulamasını yeniden aç, Key Server’ı aç ve uygulamayı ekranda bırak.":
+      "افتح تطبيق Developer Mode مجددًا، وفعّل Key Server، واترك التطبيق على الشاشة.",
+  "Sol altta yazan 6 karakterli Passphrase’i aşağıya yaz ve Kur’a bas.":
+      "اكتب أدناه Passphrase المكوّن من 6 أحرف والظاهر أسفل يسار الشاشة، ثم اضغط «تثبيت».",
+  "TV’deki 6 karakterli Passphrase’i yaz.":
+      "اكتب Passphrase المكوّن من 6 أحرف الظاهر على التلفزيون.",
+  "Passphrase doğru değil. TV ekranındakiyle karşılaştır.":
+      "Passphrase غير صحيح. قارنه بما يظهر على شاشة التلفزيون.",
+  "TV kayıtlı anahtarı artık kabul etmiyor. TV’de Developer Mode uygulamasını aç, Key Server’ı aç ve Passphrase’i yeniden yazarak kur.":
+      "لم يعد التلفزيون يقبل المفتاح المحفوظ. افتح تطبيق Developer Mode على التلفزيون، وفعّل Key Server، ثم أعد التثبيت بكتابة Passphrase.",
+  "TV’den anahtar alınamadı. Developer Mode uygulamasında Key Server açık olsun ve uygulama ekranda kalsın.":
+      "تعذّر الحصول على المفتاح من التلفزيون. فعّل Key Server في تطبيق Developer Mode وأبقِ التطبيق على الشاشة.",
+  "TV açık ama geliştirici modu kapalı ya da süresi dolmuş. Developer Mode uygulamasında Dev Mode Status’u aç; TV yeniden başladıktan sonra Key Server’ı açıp tekrar dene.":
+      "التلفزيون قيد التشغيل لكن وضع المطوّر متوقف أو انتهت مدته. فعّل Dev Mode Status في تطبيق Developer Mode، وبعد إعادة تشغيل التلفزيون فعّل Key Server وحاول مرة أخرى.",
+  "Geliştirici modu açık ama TV kurulum bağlantısını kabul etmiyor. TV’nin fişini 30 saniye çek, Developer Mode uygulamasını ve Key Server’ı yeniden açıp tekrar dene.":
+      "وضع المطوّر مفعّل لكن التلفزيون يرفض اتصال التثبيت. افصل التلفزيون عن الكهرباء 30 ثانية، ثم افتح تطبيق Developer Mode وKey Server مجددًا وحاول مرة أخرى.",
+  "TV bu adreste yanıt vermiyor. TV açık ve telefonla aynı Wi-Fi’da mı? TV’yi ağda yeniden ara.":
+      "لا يستجيب التلفزيون على هذا العنوان. هل هو قيد التشغيل وعلى شبكة Wi-Fi نفسها مع الهاتف؟ ابحث عن التلفزيون مجددًا.",
+  "TV’nin tarihi ve saati yanlış olduğu için paketi kabul etmedi. TV’nin tarih ve saatini düzelt, TV’yi yeniden başlat ve tekrar dene.":
+      "رفض التلفزيون الحزمة لأن تاريخه ووقته غير صحيحين. صحّحهما وأعد تشغيل التلفزيون وحاول مرة أخرى.",
+  "TV ile önceki işlem hâlâ sürüyor. Birkaç saniye bekleyip tekrar dene.":
+      "ما زالت العملية السابقة مع التلفزيون جارية. انتظر بضع ثوانٍ وحاول مرة أخرى.",
+  "LG’de iki yol var. Birini seç; sonra ikisini de kurup istediğin zaman geçiş yapabilirsin.":
+      "هناك طريقتان على LG. اختر واحدة، ويمكنك لاحقًا إعداد الاثنتين والتبديل بينهما متى شئت.",
+  "En kolayı. TV’ye uygulama kurulmaz; altyazı TV bildirimi olarak çıkar, yerini TV belirler.":
+      "الأسهل. لا يُثبَّت تطبيق على التلفزيون؛ تظهر الترجمة كإشعار ويحدّد التلفزيون موضعها.",
+  "Altyazının yerini sen seçersin, menü ve ekran yazıları da çevrilir. Uygulamamızı bu telefondan TV’ye kurarız, yaklaşık 10 dakika.":
+      "أنت تختار موضع الترجمة، وتُترجم القوائم ونصوص الشاشة أيضًا. نثبّت تطبيقنا على التلفزيون من هذا الهاتف خلال نحو 10 دقائق.",
+  "Bu iki mod arasında istediğin zaman geçebilirsin; ana sayfadaki TV kartında da durur.":
+      "يمكنك التبديل بين هذين الوضعين متى شئت، والخيار موجود أيضًا في بطاقة التلفزيون في الصفحة الرئيسية.",
+  "TV uygulaması açıldı ama telefona bağlanmadı. Telefon ve TV aynı Wi-Fi’da mı? Tekrar dene.":
+      "فُتح تطبيق التلفزيون لكنه لم يتصل بالهاتف. هل الهاتف والتلفزيون على شبكة Wi-Fi نفسها؟ حاول مرة أخرى.",
+  "TV uygulaması": "تطبيق التلفزيون",
+  "“Bağlantıyı kullan”a basınca TV bir izin sorar. Kabul edersen, oyunda PS tuşuna bastığında altyazı ekranı kendiliğinden geri gelir.":
+      "عند الضغط على «استخدام الاتصال» يطلب التلفزيون إذنًا. إذا وافقت، تعود شاشة الترجمة تلقائيًا بعد الضغط على زر PS أثناء اللعب.",
+  "Bu TV’de uygulamamız bulunamadı. Önce TV’ye kur.":
+      "لم يُعثر على تطبيقنا على هذا التلفزيون. ثبّته على التلفزيون أولًا.",
+  "Kendisi bağlanmazsa TV’de “Console Game Translator TV” uygulamasını aç, bu adresi ve kodu yaz:":
+      "إذا لم يتصل تلقائيًا، فافتح تطبيق «Console Game Translator TV» على التلفزيون وأدخل هذا العنوان والرمز:",
+  "Kod 10 dakika geçerli.":
+      "الرمز صالح لمدة 10 دقائق.",
+  "Kuruldu: TV uygulamamız ({0}) TV’de açılıyor. Tamam’a bas; telefon ile TV kendileri bağlanır.":
+      "تم التثبيت: يُفتح تطبيقنا ({0}) على التلفزيون. اضغط «موافق»؛ سيتصل الهاتف والتلفزيون تلقائيًا.",
+  "TV uygulamamız ({0}) TV’de zaten güncel; açılıyor. Tamam’a bas; telefon ile TV kendileri bağlanır.":
+      "تطبيقنا ({0}) محدّث بالفعل على التلفزيون ويُفتح الآن. اضغط «موافق»؛ سيتصل الهاتف والتلفزيون تلقائيًا.",
+  "Olmazsa: adres ve kodla bağla":
+      "إذا لم ينجح ذلك: الاتصال بالعنوان والرمز",
+  "TV ({0}) ile bu telefon ({1}) farklı ağlarda. İkisini aynı Wi-Fi’a bağla (misafir ağı değil), sonra tekrar dene.":
+      "التلفزيون ({0}) وهذا الهاتف ({1}) على شبكتين مختلفتين. صِلهما بشبكة Wi-Fi نفسها (وليس شبكة الضيوف)، ثم حاول مرة أخرى.",
+  "TV izin soruyor. Kumandayla “İzin ver”i seç; bir kez sorulur.":
+      "يطلب التلفزيون الإذن. اختر «السماح» بجهاز التحكم؛ يُطلب ذلك مرة واحدة فقط.",
+  "TV uygulaması telefona bağlanmadı. Uygulamamızı TV’de aç; telefonu kendisi bulur. Olmazsa “TV’yi eşleştir”den adres ve kodla bağla.":
+      "لم يتصل تطبيق التلفزيون بالهاتف. افتح تطبيقنا على التلفزيون؛ سيعثر على الهاتف تلقائيًا. وإلا فاتصل بالعنوان والرمز من زر إقران التلفزيون.",
+  "TV uygulaması telefondan açılamadı. Uygulamamızı TV’de kumandayla aç; telefonu kendisi bulur.":
+      "تعذّر فتح تطبيق التلفزيون من الهاتف. افتح تطبيقنا على التلفزيون بجهاز التحكم؛ سيعثر على الهاتف تلقائيًا.",
+  "TV’deki izin sorusu onaylanmadı. Tekrar dene ve TV’de izin ver ya da uygulamamızı TV’de kendin aç.":
+      "لم يُقبل طلب الإذن على التلفزيون. حاول مرة أخرى واسمح به على التلفزيون، أو افتح تطبيقنا على التلفزيون بنفسك.",
+  "TV’deki uygulamamız eski. “Henüz kurulu değil”e basıp güncelle; TV telefonu kendisi bulur ve kod sormaz.":
+      "تطبيقنا على التلفزيون قديم. اضغط «غير مثبّت بعد» لتحديثه؛ بعدها يعثر التلفزيون على الهاتف تلقائيًا ولا يطلب رمزًا.",
+  "Uygulamamızı bu telefondan Samsung TV’ne kurarız; bilgisayar gerekmez. Sonra TV telefonu kendisi bulur ve bağlanır.":
+      "نثبّت تطبيقنا على تلفزيون Samsung من هذا الهاتف دون الحاجة إلى كمبيوتر. بعدها يعثر التلفزيون على الهاتف ويتصل تلقائيًا.",
+  "Uygulamamız Samsung TV’ne bir kez bilgisayardan kurulur. Sonra TV telefonu kendisi bulur ve bağlanır.":
+      "يُثبَّت تطبيقنا على تلفزيون Samsung مرة واحدة من كمبيوتر. بعدها يعثر التلفزيون على الهاتف ويتصل تلقائيًا.",
+  "TV, uygulamamız açılınca kendisi konsolun girişine geçiyor. TV ayarlarında Harici Cihaz Yöneticisi’ndeki Anynet+ (HDMI-CEC) seçeneğini kapat, sonra “Tekrar dene”ye bas.":
+      "عند فتح تطبيقنا ينتقل التلفزيون من تلقاء نفسه إلى مدخل جهاز الألعاب. في إعدادات التلفزيون أوقف Anynet+ (HDMI-CEC) ضمن «إدارة الأجهزة الخارجية»، ثم اضغط «حاول مجددًا».",
+  "TV’deki uygulamamızın yeni sürümü var: TV telefonu kendisi bulur, oyundan çıkınca altyazı geri gelir.":
+      "يتوفر إصدار جديد من تطبيقنا للتلفزيون: يعثر التلفزيون على الهاتف تلقائيًا، وتعود الترجمة بعد خروجك من اللعبة.",
+  "Yenilikler":
+      "الجديد",
+  "Samsung TV’de artık kod yok":
+      "لا رموز بعد الآن على تلفزيون Samsung",
+  "TV telefonu kendisi bulur, oyundan çıkınca altyazı geri gelir. Bunun için TV’deki uygulamamızı bir kez güncelle.":
+      "يعثر التلفزيون على الهاتف تلقائيًا، وتعود الترجمة بعد خروجك من اللعبة. لذلك حدّث تطبيقنا على التلفزيون مرة واحدة.",
+  "Samsung TV’yi güncelle veya kur":
+      "التحديث أو التثبيت على تلفزيون Samsung",
+  "LG TV için yeni uygulama • Beta":
+      "تطبيق جديد لتلفزيون LG • تجريبي",
+  "Altyazının yerini sen seçersin, menüler ve ekran yazıları da çevrilir. Bildirim modu da aynen çalışmaya devam eder.":
+      "تختار أنت موضع الترجمة، وتُترجم القوائم ونصوص الشاشة أيضًا. ويستمر وضع الإشعارات الحالي في العمل كما هو.",
+  "LG TV uygulamasını kur":
+      "تثبيت تطبيق تلفزيون LG",
 };

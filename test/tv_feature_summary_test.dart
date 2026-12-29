@@ -13,7 +13,11 @@ void main() {
       TvFeatureSupport.yes,
       "Dublaj TV'den",
     ));
-    for (final kind in [TvOutputKind.lg, TvOutputKind.samsung]) {
+    for (final kind in [
+      TvOutputKind.lg,
+      TvOutputKind.samsung,
+      TvOutputKind.lgApp,
+    ]) {
       expect(tvFeatures(kind, dubbing: true).last, (
         TvFeatureSupport.onPhone,
         'Dublaj telefondan',

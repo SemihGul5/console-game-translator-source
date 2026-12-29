@@ -61,6 +61,37 @@ void main() {
     expect(identical(settings.forGame('rdr2'), settings), isTrue);
   });
 
+  test('a game with subtitles elsewhere starts there, only that game', () {
+    final area = gameSubtitleAreas['jedi-survivor']!;
+    expect(area.top, lessThan(0.70));
+    expect(area.top + area.height, inInclusiveRange(0.78, 1.0));
+    // Also for who already plays it with the shared area.
+    final untouched = _stored(const SubtitleSettings().forGame('elden-ring'));
+    var settings = _stored(untouched.forGame('jedi-survivor'));
+    expect(_areas(settings), [_rounded(area)]);
+    expect(settings.usesGameOcrAreas, isTrue);
+    expect(_rounded(settings.startingOcrRegion(0)), _rounded(area));
+    // The translation's own place is the user's.
+    expect(
+      _rounded(settings.effectiveSubtitleRegions.first),
+      _rounded(defaultOcrRegion),
+    );
+    expect(_areas(settings.forGame('elden-ring')), [
+      _rounded(defaultOcrRegion),
+    ]);
+    expect(_areas(settings.forGame('rdr2')), _preset('rdr2'));
+
+    // What the user moves stays with this game, and there is a way back.
+    settings = _stored(_moved(settings, 0));
+    final mine = _areas(settings);
+    settings = _stored(settings.forGame('elden-ring'));
+    expect(_areas(settings), [_rounded(defaultOcrRegion)]);
+    settings = _stored(settings.forGame('jedi-survivor'));
+    expect(_areas(settings), mine);
+    expect(settings.hasGameOcrAreas, isTrue);
+    expect(_areas(settings.withGameOcrAreas()), [_rounded(area)]);
+  });
+
   test('a changed game keeps its changes, another starts with its own', () {
     var settings = _stored(const SubtitleSettings().forGame('gta6'));
     settings = _stored(_moved(settings, 1));

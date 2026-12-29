@@ -32,6 +32,7 @@ class _World {
   bool languagesFail = false;
   String? clipboard;
   Uri? browser;
+  TvOutputKind? smartTv;
   final calls = <String>[];
   final exchanged = <String>[];
   Map<Object?, Object?>? registered;
@@ -147,7 +148,10 @@ void main() {
         },
         findAndroidTvs: () async => world.tvs,
         connectAndroidTv: (_, address, code) async => world.tv = (address, code),
-        setUpSmartTv: (_) async => true,
+        setUpSmartTv: (kind) async {
+          world.smartTv = kind;
+          return true;
+        },
         prepareLanguages: () async => !world.languagesFail,
         needsSignIn: () => !world.signedIn,
         signIn: (_) async {
@@ -245,7 +249,11 @@ void main() {
       final read = SetupProgress.fromTicks(
         SetupProgress(addedToPs5: true, tv: tv).toTicks(),
       );
-      expect((read.addedToPs5, read.finished, read.tv), (true, false, tv));
+      // Our LG app is a choice within LG, not a TV of its own.
+      expect(
+        (read.addedToPs5, read.finished, read.tv),
+        (true, false, tv.brand),
+      );
     }
     final old = SetupProgress.fromTicks(List.filled(8, true));
     expect((old.addedToPs5, old.finished, old.tv), (false, true, null));
@@ -331,6 +339,28 @@ void main() {
     expect(find.text('Hesap bağlandı'), findsOneWidget);
     await tap(tester, find.text('Geri'));
     expect(find.text('Cihazlarını seç'), findsOneWidget);
+  });
+
+  testWidgets('LG: the guide offers both modes and opens the chosen one', (
+    tester,
+  ) async {
+    world
+      ..accountLinked = true
+      ..ticks = const SetupProgress(
+        addedToPs5: true,
+        tv: TvOutputKind.lg,
+      ).toTicks();
+    for (final (choice, kind) in [
+      (null, TvOutputKind.lg),
+      ('setup-lg-app', TvOutputKind.lgApp),
+    ]) {
+      await open(tester, ps5Ready: true);
+      expect(find.text('Bildirim modu'), findsOneWidget);
+      expect(find.text('TV uygulaması (Beta)'), findsOneWidget);
+      if (choice != null) await tap(tester, find.byKey(ValueKey(choice)));
+      await tap(tester, find.byType(FilledButton));
+      expect(world.smartTv, kind);
+    }
   });
 
   testWidgets('a closed Sony page changes nothing', (tester) async {
@@ -545,6 +575,16 @@ void main() {
         await tester.pump();
         await tap(tester, primary);
         await page('4-tv');
+        world.ticks = const SetupProgress(
+          addedToPs5: true,
+          tv: TvOutputKind.lg,
+        ).toTicks();
+        await open(tester, language: language, ps5Ready: true);
+        expect(find.byKey(const ValueKey('setup-lg-app')), findsOneWidget);
+        await page('4-tv-lg');
+        if (language != 'tr') {
+          expect(find.textContaining(RegExp('[ğışİ]')), findsNothing);
+        }
         world.signedIn = false;
         await open(tester, language: language, ps5Ready: true, tvReady: true);
         await page('5-bitti');

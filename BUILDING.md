@@ -39,6 +39,19 @@ The debug APK is written to `build/app/outputs/flutter-apk/app-debug.apk`. Gradl
 can compile without a `google-services.json`; this does not configure the account
 or catalog services at runtime.
 
+## TV apps inside the phone app
+
+`assets/tv/samsung-receiver.zip` and `assets/tv/lg-receiver.ipk` are already built from
+`samsung_tv/` and `lg_tv/`. After changing those sources, rebuild them:
+
+```sh
+powershell -File tool/package_samsung_receiver.ps1
+npm install -g @webos-tools/cli && python tool/package_lg_receiver.py
+```
+
+`python tool/package_lg_receiver.py --check` compares the LG package with its sources.
+Tests: `npm install && npm test` in each of the two folders (Node.js).
+
 ## iOS build (macOS)
 
 ```sh

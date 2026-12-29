@@ -4,7 +4,7 @@ $source = Join-Path $taskRoot 'samsung_tv'
 $target = Join-Path $taskRoot 'assets\tv'
 New-Item -ItemType Directory -Path $target -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $taskRoot 'assets\branding\app_icon_all.png') -Destination (Join-Path $source 'icon.png')
-$files = @('config.xml','index.html','style.css','receiver.js','app.js','icon.png','README.tr.md','README.en.md','package.ps1','licenses') | ForEach-Object { Join-Path $source $_ }
+$files = @('config.xml','index.html','style.css','platform.js','receiver.js','app.js','icon.png','README.tr.md','README.en.md','package.ps1','licenses') | ForEach-Object { Join-Path $source $_ }
 $archivePath = Join-Path $target 'samsung-receiver.zip'
 # Not Compress-Archive: Windows PowerShell 5.1 writes "licenses\..." entry names (see package_samsung_installer.ps1).
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem

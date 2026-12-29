@@ -1800,10 +1800,6 @@ const thaiMessages = <String, String>{
       "กำลังติดตั้งลงทีวี… อาจใช้เวลาหนึ่งนาที อย่าให้หน้าจอโทรศัพท์ดับ",
   "TV’deki eski kopya kaldırılıyor…":
       "กำลังลบแอปเดิมออกจากทีวี…",
-  "Kuruldu: TV uygulamamız ({0}) TV’de açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.":
-      "ติดตั้งแล้ว: แอปทีวีของเรา ({0}) กำลังเปิดบนทีวี กลับไปสร้างรหัสจับคู่ได้เลย",
-  "TV uygulamamız ({0}) TV’de zaten kurulu; açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.":
-      "แอปทีวีของเรา ({0}) ติดตั้งอยู่แล้วและกำลังเปิด กลับไปสร้างรหัสจับคู่ได้เลย",
   "TV ({0}) ile bu telefon ({1}) farklı ağlarda. İkisini aynı Wi-Fi’a bağla (misafir ağı değil), sonra adımları yeniden yap.":
       "ทีวี ({0}) และโทรศัพท์เครื่องนี้ ({1}) อยู่คนละเครือข่าย เชื่อมต่อทั้งคู่กับ Wi-Fi เดียวกัน (ไม่ใช่เครือข่ายผู้มาเยือน) แล้วทำตามขั้นตอนอีกครั้ง",
   "TV’de geliştirici modu kapalı. Yukarıdaki adımlarla aç, Host PC IP’ye {0} yaz ve TV’yi tam yeniden başlat.":
@@ -1858,22 +1854,10 @@ const thaiMessages = <String, String>{
       "ต้องใช้คอมพิวเตอร์ Windows การติดตั้งครั้งแรกใช้เวลา 30–45 นาที ทุกขั้นตอนอยู่ในคู่มือ ส่งลิงก์ไปที่คอมพิวเตอร์ของคุณ",
   "Rehberi aç":
       "เปิดคู่มือ",
-  "TV’de “Console Game Translator TV” uygulamasını aç.":
-      "เปิดแอป “Console Game Translator TV” บนทีวี",
-  "Bu adresi ve kodu TV’ye gir:":
-      "ใส่ที่อยู่และรหัสนี้บนทีวี:",
-  "Eşleştirme kodu oluştur ve TV’ye gir.":
-      "สร้างรหัสจับคู่แล้วใส่บนทีวี",
   "TV ile aynı ağdaki adresi kullan.":
       "ใช้ที่อยู่ที่อยู่ในเครือข่ายเดียวกับทีวี",
-  "Kod 2 dakika geçerli.":
-      "รหัสใช้ได้ 2 นาที",
-  "Eşleştirme kodu oluştur":
-      "สร้างรหัสจับคู่",
   "TV’de konsolunun HDMI girişini seç ve örnek altyazıyı onayla.":
       "เลือกช่อง HDMI ของเครื่องเล่นเกมบนทีวี แล้วยืนยันคำบรรยายตัวอย่าง",
-  "Oyun sırasında TV uygulaması açık kalsın. Yazılar ev ağında şifresiz gider.":
-      "เปิดแอปทีวีค้างไว้ขณะเล่น ข้อความส่งในเครือข่ายบ้านโดยไม่เข้ารหัส",
   "Bilgisayar gerekmez. 2016 ve sonrası Samsung TV’ler için.":
       "ไม่ต้องใช้คอมพิวเตอร์ สำหรับทีวี Samsung ปี 2016 เป็นต้นไป",
   "TV’m listede yok":
@@ -2082,10 +2066,8 @@ const thaiMessages = <String, String>{
       "เชื่อมบัญชี PSN ที่สองกับโทรศัพท์ ไม่ใช่บัญชีหลัก บัญชีนี้ฟรีและไม่ต้องมี PS Plus เพิ่มบัญชีนี้เป็นผู้ใช้บน PS5 แต่ให้เล่นด้วยบัญชีหลัก PS5 จะปิดการเชื่อมต่อหากคุณเล่นด้วยบัญชีที่เชื่อมกับโทรศัพท์ หากเชื่อมผิดบัญชี ให้แตะ “เชื่อมบัญชีอื่น” ในขั้นตอนแรกของคู่มือการตั้งค่า",
   "Telefon ve PS5 evde aynı ağda olmalı; PS5 kabloyla, telefon Wi-Fi ile bağlanabilir. PS5’i aç ve bağladığın ikinci hesaba geç. Ayarlar › Sistem › Uzaktan Oynama’da Uzaktan Oynama’yı Etkinleştir açık olsun. PS5 bulunmazsa adresini elle yaz: Ayarlar › Ağ › Bağlantı Durumu. Sonra Cihazı Eşleştir’deki yeni 8 haneli kodla tekrar dene.":
       "โทรศัพท์และ PS5 ต้องอยู่ในเครือข่ายบ้านเดียวกัน PS5 ใช้สายและโทรศัพท์ใช้ Wi-Fi ได้ เปิด PS5 แล้วสลับไปบัญชีที่สองที่เชื่อมไว้ ใน การตั้งค่า › ระบบ › Remote Play ต้องเปิดใช้ Remote Play หากไม่พบ PS5 ให้พิมพ์ที่อยู่เอง: การตั้งค่า › เครือข่าย › สถานะการเชื่อมต่อ จากนั้นลองอีกครั้งด้วยรหัส 8 หลักใหม่จากจับคู่อุปกรณ์",
-  "Uygulamamızı Samsung TV’ne kurarız. Sonra telefonda çıkan kodu TV’ye yazarsın.":
-      "เราจะติดตั้งแอปลงทีวี Samsung จากนั้นคุณใส่รหัสที่แสดงบนโทรศัพท์ลงในทีวี",
-  "TV eşleştirme ekranında LG webOS veya Samsung Tizen seç. LG, IP adresi ve TV’de izin onayıyla bildirim modunu kullanır; konum ve yazı biçimini TV belirler. Samsung’da uygulamamız TV’ye Android telefondan ya da bilgisayardan kurulur, sonra telefonda çıkan kod TV’ye yazılır. Sorun yaşarsan TV modelini ve ekran görüntüsünü destek ekibimize gönder. Philips ve Sony Android TV / Google TV cihazlarında mevcut Android TV seçeneğini kullan.":
-      "เลือก LG webOS หรือ Samsung Tizen ในหน้าจับคู่ทีวี LG ใช้โหมดแจ้งเตือนหลังจับคู่ด้วย IP และอนุญาตบนทีวี โดยทีวีกำหนดตำแหน่งและรูปแบบข้อความ สำหรับ Samsung แอปของเราติดตั้งลงทีวีจากโทรศัพท์ Android หรือคอมพิวเตอร์ จากนั้นใส่รหัสที่แสดงบนโทรศัพท์ลงในทีวี หากพบปัญหา ส่งรุ่นทีวีและภาพหน้าจอให้ทีมสนับสนุน สำหรับ Philips และ Sony ที่ใช้ Android TV / Google TV ให้เลือก Android TV",
+  "TV eşleştirme ekranında LG webOS veya Samsung Tizen seç. LG’de iki yol var: bildirim modu TV’ye uygulama kurmadan, TV’de verdiğin izinle çalışır, altyazının yerini TV belirler. TV uygulamamız (Beta) Android telefondan TV’ye kurulur; altyazının yerini sen seçersin, menüler de çevrilir. İkisi arasında ana sayfadaki TV kartından geçebilirsin. Samsung’da uygulamamız TV’ye Android telefondan ya da bilgisayardan kurulur; sonra TV telefonu kendisi bulur ve telefon uygulamayı TV’de açabilir. Sorun yaşarsan TV modelini ve ekran görüntüsünü destek ekibimize gönder. Philips ve Sony Android TV / Google TV cihazlarında mevcut Android TV seçeneğini kullan.":
+      "เลือก LG webOS หรือ Samsung Tizen ในหน้าจับคู่ทีวี LG มีสองวิธี: โหมดการแจ้งเตือนไม่ต้องติดตั้งแอปบนทีวี เพียงอนุญาตบนทีวี และทีวีเป็นผู้กำหนดตำแหน่งคำบรรยาย ส่วนแอปทีวีของเรา (เบต้า) ติดตั้งจากโทรศัพท์ Android คุณเลือกตำแหน่งคำบรรยายเองและแปลเมนูด้วย สลับได้ที่การ์ดทีวีบนหน้าหลัก สำหรับ Samsung แอปของเราติดตั้งลงทีวีจากโทรศัพท์ Android หรือคอมพิวเตอร์ จากนั้นทีวีจะหาโทรศัพท์เอง และโทรศัพท์เปิดแอปบนทีวีได้ หากพบปัญหา ส่งรุ่นทีวีและภาพหน้าจอให้ทีมสนับสนุน สำหรับ Philips และ Sony ที่ใช้ Android TV / Google TV ให้เลือก Android TV",
   "Oyununu seç ve başla": "เลือกเกมของคุณแล้วเริ่มเลย",
   "Hesabınla giriş yap": "ลงชื่อเข้าใช้ด้วยบัญชีของคุณ",
   "Giriş yapıldı": "ลงชื่อเข้าใช้แล้ว",
@@ -2094,4 +2076,127 @@ const thaiMessages = <String, String>{
   "{0} dublajdan kısa sahneler": "ฉากสั้น ๆ จากเสียงพากย์ {0}",
   "{0} sn": "{0} วิ",
   "Örnek çalınamadı. İnternet bağlantını kontrol edip yeniden dene.": "เล่นตัวอย่างไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง",
+  "Bildirim modu":
+      "โหมดการแจ้งเตือน",
+  "Kurulum yok, altyazı TV bildirimi olarak çıkar":
+      "ไม่ต้องติดตั้ง คำบรรยายแสดงเป็นการแจ้งเตือนบนทีวี",
+  "TV uygulaması • Beta":
+      "แอปทีวี • เบต้า",
+  "Altyazı yeri, menü ve ekran yazıları":
+      "ตำแหน่งคำบรรยาย เมนู และข้อความบนหน้าจอ",
+  "Uygulamamızı bu telefondan LG TV’ne kurarız. Bir kez ücretsiz LG geliştirici hesabı gerekir; yaklaşık 10 dakika sürer.":
+      "เราติดตั้งแอปของเราลงในทีวี LG จากโทรศัพท์เครื่องนี้ ต้องมีบัญชีนักพัฒนา LG ฟรีหนึ่งครั้ง ใช้เวลาประมาณ 10 นาที",
+  "Uygulamamızı TV’de telefondan aç; kendisi bağlanır.":
+      "เปิดแอปของเราบนทีวีจากโทรศัพท์เครื่องนี้ แล้วแอปจะเชื่อมต่อเอง",
+  "TV’de aç ve bağlan":
+      "เปิดบนทีวีและเชื่อมต่อ",
+  "Kendisi bağlanmazsa TV’ye bu adresi ve kodu yaz: {0} • {1}":
+      "หากไม่เชื่อมต่อเอง ให้ป้อนที่อยู่และรหัสนี้บนทีวี: {0} • {1}",
+  "Yeniden kur ya da başka TV seç":
+      "ติดตั้งใหม่หรือเลือกทีวีเครื่องอื่น",
+  "Oyun uygulamamızın içinde görünür; oynarken TV uygulaması açık kalsın. TV başka girişe geçerse buradan yeniden aç. Yazılar ev ağında şifresiz gider.":
+      "เกมจะแสดงอยู่ภายในแอปของเรา เปิดแอปทีวีไว้ขณะเล่น หากทีวีเปลี่ยนไปช่องสัญญาณอื่น ให้เปิดอีกครั้งจากที่นี่ ข้อความส่งผ่านเครือข่ายในบ้านโดยไม่เข้ารหัส",
+  "Bu mod yeni. Olmazsa Bildirim modunu kullan ve “Sorun bildir” ile bize yaz.":
+      "โหมดนี้ยังใหม่ หากใช้ไม่ได้ ให้ใช้โหมดการแจ้งเตือนและเขียนถึงเราผ่าน “แจ้งปัญหา”",
+  "TV bulunamadı. TV açık ve aynı Wi-Fi’da mı? Adresini aşağıya elle de yazabilirsin.":
+      "ไม่พบทีวี ทีวีเปิดอยู่และใช้ Wi-Fi เดียวกันหรือไม่ คุณพิมพ์ที่อยู่ด้านล่างเองได้",
+  "TV olabilecek birden çok cihaz bulundu. TV’nin adresini seç; TV’de Ayarlar > Ağ bölümünde yazar.":
+      "พบอุปกรณ์หลายเครื่องที่อาจเป็นทีวี เลือกที่อยู่ของทีวีคุณ ดูได้บนทีวีที่ การตั้งค่า > เครือข่าย",
+  "TV uygulamamız ({0}) TV’de hazır. Şimdi telefonla bağlayalım.":
+      "แอปทีวีของเรา ({0}) พร้อมใช้งานบนทีวีแล้ว ต่อไปมาเชื่อมต่อกับโทรศัพท์กัน",
+  "LG TV kurulumu":
+      "ตั้งค่าทีวี LG",
+  "Bilgisayar gerekmez. webOS 4 (2018) ve sonrası LG TV’ler için.":
+      "ไม่ต้องใช้คอมพิวเตอร์ สำหรับทีวี LG ที่ใช้ webOS 4 (2018) ขึ้นไป",
+  "Passphrase":
+      "Passphrase",
+  "TV ekranında yazan 6 karakter":
+      "อักขระ 6 ตัวบนหน้าจอทีวี",
+  "LG geliştirici modunu 1000 saatle sınırlar; süre dolarsa uygulama TV’den silinir. TV’ye her bağlandığında bu süreyi kendimiz uzatırız.":
+      "LG จำกัดโหมดนักพัฒนาไว้ที่ 1000 ชั่วโมง เมื่อหมดเวลาแอปจะถูกลบออกจากทีวี เราจะต่อเวลาให้ทุกครั้งที่คุณเชื่อมต่อกับทีวี",
+  "webostv.developer.lge.com adresinde ücretsiz LG geliştirici hesabı aç.":
+      "สร้างบัญชีนักพัฒนา LG ฟรีที่ webostv.developer.lge.com",
+  "TV’de LG Content Store’dan “Developer Mode” uygulamasını kur. Aç, bu hesapla giriş yap ve Dev Mode Status’u aç. TV yeniden başlar.":
+      "บนทีวี ติดตั้งแอป “Developer Mode” จาก LG Content Store เปิดแอป ลงชื่อเข้าใช้ด้วยบัญชีนี้ แล้วเปิด Dev Mode Status ทีวีจะรีสตาร์ต",
+  "Developer Mode uygulamasını yeniden aç, Key Server’ı aç ve uygulamayı ekranda bırak.":
+      "เปิดแอป Developer Mode อีกครั้ง เปิด Key Server แล้วเปิดแอปค้างไว้บนหน้าจอ",
+  "Sol altta yazan 6 karakterli Passphrase’i aşağıya yaz ve Kur’a bas.":
+      "พิมพ์ Passphrase 6 ตัวที่แสดงมุมล่างซ้ายลงด้านล่าง แล้วแตะ “ติดตั้ง”",
+  "TV’deki 6 karakterli Passphrase’i yaz.":
+      "พิมพ์ Passphrase 6 ตัวที่แสดงบนทีวี",
+  "Passphrase doğru değil. TV ekranındakiyle karşılaştır.":
+      "Passphrase ไม่ถูกต้อง โปรดเทียบกับที่แสดงบนหน้าจอทีวี",
+  "TV kayıtlı anahtarı artık kabul etmiyor. TV’de Developer Mode uygulamasını aç, Key Server’ı aç ve Passphrase’i yeniden yazarak kur.":
+      "ทีวีไม่ยอมรับคีย์ที่บันทึกไว้แล้ว เปิดแอป Developer Mode บนทีวี เปิด Key Server แล้วติดตั้งใหม่โดยป้อน Passphrase อีกครั้ง",
+  "TV’den anahtar alınamadı. Developer Mode uygulamasında Key Server açık olsun ve uygulama ekranda kalsın.":
+      "รับคีย์จากทีวีไม่ได้ เปิด Key Server ในแอป Developer Mode และเปิดแอปค้างไว้บนหน้าจอ",
+  "TV açık ama geliştirici modu kapalı ya da süresi dolmuş. Developer Mode uygulamasında Dev Mode Status’u aç; TV yeniden başladıktan sonra Key Server’ı açıp tekrar dene.":
+      "ทีวีเปิดอยู่แต่โหมดนักพัฒนาปิดหรือหมดเวลาแล้ว เปิด Dev Mode Status ในแอป Developer Mode เมื่อทีวีรีสตาร์ตแล้วให้เปิด Key Server แล้วลองอีกครั้ง",
+  "Geliştirici modu açık ama TV kurulum bağlantısını kabul etmiyor. TV’nin fişini 30 saniye çek, Developer Mode uygulamasını ve Key Server’ı yeniden açıp tekrar dene.":
+      "โหมดนักพัฒนาเปิดอยู่แต่ทีวีปฏิเสธการเชื่อมต่อเพื่อติดตั้ง ถอดปลั๊กทีวี 30 วินาที เปิดแอป Developer Mode และ Key Server ใหม่ แล้วลองอีกครั้ง",
+  "TV bu adreste yanıt vermiyor. TV açık ve telefonla aynı Wi-Fi’da mı? TV’yi ağda yeniden ara.":
+      "ทีวีไม่ตอบสนองที่ที่อยู่นี้ ทีวีเปิดอยู่และใช้ Wi-Fi เดียวกับโทรศัพท์หรือไม่ ค้นหาทีวีอีกครั้ง",
+  "TV’nin tarihi ve saati yanlış olduğu için paketi kabul etmedi. TV’nin tarih ve saatini düzelt, TV’yi yeniden başlat ve tekrar dene.":
+      "ทีวีปฏิเสธแพ็กเกจเพราะวันที่และเวลาไม่ถูกต้อง แก้ไขให้ถูกต้อง รีสตาร์ตทีวี แล้วลองอีกครั้ง",
+  "TV ile önceki işlem hâlâ sürüyor. Birkaç saniye bekleyip tekrar dene.":
+      "ขั้นตอนก่อนหน้ากับทีวียังทำงานอยู่ รอสักครู่แล้วลองอีกครั้ง",
+  "LG’de iki yol var. Birini seç; sonra ikisini de kurup istediğin zaman geçiş yapabilirsin.":
+      "บน LG มีสองวิธี เลือกหนึ่งวิธี แล้วภายหลังจะตั้งค่าทั้งสองและสลับเมื่อไรก็ได้",
+  "En kolayı. TV’ye uygulama kurulmaz; altyazı TV bildirimi olarak çıkar, yerini TV belirler.":
+      "ง่ายที่สุด ไม่ต้องติดตั้งแอปบนทีวี คำบรรยายแสดงเป็นการแจ้งเตือน และทีวีเป็นผู้กำหนดตำแหน่ง",
+  "Altyazının yerini sen seçersin, menü ve ekran yazıları da çevrilir. Uygulamamızı bu telefondan TV’ye kurarız, yaklaşık 10 dakika.":
+      "คุณเลือกตำแหน่งคำบรรยายเอง และแปลเมนูกับข้อความบนหน้าจอด้วย เราติดตั้งแอปลงทีวีจากโทรศัพท์เครื่องนี้ ใช้เวลาประมาณ 10 นาที",
+  "Bu iki mod arasında istediğin zaman geçebilirsin; ana sayfadaki TV kartında da durur.":
+      "สลับระหว่างสองโหมดนี้ได้ทุกเมื่อ ตัวเลือกนี้อยู่ในการ์ดทีวีบนหน้าหลักด้วย",
+  "TV uygulaması açıldı ama telefona bağlanmadı. Telefon ve TV aynı Wi-Fi’da mı? Tekrar dene.":
+      "แอปทีวีเปิดแล้วแต่ไม่ได้เชื่อมต่อกับโทรศัพท์ โทรศัพท์และทีวีอยู่ใน Wi-Fi เดียวกันหรือไม่ ลองอีกครั้ง",
+  "TV uygulaması": "แอปทีวี",
+  "“Bağlantıyı kullan”a basınca TV bir izin sorar. Kabul edersen, oyunda PS tuşuna bastığında altyazı ekranı kendiliğinden geri gelir.":
+      "เมื่อกด “ใช้การเชื่อมต่อนี้” ทีวีจะขออนุญาต หากยอมรับ หน้าจอคำบรรยายจะกลับมาเองหลังจากกดปุ่ม PS ระหว่างเล่นเกม",
+  "Bu TV’de uygulamamız bulunamadı. Önce TV’ye kur.":
+      "ไม่พบแอปของเราบนทีวีนี้ ติดตั้งลงทีวีก่อน",
+  "Kendisi bağlanmazsa TV’de “Console Game Translator TV” uygulamasını aç, bu adresi ve kodu yaz:":
+      "หากไม่เชื่อมต่อเอง ให้เปิดแอป “Console Game Translator TV” บนทีวี แล้วใส่ที่อยู่และรหัสนี้:",
+  "Kod 10 dakika geçerli.":
+      "รหัสใช้ได้ 10 นาที",
+  "Kuruldu: TV uygulamamız ({0}) TV’de açılıyor. Tamam’a bas; telefon ile TV kendileri bağlanır.":
+      "ติดตั้งแล้ว: แอปทีวีของเรา ({0}) กำลังเปิดบนทีวี กดตกลง โทรศัพท์และทีวีจะเชื่อมต่อกันเอง",
+  "TV uygulamamız ({0}) TV’de zaten güncel; açılıyor. Tamam’a bas; telefon ile TV kendileri bağlanır.":
+      "แอปทีวีของเรา ({0}) เป็นเวอร์ชันล่าสุดแล้วและกำลังเปิด กดตกลง โทรศัพท์และทีวีจะเชื่อมต่อกันเอง",
+  "Olmazsa: adres ve kodla bağla":
+      "หากไม่ได้: เชื่อมต่อด้วยที่อยู่และรหัส",
+  "TV ({0}) ile bu telefon ({1}) farklı ağlarda. İkisini aynı Wi-Fi’a bağla (misafir ağı değil), sonra tekrar dene.":
+      "ทีวี ({0}) กับโทรศัพท์นี้ ({1}) อยู่คนละเครือข่าย เชื่อมต่อทั้งสองกับ Wi-Fi เดียวกัน (ไม่ใช่เครือข่ายผู้มาเยือน) แล้วลองอีกครั้ง",
+  "TV izin soruyor. Kumandayla “İzin ver”i seç; bir kez sorulur.":
+      "ทีวีกำลังขออนุญาต เลือก “อนุญาต” ด้วยรีโมต ทีวีจะถามเพียงครั้งเดียว",
+  "TV uygulaması telefona bağlanmadı. Uygulamamızı TV’de aç; telefonu kendisi bulur. Olmazsa “TV’yi eşleştir”den adres ve kodla bağla.":
+      "แอปทีวีไม่ได้เชื่อมต่อกับโทรศัพท์ เปิดแอปของเราบนทีวี แอปจะหาโทรศัพท์เอง หากไม่ได้ ให้เชื่อมต่อด้วยที่อยู่และรหัสจากปุ่มจับคู่ทีวี",
+  "TV uygulaması telefondan açılamadı. Uygulamamızı TV’de kumandayla aç; telefonu kendisi bulur.":
+      "เปิดแอปทีวีจากโทรศัพท์ไม่สำเร็จ เปิดแอปของเราบนทีวีด้วยรีโมต แอปจะหาโทรศัพท์เอง",
+  "TV’deki izin sorusu onaylanmadı. Tekrar dene ve TV’de izin ver ya da uygulamamızı TV’de kendin aç.":
+      "คำขออนุญาตบนทีวีไม่ได้รับการยอมรับ ลองอีกครั้งแล้วอนุญาตบนทีวี หรือเปิดแอปของเราบนทีวีด้วยตัวเอง",
+  "TV’deki uygulamamız eski. “Henüz kurulu değil”e basıp güncelle; TV telefonu kendisi bulur ve kod sormaz.":
+      "แอปของเราบนทีวีเป็นเวอร์ชันเก่า กด “ยังไม่ได้ติดตั้ง” เพื่ออัปเดต จากนั้นทีวีจะหาโทรศัพท์เองโดยไม่ถามรหัส",
+  "Uygulamamızı bu telefondan Samsung TV’ne kurarız; bilgisayar gerekmez. Sonra TV telefonu kendisi bulur ve bağlanır.":
+      "เราจะติดตั้งแอปลงทีวี Samsung จากโทรศัพท์นี้ ไม่ต้องใช้คอมพิวเตอร์ จากนั้นทีวีจะหาโทรศัพท์และเชื่อมต่อเอง",
+  "Uygulamamız Samsung TV’ne bir kez bilgisayardan kurulur. Sonra TV telefonu kendisi bulur ve bağlanır.":
+      "แอปของเราติดตั้งลงทีวี Samsung จากคอมพิวเตอร์เพียงครั้งเดียว จากนั้นทีวีจะหาโทรศัพท์และเชื่อมต่อเอง",
+  "TV, uygulamamız açılınca kendisi konsolun girişine geçiyor. TV ayarlarında Harici Cihaz Yöneticisi’ndeki Anynet+ (HDMI-CEC) seçeneğini kapat, sonra “Tekrar dene”ye bas.":
+      "เมื่อแอปของเราเปิดขึ้น ทีวีจะสลับไปยังช่องสัญญาณของเครื่องเกมเอง ในการตั้งค่าทีวี ให้ปิด Anynet+ (HDMI-CEC) ในตัวจัดการอุปกรณ์ภายนอก แล้วกด “ลองอีกครั้ง”",
+  "TV’deki uygulamamızın yeni sürümü var: TV telefonu kendisi bulur, oyundan çıkınca altyazı geri gelir.":
+      "มีแอปทีวีเวอร์ชันใหม่: ทีวีจะหาโทรศัพท์เอง และคำบรรยายจะกลับมาหลังออกจากเกม",
+  "Yenilikler":
+      "มีอะไรใหม่",
+  "Samsung TV’de artık kod yok":
+      "ไม่ต้องใส่รหัสบนทีวี Samsung อีกต่อไป",
+  "TV telefonu kendisi bulur, oyundan çıkınca altyazı geri gelir. Bunun için TV’deki uygulamamızı bir kez güncelle.":
+      "ทีวีจะหาโทรศัพท์เอง และคำบรรยายจะกลับมาหลังออกจากเกม เพียงอัปเดตแอปของเราบนทีวีหนึ่งครั้ง",
+  "Samsung TV’yi güncelle veya kur":
+      "อัปเดตหรือติดตั้งบนทีวี Samsung",
+  "LG TV için yeni uygulama • Beta":
+      "แอปใหม่สำหรับทีวี LG • เบต้า",
+  "Altyazının yerini sen seçersin, menüler ve ekran yazıları da çevrilir. Bildirim modu da aynen çalışmaya devam eder.":
+      "คุณเลือกตำแหน่งคำบรรยายเอง และแปลเมนูกับข้อความบนหน้าจอด้วย โหมดการแจ้งเตือนที่ใช้อยู่ยังทำงานเหมือนเดิม",
+  "LG TV uygulamasını kur":
+      "ติดตั้งแอปทีวี LG",
 };

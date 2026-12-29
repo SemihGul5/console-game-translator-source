@@ -119,9 +119,10 @@ class _ReportDialogState extends State<_ReportDialog> {
 }
 
 class ProblemReportButton extends StatelessWidget {
-  const ProblemReportButton({super.key, required this.problem});
+  const ProblemReportButton({super.key, this.problem});
 
-  final String problem;
+  /// Null: the user is asked what happened.
+  final String? problem;
 
   static bool get supported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;

@@ -27,7 +27,8 @@ class SetupProgress {
   );
 
   /// The native side keeps a list of ticks; the old guide's had eight. This
-  /// one: [addedToPs5], [finished], then one tick per [TvOutputKind].
+  /// one: [addedToPs5], [finished], then one tick per
+  /// [TvOutputKind.brands].
   static const _length = 5;
   static const _oldLength = 8;
 
@@ -39,7 +40,7 @@ class SetupProgress {
     return SetupProgress(
       addedToPs5: ticks[0],
       finished: ticks[1],
-      tv: TvOutputKind.values
+      tv: TvOutputKind.brands
           .where((kind) => ticks[2 + kind.index])
           .firstOrNull,
     );
@@ -48,7 +49,7 @@ class SetupProgress {
   List<bool> toTicks() => [
     addedToPs5,
     finished,
-    for (final kind in TvOutputKind.values) kind == tv,
+    for (final kind in TvOutputKind.brands) kind == tv?.brand,
   ];
 
   SetupProgress copyWith({bool? addedToPs5, bool? finished, TvOutputKind? tv}) =>

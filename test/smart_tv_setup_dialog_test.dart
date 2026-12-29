@@ -1,9 +1,24 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gametranslate/l10n/app_localizations.dart';
+import 'package:gametranslate/services/lan_tv_address.dart';
+import 'package:gametranslate/services/lg_tv_install.dart';
+import 'package:gametranslate/services/samsung_tv_install.dart';
 import 'package:gametranslate/services/tv_output_service.dart';
 import 'package:gametranslate/widgets/smart_tv_setup_dialog.dart';
+
+class _Wifi implements NetworkInterface {
+  @override
+  String get name => 'wlan0';
+  @override
+  int get index => 1;
+  @override
+  List<InternetAddress> get addresses => [InternetAddress('192.168.1.5')];
+}
 
 Future<void> open(
   WidgetTester tester,
@@ -40,6 +55,13 @@ Future<void> open(
 }
 
 void main() {
+  // No search on the computer's own network.
+  setUp(() {
+    LgTvInstall.scan = (_) async => const [];
+    SamsungTvInstall.scan = (_) async => const ['192.168.1.40'];
+    SamsungTvInstall.readInfo = (_) async =>
+        '{"device":{"type":"Samsung SmartTV","name":"Salon","modelName":"QE55"}}';
+  });
   tearDown(() => SmartTvSetupDialog.lastSamsungInstalled = null);
 
   testWidgets(
@@ -89,13 +111,13 @@ void main() {
       expect(find.text('Get TV connection support'), findsOneWidget);
       // Neither part is shown before the answer.
       expect(find.text('Install from this phone • Beta'), findsNothing);
-      expect(find.text('Create pairing code'), findsNothing);
+      expect(find.text('Open on TV and connect'), findsNothing);
       expect(find.text('Use connection'), findsNothing);
 
       await tester.tap(find.text('Not installed yet'));
       await tester.pumpAndSettle();
       expect(find.text('Install from this phone • Beta'), findsOneWidget);
-      expect(find.text('Create pairing code'), findsNothing);
+      expect(find.text('Open on TV and connect'), findsNothing);
       expect(find.text('Use connection'), findsNothing);
       expect(find.text('Copy link'), findsNothing, reason: 'the way around');
       await tester.ensureVisible(find.byType(ExpansionTile));
@@ -108,11 +130,15 @@ void main() {
       await tester.tap(find.text('Installed'));
       await tester.pumpAndSettle();
       expect(find.text('Install from this phone • Beta'), findsNothing);
+      // The TV was found by itself; the code is only the other way.
+      expect(find.text('Salon • QE55'), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+      expect(find.text('Open on TV and connect'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
       expect(
-        find.textContaining('Open the “Console Game Translator TV” app'),
+        find.text('If that fails: connect with address and code'),
         findsOneWidget,
       );
-      expect(find.text('Create pairing code'), findsOneWidget);
       expect(find.textContaining('unencrypted'), findsOneWidget);
       expect(
         tester
@@ -129,9 +155,78 @@ void main() {
 
       // The answer is remembered while the app runs.
       await open(tester, TvOutputKind.samsung, english: true);
-      expect(find.text('Create pairing code'), findsOneWidget);
+      expect(find.text('Open on TV and connect'), findsOneWidget);
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
+    },
+  );
+
+  testWidgets(
+    'a Samsung app that opens but does not connect leaves the address and code',
+    (tester) async {
+      final output = TvOutputService.instance;
+      const channel = MethodChannel(
+        'com.abrebostudio.consolegametranslator/ps5_registration',
+      );
+      final opened = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        if (call.method != 'openSamsungTvApp') return null;
+        opened.add(call.arguments);
+        return 'launched';
+      });
+      LanTvAddress.listInterfaces = () async => [_Wifi()];
+      output.samsung.listenOn = InternetAddress.loopbackIPv4;
+      output.samsungTick = const Duration(milliseconds: 5);
+      addTearDown(() async {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        );
+        LanTvAddress.listInterfaces = NetworkInterface.list;
+        output.samsung.listenOn = InternetAddress.anyIPv4;
+        output.samsungTick = const Duration(milliseconds: 400);
+      });
+      SmartTvSetupDialog.lastSamsungInstalled = true;
+      await open(tester, TvOutputKind.samsung, english: true);
+      await tester.ensureVisible(find.text('Open on TV and connect'));
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Open on TV and connect'));
+        for (var i = 0; i < 100; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          await tester.pump();
+          if (opened.isNotEmpty && !output.samsungOpening) break;
+        }
+      });
+      await tester.pump();
+      expect(opened, [
+        {'host': '192.168.1.40', 'restart': false},
+      ]);
+      expect(find.textContaining('did not connect to the phone'), findsOneWidget);
+      expect(find.text(output.samsung.pairingCode!), findsOneWidget);
+      expect(find.text('192.168.1.5:${output.samsung.port}'), findsOneWidget);
+      expect(find.text('The code is valid for 10 minutes.'), findsOneWidget);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Use connection'),
+            )
+            .onPressed,
+        isNull,
+      );
+      expect(tester.takeException(), isNull);
+      // Given up: nothing stays open on the phone.
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Cancel'));
+        for (var i = 0; i < 100 && output.samsung.isRunning; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+      });
+      expect(output.samsung.isRunning, isFalse);
+      expect(output.kind, TvOutputKind.android);
+      expect(output.hasSavedPairing, isFalse);
     },
   );
 

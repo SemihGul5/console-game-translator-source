@@ -1887,10 +1887,6 @@ const hungarianMessages = <String, String>{
       "Telepítés a tévére… Ez egy percig is tarthat; maradjon bekapcsolva a telefon képernyője.",
   "TV’deki eski kopya kaldırılıyor…":
       "A régi példány eltávolítása a tévéről…",
-  "Kuruldu: TV uygulamamız ({0}) TV’de açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.":
-      "Telepítve: a tévés alkalmazásunk ({0}) megnyílik a tévén. Most lépj vissza, és hozz létre párosítási kódot.",
-  "TV uygulamamız ({0}) TV’de zaten kurulu; açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.":
-      "A tévés alkalmazásunk ({0}) már telepítve van, és megnyílik. Most lépj vissza, és hozz létre párosítási kódot.",
   "TV ({0}) ile bu telefon ({1}) farklı ağlarda. İkisini aynı Wi-Fi’a bağla (misafir ağı değil), sonra adımları yeniden yap.":
       "A tévé ({0}) és ez a telefon ({1}) más hálózaton van. Csatlakoztasd mindkettőt ugyanahhoz a Wi-Fi-hez (ne vendéghálózathoz), majd ismételd meg a lépéseket.",
   "TV’de geliştirici modu kapalı. Yukarıdaki adımlarla aç, Host PC IP’ye {0} yaz ve TV’yi tam yeniden başlat.":
@@ -1945,22 +1941,10 @@ const hungarianMessages = <String, String>{
       "Windows-számítógép kell hozzá, az első telepítés 30–45 perc. Minden lépés az útmutatóban van; küldd el a hivatkozását a számítógépedre.",
   "Rehberi aç":
       "Útmutató megnyitása",
-  "TV’de “Console Game Translator TV” uygulamasını aç.":
-      "Nyisd meg a tévén a „Console Game Translator TV” alkalmazást.",
-  "Bu adresi ve kodu TV’ye gir:":
-      "Írd be a tévén ezt a címet és kódot:",
-  "Eşleştirme kodu oluştur ve TV’ye gir.":
-      "Hozz létre párosítási kódot, és írd be a tévén.",
   "TV ile aynı ağdaki adresi kullan.":
       "Azt a címet használd, amelyik a tévével azonos hálózaton van.",
-  "Kod 2 dakika geçerli.":
-      "A kód 2 percig érvényes.",
-  "Eşleştirme kodu oluştur":
-      "Párosítási kód létrehozása",
   "TV’de konsolunun HDMI girişini seç ve örnek altyazıyı onayla.":
       "Válaszd ki a tévén a konzolod HDMI-bemenetét, és hagyd jóvá a mintafeliratot.",
-  "Oyun sırasında TV uygulaması açık kalsın. Yazılar ev ağında şifresiz gider.":
-      "Játék közben maradjon nyitva a tévés alkalmazás. A szövegek titkosítatlanul mennek az otthoni hálózaton.",
   "Bilgisayar gerekmez. 2016 ve sonrası Samsung TV’ler için.":
       "Nem kell számítógép. 2016-os és újabb Samsung tévékhez.",
   "TV’m listede yok":
@@ -2169,10 +2153,8 @@ const hungarianMessages = <String, String>{
       "Ne a fő fiókodat, hanem egy második PSN-fiókot csatolj a telefonhoz. A fiók ingyenes, PS Plus nem kell hozzá. Add hozzá felhasználóként a PS5-höz, de a fő fiókoddal játssz. Ha a telefonhoz csatolt fiókkal játszol, a PS5 bontja a kapcsolatot. Ha rossz fiókot csatoltál, a beállítási útmutató első lépésében koppints a „Másik fiók csatolása” lehetőségre.",
   "Telefon ve PS5 evde aynı ağda olmalı; PS5 kabloyla, telefon Wi-Fi ile bağlanabilir. PS5’i aç ve bağladığın ikinci hesaba geç. Ayarlar › Sistem › Uzaktan Oynama’da Uzaktan Oynama’yı Etkinleştir açık olsun. PS5 bulunmazsa adresini elle yaz: Ayarlar › Ağ › Bağlantı Durumu. Sonra Cihazı Eşleştir’deki yeni 8 haneli kodla tekrar dene.":
       "A telefonnak és a PS5-nek ugyanazon az otthoni hálózaton kell lennie; a PS5 kábellel, a telefon Wi-Fi-vel is csatlakozhat. Kapcsold be a PS5-öt, és válts a csatolt második fiókra. A Beállítások › Rendszer › Távoli játék menüben legyen bekapcsolva a Távoli játék engedélyezése. Ha a PS5 nem található, írd be kézzel a címét: Beállítások › Hálózat › Kapcsolat állapota. Ezután próbáld újra az Eszköz párosítása menüpont új 8 jegyű kódjával.",
-  "Uygulamamızı Samsung TV’ne kurarız. Sonra telefonda çıkan kodu TV’ye yazarsın.":
-      "Telepítjük az alkalmazásunkat a Samsung tévédre. Ezután a telefonon megjelenő kódot beírod a tévén.",
-  "TV eşleştirme ekranında LG webOS veya Samsung Tizen seç. LG, IP adresi ve TV’de izin onayıyla bildirim modunu kullanır; konum ve yazı biçimini TV belirler. Samsung’da uygulamamız TV’ye Android telefondan ya da bilgisayardan kurulur, sonra telefonda çıkan kod TV’ye yazılır. Sorun yaşarsan TV modelini ve ekran görüntüsünü destek ekibimize gönder. Philips ve Sony Android TV / Google TV cihazlarında mevcut Android TV seçeneğini kullan.":
-      "A párosítási képernyőn válaszd az LG webOS vagy Samsung Tizen lehetőséget. Az LG IP-címes párosítás és tévés engedélyezés után értesítéseket használ; a helyet és a szöveg megjelenését a tévé szabja meg. Samsungnál az alkalmazásunk Android-telefonról vagy számítógépről telepíthető a tévére, majd a telefonon megjelenő kódot be kell írni a tévén. Hiba esetén küldd el a tévé modelljét és egy képernyőképet a támogatásnak. Philips és Sony Android TV / Google TV készülékekhez az Android TV lehetőséget használd.",
+  "TV eşleştirme ekranında LG webOS veya Samsung Tizen seç. LG’de iki yol var: bildirim modu TV’ye uygulama kurmadan, TV’de verdiğin izinle çalışır, altyazının yerini TV belirler. TV uygulamamız (Beta) Android telefondan TV’ye kurulur; altyazının yerini sen seçersin, menüler de çevrilir. İkisi arasında ana sayfadaki TV kartından geçebilirsin. Samsung’da uygulamamız TV’ye Android telefondan ya da bilgisayardan kurulur; sonra TV telefonu kendisi bulur ve telefon uygulamayı TV’de açabilir. Sorun yaşarsan TV modelini ve ekran görüntüsünü destek ekibimize gönder. Philips ve Sony Android TV / Google TV cihazlarında mevcut Android TV seçeneğini kullan.":
+      "A párosítási képernyőn válaszd az LG webOS vagy Samsung Tizen lehetőséget. LG-n két lehetőség van: az értesítési módhoz nem kell alkalmazás a tévére, csak az engedélyed, a felirat helyét pedig a tévé dönti el. A tévéalkalmazásunk (Béta) Android-telefonról telepíthető; a felirat helyét te választod, és a menük is le vannak fordítva. A kettő között a kezdőlapon, a tévé kártyáján válthatsz. Samsungnál az alkalmazásunk Android-telefonról vagy számítógépről telepíthető a tévére; utána a tévé magától megtalálja a telefont, és a telefon meg tudja nyitni az alkalmazást a tévén. Hiba esetén küldd el a tévé modelljét és egy képernyőképet a támogatásnak. Philips és Sony Android TV / Google TV készülékekhez az Android TV lehetőséget használd.",
   "Oyununu seç ve başla": "Válaszd ki a játékodat, és kezdd el",
   "Hesabınla giriş yap": "Jelentkezz be a fiókoddal",
   "Giriş yapıldı": "Bejelentkezve",
@@ -2181,4 +2163,127 @@ const hungarianMessages = <String, String>{
   "{0} dublajdan kısa sahneler": "Rövid jelenetek a(z) {0} szinkronból",
   "{0} sn": "{0} mp",
   "Örnek çalınamadı. İnternet bağlantını kontrol edip yeniden dene.": "A mintát nem sikerült lejátszani. Ellenőrizd az internetkapcsolatot, és próbáld újra.",
+  "Bildirim modu":
+      "Értesítési mód",
+  "Kurulum yok, altyazı TV bildirimi olarak çıkar":
+      "Nincs telepítés, a felirat tévéértesítésként jelenik meg",
+  "TV uygulaması • Beta":
+      "Tévéalkalmazás • Béta",
+  "Altyazı yeri, menü ve ekran yazıları":
+      "Felirat helye, menük és képernyőszövegek",
+  "Uygulamamızı bu telefondan LG TV’ne kurarız. Bir kez ücretsiz LG geliştirici hesabı gerekir; yaklaşık 10 dakika sürer.":
+      "Erről a telefonról telepítjük az alkalmazásunkat az LG tévédre. Egyszer egy ingyenes LG fejlesztői fiók kell hozzá; körülbelül 10 perc.",
+  "Uygulamamızı TV’de telefondan aç; kendisi bağlanır.":
+      "Nyisd meg az alkalmazásunkat a tévén erről a telefonról; magától csatlakozik.",
+  "TV’de aç ve bağlan":
+      "Megnyitás a tévén és csatlakozás",
+  "Kendisi bağlanmazsa TV’ye bu adresi ve kodu yaz: {0} • {1}":
+      "Ha nem csatlakozik magától, írd be a tévén ezt a címet és kódot: {0} • {1}",
+  "Yeniden kur ya da başka TV seç":
+      "Újratelepítés vagy másik tévé választása",
+  "Oyun uygulamamızın içinde görünür; oynarken TV uygulaması açık kalsın. TV başka girişe geçerse buradan yeniden aç. Yazılar ev ağında şifresiz gider.":
+      "A játék az alkalmazásunkban látszik; játék közben maradjon nyitva a tévéalkalmazás. Ha a tévé másik bemenetre vált, nyisd meg innen újra. A szövegek titkosítatlanul mennek az otthoni hálózaton.",
+  "Bu mod yeni. Olmazsa Bildirim modunu kullan ve “Sorun bildir” ile bize yaz.":
+      "Ez a mód új. Ha nem működik, használd az Értesítési módot, és írj nekünk a „Hiba jelentése” gombbal.",
+  "TV bulunamadı. TV açık ve aynı Wi-Fi’da mı? Adresini aşağıya elle de yazabilirsin.":
+      "Nem található tévé. Be van kapcsolva, és ugyanazon a Wi-Fi-n van? A címét lent kézzel is beírhatod.",
+  "TV olabilecek birden çok cihaz bulundu. TV’nin adresini seç; TV’de Ayarlar > Ağ bölümünde yazar.":
+      "Több eszköz is lehet a tévé. Válaszd ki a tévéd címét; a tévén a Beállítások > Hálózat alatt látod.",
+  "TV uygulamamız ({0}) TV’de hazır. Şimdi telefonla bağlayalım.":
+      "A tévéalkalmazásunk ({0}) készen áll a tévén. Most csatlakoztassuk a telefonhoz.",
+  "LG TV kurulumu":
+      "LG tévé beállítása",
+  "Bilgisayar gerekmez. webOS 4 (2018) ve sonrası LG TV’ler için.":
+      "Nem kell számítógép. webOS 4 (2018) vagy újabb LG tévékhez.",
+  "Passphrase":
+      "Passphrase",
+  "TV ekranında yazan 6 karakter":
+      "A tévé képernyőjén látható 6 karakter",
+  "LG geliştirici modunu 1000 saatle sınırlar; süre dolarsa uygulama TV’den silinir. TV’ye her bağlandığında bu süreyi kendimiz uzatırız.":
+      "Az LG 1000 órára korlátozza a fejlesztői módot; ha lejár, az alkalmazás lekerül a tévéről. Minden csatlakozáskor meghosszabbítjuk.",
+  "webostv.developer.lge.com adresinde ücretsiz LG geliştirici hesabı aç.":
+      "Hozz létre ingyenes LG fejlesztői fiókot a webostv.developer.lge.com oldalon.",
+  "TV’de LG Content Store’dan “Developer Mode” uygulamasını kur. Aç, bu hesapla giriş yap ve Dev Mode Status’u aç. TV yeniden başlar.":
+      "Telepítsd a tévén a „Developer Mode” alkalmazást az LG Content Store-ból. Nyisd meg, jelentkezz be ezzel a fiókkal, és kapcsold be a Dev Mode Status beállítást. A tévé újraindul.",
+  "Developer Mode uygulamasını yeniden aç, Key Server’ı aç ve uygulamayı ekranda bırak.":
+      "Nyisd meg újra a Developer Mode alkalmazást, kapcsold be a Key Server lehetőséget, és hagyd a képernyőn az alkalmazást.",
+  "Sol altta yazan 6 karakterli Passphrase’i aşağıya yaz ve Kur’a bas.":
+      "Írd be alább a bal alsó sarokban látható 6 karakteres Passphrase-t, és koppints a „Telepítés” gombra.",
+  "TV’deki 6 karakterli Passphrase’i yaz.":
+      "Írd be a tévén látható 6 karakteres Passphrase-t.",
+  "Passphrase doğru değil. TV ekranındakiyle karşılaştır.":
+      "A Passphrase nem helyes. Hasonlítsd össze a tévé képernyőjén láthatóval.",
+  "TV kayıtlı anahtarı artık kabul etmiyor. TV’de Developer Mode uygulamasını aç, Key Server’ı aç ve Passphrase’i yeniden yazarak kur.":
+      "A tévé már nem fogadja el a mentett kulcsot. Nyisd meg a tévén a Developer Mode alkalmazást, kapcsold be a Key Server lehetőséget, és telepítsd újra a Passphrase beírásával.",
+  "TV’den anahtar alınamadı. Developer Mode uygulamasında Key Server açık olsun ve uygulama ekranda kalsın.":
+      "Nem sikerült lekérni a kulcsot a tévétől. Kapcsold be a Key Server lehetőséget a Developer Mode alkalmazásban, és hagyd a képernyőn.",
+  "TV açık ama geliştirici modu kapalı ya da süresi dolmuş. Developer Mode uygulamasında Dev Mode Status’u aç; TV yeniden başladıktan sonra Key Server’ı açıp tekrar dene.":
+      "A tévé be van kapcsolva, de a fejlesztői mód ki van kapcsolva vagy lejárt. Kapcsold be a Dev Mode Status beállítást a Developer Mode alkalmazásban; a tévé újraindulása után kapcsold be a Key Server lehetőséget, és próbáld újra.",
+  "Geliştirici modu açık ama TV kurulum bağlantısını kabul etmiyor. TV’nin fişini 30 saniye çek, Developer Mode uygulamasını ve Key Server’ı yeniden açıp tekrar dene.":
+      "A fejlesztői mód be van kapcsolva, de a tévé elutasítja a telepítési kapcsolatot. Húzd ki a tévét 30 másodpercre, nyisd meg újra a Developer Mode alkalmazást és a Key Servert, majd próbáld újra.",
+  "TV bu adreste yanıt vermiyor. TV açık ve telefonla aynı Wi-Fi’da mı? TV’yi ağda yeniden ara.":
+      "A tévé nem válaszol ezen a címen. Be van kapcsolva, és ugyanazon a Wi-Fi-n van, mint a telefon? Keresd meg újra a tévét.",
+  "TV’nin tarihi ve saati yanlış olduğu için paketi kabul etmedi. TV’nin tarih ve saatini düzelt, TV’yi yeniden başlat ve tekrar dene.":
+      "A tévé elutasította a csomagot, mert hibás a dátuma és az ideje. Állítsd be helyesen, indítsd újra a tévét, és próbáld újra.",
+  "TV ile önceki işlem hâlâ sürüyor. Birkaç saniye bekleyip tekrar dene.":
+      "Az előző művelet a tévével még folyamatban van. Várj néhány másodpercet, és próbáld újra.",
+  "LG’de iki yol var. Birini seç; sonra ikisini de kurup istediğin zaman geçiş yapabilirsin.":
+      "LG-n két lehetőség van. Válassz egyet; később mindkettőt beállíthatod, és bármikor válthatsz.",
+  "En kolayı. TV’ye uygulama kurulmaz; altyazı TV bildirimi olarak çıkar, yerini TV belirler.":
+      "A legegyszerűbb. Nem kell alkalmazás a tévére; a felirat értesítésként jelenik meg, a helyét a tévé dönti el.",
+  "Altyazının yerini sen seçersin, menü ve ekran yazıları da çevrilir. Uygulamamızı bu telefondan TV’ye kurarız, yaklaşık 10 dakika.":
+      "Te választod meg a felirat helyét, és a menük, képernyőszövegek is le vannak fordítva. Az alkalmazásunkat erről a telefonról telepítjük a tévére, kb. 10 perc.",
+  "Bu iki mod arasında istediğin zaman geçebilirsin; ana sayfadaki TV kartında da durur.":
+      "Bármikor válthatsz a két mód között; a váltó a kezdőlapon, a tévé kártyáján is ott van.",
+  "TV uygulaması açıldı ama telefona bağlanmadı. Telefon ve TV aynı Wi-Fi’da mı? Tekrar dene.":
+      "A tévéalkalmazás megnyílt, de nem csatlakozott a telefonhoz. A telefon és a tévé ugyanazon a Wi-Fi-n van? Próbáld újra.",
+  "TV uygulaması": "Tévéalkalmazás",
+  "“Bağlantıyı kullan”a basınca TV bir izin sorar. Kabul edersen, oyunda PS tuşuna bastığında altyazı ekranı kendiliğinden geri gelir.":
+      "A(z) „Kapcsolat használata” megnyomása után a tévé engedélyt kér. Ha elfogadod, a feliratképernyő magától visszajön, miután játék közben megnyomtad a PS gombot.",
+  "Bu TV’de uygulamamız bulunamadı. Önce TV’ye kur.":
+      "Az alkalmazásunk nem található ezen a tévén. Előbb telepítsd a tévére.",
+  "Kendisi bağlanmazsa TV’de “Console Game Translator TV” uygulamasını aç, bu adresi ve kodu yaz:":
+      "Ha nem csatlakozik magától, nyisd meg a tévén a „Console Game Translator TV” alkalmazást, és írd be ezt a címet és kódot:",
+  "Kod 10 dakika geçerli.":
+      "A kód 10 percig érvényes.",
+  "Kuruldu: TV uygulamamız ({0}) TV’de açılıyor. Tamam’a bas; telefon ile TV kendileri bağlanır.":
+      "Telepítve: a tévés alkalmazásunk ({0}) megnyílik a tévén. Nyomd meg az OK gombot; a telefon és a tévé magától csatlakozik.",
+  "TV uygulamamız ({0}) TV’de zaten güncel; açılıyor. Tamam’a bas; telefon ile TV kendileri bağlanır.":
+      "A tévés alkalmazásunk ({0}) már naprakész, és megnyílik. Nyomd meg az OK gombot; a telefon és a tévé magától csatlakozik.",
+  "Olmazsa: adres ve kodla bağla":
+      "Ha nem megy: csatlakozás címmel és kóddal",
+  "TV ({0}) ile bu telefon ({1}) farklı ağlarda. İkisini aynı Wi-Fi’a bağla (misafir ağı değil), sonra tekrar dene.":
+      "A tévé ({0}) és ez a telefon ({1}) külön hálózaton van. Csatlakoztasd mindkettőt ugyanahhoz a Wi-Fihez (ne vendéghálózathoz), majd próbáld újra.",
+  "TV izin soruyor. Kumandayla “İzin ver”i seç; bir kez sorulur.":
+      "A tévé engedélyt kér. Válaszd a távirányítóval az „Engedélyezés” lehetőséget; csak egyszer kérdezi meg.",
+  "TV uygulaması telefona bağlanmadı. Uygulamamızı TV’de aç; telefonu kendisi bulur. Olmazsa “TV’yi eşleştir”den adres ve kodla bağla.":
+      "A tévés alkalmazás nem csatlakozott a telefonhoz. Nyisd meg az alkalmazásunkat a tévén; magától megtalálja a telefont. Ha nem, a tévé párosításánál csatlakozz címmel és kóddal.",
+  "TV uygulaması telefondan açılamadı. Uygulamamızı TV’de kumandayla aç; telefonu kendisi bulur.":
+      "A tévés alkalmazást nem sikerült megnyitni a telefonról. Nyisd meg a tévén a távirányítóval; magától megtalálja a telefont.",
+  "TV’deki izin sorusu onaylanmadı. Tekrar dene ve TV’de izin ver ya da uygulamamızı TV’de kendin aç.":
+      "A tévén megjelenő engedélykérést nem fogadták el. Próbáld újra, és engedélyezd a tévén, vagy nyisd meg te az alkalmazásunkat a tévén.",
+  "TV’deki uygulamamız eski. “Henüz kurulu değil”e basıp güncelle; TV telefonu kendisi bulur ve kod sormaz.":
+      "Az alkalmazásunk a tévén régi. A frissítéshez koppints a „Még nincs telepítve” lehetőségre; utána a tévé magától megtalálja a telefont, és nem kér kódot.",
+  "Uygulamamızı bu telefondan Samsung TV’ne kurarız; bilgisayar gerekmez. Sonra TV telefonu kendisi bulur ve bağlanır.":
+      "Erről a telefonról telepítjük az alkalmazásunkat a Samsung tévédre; nem kell számítógép. Utána a tévé magától megtalálja a telefont, és csatlakozik.",
+  "Uygulamamız Samsung TV’ne bir kez bilgisayardan kurulur. Sonra TV telefonu kendisi bulur ve bağlanır.":
+      "Az alkalmazásunkat egyszer, számítógépről kell telepíteni a Samsung tévére. Utána a tévé magától megtalálja a telefont, és csatlakozik.",
+  "TV, uygulamamız açılınca kendisi konsolun girişine geçiyor. TV ayarlarında Harici Cihaz Yöneticisi’ndeki Anynet+ (HDMI-CEC) seçeneğini kapat, sonra “Tekrar dene”ye bas.":
+      "Amikor az alkalmazásunk megnyílik, a tévé magától átvált a konzol bemenetére. A tévé beállításaiban, a Külső eszközök kezelőjében kapcsold ki az Anynet+ (HDMI-CEC) funkciót, majd koppints a „Próbáld újra” gombra.",
+  "TV’deki uygulamamızın yeni sürümü var: TV telefonu kendisi bulur, oyundan çıkınca altyazı geri gelir.":
+      "Új verzió érhető el a tévés alkalmazásunkból: a tévé magától megtalálja a telefont, és a játékból kilépve visszatér a felirat.",
+  "Yenilikler":
+      "Újdonságok",
+  "Samsung TV’de artık kod yok":
+      "Nincs több kód a Samsung tévén",
+  "TV telefonu kendisi bulur, oyundan çıkınca altyazı geri gelir. Bunun için TV’deki uygulamamızı bir kez güncelle.":
+      "A tévé magától megtalálja a telefont, és a játékból kilépve visszatér a felirat. Ehhez egyszer frissítsd az alkalmazásunkat a tévén.",
+  "Samsung TV’yi güncelle veya kur":
+      "Frissítés vagy telepítés Samsung tévére",
+  "LG TV için yeni uygulama • Beta":
+      "Új alkalmazás LG tévére • Béta",
+  "Altyazının yerini sen seçersin, menüler ve ekran yazıları da çevrilir. Bildirim modu da aynen çalışmaya devam eder.":
+      "Te választod meg a felirat helyét, és a menük meg a képernyőn lévő szövegek is le vannak fordítva. A mostani értesítési mód ugyanúgy működik tovább.",
+  "LG TV uygulamasını kur":
+      "Az LG tévés alkalmazás telepítése",
 };

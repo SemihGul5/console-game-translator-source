@@ -7,14 +7,16 @@ import '../services/tv_output_service.dart';
 enum TvFeatureSupport { yes, onPhone, no }
 
 /// What each TV type does with the current TV apps. Keep it in step with
-/// [TvOutputService]: LG only gets plain texts (toasts), Samsung also covers
-/// and rich text, and only Android TV plays the dubbing voice.
+/// [TvOutputService]: LG notifications only get plain texts, the Samsung and LG
+/// apps also covers and rich text, and only Android TV plays the dubbing voice.
 List<(TvFeatureSupport, String)> tvFeatures(
   TvOutputKind kind, {
   required bool dubbing,
 }) => [
   ...switch (kind) {
-    TvOutputKind.android || TvOutputKind.samsung => const [
+    TvOutputKind.android ||
+    TvOutputKind.samsung ||
+    TvOutputKind.lgApp => const [
       (TvFeatureSupport.yes, 'Altyazı istediğin yerde'),
       (TvFeatureSupport.yes, 'Menü ve harita'),
       (TvFeatureSupport.yes, 'Renk ve tuş simgesi'),

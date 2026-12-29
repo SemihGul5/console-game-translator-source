@@ -8,3 +8,9 @@
 # libwebrtc (Xbox) finds its Java classes by name from native code.
 -keep class org.webrtc.** { *; }
 -dontwarn org.webrtc.**
+
+# jsch (LG TV install) finds its ciphers, key exchanges and signatures by class name. The optional parts for desktops
+# (agents, Kerberos, loggers, Bouncy Castle) are not on Android.
+-keep class com.jcraft.jsch.** { *; }
+-dontwarn com.jcraft.jsch.**
+-dontwarn org.ietf.jgss.**

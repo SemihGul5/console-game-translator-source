@@ -55,7 +55,7 @@ function regionsIn(container) {
 }
 
 /**
- * Runs app.js as the TV would. Options: language, WebSocket class, tizen,
+ * Runs version 1.1.1 of the app, which users still have on their TVs (app-1.1.1.js), as the TV would. Options: language, WebSocket class, tizen,
  * webapis, endpoint (override for loopback tests). Returns the handles.
  */
 function app(options) {
@@ -96,7 +96,7 @@ function app(options) {
     setTimeout(fn, ms) { timers.push({fn, ms, at: clock.now + (ms || 0), done: false}); return timers.length; },
     clearTimeout(id) { if (id && timers[id - 1]) timers[id - 1].done = true; },
     setInterval() { return 1; }, clearInterval() {}};
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8'), context);
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'app-1.1.1.js'), 'utf8'), context);
   /** Moves the clock and runs every timer that is due, in order. */
   function advance(ms) {
     const until = clock.now + ms;

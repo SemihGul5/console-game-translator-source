@@ -21,7 +21,8 @@ import java.util.zip.ZipOutputStream
  * `network.get` izinleri de çıkar (uygulama bunlarsız da açılır; TV adresi ağ taramasıyla bulunur). Hangisinin tuttuğu
  * günlükten görülür.
  *
- * Bizim paketimizde bu izinler ve ayar zaten yok; yalnız yalın pakette `tizen:profile` satırı çıkar.
+ * Bizim paketimizde `network.public` ve `network.get` 1.2.0'dan beri var (TV'nin telefonu bulması için); ayar ve
+ * `application.launch` hiç yok.
  */
 object LegacyTizenPackage {
     /** Bu sürümden eski TV'lerde (Tizen 2.x) paket sadeleştirilir. */
@@ -35,7 +36,7 @@ object LegacyTizenPackage {
     )
 
     /** Yalın pakette ayrıca çıkarılanlar (günlük için). */
-    const val LEAN_REMOVED = "tizen:profile"
+    const val LEAN_REMOVED = "tizen:profile, network.get"
 
     private val leanRemoved = listOf(
         Regex("""[ \t]*<tizen:profile\s[^>]*/>[ \t]*\r?\n?"""),

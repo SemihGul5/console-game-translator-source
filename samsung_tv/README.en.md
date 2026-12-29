@@ -2,6 +2,9 @@
 
 This is a Tizen Web app, not an Android APK. After setup, check that HDMI gameplay and the sample subtitle are visible together. Having trouble? Send your TV model, a description and a screenshot to abrebostudio@gmail.com so we can help.
 
+Our app on an Android phone can install this app on the TV by itself (TV pairing → Samsung Tizen →
+"Not installed yet"). The steps below are for a computer.
+
 ## First installation from a computer
 
 1. Install Tizen Studio, TV Extensions and Samsung Certificate Extension:
@@ -34,13 +37,15 @@ Ordinary `.wgt` files cannot be installed from USB on consumer Samsung TVs.
 
 ## Each session
 
-On the phone, select Samsung Tizen and open a local session. Enter the **phone's
-IPv4:port address** and six-digit PIN in the TV receiver. PINs expire in two minutes
-and lock after five failures. A successful pairing consumes the PIN. Reconnection
-uses a random token stored in memory only; closing either app requires new pairing.
+On the phone, open TV pairing → Samsung Tizen and press "Open on TV and connect".
+The TV finds the phone on the home network; a TV you connected before is not asked
+for a code. If it does not find the phone, enter the **phone's IPv4:port address**
+and six-digit code on the TV. Codes last ten minutes (two in older phone versions)
+and lock after five failures. A successful pairing consumes the code.
 
-Choose the PS5 HDMI input, test HDMI + sample subtitles and confirm **only when
-gameplay and text are both visible**. Keep the receiver open. Home or another
+The TV tries to open the console's HDMI input by itself. If there is no picture,
+choose the input and press "Open this HDMI input". Confirm **only when gameplay and
+text are both visible**; you are asked once. Keep the receiver open. Home or another
 app lets the connection go and empties the screen; back in front, the last
 subtitle is drawn at once, the same HDMI input is shown again and, while the phone
 session runs, no new test is needed. A short Wi-Fi drop keeps the text for up to

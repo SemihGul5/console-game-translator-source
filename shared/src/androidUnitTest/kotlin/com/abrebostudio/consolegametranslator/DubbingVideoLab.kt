@@ -40,6 +40,8 @@ class DubbingVideoLab {
         val lang: String = job.getString("lang")
         val frames = File(job.getString("frames"))
         val port = job.getInt("port")
+        /** "region": oyunun kendi altyazı alanı (game_ocr_areas.dart); yoksa varsayılan. */
+        val region = job.optJSONArray("region")?.let { a -> FloatArray(4) { a.getDouble(it).toFloat() } } ?: REGION
         val pack = File(job.getString("voice")).let { VoicePack.parse(File(it, "index.json").readText(), File(it, "packId.txt").readText().trim()) }
         val memory = File(job.getString("translation")).reader(Charsets.UTF_8).buffered()
             .use { GameTranslationMemory.parse(job.getString("game"), "en", lang, packJsonReader(it)) }
@@ -159,10 +161,10 @@ class DubbingVideoLab {
         // ---- OCR ----
 
         fun crop(frame: BufferedImage): BufferedImage {
-            val left = (REGION[0] * frame.width).toInt()
-            val top = (REGION[1] * frame.height).toInt()
-            val width = (REGION[2] * frame.width).toInt().coerceAtMost(frame.width - left)
-            val height = (REGION[3] * frame.height).toInt().coerceAtMost(frame.height - top)
+            val left = (region[0] * frame.width).toInt()
+            val top = (region[1] * frame.height).toInt()
+            val width = (region[2] * frame.width).toInt().coerceAtMost(frame.width - left)
+            val height = (region[3] * frame.height).toInt().coerceAtMost(frame.height - top)
             return BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB).also { copy ->
                 copy.createGraphics().apply { drawImage(frame.getSubimage(left, top, width, height), 0, 0, null); dispose() }
             }
@@ -220,7 +222,7 @@ class DubbingVideoLab {
             override val hasGameCheck: () -> Boolean = { true }
             override fun matchingGameMemory(): GameTranslationMemory? = memory
             override val regionStates = mutableListOf<RegionState>()
-            override val regions = listOf(REGION)
+            override val regions = listOf(region)
             override val regionSettings = listOf(OcrRegionSettings())
             override val sampleIntervalMillis = 100L
             override val translationEngine = "opus"

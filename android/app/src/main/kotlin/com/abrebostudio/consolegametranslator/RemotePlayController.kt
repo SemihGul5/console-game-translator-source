@@ -102,6 +102,8 @@ internal class RemotePlayController private constructor(context: Context) : Cont
     private val tvAppInstaller by lazy { TvAppInstaller(this) }
     /** "Samsung TV'ye telefondan kur (Beta)". */
     private val samsungTvAppInstaller by lazy { SamsungTvAppInstaller(this) { activityReference.get() } }
+    /** "LG TV uygulaması (Beta)": installs our webOS app and opens it with the pairing code. */
+    private val lgTvAppInstaller by lazy { LgTvAppInstaller(this) }
     private val gameMemoryWorker = Executors.newSingleThreadExecutor()
     private val gameMemoryIndexWriter = Executors.newSingleThreadExecutor()
     private val psnAuthWorker = Executors.newSingleThreadExecutor()
@@ -420,11 +422,49 @@ internal class RemotePlayController private constructor(context: Context) : Cont
                         val host = (arguments?.get("host") as? String)?.trim().orEmpty()
                         if (!host.matches(Regex("""\d{1,3}(\.\d{1,3}){3}"""))) {
                             result.error("INVALID_ARGUMENT", "TV adresi geçersiz.", null)
-                        } else result.success(samsungTvAppInstaller.start(host, arguments?.get("replace") == true))
+                        } else result.success(samsungTvAppInstaller.start(host, arguments?.get("replace") == true,
+                            arguments?.get("model") as? String, arguments?.get("resolution") as? String))
+                    }
+                    "openSamsungTvApp" -> {
+                        val arguments = call.arguments as? Map<*, *>
+                        val host = (arguments?.get("host") as? String)?.trim().orEmpty()
+                        if (!host.matches(Regex("""\d{1,3}(\.\d{1,3}){3}"""))) {
+                            result.error("INVALID_ARGUMENT", "TV adresi geçersiz.", null)
+                        } else samsungTvAppInstaller.open(host, arguments?.get("restart") == true) { result.success(it) }
                     }
                     "getSamsungTvInstallStatus" -> result.success(samsungTvAppInstaller.status())
                     "cancelSamsungTvInstall" -> {
                         samsungTvAppInstaller.cancel()
+                        result.success(null)
+                    }
+                    "startLgTvInstall" -> {
+                        val arguments = call.arguments as? Map<*, *>
+                        val host = (arguments?.get("host") as? String)?.trim().orEmpty()
+                        val passphrase = (arguments?.get("passphrase") as? String).orEmpty().trim()
+                        val address = arguments?.get("address") as? String
+                        val code = arguments?.get("code") as? String
+                        if (!host.matches(Regex("""\d{1,3}(\.\d{1,3}){3}""")) || passphrase.length > 64 ||
+                            address?.matches(Regex("""\d{1,3}(\.\d{1,3}){3}:\d{1,5}""")) == false ||
+                            code?.matches(Regex("""\d{6}""")) == false) {
+                            result.error("INVALID_ARGUMENT", "TV adresi geçersiz.", null)
+                        } else {
+                            result.success(lgTvAppInstaller.start(host, passphrase, arguments?.get("replace") == true, address, code))
+                        }
+                    }
+                    "getLgTvInstallStatus" -> result.success(lgTvAppInstaller.status())
+                    "getLgTvSavedHost" -> result.success(lgTvAppInstaller.savedHost())
+                    "rememberLgTvScreen" -> {
+                        val arguments = call.arguments as? Map<*, *>
+                        val host = arguments?.get("host") as? String
+                        val line = arguments?.get("line") as? String
+                        if (host != null && line != null) lgTvAppInstaller.rememberScreen(host, line)
+                        result.success(null)
+                    }
+                    "isWhatsNewPending" -> result.success(
+                        (call.arguments as? Number)?.let { WhatsNew.isPending(this, personalizationPrefs, it.toInt()) } ?: false,
+                    )
+                    "setWhatsNewSeen" -> {
+                        (call.arguments as? Number)?.let { WhatsNew.markSeen(personalizationPrefs, it.toInt()) }
                         result.success(null)
                     }
                     "getTvAppUpdatePrompted" -> result.success(

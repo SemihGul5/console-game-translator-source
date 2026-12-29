@@ -272,6 +272,93 @@ void main() {
   );
 
   test(
+    'LG shows the line of the moment at once after a drop, not only the next one',
+    () async {
+      final tv = FakeLg();
+      await tv.start();
+      final client = tv.client();
+      addTearDown(() async {
+        await client.disconnect();
+        await tv.close();
+      });
+      List<Object?> shown() => [
+        for (final toast in tv.toasts) (toast['payload'] as Map)['message'],
+      ];
+      await client.connect('192.168.1.25', encrypted: false);
+      // Written while the TV is away.
+      await tv.sockets.last.close();
+      await eventually(() => !client.isConnected);
+      client.updateSubtitles(['eski replik']);
+      client.updateSubtitles(['kopukken gelen']);
+      await client.retry();
+      await eventually(() => tv.toasts.isNotEmpty);
+      expect(shown(), ['kopukken gelen']);
+
+      // On its way when the connection drops, never confirmed: sent again.
+      tv.acknowledgeToasts = false;
+      client.updateSubtitles(['yolda kalan']);
+      await eventually(() => tv.toasts.length == 2);
+      await tv.sockets.last.close();
+      await eventually(() => !client.isConnected);
+      tv.acknowledgeToasts = true;
+      await client.retry();
+      await eventually(() => tv.toasts.length == 3);
+      expect(shown().last, 'yolda kalan');
+
+      // Gone from the game meanwhile, or already shown: nothing is sent.
+      await tv.sockets.last.close();
+      await eventually(() => !client.isConnected);
+      client.updateSubtitles(['geçti']);
+      client.updateSubtitles(['']);
+      await client.retry();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(tv.toasts, hasLength(3));
+    },
+  );
+
+  test('LG writes why it could not connect to the log, once per reason', () async {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const channel = MethodChannel(
+      'com.abrebostudio.consolegametranslator/problem_report',
+    );
+    final log = <String>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      log.add((call.arguments as Map)['text'] as String);
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final tv = FakeLg();
+    await tv.start();
+    var off = false;
+    final client = LgWebOsClient.forTesting(
+      openSocket: (uri, fingerprint) => off
+          ? throw const SocketException('192.168.1.25 refused')
+          : WebSocket.connect('ws://127.0.0.1:${tv.server.port}'),
+      probePort: (host, port) async => false,
+    );
+    addTearDown(() async {
+      await client.disconnect();
+      await tv.close();
+    });
+    await client.connect('192.168.1.25', encrypted: false);
+    off = true;
+    await tv.sockets.last.close();
+    await eventually(() => !client.isConnected);
+    for (var i = 0; i < 3; i++) {
+      await expectLater(client.retry(), throwsA(isA<SocketException>()));
+    }
+    off = false;
+    await client.retry();
+    await eventually(() => log.length == 4);
+    expect(log[0], 'bağlandı');
+    expect(log[1], allOf(startsWith('koptu, '), endsWith(' sn bağlı kaldı')));
+    expect(log[2], 'bağlanamadı, 3000/3001 yanıt yok (deneme 1)');
+    expect(log[3], 'bağlandı, 3 başarısız denemeden sonra');
+    expect(log.join(), isNot(contains('192.168')));
+  });
+
+  test(
     'LG retries with the signed manifest when the TV refuses the unsigned one',
     () async {
       final tv = FakeLg()
@@ -733,7 +820,7 @@ void main() {
     );
     await start();
     final expiredPin = session.pairingCode;
-    now = now.add(const Duration(minutes: 3));
+    now = now.add(const Duration(minutes: 11));
     final (expired, expiredMessages) = await receiver(session);
     expired.add(jsonEncode({'type': 'pair', 'code': expiredPin}));
     expect(await expiredMessages.moveNext(), isFalse);
@@ -746,6 +833,105 @@ void main() {
     final (locked, lockedMessages) = await receiver(session);
     locked.add(jsonEncode({'type': 'pair', 'code': session.pairingCode}));
     expect(await lockedMessages.moveNext(), isFalse);
+  });
+
+  Future<Map> hello(SamsungTvSession session) async {
+    final http = HttpClient();
+    addTearDown(() => http.close(force: true));
+    final response = await (await http.getUrl(
+      Uri.parse('http://127.0.0.1:${session.port}/hello'),
+    )).close();
+    expect(response.headers.value('access-control-allow-origin'), '*');
+    return jsonDecode(await response.transform(utf8.decoder).join()) as Map;
+  }
+
+  test(
+    'Samsung: the phone says who it is, and only the TV set up before gets in without a code',
+    () async {
+      final strangers = <String>[];
+      final session = SamsungTvSession(onStranger: strangers.add);
+      await session.start(
+        bindAddress: InternetAddress.loopbackIPv4,
+        localAddresses: ['192.168.1.3'],
+        archive: Uint8List(0),
+        pairing: false,
+      );
+      addTearDown(session.stop);
+      const app = 'console-game-translator';
+      expect(await hello(session), {
+        'app': app,
+        'known': false,
+        'waiting': false,
+      });
+      expect(strangers, isEmpty, reason: 'no TV is set up');
+      session.openPairing();
+      expect((await hello(session))['waiting'], isTrue);
+
+      session.tvHost = '192.168.1.40';
+      expect((await hello(session))['known'], isFalse);
+      expect(strangers, ['127.0.0.1']);
+      final (stranger, refused) = await receiver(session);
+      stranger.add('{"type":"pair","known":true}');
+      expect(await refused.moveNext(), isFalse);
+      expect(session.hasReceiver, isFalse);
+
+      session
+        ..tvHost = '127.0.0.1'
+        ..closePairing();
+      expect(await hello(session), {
+        'app': app,
+        'known': true,
+        'waiting': false,
+      });
+      final (first, messages) = await receiver(session);
+      first.add('{"type":"pair","known":true,"app":"1.2.0"}');
+      final token = (await next(messages))['sessionToken'];
+      expect(session.receiverVersion, '1.2.0');
+      // The TV app was closed and opened anew before the phone noticed.
+      final (second, secondMessages) = await receiver(session);
+      second.add('{"type":"pair","known":true,"app":"<b>1</b>"}');
+      expect((await next(secondMessages))['sessionToken'], token);
+      expect(session.receiverVersion, isNull);
+      expect(await messages.moveNext(), isFalse);
+    },
+  );
+
+  test('Samsung: a new code moves the session to another TV', () async {
+    final session = await samsung();
+    final (first, messages) = await receiver(session);
+    first.add(jsonEncode({'type': 'pair', 'code': session.pairingCode}));
+    final old = (await next(messages))['sessionToken'];
+    expect(session.tvHost, '127.0.0.1');
+    session.openPairing();
+    expect(session.hasReceiver, isTrue, reason: 'in use until the code is typed');
+    final (second, secondMessages) = await receiver(session);
+    second.add(jsonEncode({'type': 'pair', 'code': session.pairingCode}));
+    expect((await next(secondMessages))['sessionToken'], isNot(old));
+    expect(await messages.moveNext(), isFalse);
+    // The first TV's way in is gone.
+    final (third, thirdMessages) = await receiver(session);
+    third.add(jsonEncode({'type': 'resume', 'sessionToken': old}));
+    expect(await thirdMessages.moveNext(), isFalse);
+    expect(session.hasReceiver, isTrue);
+  });
+
+  test('Samsung: how long the app was in front reaches the phone', () async {
+    final hidden = <int>[];
+    final session = SamsungTvSession(onHidden: hidden.add);
+    await session.start(
+      bindAddress: InternetAddress.loopbackIPv4,
+      localAddresses: ['192.168.1.3'],
+      archive: Uint8List(0),
+    );
+    addTearDown(session.stop);
+    final (socket, messages) = await receiver(session);
+    socket.add(jsonEncode({'type': 'pair', 'code': session.pairingCode}));
+    await next(messages);
+    for (final open in ['2', '-1', '"3"', '40']) {
+      socket.add('{"type":"hidden","open":$open}');
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    expect(hidden, [2, 40]);
   });
 
   // iPhone (stage 4): iOS suspends the app on the lock button and without the

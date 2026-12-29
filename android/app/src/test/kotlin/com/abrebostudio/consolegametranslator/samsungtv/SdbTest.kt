@@ -15,6 +15,9 @@ import java.net.ServerSocket
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.file.Files
+import java.security.KeyPairGenerator
+import java.security.interfaces.RSAPrivateKey
+import java.security.interfaces.RSAPublicKey
 import kotlin.io.encoding.Base64
 import kotlin.concurrent.thread
 
@@ -98,6 +101,19 @@ class SdbTest {
         val first = SdbKey.loadOrCreate(file)
         val second = SdbKey.loadOrCreate(file)
         assertEquals(first.publicKey.modulus, second.publicKey.modulus)
+    }
+
+    /** Eski Conscrypt'in PKCS#8'den verdiği anahtar: CRT alanları (ve açık üs) yok. */
+    private class PlainPrivateKey(key: RSAPrivateKey) : RSAPrivateKey by key
+
+    @Test
+    fun keyWithoutCrtFieldsKeepsItsPublicKeyAndSigns() {
+        val pair = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
+        val key = SdbKey.of(PlainPrivateKey(pair.private as RSAPrivateKey))
+        assertEquals((pair.public as RSAPublicKey).modulus, key.publicKey.modulus)
+        assertEquals((pair.public as RSAPublicKey).publicExponent, key.publicKey.publicExponent)
+        val token = ByteArray(20) { it.toByte() }
+        assertArrayEquals(SdbKey.of(pair.private as RSAPrivateKey).sign(token), key.sign(token))
     }
 
     @Test

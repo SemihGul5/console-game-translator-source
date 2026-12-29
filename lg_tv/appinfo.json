@@ -1,0 +1,17 @@
+{
+  "id": "com.abrebostudio.consolegametranslator.tv",
+  "version": "0.1.1",
+  "vendor": "Abrebo Studio",
+  "type": "web",
+  "main": "index.html",
+  "title": "Console Game Translator TV",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#000000",
+  "resolution": "1920x1080",
+  "requiredACG": [],
+  "disableBackHistoryAPI": true,
+  "screenSaverProperties": {
+    "preferredType": 2
+  }
+}

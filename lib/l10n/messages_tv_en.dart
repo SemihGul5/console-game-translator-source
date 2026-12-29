@@ -112,10 +112,6 @@ const tvEnglishMessages = <String, String>{
       "Installing on the TV… This can take a minute; keep the phone’s screen on.",
   "TV’deki eski kopya kaldırılıyor…":
       "Removing the old copy from the TV…",
-  "Kuruldu: TV uygulamamız ({0}) TV’de açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.":
-      "Installed: our TV app ({0}) is opening on the TV. Now go back and create a pairing code.",
-  "TV uygulamamız ({0}) TV’de zaten kurulu; açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.":
-      "Our TV app ({0}) is already on the TV and is opening. Now go back and create a pairing code.",
   "TV ({0}) ile bu telefon ({1}) farklı ağlarda. İkisini aynı Wi-Fi’a bağla (misafir ağı değil), sonra adımları yeniden yap.":
       "The TV ({0}) and this phone ({1}) are on different networks. Connect both to the same Wi-Fi (not a guest network), then repeat the steps.",
   "TV’de geliştirici modu kapalı. Yukarıdaki adımlarla aç, Host PC IP’ye {0} yaz ve TV’yi tam yeniden başlat.":
@@ -170,22 +166,10 @@ const tvEnglishMessages = <String, String>{
       "Needs a Windows computer; the first install takes 30–45 minutes. All the steps are in the guide; send its link to your computer.",
   "Rehberi aç":
       "Open the guide",
-  "TV’de “Console Game Translator TV” uygulamasını aç.":
-      "Open the “Console Game Translator TV” app on the TV.",
-  "Bu adresi ve kodu TV’ye gir:":
-      "Enter this address and code on the TV:",
-  "Eşleştirme kodu oluştur ve TV’ye gir.":
-      "Create a pairing code and enter it on the TV.",
   "TV ile aynı ağdaki adresi kullan.":
       "Use the address on the same network as the TV.",
-  "Kod 2 dakika geçerli.":
-      "The code is valid for 2 minutes.",
-  "Eşleştirme kodu oluştur":
-      "Create pairing code",
   "TV’de konsolunun HDMI girişini seç ve örnek altyazıyı onayla.":
       "On the TV, choose your console’s HDMI input and confirm the sample subtitle.",
-  "Oyun sırasında TV uygulaması açık kalsın. Yazılar ev ağında şifresiz gider.":
-      "Keep the TV app open while you play. Texts travel unencrypted on your home network.",
   "Bilgisayar gerekmez. 2016 ve sonrası Samsung TV’ler için.":
       "No computer needed. For Samsung TVs from 2016 on.",
   "TV’m listede yok":
@@ -206,4 +190,50 @@ const tvEnglishMessages = <String, String>{
       "If the Samsung logo doesn’t appear, unplug the TV for 30 seconds.",
   "Henüz kurulu değil":
       "Not installed yet",
+  "Bu TV’de uygulamamız bulunamadı. Önce TV’ye kur.":
+      "Our app was not found on this TV. Install it on the TV first.",
+  "Kendisi bağlanmazsa TV’de “Console Game Translator TV” uygulamasını aç, bu adresi ve kodu yaz:":
+      "If it does not connect by itself, open the “Console Game Translator TV” app on the TV and enter this address and code:",
+  "Kod 10 dakika geçerli.":
+      "The code is valid for 10 minutes.",
+  "Kuruldu: TV uygulamamız ({0}) TV’de açılıyor. Tamam’a bas; telefon ile TV kendileri bağlanır.":
+      "Installed: our TV app ({0}) is opening on the TV. Press OK; the phone and the TV connect by themselves.",
+  "TV uygulamamız ({0}) TV’de zaten güncel; açılıyor. Tamam’a bas; telefon ile TV kendileri bağlanır.":
+      "Our TV app ({0}) is already up to date on the TV and is opening. Press OK; the phone and the TV connect by themselves.",
+  "Olmazsa: adres ve kodla bağla":
+      "If that fails: connect with address and code",
+  "TV ({0}) ile bu telefon ({1}) farklı ağlarda. İkisini aynı Wi-Fi’a bağla (misafir ağı değil), sonra tekrar dene.":
+      "The TV ({0}) and this phone ({1}) are on different networks. Connect both to the same Wi-Fi (not a guest network), then try again.",
+  "TV izin soruyor. Kumandayla “İzin ver”i seç; bir kez sorulur.":
+      "The TV asks for permission. Choose “Allow” with the remote; it asks only once.",
+  "TV uygulaması telefona bağlanmadı. Uygulamamızı TV’de aç; telefonu kendisi bulur. Olmazsa “TV’yi eşleştir”den adres ve kodla bağla.":
+      "The TV app did not connect to the phone. Open our app on the TV; it finds the phone by itself. If not, connect with address and code from “Pair TV”.",
+  "TV uygulaması telefondan açılamadı. Uygulamamızı TV’de kumandayla aç; telefonu kendisi bulur.":
+      "The TV app could not be opened from the phone. Open our app on the TV with the remote; it finds the phone by itself.",
+  "TV’deki izin sorusu onaylanmadı. Tekrar dene ve TV’de izin ver ya da uygulamamızı TV’de kendin aç.":
+      "The permission question on the TV was not accepted. Try again and allow it on the TV, or open our app on the TV yourself.",
+  "TV’deki uygulamamız eski. “Henüz kurulu değil”e basıp güncelle; TV telefonu kendisi bulur ve kod sormaz.":
+      "Our app on the TV is old. Press “Not installed yet” to update it; the TV then finds the phone by itself and asks for no code.",
+  "Uygulamamızı bu telefondan Samsung TV’ne kurarız; bilgisayar gerekmez. Sonra TV telefonu kendisi bulur ve bağlanır.":
+      "We install our app on your Samsung TV from this phone; no computer needed. Then the TV finds the phone and connects by itself.",
+  "Uygulamamız Samsung TV’ne bir kez bilgisayardan kurulur. Sonra TV telefonu kendisi bulur ve bağlanır.":
+      "Our app is installed on your Samsung TV once, from a computer. Then the TV finds the phone and connects by itself.",
+  "TV, uygulamamız açılınca kendisi konsolun girişine geçiyor. TV ayarlarında Harici Cihaz Yöneticisi’ndeki Anynet+ (HDMI-CEC) seçeneğini kapat, sonra “Tekrar dene”ye bas.":
+      "When our app opens, the TV jumps to the console’s input by itself. In the TV settings, turn off Anynet+ (HDMI-CEC) under External Device Manager, then press “Try again”.",
+  "TV’deki uygulamamızın yeni sürümü var: TV telefonu kendisi bulur, oyundan çıkınca altyazı geri gelir.":
+      "There is a new version of our app for the TV: the TV finds the phone by itself, and subtitles come back after you leave the game.",
+  "Yenilikler":
+      "What’s new",
+  "Samsung TV’de artık kod yok":
+      "No more codes on Samsung TV",
+  "TV telefonu kendisi bulur, oyundan çıkınca altyazı geri gelir. Bunun için TV’deki uygulamamızı bir kez güncelle.":
+      "The TV finds the phone by itself, and subtitles come back after you leave the game. For this, update our app on the TV once.",
+  "Samsung TV’yi güncelle veya kur":
+      "Update or install on Samsung TV",
+  "LG TV için yeni uygulama • Beta":
+      "New app for LG TV • Beta",
+  "Altyazının yerini sen seçersin, menüler ve ekran yazıları da çevrilir. Bildirim modu da aynen çalışmaya devam eder.":
+      "You choose where subtitles go, and menus and on-screen texts are translated too. Your current notification mode keeps working as before.",
+  "LG TV uygulamasını kur":
+      "Install the LG TV app",
 };

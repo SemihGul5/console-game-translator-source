@@ -10,7 +10,7 @@
 This repository contains the Flutter application, the Android (Kotlin/Java, JNI)
 and iOS (Swift) integrations, the Kotlin Multiplatform engine shared by both, and
 the modified Chiaki/chiaki-ng core used by Console Game Translator.
-It is a source snapshot prepared on **2026-12-28** from version **1.5.1+41** of the
+It is a source snapshot prepared on **2026-12-29** from version **1.5.2+42** of the
 working tree. It is not a copy of the private development repository's history.
 
 **Publication status:** source preparation, not a completed binary compliance
@@ -20,7 +20,7 @@ Do not describe this snapshot as a compliance certificate for an existing APK/AA
 
 ## Latest source synchronization
 
-Manually refreshed on **2026-12-28** for **1.5.1+41**.
+Manually refreshed on **2026-12-29** for **1.5.2+42**.
 See `release/source-sync.json` for changed, added and removed source paths.
 The development checkout and previous snapshots were not modified.
 
@@ -50,8 +50,9 @@ shared/                      Kotlin Multiplatform engine (OCR decisions, game me
 android/                     Kotlin/Java, JNI, resources, Gradle wrapper and build configuration
 ios/                         Swift app (Remote Play bridge, VideoToolbox, Vision OCR, PiP), Xcode project, build scripts
 chiaki-native/               Modified Chiaki core and bundled upstream dependencies
-assets/                      App assets, font notice, packaged Samsung receiver
-samsung_tv/                  Editable sources of the receiver bundled in assets/tv/
+assets/                      App assets, font notice, packaged Samsung and LG TV apps
+samsung_tv/                  Editable sources of the Samsung TV app bundled in assets/tv/ (app.js and receiver.js are also in the LG app)
+lg_tv/                       Editable sources of the LG webOS TV app (Beta) bundled in assets/tv/
 third_party/native/          Native dependency source snapshots, including CTranslate2 submodules
 third_party/archives/        Hash-verified OpenSSL 1.1.1w and libevent 2.1.12 (iOS) source archives
 third_party/pub/             Resolved Pub dependency sources
@@ -72,7 +73,7 @@ service-account keys, the publisher's service addresses, server code and secrets
 game translation datasets, private history and build output are not included.
 
 The Android TV receiver application is not part of this source release. The
-Samsung receiver actually embedded in the app is included in editable form.
+Samsung and LG TV apps embedded in the phone app are included in editable form.
 
 ## Releases and source availability
 

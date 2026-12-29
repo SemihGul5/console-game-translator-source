@@ -106,53 +106,6 @@ test('HDMI is selected before a full screen BEHIND window; unsupported inputs fa
   receiver.showHdmi({tvwindow:{setSource(){throw Error('Permission');}}},source,()=>assert.fail(),()=>{});
 });
 
-test('Arabic regional locales localize pairing, errors and the HDMI sample in RTL', () => {
-  for (const locale of ['ar', 'ar-SA', 'ar-EG']) {
-    const a = app({language: locale}), e = a.elements;
-    assert.equal(a.document.documentElement.lang, 'ar');
-    assert.equal(a.document.documentElement.dir, 'rtl');
-    assert.equal(e.connect.textContent, 'اتصال');
-    e.test.onclick();
-    assert.equal(e.status.textContent, 'اتصل بالهاتف أولًا.');
-    e.connect.onclick();
-    const socket = a.sockets[0];
-    socket.onopen();
-    socket.onmessage({data:JSON.stringify({type:'paired',sessionToken:'a'.repeat(44)})});
-    e.test.onclick();
-    assert.equal(e.subtitles.children[0].children[0].dir, 'rtl');
-    assert.match(e.subtitles.children[0].children[0].textContent, /ترجمة تجريبية/);
-    e.confirm.onclick();
-    socket.onmessage({data:JSON.stringify({type:'subtitle',text:'English game text',presentation:{textDirection:'ltr'}})});
-    assert.equal(e.subtitles.children[0].children[0].dir, 'ltr');
-    assert.equal(e.subtitles.children[0].children[0].textContent, 'English game text');
-  }
-  assert.equal(app({language: 'de-DE'}).document.documentElement.lang, 'en');
-  assert.match(fs.readFileSync(__dirname+'/index.html','utf8'), /id="address" dir="ltr"/);
-});
-
-test('TV does not announce ready until paired, HDMI shown and user confirms; hiding clears subtitles', () => {
-  const a=app(), e=a.elements;
-  e.test.onclick(); assert.equal(a.sockets.length,0);
-  e.connect.onclick(); const socket=a.sockets[0]; socket.onopen();
-  assert.deepEqual(socket.sent[0],{type:'pair',code:'123456',receiver:2,features:['covers','rich','hold']});
-  socket.onmessage({data:JSON.stringify({type:'paired',sessionToken:'a'.repeat(44)})});
-  e.confirm.onclick(); assert.equal(socket.sent.some(m=>m.type==='ready'),false);
-  e.test.onclick(); assert.equal(e.confirm.disabled,false); assert.equal(e.subtitles.children.length,1);
-  e.confirm.onclick(); assert.equal(socket.sent.at(-1).type,'ready'); assert.equal(e.controls.style.display,'none');
-  socket.onmessage({data:JSON.stringify({type:'subtitle',text:'Merhaba',presentation:{}})});
-  assert.equal(e.subtitles.children.length,1);
-  a.document.hidden=true; a.events.visibilitychange();
-  assert.equal(e.subtitles.children.length,0); assert.equal(socket.readyState,3);
-});
-
-test('policy rejection stops automatic retries and stale messages do not render', () => {
-  const a=app(),e=a.elements;
-  e.connect.onclick();const old=a.sockets[0];old.onopen();old.onclose({code:1008});
-  assert.equal(a.timers.length,0);
-  old.onmessage({data:JSON.stringify({type:'subtitle',text:'stale'})});
-  assert.equal(e.subtitles.children.length,0);
-});
-
 test('a speaker name sent with its game colour is drawn in it, the rest as text', () => {
   const container = node('div');
   receiver.render(container, {type:'subtitle',texts:['Lucia: Evet.'],
@@ -388,164 +341,6 @@ test('rich text with button icons is drawn in a fixed area, as on Android TV', (
 // ---------------------------------------------------------------------------
 
 const TOKEN = 'a'.repeat(44);
-function readyApp(options) {
-  const a = app(options), e = a.elements;
-  e.connect.onclick();
-  const socket = a.sockets[a.sockets.length - 1];
-  socket.onopen();
-  socket.onmessage({data: JSON.stringify({type: 'paired', sessionToken: TOKEN})});
-  e.test.onclick();
-  e.confirm.onclick();
-  socket.onmessage({data: JSON.stringify({type: 'subtitle', text: 'Merhaba', texts: ['Merhaba'], presentation: {}})});
-  assert.equal(regionsIn(e.subtitles)[0].text, 'Merhaba');
-  return {a, e, socket};
-}
-
-test('the receiver tells the phone what it draws when pairing, resuming and confirming HDMI', () => {
-  const {socket} = readyApp();
-  assert.deepEqual(socket.sent[0], {type: 'pair', code: '123456', receiver: 2, features: ['covers', 'rich', 'hold']});
-  assert.deepEqual(socket.sent.find((m) => m.type === 'ready'), {type: 'ready', hdmiVisible: true, receiver: 2, features: ['covers', 'rich', 'hold']});
-});
-
-test('the screensaver is off while subtitles are on and back on when they stop', () => {
-  const {a, e} = readyApp();
-  assert.equal(a.screensaver[a.screensaver.length - 1], 0);
-  e.disconnect.onclick();
-  assert.equal(a.screensaver[a.screensaver.length - 1], 1);
-  // A TV without the AppCommon API still works.
-  const old = readyApp({webapis: null});
-  assert.equal(old.a.screensaver.length, 0);
-});
-
-test('a short drop keeps the subtitle and resumes without a new HDMI test', () => {
-  const {a, e, socket} = readyApp();
-  const shownBefore = a.screensaver.length;
-  socket.onclose({code: 1006});
-  // Still on screen, settings still hidden, screensaver still off.
-  assert.equal(regionsIn(e.subtitles)[0].text, 'Merhaba');
-  assert.equal(e.controls.style.display, 'none');
-  assert.equal(a.screensaver.length, shownBefore);
-  assert.deepEqual(a.pending().map((t) => t.ms).sort((x, y) => x - y), [1000, 10000]);
-  a.advance(1000);
-  const again = a.sockets[a.sockets.length - 1];
-  assert.notEqual(again, socket);
-  again.onopen();
-  assert.deepEqual(again.sent[0], {type: 'resume', sessionToken: TOKEN, receiver: 2, features: ['covers', 'rich', 'hold']});
-  again.onmessage({data: JSON.stringify({type: 'paired', sessionToken: TOKEN})});
-  // Ready again at once: the HDMI picture was confirmed and never left.
-  assert.deepEqual(again.sent[1], {type: 'ready', hdmiVisible: true, receiver: 2, features: ['covers', 'rich', 'hold']});
-  assert.equal(regionsIn(e.subtitles)[0].text, 'Merhaba');
-  again.onmessage({data: JSON.stringify({type: 'subtitle', text: 'Yeni', texts: ['Yeni'], presentation: {}})});
-  assert.equal(regionsIn(e.subtitles)[0].text, 'Yeni');
-  // The hold timer is gone: nothing clears the new line later.
-  a.advance(60000);
-  assert.equal(regionsIn(e.subtitles)[0].text, 'Yeni');
-  assert.equal(e.controls.style.display, 'none');
-});
-
-test('a drop longer than the hold time clears the subtitle and asks for a new HDMI test', () => {
-  const {a, e, socket} = readyApp();
-  socket.onclose({code: 1006});
-  for (let i = 0; i < 9; i++) {
-    a.advance(1000);
-    const attempt = a.sockets[a.sockets.length - 1];
-    assert.equal(regionsIn(e.subtitles).length, 1, `still held after ${i + 1} s`);
-    attempt.onclose({code: 1006});
-  }
-  a.advance(1000);
-  assert.equal(e.subtitles.children.length, 0);
-  assert.equal(e.controls.style.display, 'block');
-  assert.equal(a.screensaver[a.screensaver.length - 1], 1);
-  // It keeps trying to reconnect; once back, a new HDMI test is needed.
-  a.advance(2000);
-  const late = a.sockets[a.sockets.length - 1];
-  late.onopen();
-  late.onmessage({data: JSON.stringify({type: 'paired', sessionToken: TOKEN})});
-  assert.equal(late.sent.some((m) => m.type === 'ready'), false);
-  assert.equal(e.confirm.disabled, true);
-});
-
-test('when the phone ends the session nothing is held and nothing retries', () => {
-  const {a, e, socket} = readyApp();
-  socket.onclose({code: 1008});
-  assert.equal(e.subtitles.children.length, 0);
-  assert.equal(e.controls.style.display, 'block');
-  assert.equal(a.pending().length, 0);
-});
-
-test('Home lets the connection go; back in front the subtitle is drawn at once and the session resumes', () => {
-  const {a, e, socket} = readyApp();
-  a.hdmi.length = 0;
-  a.document.hidden = true; a.events.visibilitychange();
-  assert.equal(socket.readyState, 3);
-  assert.equal(e.subtitles.children.length, 0);
-  assert.equal(a.screensaver[a.screensaver.length - 1], 1);
-  assert.equal(a.pending().length, 0, 'no timers run while hidden');
-  a.clock.now += 5 * 60 * 1000;
-  a.document.hidden = false; a.events.visibilitychange();
-  // Drawn before the connection is back.
-  assert.equal(regionsIn(e.subtitles)[0].text, 'Merhaba');
-  assert.equal(e.controls.style.display, 'none');
-  // The same HDMI input is shown again behind the page.
-  assert.deepEqual(a.hdmi, [['source', 1], ['show', ['0%', '0%', '100%', '100%'], 'BEHIND']]);
-  const again = a.sockets[a.sockets.length - 1];
-  assert.notEqual(again, socket);
-  again.onopen();
-  assert.equal(again.sent[0].type, 'resume');
-  again.onmessage({data: JSON.stringify({type: 'paired', sessionToken: TOKEN})});
-  assert.equal(again.sent[1].type, 'ready');
-  assert.equal(a.screensaver[a.screensaver.length - 1], 0);
-});
-
-test('back in front without the phone, the held subtitle goes after the hold time', () => {
-  const {a, e} = readyApp();
-  a.document.hidden = true; a.events.visibilitychange();
-  a.document.hidden = false; a.events.visibilitychange();
-  assert.equal(regionsIn(e.subtitles).length, 1);
-  a.advance(10000);
-  assert.equal(e.subtitles.children.length, 0);
-  assert.equal(e.controls.style.display, 'block');
-});
-
-test('back in front, an HDMI picture that cannot be shown again clears and asks for a new test', () => {
-  const failing = {
-    systeminfo: {getPropertyValue(name, ok) { ok({connected: [{type: 'HDMI', number: 1}]}); }},
-    tvwindow: {shown: 0, setSource(source, ok) { ok(); }, show(ok, fail) { if (this.shown++ === 0) ok(); else fail(new Error('NotSupported')); }},
-  };
-  const {a, e} = readyApp({tizen: failing});
-  a.document.hidden = true; a.events.visibilitychange();
-  a.document.hidden = false; a.events.visibilitychange();
-  assert.equal(e.subtitles.children.length, 0);
-  assert.equal(e.controls.style.display, 'block');
-  assert.match(e.status.textContent, /HDMI/);
-});
-
-test('Home before the HDMI confirmation brings back the settings, not a subtitle', () => {
-  const a = app(), e = a.elements;
-  e.connect.onclick(); const socket = a.sockets[0]; socket.onopen();
-  socket.onmessage({data: JSON.stringify({type: 'paired', sessionToken: TOKEN})});
-  a.document.hidden = true; a.events.visibilitychange();
-  a.document.hidden = false; a.events.visibilitychange();
-  assert.equal(e.controls.style.display, 'block');
-  const again = a.sockets[a.sockets.length - 1]; again.onopen();
-  again.onmessage({data: JSON.stringify({type: 'paired', sessionToken: TOKEN})});
-  assert.equal(again.sent.some((m) => m.type === 'ready'), false);
-});
-
-test('covers from the phone reach the screen through the app with the TV\'s real size', () => {
-  const {a, e, socket} = readyApp();
-  receiver.resetCoverFont();
-  socket.onmessage({data: JSON.stringify({type: 'subtitle', text: '', texts: [''], presentation: coverPresentation(), covers: [cover()]})});
-  const [box] = coversIn(e.subtitles);
-  assert.deepEqual([box.left, box.top, box.width, box.height], [557, 845, 806, 92]);
-  // Packets up to 1 MiB (covers with icons) are read; larger ones are ignored.
-  socket.onmessage({data: JSON.stringify({type: 'subtitle', texts: ['Büyük'], presentation: {}, pad: 'x'.repeat(600000)})});
-  assert.equal(regionsIn(e.subtitles)[0].text, 'Büyük');
-  socket.onmessage({data: JSON.stringify({type: 'subtitle', texts: ['Çok büyük'], presentation: {}, pad: 'x'.repeat(1100000)})});
-  assert.equal(regionsIn(e.subtitles)[0].text, 'Büyük');
-  assert.ok(a);
-});
-
 // ---------------------------------------------------------------------------
 // Package: privileges, content security policy and the old browser.
 // ---------------------------------------------------------------------------
@@ -571,7 +366,8 @@ test('config.xml asks only for privileges on Samsung\'s TV list, all known to Ti
   const config = fs.readFileSync(path.join(__dirname, 'config.xml'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
   assert.match(config, /required_version="2.4"/);
   const privileges = [...config.matchAll(/<tizen:privilege name="([^"]+)"\/>/g)].map((m) => m[1]);
-  assert.deepEqual(privileges.sort(), ['http://tizen.org/privilege/internet', 'http://tizen.org/privilege/tv.window']);
+  assert.deepEqual(privileges.sort(), ['http://developer.samsung.com/privilege/network.public', 'http://tizen.org/privilege/internet',
+    'http://tizen.org/privilege/network.get', 'http://tizen.org/privilege/tv.inputdevice', 'http://tizen.org/privilege/tv.window']);
   for (const name of privileges) {
     assert.ok(name in TV_PRIVILEGES, `${name} is not on Samsung's TV privilege list`);
     assert.ok(Number(TV_PRIVILEGES[name]) <= 2.4, name);
@@ -622,9 +418,9 @@ test('the page allows images only from the package and inline data (button icons
   assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
 });
 
-test('receiver.js and app.js are ES5 for Tizen 2.4\'s browser (acorn, ecmaVersion 5)', () => {
+test('platform.js, receiver.js and app.js are ES5 for Tizen 2.4\'s browser (acorn, ecmaVersion 5)', () => {
   const acorn = require('acorn');
-  for (const file of ['receiver.js', 'app.js']) {
+  for (const file of ['platform.js', 'receiver.js', 'app.js']) {
     const source = fs.readFileSync(path.join(__dirname, file), 'utf8');
     assert.doesNotThrow(() => acorn.parse(source, {ecmaVersion: 5, sourceType: 'script'}), file);
     // Library calls newer than ES5 parse fine but fail on the TV.
@@ -633,4 +429,19 @@ test('receiver.js and app.js are ES5 for Tizen 2.4\'s browser (acorn, ecmaVersio
   }
   // And acorn really rejects ES2015 (the check works).
   assert.throws(() => acorn.parse('let a = () => 1;', {ecmaVersion: 5}));
+});
+
+test('every way of installing the app takes the same files, and all the page asks for', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const wanted = ['config.xml', 'index.html', 'icon.png', ...[...html.matchAll(/(?:src|href)="([a-z.]+)"/g)].map((m) => m[1])].sort();
+  assert.equal(wanted.length, 7);
+  for (const file of ['tool/package_samsung_receiver.ps1', 'tool/package_samsung_installer.ps1', 'tool/samsung-installer/InstallerCore.cs',
+    'android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/samsungtv/SamsungReceiverPackage.kt']) {
+    const lists = [...fs.readFileSync(path.join(__dirname, '..', file), 'utf8').matchAll(/["']config\.xml["'] ?,[^)}\]]*/g)];
+    assert.ok(lists.length, file);
+    for (const [list] of lists) {
+      const files = [...list.matchAll(/["']([^"']+)["']/g)].map((m) => m[1]);
+      for (const name of wanted) assert.ok(files.includes(name), `${name} is missing in ${file}`);
+    }
+  }
 });

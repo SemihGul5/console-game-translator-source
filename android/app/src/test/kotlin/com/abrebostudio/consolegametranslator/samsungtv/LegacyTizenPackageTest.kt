@@ -42,28 +42,29 @@ class LegacyTizenPackageTest {
         assertFalse(LegacyTizenPackage.applies(""))
     }
 
-    /** Paketimizde Tizen 2.4'ün tanımadığı bir şey yok; ilk deneme bilgisayardan kurulan paketle aynıdır. */
+    /** Paketimizden Tizen 2.4'ün tanımadığı tek satır, TV adresini okuma izni, çıkar; gerisi aynı kalır. */
     @Test
-    fun paketimizOlduguGibiGider() {
-        val ours = wgt(config)
-        assertArrayEquals(ours, LegacyTizenPackage.adapt(ours))
+    fun paketimizdenYalnizTanimadigiIzinCikar() {
+        val adapted = configOf(LegacyTizenPackage.adapt(wgt(config)))
+        assertEquals(config.lines().filterNot { it.contains("privilege/network.public\"") }, adapted.lines())
+        assertEquals(config.lines().size - 1, adapted.lines().size)
     }
 
-    /** CouchSubs'ın çıkardığı satırlar bir gün bizde de olursa çıkar. */
+    /** Bizde olmayan geniş yüzey ayarı da çıkar. */
     @Test
     fun taninmayanSatirlarCikar() {
-        val extra = config.replace("</widget>", """  <tizen:privilege name="http://developer.samsung.com/privilege/network.public"/>
-  <tizen:metadata key="http://tizen.org/metadata/app_ui_type/base_screen_resolution" value="extensive"/>
+        val extra = config.replace("</widget>", """  <tizen:metadata key="http://tizen.org/metadata/app_ui_type/base_screen_resolution" value="extensive"/>
 </widget>""")
-        assertEquals(config, configOf(LegacyTizenPackage.adapt(wgt(extra))))
+        assertEquals(configOf(LegacyTizenPackage.adapt(wgt(config))), configOf(LegacyTizenPackage.adapt(wgt(extra))))
     }
 
     /** Yalın paket (#638): SHA-512 imzalı paket yalın [118] alırsa denenir. */
     @Test
-    fun yalinPakettenYalnizProfilCikar() {
+    fun yalinPakettenProfilVeAgIzniCikar() {
         val adapted = configOf(LegacyTizenPackage.adapt(wgt(config), lean = true))
         assertFalse(adapted.contains("<tizen:profile"))
-        for (kept in listOf("tv.window", "internet"))
+        assertFalse(adapted.contains("privilege/network.get"))
+        for (kept in listOf("tv.window", "tv.inputdevice", "internet"))
             assertTrue(kept, adapted.contains("http://tizen.org/privilege/$kept\""))
         assertTrue(adapted.contains("required_version=\"2.4\""))
         assertTrue(adapted.contains("<tizen:application id=\"CGTransTV1.Receiver\" package=\"CGTransTV1\""))

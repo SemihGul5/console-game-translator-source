@@ -4,7 +4,7 @@ import 'subtitle_settings.dart';
 
 /// The OCR areas a game starts with after the first (OCR 2, OCR 3), by game
 /// id: where that game writes its tips, objectives and messages during play.
-/// OCR 1, the subtitles, is [defaultOcrRegion] in every game. Only games whose
+/// OCR 1, the subtitles, is in [gameSubtitleAreas]. Only games whose
 /// places were measured on frames of the game are here; the others keep the
 /// areas they are played with now.
 const gameOcrAreas = <String, List<NormalizedRect>>{
@@ -37,6 +37,22 @@ const gameOcrAreas = <String, List<NormalizedRect>>{
   ],
 };
 
+/// Where OCR 1, the subtitles, starts in a game that writes them outside
+/// [defaultOcrRegion]; every other game starts with that one.
+const gameSubtitleAreas = <String, NormalizedRect>{
+  // Two lines stand at 0.71-0.77, the last one always at 0.76, so the shared
+  // area cuts the first line (28 Dec 2026).
+  'jedi-survivor': NormalizedRect(
+    left: 0.21,
+    top: 0.64,
+    width: 0.58,
+    height: 0.20,
+  ),
+};
+
+NormalizedRect _subtitleArea(Object? gameId) =>
+    gameSubtitleAreas[gameId] ?? defaultOcrRegion;
+
 /// Places the app itself gave OCR 1 and the areas added later, in this version
 /// and earlier ones: areas standing there were never placed by the user.
 const _knownStarts = <List<double>>[
@@ -56,8 +72,8 @@ const _knownStarts = <List<double>>[
 const _general = '';
 
 /// The OCR areas belong to the game being played ([SubtitleSettings.gameOcrState]
-/// keeps the other games' areas): a game starts with [gameOcrAreas], and what
-/// the user changes stays with that game.
+/// keeps the other games' areas): a game starts with [gameSubtitleAreas] and
+/// [gameOcrAreas], and what the user changes stays with that game.
 extension GameOcrAreas on SubtitleSettings {
   /// These settings with the areas of [gameId] (a game's id, "rdr2"; null
   /// without a game). Choosing the game already in use changes nothing.
@@ -91,7 +107,7 @@ extension GameOcrAreas on SubtitleSettings {
     }
     if (edited) {
       sets[before] = now;
-      if (!gameOcrAreas.containsKey(before)) sets[_general] = now;
+      if (!_hasOwnAreas(before)) sets[_general] = now;
     }
     final next =
         sets[key] ?? preset ?? sets[_general] ?? _presetSet(key, any: true)!;
@@ -99,7 +115,7 @@ extension GameOcrAreas on SubtitleSettings {
   }
 
   /// Whether the game in use has areas of its own to start with.
-  bool get hasGameOcrAreas => gameOcrAreas.containsKey(_state?['game']);
+  bool get hasGameOcrAreas => _hasOwnAreas(_state?['game']);
 
   /// Whether the areas in use stand where the game starts with them.
   bool get usesGameOcrAreas {
@@ -127,7 +143,7 @@ extension GameOcrAreas on SubtitleSettings {
 
   /// Where area [index] stands before the user moves it, in the game in use.
   NormalizedRect startingOcrRegion(int index) {
-    if (index <= 0) return defaultOcrRegion;
+    if (index <= 0) return _subtitleArea(_state?['game']);
     final areas = gameOcrAreas[_state?['game']] ?? const <NormalizedRect>[];
     return index <= areas.length
         ? areas[index - 1]
@@ -174,16 +190,17 @@ extension GameOcrAreas on SubtitleSettings {
     'styles': effectiveSubtitleStyles.skip(1).map((s) => s.toMap()).toList(),
   };
 
-  /// [gameOcrAreas] of [key] as a set; null when it has none, unless [any].
+  /// The areas [key] starts with as a set; null when it has none of its own,
+  /// unless [any].
   Map<String, dynamic>? _presetSet(String key, {bool any = false}) {
-    final areas = gameOcrAreas[key] ?? (any ? const <NormalizedRect>[] : null);
-    if (areas == null) return null;
+    if (!any && !_hasOwnAreas(key)) return null;
+    final areas = gameOcrAreas[key] ?? const <NormalizedRect>[];
     const reading = OcrRegionSettings(
       sampleRateHz: addedOcrRegionSampleRateHz,
       subtitleFollowsOcr: true,
     );
     return {
-      'areas': [defaultOcrRegion, ...areas].map(_numbers).toList(),
+      'areas': [_subtitleArea(key), ...areas].map(_numbers).toList(),
       'subtitles': [
         effectiveSubtitleRegions.first,
         ...areas,
@@ -220,6 +237,9 @@ extension GameOcrAreas on SubtitleSettings {
     ).withFollowingSubtitles();
   }
 }
+
+bool _hasOwnAreas(Object? gameId) =>
+    gameOcrAreas.containsKey(gameId) || gameSubtitleAreas.containsKey(gameId);
 
 bool _isKnownStart(NormalizedRect rect) {
   final numbers = _numbers(rect);

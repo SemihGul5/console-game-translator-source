@@ -24,6 +24,9 @@ Application integration/modifications present in the snapshot include:
 - SentencePiece/CTranslate2 JNI integration and pinned downloadable model metadata (Android).
 - Xbox home streaming (Beta) over libwebrtc and Samsung TV installation from the phone
   (Beta) on Android, adapted from CouchSubs; see THIRD_PARTY_NOTICES.md.
+- An LG webOS TV app (Beta, `lg_tv/`) that shows the console's HDMI input with the subtitles
+  on it, its installation from the Android phone, and Samsung/LG TV apps that find the
+  phone and are reopened by it; partly adapted from CouchSubs.
 - An Android-specific CTranslate2 thread-pool guard excluding `pthread_setaffinity_np`.
 
 These are changes by the application project, not endorsements by upstream authors.
@@ -56,7 +59,7 @@ that release's exact code; this working-tree snapshot does not retroactively
 describe previously built binaries.
 
 
-Manual source refresh: 2026-12-28, version 1.5.1+41.
+Manual source refresh: 2026-12-29, version 1.5.2+42.
 See release/source-sync.json for the changes relative to the reviewed seed.
 
 Current Turkish display name: Oyun Çevirmeni.

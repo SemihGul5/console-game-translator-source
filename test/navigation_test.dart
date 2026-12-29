@@ -9,6 +9,10 @@ import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gametranslate/services/lg_tv_install.dart';
+import 'package:gametranslate/services/whats_new.dart';
+import 'package:gametranslate/widgets/smart_tv_setup_dialog.dart';
+import 'package:gametranslate/services/tv_output_service.dart';
 import 'package:gametranslate/services/samsung_tv_install.dart';
 import 'package:gametranslate/main.dart';
 import 'package:gametranslate/models/subtitle_settings.dart';
@@ -288,8 +292,15 @@ void main() {
   Map<Object?, Object?>? storedSubtitles;
   late String accessState;
   late int reviewSessions;
+  late bool whatsNewPending;
 
   setUp(() {
+    whatsNewPending = false;
+    SmartTvSetupDialog.lastSamsungInstalled = null;
+    // No test looks for TVs on this computer's own network.
+    LgTvInstall.scan = (_) async => const [];
+    SamsungTvInstall.scan = (_) async => const [];
+    SmartTvSetupDialog.lastLgApp = null;
     // The voice catalog has Turkish dubbing: the "Dublaj" tab is offered.
     VoicePackService.instance.debugPacks = [_turkishVoicePack];
     nativeCalls = [];
@@ -340,6 +351,12 @@ void main() {
         case 'stopTranslationForeground':
           translationRunning = false;
           return true;
+        case 'isWhatsNewPending':
+          return whatsNewPending;
+        case 'setWhatsNewSeen':
+          expect(call.arguments, WhatsNew.news);
+          whatsNewPending = false;
+          return null;
         case 'getStoreReviewSessions':
           return reviewSessions;
         case 'saveStoreReviewSessions':
@@ -445,6 +462,90 @@ void main() {
       messenger.setMockMethodCallHandler(channel, null);
     }
   });
+
+  testWidgets(
+    'after an update the news shows once, and its Samsung button opens the setup',
+    (tester) async {
+      whatsNewPending = true;
+      await _openApp(tester);
+      expect(find.text('Yenilikler'), findsOneWidget);
+      expect(find.text('Samsung TV’de artık kod yok'), findsOneWidget);
+      expect(find.text('LG TV için yeni uygulama • Beta'), findsOneWidget);
+      expect(whatsNewPending, isTrue, reason: 'seen only when it closes');
+      await _capture(tester, 'whats-new');
+      await tester.tap(find.text('Samsung TV’yi güncelle veya kur'));
+      await tester.pumpAndSettle();
+      expect(whatsNewPending, isFalse);
+      expect(find.text('Yenilikler'), findsNothing);
+      expect(find.text('Bu telefondan kur • Beta'), findsOneWidget);
+      expect(find.text('Olmazsa: bilgisayardan kur'), findsOneWidget);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
+  testWidgets(
+    'the news closes with OK and does not come back',
+    (tester) async {
+      whatsNewPending = true;
+      await _openApp(tester);
+      await tester.tap(find.text('Tamam'));
+      await tester.pumpAndSettle();
+      expect(whatsNewPending, isFalse);
+      nativeCalls.clear();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(nativeCalls, contains('isWhatsNewPending'));
+      expect(find.text('Yenilikler'), findsNothing);
+      expect(find.text('TV’yi eşleştir'), findsOneWidget);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
+  testWidgets(
+    'someone with an LG TV gets only the LG news, and its button the app’s setup',
+    (tester) async {
+      whatsNewPending = true;
+      smartTvPairing = jsonEncode({
+        'kind': 'lgApp',
+        'host': '192.168.1.40',
+      });
+      addTearDown(TvOutputService.instance.disconnect);
+      await _openApp(tester);
+      expect(find.text('LG TV için yeni uygulama • Beta'), findsOneWidget);
+      expect(find.text('Samsung TV’de artık kod yok'), findsNothing);
+      await tester.tap(find.text('LG TV uygulamasını kur'));
+      await tester.pumpAndSettle();
+      expect(whatsNewPending, isFalse);
+      expect(find.text('Bu telefondan kur • Beta'), findsOneWidget);
+      expect(SmartTvSetupDialog.lastLgApp, isTrue);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
+  testWidgets(
+    'no news for a saved Android TV, during a translation, or on a first install',
+    (tester) async {
+      await _openApp(tester);
+      expect(find.text('Yenilikler'), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+
+      whatsNewPending = true;
+      consoleSaved = translationRunning = true;
+      await _openApp(tester);
+      expect(find.text('ÇEVİRİYİ DURDUR'), findsOneWidget);
+      expect(find.text('Yenilikler'), findsNothing);
+      expect(whatsNewPending, isTrue, reason: 'it waits for a quiet home');
+      await tester.pumpWidget(const SizedBox.shrink());
+
+      consoleSaved = translationRunning = false;
+      tvSaved = true;
+      await _openApp(tester);
+      expect(find.text('Yenilikler'), findsNothing);
+      expect(whatsNewPending, isFalse, reason: 'nothing in it for this user');
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
 
   testWidgets(
     'tabs retain the home and live translation state',
@@ -686,7 +787,7 @@ void main() {
       await tester.ensureVisible(find.text('Kurulu'));
       await tester.tap(find.text('Kurulu'));
       await tester.pumpAndSettle();
-      expect(find.text('Eşleştirme kodu oluştur'), findsOneWidget);
+      expect(find.text('TV’de aç ve bağlan'), findsOneWidget);
       await _capture(tester, 'tv-samsung-setup');
       await tester.ensureVisible(find.text('TV bağlantısı için destek al'));
       await tester.tap(find.text('TV bağlantısı için destek al'));

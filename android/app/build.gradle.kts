@@ -147,6 +147,9 @@ android {
         }
     }
 
+    // jsch and another library both carry this OSGi description; nothing on Android reads it.
+    packaging { resources.excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF" }
+
     signingConfigs {
         if (!releaseKeys.getProperty("storeFile").isNullOrBlank()) create("release") {
             storeFile = rootProject.file(releaseKeys.getProperty("storeFile"))
@@ -188,6 +191,9 @@ dependencies {
     // Samsung TV install (samsungtv/): a small test CA and an independent XML signature check. Tests only.
     testImplementation("org.bouncycastle:bcpkix-jdk18on:1.78.1")
     testImplementation("org.apache.santuario:xmlsec:3.0.4")
+    // LG TV install (lgtv/): the developer mode's SSH (BSD). A real SSH server stands in for the TV in the tests.
+    implementation("com.github.mwiede:jsch:0.2.25")
+    testImplementation("org.apache.sshd:sshd-core:2.14.0")
     androidTestImplementation("androidx.test:runner:1.6.1")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     implementation("com.google.oboe:oboe:1.10.0")

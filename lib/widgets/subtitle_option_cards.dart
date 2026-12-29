@@ -97,7 +97,8 @@ String? smartTvFeatureNote({
   required Set<String> receiverFeatures,
   required String feature,
 }) => switch (kind) {
-  TvOutputKind.android => null,
+  // The LG app always draws what the phone can send: the phone updates it.
+  TvOutputKind.android || TvOutputKind.lgApp => null,
   TvOutputKind.lg => "LG TV'de gösterilmez.",
   TvOutputKind.samsung =>
     connected && !receiverFeatures.contains(feature)

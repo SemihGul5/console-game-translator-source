@@ -7,21 +7,22 @@
 ///
 /// The signed block and its signature are LG's public test manifest from the
 /// LG Connect SDK (Apache License 2.0), as used by open-source webOS clients
-/// such as aiowebostv. It is not a secret. Only the notification permission is
-/// requested at the top level; no remote-control privileges are asked for.
+/// such as aiowebostv. It is not a secret. Notification mode requests only the
+/// notification permission; [keeper] is asked for apart, for our TV app (Beta).
 abstract final class LgConnectManifest {
   static const requested = <String>['WRITE_NOTIFICATION_TOAST'];
 
-  static Map<String, Object> unsigned() => {
-    'manifestVersion': 1,
-    'permissions': requested,
-  };
+  /// To see that the TV left our app for an HDMI input and to open it again.
+  static const keeper = <String>['LAUNCH', 'READ_RUNNING_APPS'];
 
-  static Map<String, Object> signed() => {
+  static Map<String, Object> unsigned([List<String> permissions = requested]) =>
+      {'manifestVersion': 1, 'permissions': permissions};
+
+  static Map<String, Object> signed([List<String> permissions = requested]) => {
     'manifestVersion': 1,
     'appVersion': '1.1',
     'signed': _signedBlock,
-    'permissions': requested,
+    'permissions': permissions,
     'signatures': const [
       {'signatureVersion': 1, 'signature': _signature},
     ],

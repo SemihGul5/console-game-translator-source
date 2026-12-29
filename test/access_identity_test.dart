@@ -109,6 +109,9 @@ void main() {
   Completer<Map<String, dynamic>>? purchaseGate;
   PlatformException? loginError;
   PlatformException? logoutError;
+  PlatformException? restoreError;
+  // The Play account on this phone owns a plan another customer bought.
+  var storeOwnsPremium = false;
   late Completer<void> loginStarted;
   late Completer<void> prepareStarted;
   late Completer<void> purchaseStarted;
@@ -135,6 +138,8 @@ void main() {
     purchaseGate = null;
     loginError = null;
     logoutError = null;
+    restoreError = null;
+    storeOwnsPremium = false;
     loginStarted = Completer<void>();
     prepareStarted = Completer<void>();
     purchaseStarted = Completer<void>();
@@ -204,6 +209,18 @@ void main() {
           if (logoutError != null) throw logoutError!;
           customerId = r'$RCAnonymousID:after-logout';
           return purchasesCustomerInfo(userId: customerId);
+        case 'getCustomerInfo':
+          return purchasesCustomerInfo(
+            userId: customerId,
+            premium: grants.contains(customerId),
+          );
+        case 'restorePurchases':
+          if (restoreError != null) throw restoreError!;
+          if (storeOwnsPremium) grants.add(customerId);
+          return purchasesCustomerInfo(
+            userId: customerId,
+            premium: grants.contains(customerId),
+          );
         case 'purchasePackage':
           if (purchaseGate == null) fail('Unexpected purchase');
           purchaseStarted.complete();
@@ -278,6 +295,48 @@ void main() {
       expect(events, isNot(contains('sdk.purchasePackage')));
     },
   );
+
+  test('sign-in after a reinstall finds a plan bought as a guest', () async {
+    await initialize();
+    storeOwnsPremium = true;
+    await service.signIn();
+    expect(service.status.state, 'lifetime');
+    expect(events.where((e) => e == 'sdk.restorePurchases'), hasLength(1));
+    expect(
+      events.indexOf('login:review-uid'),
+      lessThan(events.indexOf('sdk.restorePurchases')),
+    );
+    expect(events, isNot(contains('sdk.purchasePackage')));
+  });
+
+  test('sign-in without an earlier plan searches once and goes on', () async {
+    await initialize();
+    await service.signIn();
+    expect(service.status.premium, isFalse);
+    expect(service.status.canPrepareTranslation, isTrue);
+    await service.signIn();
+    expect(events.where((e) => e == 'sdk.restorePurchases'), hasLength(1));
+  });
+
+  test('a failed purchase search does not fail the sign-in', () async {
+    await initialize();
+    restoreError = PlatformException(code: '10', message: 'Offline');
+    await service.signIn();
+    expect(service.user?.uid, 'review-uid');
+    expect(service.status.premium, isFalse);
+  });
+
+  test('sign-in on iPhone does not open the store by itself', () async {
+    await initialize();
+    storeOwnsPremium = true;
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    try {
+      await service.signIn();
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+    expect(events, isNot(contains('sdk.restorePurchases')));
+  });
 
   test('manual refresh sees a grant made after the first login', () async {
     await initialize();
@@ -388,6 +447,8 @@ void main() {
     () async {
       await initialize();
       await service.signIn();
+      // Sign-in reads access itself; wait for the request made below.
+      prepareStarted = Completer<void>();
       prepareGate = Completer<Map<String, dynamic>>();
       final pending = service.refresh(force: true);
       final rejected = expectLater(
@@ -449,6 +510,7 @@ void main() {
     () async {
       await initialize();
       await service.signIn();
+      events.clear(); // Sign-in's own search is not the one under test.
       purchaseGate = Completer<Map<String, dynamic>>();
       const package = Package(
         r'$rc_lifetime',

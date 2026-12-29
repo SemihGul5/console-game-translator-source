@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import 'lan_scan.dart';
 import 'lan_tv_address.dart';
+import 'samsung_app_keeper.dart';
 
 /// What a Samsung TV says about itself on the local network (port 8001).
 class SamsungTvInfo {
@@ -14,19 +15,36 @@ class SamsungTvInfo {
     required this.host,
     this.name = '',
     this.model = '',
+    this.resolution = '',
     this.developerMode,
     this.developerIp = '',
+    this.id = '',
+    this.mac = '',
   });
 
   final String host;
   final String name;
   final String model;
 
+  /// "3840x2160"; empty when the TV does not say.
+  final String resolution;
+
   /// Null when the TV does not say.
   final bool? developerMode;
 
   /// "Host PC IP" in the TV's developer mode window.
   final String developerIp;
+
+  /// What stays the same when the router gives the TV a new address.
+  final String id;
+  final String mac;
+
+  /// Whether this is the TV with [id] and [mac]; null when they do not tell.
+  bool? isTv(String id, String mac) => id.isNotEmpty && this.id.isNotEmpty
+      ? id == this.id
+      : mac.isNotEmpty && this.mac.isNotEmpty
+      ? mac == this.mac
+      : null;
 
   /// Null when the answer is not from a Samsung TV.
   static SamsungTvInfo? parse(String host, String body) {
@@ -44,8 +62,17 @@ class SamsungTvInfo {
         host: host,
         name: field('name'),
         model: field('modelName'),
+        resolution: field('resolution'),
         developerMode: mode.isEmpty ? null : mode == '1',
         developerIp: field('developerIP'),
+        id: (field('id').isEmpty ? field('duid') : field('id'))
+            .replaceFirst('uuid:', '')
+            .toLowerCase(),
+        // Some TVs send "none" for a missing Wi-Fi address.
+        mac: RegExp(r'^([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}$')
+                .hasMatch(field('wifiMac'))
+            ? field('wifiMac').toLowerCase().replaceAll('-', ':')
+            : '',
       );
     } on FormatException {
       return null;
@@ -155,14 +182,83 @@ abstract final class SamsungTvInstall {
         : SamsungTvRefusal.otherHostIp;
   }
 
+  /// Turkish source text and its values for an error of
+  /// [TvOutputService.openSamsungApp].
+  static (String, List<Object?>) openErrorText(
+    String error, {
+    String host = '',
+    String phone = '',
+  }) => switch (error) {
+    'tv_not_found' => (
+      'TV bu adreste yanıt vermiyor. TV açık ve telefonla aynı Wi-Fi’da mı? TV’yi ağda yeniden ara.',
+      const [],
+    ),
+    'other_network' => (
+      'TV ({0}) ile bu telefon ({1}) farklı ağlarda. İkisini aynı Wi-Fi’a bağla (misafir ağı değil), sonra tekrar dene.',
+      [host, phone],
+    ),
+    'not_installed' => (
+      'Bu TV’de uygulamamız bulunamadı. Önce TV’ye kur.',
+      const [],
+    ),
+    'denied' => (
+      'TV’deki izin sorusu onaylanmadı. Tekrar dene ve TV’de izin ver ya da uygulamamızı TV’de kendin aç.',
+      const [],
+    ),
+    'no_session' => (
+      'Yerel TV oturumu açılamadı. Telefonun Wi-Fi bağlantısını kontrol et.',
+      const [],
+    ),
+    'busy' => (
+      'TV ile önceki işlem hâlâ sürüyor. Birkaç saniye bekleyip tekrar dene.',
+      const [],
+    ),
+    'no_answer' => (
+      'TV uygulaması telefona bağlanmadı. Uygulamamızı TV’de aç; telefonu kendisi bulur. Olmazsa “TV’yi eşleştir”den adres ve kodla bağla.',
+      const [],
+    ),
+    _ => (
+      'TV uygulaması telefondan açılamadı. Uygulamamızı TV’de kumandayla aç; telefonu kendisi bulur.',
+      const [],
+    ),
+  };
+
   /// False when an install is already running. [replace]: the user agreed to
   /// remove the copy that is on the TV now.
-  static Future<bool> start(String host, {bool replace = false}) async =>
-      await _channel.invokeMethod<bool>('startSamsungTvInstall', {
+  static Future<bool> start(String host, {bool replace = false}) async {
+    // An ultra wide Samsung monitor gets the app with a wide page.
+    final tv = await info(host);
+    return await _channel.invokeMethod<bool>('startSamsungTvInstall', {
+          'host': host,
+          'replace': replace,
+          'model': tv?.model,
+          'resolution': tv?.resolution,
+        }) ??
+        false;
+  }
+
+  /// Opens our app over the developer connection, which never asks on the TV.
+  /// [restart]: the running app is closed first.
+  static Future<SamsungSdbOpen> open(
+    String host, {
+    bool restart = false,
+  }) async {
+    if (!supported) return SamsungSdbOpen.unreachable;
+    try {
+      final result = await _channel.invokeMethod<String>('openSamsungTvApp', {
         'host': host,
-        'replace': replace,
-      }) ??
-      false;
+        'restart': restart,
+      });
+      return SamsungSdbOpen.values.firstWhere(
+        (value) => value.name == result,
+        orElse: () => SamsungSdbOpen.unreachable,
+      );
+    } on PlatformException {
+      return SamsungSdbOpen.unreachable;
+    } on MissingPluginException {
+      return SamsungSdbOpen.unreachable;
+    }
+  }
 
   static Future<Map<String, Object?>> status() async =>
       await _channel.invokeMapMethod<String, Object?>(

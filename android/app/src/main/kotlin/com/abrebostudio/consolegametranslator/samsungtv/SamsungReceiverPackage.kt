@@ -8,7 +8,7 @@ import java.util.zip.ZipOutputStream
 class SamsungReceiverPackage private constructor(val wgt: ByteArray, val version: String) {
     companion object {
         /** What the computer setup installs too (tool/package_samsung_installer.ps1); guides and licences stay out. */
-        private val FILES = listOf("config.xml", "index.html", "style.css", "receiver.js", "app.js", "icon.png")
+        private val FILES = listOf("config.xml", "index.html", "style.css", "platform.js", "receiver.js", "app.js", "icon.png")
 
         fun from(archive: ByteArray): SamsungReceiverPackage {
             val entries = WgtSigner.readEntries(archive).associateBy { it.name }

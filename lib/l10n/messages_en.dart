@@ -1926,10 +1926,8 @@ const englishMessages = <String, String>{
       "Link a second PSN account to the phone, not your main one. The account is free and doesn’t need PS Plus. Add it to your PS5 as a user, but play with your main account. The PS5 closes the connection if you play with the account linked to the phone. If you linked the wrong account, tap “Link another account” in the first step of the setup guide.",
   "Telefon ve PS5 evde aynı ağda olmalı; PS5 kabloyla, telefon Wi-Fi ile bağlanabilir. PS5’i aç ve bağladığın ikinci hesaba geç. Ayarlar › Sistem › Uzaktan Oynama’da Uzaktan Oynama’yı Etkinleştir açık olsun. PS5 bulunmazsa adresini elle yaz: Ayarlar › Ağ › Bağlantı Durumu. Sonra Cihazı Eşleştir’deki yeni 8 haneli kodla tekrar dene.":
       "The phone and PS5 must be on the same home network; the PS5 can use a cable and the phone Wi-Fi. Turn on the PS5 and switch to the second account you linked. In Settings › System › Remote Play, Enable Remote Play must be on. If the PS5 isn’t found, type its address: Settings › Network › Connection Status. Then try again with a new 8-digit code from Link Device.",
-  "Uygulamamızı Samsung TV’ne kurarız. Sonra telefonda çıkan kodu TV’ye yazarsın.":
-      "We install our app on your Samsung TV. Then you enter the code shown on the phone on the TV.",
-  "TV eşleştirme ekranında LG webOS veya Samsung Tizen seç. LG, IP adresi ve TV’de izin onayıyla bildirim modunu kullanır; konum ve yazı biçimini TV belirler. Samsung’da uygulamamız TV’ye Android telefondan ya da bilgisayardan kurulur, sonra telefonda çıkan kod TV’ye yazılır. Sorun yaşarsan TV modelini ve ekran görüntüsünü destek ekibimize gönder. Philips ve Sony Android TV / Google TV cihazlarında mevcut Android TV seçeneğini kullan.":
-      "Choose LG webOS or Samsung Tizen on the TV pairing screen. LG uses notifications after IP pairing and a TV permission prompt; the TV controls placement and typography. On Samsung, our app is installed on the TV from an Android phone or a computer, then the code shown on the phone is entered on the TV. If you have trouble, send your TV model and a screenshot to our support team. Use the existing Android TV option for Philips and Sony Android TV / Google TV devices.",
+  "TV eşleştirme ekranında LG webOS veya Samsung Tizen seç. LG’de iki yol var: bildirim modu TV’ye uygulama kurmadan, TV’de verdiğin izinle çalışır, altyazının yerini TV belirler. TV uygulamamız (Beta) Android telefondan TV’ye kurulur; altyazının yerini sen seçersin, menüler de çevrilir. İkisi arasında ana sayfadaki TV kartından geçebilirsin. Samsung’da uygulamamız TV’ye Android telefondan ya da bilgisayardan kurulur; sonra TV telefonu kendisi bulur ve telefon uygulamayı TV’de açabilir. Sorun yaşarsan TV modelini ve ekran görüntüsünü destek ekibimize gönder. Philips ve Sony Android TV / Google TV cihazlarında mevcut Android TV seçeneğini kullan.":
+      "Choose LG webOS or Samsung Tizen on the TV pairing screen. LG has two ways: notification mode needs no app on the TV, only your permission there, and the TV decides where subtitles go. Our TV app (Beta) is installed from an Android phone; you choose where subtitles go and menus are translated too. Switch between them on the TV card on the home page. On Samsung, our app is installed on the TV from an Android phone or a computer; then the TV finds the phone by itself, and the phone can open the app on the TV. If you have trouble, send your TV model and a screenshot to our support team. Use the existing Android TV option for Philips and Sony Android TV / Google TV devices.",
   "Oyununu seç ve başla": "Choose your game and start",
   "Hesabınla giriş yap": "Sign in with your account",
   "Giriş yapıldı": "Signed in",
@@ -1938,4 +1936,81 @@ const englishMessages = <String, String>{
   "{0} dublajdan kısa sahneler": "Short scenes from the {0} dubbing",
   "{0} sn": "{0} s",
   "Örnek çalınamadı. İnternet bağlantını kontrol edip yeniden dene.": "The sample could not be played. Check your internet connection and try again.",
+  "Bildirim modu":
+      "Notification mode",
+  "Kurulum yok, altyazı TV bildirimi olarak çıkar":
+      "Nothing to install, subtitles appear as TV notifications",
+  "TV uygulaması • Beta":
+      "TV app • Beta",
+  "Altyazı yeri, menü ve ekran yazıları":
+      "Subtitle position, menus and on-screen text",
+  "Uygulamamızı bu telefondan LG TV’ne kurarız. Bir kez ücretsiz LG geliştirici hesabı gerekir; yaklaşık 10 dakika sürer.":
+      "We install our app on your LG TV from this phone. You need a free LG developer account once; it takes about 10 minutes.",
+  "Uygulamamızı TV’de telefondan aç; kendisi bağlanır.":
+      "Open our app on the TV from this phone; it connects by itself.",
+  "TV’de aç ve bağlan":
+      "Open on TV and connect",
+  "Kendisi bağlanmazsa TV’ye bu adresi ve kodu yaz: {0} • {1}":
+      "If it does not connect by itself, enter this address and code on the TV: {0} • {1}",
+  "Yeniden kur ya da başka TV seç":
+      "Reinstall or choose another TV",
+  "Oyun uygulamamızın içinde görünür; oynarken TV uygulaması açık kalsın. TV başka girişe geçerse buradan yeniden aç. Yazılar ev ağında şifresiz gider.":
+      "The game is shown inside our app; keep the TV app open while you play. If the TV switches to another input, open it again from here. Text travels unencrypted on your home network.",
+  "Bu mod yeni. Olmazsa Bildirim modunu kullan ve “Sorun bildir” ile bize yaz.":
+      "This mode is new. If it does not work, use Notification mode and write to us with “Report a problem”.",
+  "TV bulunamadı. TV açık ve aynı Wi-Fi’da mı? Adresini aşağıya elle de yazabilirsin.":
+      "No TV found. Is the TV on and on the same Wi-Fi? You can also type its address below.",
+  "TV olabilecek birden çok cihaz bulundu. TV’nin adresini seç; TV’de Ayarlar > Ağ bölümünde yazar.":
+      "Several devices that could be the TV were found. Choose your TV’s address; the TV shows it under Settings > Network.",
+  "TV uygulamamız ({0}) TV’de hazır. Şimdi telefonla bağlayalım.":
+      "Our TV app ({0}) is ready on the TV. Now let’s connect it to the phone.",
+  "LG TV kurulumu":
+      "LG TV setup",
+  "Bilgisayar gerekmez. webOS 4 (2018) ve sonrası LG TV’ler için.":
+      "No computer needed. For LG TVs with webOS 4 (2018) or later.",
+  "Passphrase":
+      "Passphrase",
+  "TV ekranında yazan 6 karakter":
+      "The 6 characters on the TV screen",
+  "LG geliştirici modunu 1000 saatle sınırlar; süre dolarsa uygulama TV’den silinir. TV’ye her bağlandığında bu süreyi kendimiz uzatırız.":
+      "LG limits developer mode to 1000 hours; when the time is up, the app is removed from the TV. We extend it whenever you connect to the TV.",
+  "webostv.developer.lge.com adresinde ücretsiz LG geliştirici hesabı aç.":
+      "Create a free LG developer account at webostv.developer.lge.com.",
+  "TV’de LG Content Store’dan “Developer Mode” uygulamasını kur. Aç, bu hesapla giriş yap ve Dev Mode Status’u aç. TV yeniden başlar.":
+      "On the TV, install the “Developer Mode” app from the LG Content Store. Open it, sign in with this account and turn on Dev Mode Status. The TV restarts.",
+  "Developer Mode uygulamasını yeniden aç, Key Server’ı aç ve uygulamayı ekranda bırak.":
+      "Open the Developer Mode app again, turn on Key Server and leave the app on the screen.",
+  "Sol altta yazan 6 karakterli Passphrase’i aşağıya yaz ve Kur’a bas.":
+      "Type the 6-character Passphrase shown at the bottom left below and tap Install.",
+  "TV’deki 6 karakterli Passphrase’i yaz.":
+      "Type the 6-character Passphrase shown on the TV.",
+  "Passphrase doğru değil. TV ekranındakiyle karşılaştır.":
+      "The Passphrase is not correct. Compare it with the one on the TV screen.",
+  "TV kayıtlı anahtarı artık kabul etmiyor. TV’de Developer Mode uygulamasını aç, Key Server’ı aç ve Passphrase’i yeniden yazarak kur.":
+      "The TV no longer accepts the saved key. On the TV, open the Developer Mode app, turn on Key Server and install again with the Passphrase.",
+  "TV’den anahtar alınamadı. Developer Mode uygulamasında Key Server açık olsun ve uygulama ekranda kalsın.":
+      "Could not get the key from the TV. Turn on Key Server in the Developer Mode app and keep the app on the screen.",
+  "TV açık ama geliştirici modu kapalı ya da süresi dolmuş. Developer Mode uygulamasında Dev Mode Status’u aç; TV yeniden başladıktan sonra Key Server’ı açıp tekrar dene.":
+      "The TV is on but developer mode is off or has expired. Turn on Dev Mode Status in the Developer Mode app; after the TV restarts, turn on Key Server and try again.",
+  "Geliştirici modu açık ama TV kurulum bağlantısını kabul etmiyor. TV’nin fişini 30 saniye çek, Developer Mode uygulamasını ve Key Server’ı yeniden açıp tekrar dene.":
+      "Developer mode is on but the TV refuses the install connection. Unplug the TV for 30 seconds, open the Developer Mode app and Key Server again, then retry.",
+  "TV bu adreste yanıt vermiyor. TV açık ve telefonla aynı Wi-Fi’da mı? TV’yi ağda yeniden ara.":
+      "The TV does not answer at this address. Is it on and on the same Wi-Fi as the phone? Search for the TV again.",
+  "TV’nin tarihi ve saati yanlış olduğu için paketi kabul etmedi. TV’nin tarih ve saatini düzelt, TV’yi yeniden başlat ve tekrar dene.":
+      "The TV refused the package because its date and time are wrong. Correct them, restart the TV and try again.",
+  "TV ile önceki işlem hâlâ sürüyor. Birkaç saniye bekleyip tekrar dene.":
+      "The previous step with the TV is still running. Wait a few seconds and try again.",
+  "LG’de iki yol var. Birini seç; sonra ikisini de kurup istediğin zaman geçiş yapabilirsin.":
+      "There are two ways on LG. Pick one; later you can set up both and switch whenever you want.",
+  "En kolayı. TV’ye uygulama kurulmaz; altyazı TV bildirimi olarak çıkar, yerini TV belirler.":
+      "The easiest. No app on the TV; subtitles appear as TV notifications and the TV decides where.",
+  "Altyazının yerini sen seçersin, menü ve ekran yazıları da çevrilir. Uygulamamızı bu telefondan TV’ye kurarız, yaklaşık 10 dakika.":
+      "You choose where subtitles go, and menus and on-screen text are translated too. We install our app on the TV from this phone, in about 10 minutes.",
+  "Bu iki mod arasında istediğin zaman geçebilirsin; ana sayfadaki TV kartında da durur.":
+      "You can switch between these two modes at any time; the switch is also on the TV card on the home page.",
+  "TV uygulaması açıldı ama telefona bağlanmadı. Telefon ve TV aynı Wi-Fi’da mı? Tekrar dene.":
+      "The TV app opened but did not connect to the phone. Are the phone and TV on the same Wi-Fi? Try again.",
+  "TV uygulaması": "TV app",
+  "“Bağlantıyı kullan”a basınca TV bir izin sorar. Kabul edersen, oyunda PS tuşuna bastığında altyazı ekranı kendiliğinden geri gelir.":
+      "When you press “Use connection”, the TV asks for a permission. If you accept, the subtitle screen comes back by itself after you press the PS button in a game.",
 };

@@ -19,14 +19,17 @@ const _danger = Color(0xFFFF7A7A);
 /// without a computer. The TV needs developer mode with this phone's address;
 /// the computer setup stays as the other way.
 class SamsungTvInstallScreen extends StatefulWidget {
-  const SamsungTvInstallScreen({super.key});
+  const SamsungTvInstallScreen({super.key, this.host = ''});
+
+  /// The TV that is already known, when there is one.
+  final String host;
 
   @override
   State<SamsungTvInstallScreen> createState() => _SamsungTvInstallScreenState();
 }
 
 class _SamsungTvInstallScreenState extends State<SamsungTvInstallScreen> {
-  final _address = TextEditingController();
+  late final _address = TextEditingController(text: widget.host);
   Map<String, Object?> _status = const {'step': 'idle', 'running': false};
   Timer? _poll;
   List<String> _phone = const [];
@@ -193,8 +196,8 @@ class _SamsungTvInstallScreenState extends State<SamsungTvInstallScreen> {
     'launching' => context.tr("TV uygulaması açılıyor…"),
     'done' => context.tr(
       _status['installed'] == true
-          ? 'Kuruldu: TV uygulamamız ({0}) TV’de açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.'
-          : 'TV uygulamamız ({0}) TV’de zaten kurulu; açılıyor. Şimdi geri dönüp eşleştirme kodu oluştur.',
+          ? 'Kuruldu: TV uygulamamız ({0}) TV’de açılıyor. Tamam’a bas; telefon ile TV kendileri bağlanır.'
+          : 'TV uygulamamız ({0}) TV’de zaten güncel; açılıyor. Tamam’a bas; telefon ile TV kendileri bağlanır.',
       [_status['version']],
     ),
     _ => '',
@@ -373,7 +376,7 @@ class _SamsungTvInstallScreenState extends State<SamsungTvInstallScreen> {
             )
           else if (_step == 'done')
             FilledButton.icon(
-              onPressed: () => Navigator.of(context).pop(true),
+              onPressed: () => Navigator.of(context).pop(_host),
               icon: const Icon(Icons.check_rounded),
               label: Text(context.tr("Tamam")),
             )

@@ -33,6 +33,16 @@ v3.0 only, `AGPL-3.0-only`, the same license family as the Chiaki code above):
 | `android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SamsungSignInDialog.kt`; texts in `lib/screens/samsung_tv_install_screen.dart` | `couchsubs-android/app/src/main/java/com/couchsubs/mobile/ui/TvInstallScreen.kt` (`SamsungSignIn`), `strings.xml` (`tvinstall_*`) (commit `b077ade`) | adapted |
 | `android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/xbox/`, `android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/samsungtv/` (except `SamsungInstallFlowTest.kt`), `android/app/src/test/resources/fixtures/xbox-idle-guard.json` | the tests of the same two folders (commit `b077ade`) | copied, modified |
 | `samsung_tv/receiver.test.cjs` (`TV_PRIVILEGES`) | `scripts/tv-tizen.test.js` (commit `5031881`) | table copied, extended |
+| `lg_tv/platform.js`, `lg_tv/viewport.js` | `tv-webos/platform.js` and the viewport script in `tv-webos/index.html` (commit `556cb4d`) | copied, modified |
+| `lg_tv/platform.hdmi.test.cjs`, `lg_tv/platform.screensaver.test.cjs`, `lg_tv/platform.stale-reload.test.cjs`, parts of `lg_tv/app.test.cjs` and `lg_tv/browser.test.cjs` | `scripts/tv-webos-hdmi.test.js`, `tv-webos-screensaver.test.js`, `tv-webos-stale-reload.test.js`, `tv-discovery.test.js`, `tv-webos-zoom.test.js`, `test_normalize_ipk.py` (commit `556cb4d`) | copied, modified |
+| `android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/lgtv/`, `android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/lgtv/`, `android/app/src/test/resources/lgtv/lg-hd-package.json` | `couchsubs-android/app/src/main/java/com/couchsubs/mobile/tv/lg/`, its tests and `lg-hd-package.json` (commit `556cb4d`) | copied, modified |
+| `tool/package_lg_receiver.py` (time stamps) | `scripts/normalize-ipk.py` (commit `556cb4d`) | adapted |
+| `lib/screens/lg_tv_install_screen.dart`, `lib/services/lg_tv_install.dart` (steps and error texts) | `couchsubs-android/app/src/main/res/values/strings.xml` (commit `556cb4d`) | based on, rewritten |
+| `lib/services/lg_app_keeper.dart`, `test/lg_app_keeper_test.dart` | `couchsubs-android/app/src/main/java/com/couchsubs/mobile/tv/LgKeeper.kt` and its tests (commit `556cb4d`) | ported to Dart, modified |
+| `samsung_tv/platform.js`, `samsung_tv/app.js` (finding the phone, noticing the console's input; also in the LG app) and their tests | `tv-tizen/platform.js`, `tv-webos/app.js`, `scripts/tv-tizen.test.js`, `scripts/tv-discovery.test.js`, `scripts/tv-webos-zoom.test.js` (commit `556cb4d`) | adapted |
+| `lib/services/samsung_app_keeper.dart`, `lib/services/samsung_remote.dart`, `lib/services/samsung_paired_tv.dart` | `SamsungOpenRule`, `SamsungRemoteRule`, `SamsungSourceSwitch`, `SamsungTvFollow`, `TvSessionLauncher.kt` in `couchsubs-android/app/src/main/java/com/couchsubs/mobile/tv/` (commit `556cb4d`) | ported to Dart, modified |
+| `test/fixtures/couchsubs/` | test data of those rules (commit `556cb4d`) | copied |
+| `android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/samsungtv/WideScreenPackage.kt`, opening and restarting the TV app in `SamsungInstaller.kt` and `Sdb.kt`, and their tests | `couchsubs-android/app/src/main/java/com/couchsubs/mobile/tv/samsung/` (commit `556cb4d`) | copied, modified |
 
 Copyright in that material remains with the CouchSubs authors. Comments elsewhere
 that mention CouchSubs describe ideas only; no code was taken there.
@@ -105,8 +115,17 @@ Added since that inventory was reviewed (app 1.4.4), not in `third_party/maven-s
   rating window): closed-source, no source JAR is published;
   [Play Core SDK terms](https://developer.android.com/guide/playcore/license). It also
   uses Google Play services (`play-services-basement`, `play-services-tasks`).
-- Tests only, not in the app: Bouncy Castle `bcpkix-jdk18on` 1.78.1 (MIT) and Apache
-  Santuario `xmlsec` 3.0.4 (Apache-2.0).
+- `com.github.mwiede:jsch:0.2.25` (app 1.5.2, SSH for installing the LG TV app), with the
+  JZlib and jBCrypt code it contains: BSD and ISC licenses in
+  `LICENSES/existing-notices/JSch-LICENSES.txt`; source <https://github.com/mwiede/jsch/tree/jsch-0.2.25>.
+- Tests only, not in the app: Bouncy Castle `bcpkix-jdk18on` 1.78.1 (MIT), Apache
+  Santuario `xmlsec` 3.0.4 (Apache-2.0) and Apache MINA SSHD `sshd-core` 2.14.0 (Apache-2.0).
+
+## LG Connect SDK registration manifest
+
+`lib/services/lg_connect_manifest.dart` contains LG's public test manifest (signed
+block and signature) from the [Connect SDK](https://github.com/ConnectSDK/Connect-SDK-Android-Core),
+Apache-2.0, used only when an LG TV refuses the unsigned pairing request.
 
 ## iOS pods
 

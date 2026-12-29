@@ -28,6 +28,7 @@ void main() {
     test('Android TV gets no note here (TvVersionNote speaks for it)', () {
       expect(note(TvOutputKind.android), isNull);
       expect(note(TvOutputKind.android, connected: false), isNull);
+      expect(note(TvOutputKind.lgApp), isNull);
     });
 
     test('LG always gets the note while it is the chosen TV', () {

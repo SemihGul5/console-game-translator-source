@@ -13,7 +13,7 @@ const _tv = '192.168.1.40';
 const _phone = '192.168.1.13';
 
 String _info({String mode = '1', String ip = _phone}) =>
-    '{"device":{"type":"Samsung SmartTV","OS":"Tizen","name":"Salon","modelName":"UE55","developerMode":"$mode","developerIP":"$ip"}}';
+    '{"device":{"type":"Samsung SmartTV","OS":"Tizen","name":"Salon","modelName":"UE55","resolution":"3840x2160","developerMode":"$mode","developerIP":"$ip"}}';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -117,7 +117,12 @@ void main() {
     status = {'step': 'sign_in', 'running': true};
     await tick(tester);
     expect(starts, [
-      {'host': _tv, 'replace': false},
+      {
+        'host': _tv,
+        'replace': false,
+        'model': 'UE55',
+        'resolution': '3840x2160',
+      },
     ]);
     expect(find.text('Samsung girişi bekleniyor…'), findsOneWidget);
     status = {

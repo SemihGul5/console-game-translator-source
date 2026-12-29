@@ -35,6 +35,8 @@ import 'services/psn_sign_in.dart';
 import 'services/setup_progress.dart';
 import 'services/store_review.dart';
 import 'services/lan_tv_address.dart';
+import 'services/lg_tv_install.dart';
+import 'services/samsung_tv_install.dart';
 import 'services/tv_subtitle_client.dart';
 import 'services/tv_app_update.dart';
 import 'screens/tv_app_update_screen.dart';
@@ -47,6 +49,8 @@ import 'services/access_service.dart';
 import 'screens/access_screen.dart';
 import 'screens/profile_tab.dart';
 import 'widgets/settings_section.dart';
+import 'widgets/lg_mode_switch.dart';
+import 'widgets/samsung_tv_hint.dart';
 import 'widgets/live_subtitle_settings.dart';
 import 'widgets/subtitle_option_cards.dart';
 import 'widgets/account_help_buttons.dart';
@@ -54,6 +58,8 @@ import 'widgets/account_provider_sheet.dart';
 import 'widgets/app_settings_entries.dart';
 import 'services/subtitle_settings_hub.dart';
 import 'widgets/setup_notice.dart';
+import 'services/whats_new.dart';
+import 'widgets/whats_new_dialog.dart';
 import 'widgets/premium_status_button.dart';
 import 'services/deepl_language_support.dart';
 import 'services/deepl_languages.dart';
@@ -447,7 +453,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool _remotePlaySessionConnected = false;
   bool _remotePlayVideoReady = false;
   bool _remotePlayConnected = false;
-  bool _translationRunning = false;
+  bool _translationIsRunning = false;
+  bool get _translationRunning => _translationIsRunning;
+  set _translationRunning(bool value) {
+    _translationIsRunning = value;
+    // An LG or Samsung TV that leaves our app is brought back.
+    TvOutputService.instance.translating = value;
+  }
+
   Timer? _translationStateTimer;
   SetupProgress _setupProgress = const SetupProgress();
   bool _psnAccountLinked = false;
@@ -534,7 +547,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     unawaited(XboxService.instance.load());
     _initializeTranslationPreferences();
     _loadTranslationModels();
-    _loadTvPairingAddress();
+    unawaited(_loadTvPairingAddress().then((_) => _maybeShowWhatsNew()));
     _loadSetupProgress();
     _tvPairing = TvOutputService.instance.isConnected;
     _tvConnecting = TvOutputService.instance.isConnecting;
@@ -568,6 +581,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _syncNewGameNotices();
     if (_lastInterfaceLanguage == language) return;
     _lastInterfaceLanguage = language;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowWhatsNew());
     if (_translationPreferencesReady && !_changingAppLanguage) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -755,6 +769,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _loadSavedPs5();
       unawaited(XboxService.instance.load());
       _refreshTranslationState();
+      unawaited(_maybeShowWhatsNew());
       if (_selectedTab == _AppTab.home &&
           ModalRoute.of(context)?.isCurrent == true) {
         unawaited(_refreshAccessStatus());
@@ -1108,6 +1123,48 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     });
   }
 
+  bool _whatsNewBusy = false;
+
+  /// Shows "Yenilikler" once after an update, only on a quiet home screen that
+  /// knows the interface language and the saved TV.
+  Future<void> _maybeShowWhatsNew() async {
+    bool mayShow() =>
+        mounted &&
+        !_loadingTvAddress &&
+        !_translationRunning &&
+        (AppLanguageScope.maybeOf(context)?.ready ?? true) &&
+        (ModalRoute.of(context)?.isCurrent ?? false);
+    if (_whatsNewBusy || !mayShow()) return;
+    _whatsNewBusy = true;
+    try {
+      if (!await WhatsNew.pending() || !mayShow()) return;
+      final items = WhatsNew.itemsFor(
+        tvSaved: _hasSavedTvPairing,
+        kind: TvOutputService.instance.kind,
+      );
+      if (items.isEmpty) return await WhatsNew.markSeen();
+      if (!mounted) return;
+      final chosen = await showDialog<WhatsNewItem>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => WhatsNewDialog(items: items),
+      );
+      await WhatsNew.markSeen();
+      if (!mounted) return;
+      switch (chosen) {
+        case WhatsNewItem.samsung:
+          SmartTvSetupDialog.lastSamsungInstalled = false;
+          await _openSmartTv(TvOutputKind.samsung);
+        case WhatsNewItem.lg:
+          _setUpLgMode(TvOutputKind.lgApp);
+        case null:
+          break;
+      }
+    } finally {
+      _whatsNewBusy = false;
+    }
+  }
+
   bool _tvUpdatePromptOpen = false;
 
   void _tvAppUpdatesChanged() {
@@ -1305,7 +1362,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         if (mounted) {
           setState(() {
             _savedTvAddress = TvOutputService.instance.address;
-            _hasSavedTvPairing = TvOutputService.instance.sessionToken != null;
+            _hasSavedTvPairing = TvOutputService.instance.hasSavedPairing;
           });
         }
         return;
@@ -1411,8 +1468,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             findAndroidTvs: TvOutputService.instance.discoverReceivers,
             connectAndroidTv: _connectAndroidTv,
             setUpSmartTv: (kind) async {
-              await _openSmartTv(kind);
-              return TvOutputService.instance.kind == kind &&
+              // The choice made in the guide opens; it can still be changed
+              // there, so either LG mode counts as connected.
+              if (kind.brand == TvOutputKind.lg) {
+                SmartTvSetupDialog.lastLgApp = kind == TvOutputKind.lgApp;
+              }
+              await _openSmartTv(kind.brand);
+              return TvOutputService.instance.kind.brand == kind.brand &&
                   TvOutputService.instance.isConnected;
             },
             prepareLanguages: _prepareSetupLanguages,
@@ -1918,7 +1980,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _savedTvAddress = TvOutputService.instance.address;
       _tvPairing = TvOutputService.instance.isConnected;
       _tvConnecting = TvOutputService.instance.isConnecting;
-      _hasSavedTvPairing = TvOutputService.instance.sessionToken != null;
+      _hasSavedTvPairing = TvOutputService.instance.hasSavedPairing;
     });
   }
 
@@ -1944,7 +2006,45 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _retryTvConnection() async {
-    await TvOutputService.instance.retrySavedPairing();
+    final output = TvOutputService.instance;
+    final samsung = output.samsungHost;
+    if (output.kind == TvOutputKind.samsung && samsung != null) {
+      final error = await output.openSamsungApp(samsung);
+      if (!mounted || error == null || error == 'cancelled') return;
+      final phone = output.samsung.addresses;
+      final (text, values) = SamsungTvInstall.openErrorText(
+        error,
+        host: samsung,
+        phone: phone.isEmpty ? '?' : phone.first,
+      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.tr(text, values))));
+      return;
+    }
+    final host = await _lgAppHostToOpen();
+    if (host == null) return output.retrySavedPairing();
+    final error = await output.useLgApp(host);
+    if (!mounted || error == null || error == 'cancelled') return;
+    if (error == 'key_refused' || error == 'passphrase_needed') {
+      return _setUpLgMode(TvOutputKind.lgApp);
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.tr(LgTvInstall.errorText(error)))),
+    );
+  }
+
+  /// The TV to open our LG app on again; null for every other kind of TV.
+  Future<String?> _lgAppHostToOpen() async {
+    final output = TvOutputService.instance;
+    if (output.kind != TvOutputKind.lgApp) return null;
+    return await LgTvInstall.savedHost() ?? output.address;
+  }
+
+  /// The setup of one LG mode, from the home page's switch.
+  void _setUpLgMode(TvOutputKind kind) {
+    SmartTvSetupDialog.lastLgApp = kind == TvOutputKind.lgApp;
+    unawaited(_openSmartTv(TvOutputKind.lg));
   }
 
   /// The selected game's pack is used only for its own language pair (the
@@ -4599,6 +4699,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 showProgress: _tvConnecting,
                 footer: switch (TvOutputService.instance.problem) {
                   final problem? => TvLinkHint(problem),
+                  null when LgModeSwitch.available => LgModeSwitch(
+                    onSetUp: _setUpLgMode,
+                  ),
+                  null when SamsungTvHint.available => const SamsungTvHint(),
                   null => null,
                 },
                 accent: cyan,
@@ -4616,7 +4720,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     : _tvPairing
                     ? context.tr("Bağlantıyı kes")
                     : _savedTvAddress != null &&
-                          TvOutputService.instance.sessionToken != null
+                          TvOutputService.instance.hasSavedPairing
                     ? context.tr("Tekrar dene")
                     : null,
                 secondaryIcon: _tvConnecting
@@ -4630,7 +4734,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     : _tvPairing
                     ? _disconnectTv
                     : _savedTvAddress != null &&
-                          TvOutputService.instance.sessionToken != null
+                          TvOutputService.instance.hasSavedPairing
                     ? _retryTvConnection
                     : null,
               ),

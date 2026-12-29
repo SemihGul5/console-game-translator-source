@@ -13,6 +13,7 @@ import com.abrebostudio.consolegametranslator.samsungtv.SamsungInstaller
 import com.abrebostudio.consolegametranslator.samsungtv.SamsungLogin
 import com.abrebostudio.consolegametranslator.samsungtv.SamsungReceiverPackage
 import com.abrebostudio.consolegametranslator.samsungtv.SdbKey
+import com.abrebostudio.consolegametranslator.samsungtv.WideScreenPackage
 import io.flutter.FlutterInjector
 import java.io.File
 import java.util.Locale
@@ -33,9 +34,10 @@ internal class SamsungTvAppInstaller(private val context: Context, private val a
 
     fun status(): Map<String, Any?> = state
 
-    /** False when an install is already running. [replace]: the user agreed to remove the old copy from the TV. */
+    /** False when an install is already running. [replace]: the user agreed to remove the old copy from the TV.
+     *  [model] and [resolution]: what the TV says about itself; an ultra wide monitor gets another package. */
     @Synchronized
-    fun start(host: String, replace: Boolean): Boolean {
+    fun start(host: String, replace: Boolean, model: String?, resolution: String?): Boolean {
         if (state["running"] == true) return false
         update("connecting")
         val folder = File(context.noBackupFilesDir, "samsung-tv")
@@ -48,6 +50,7 @@ internal class SamsungTvAppInstaller(private val context: Context, private val a
             signIn = ::signIn,
             progress = { step -> update(step.name.lowercase(Locale.ROOT)) },
             log = log,
+            wideScreen = WideScreenPackage.applies(model, resolution),
         )
         installer = install
         executor.execute {
@@ -64,6 +67,21 @@ internal class SamsungTvAppInstaller(private val context: Context, private val a
             }
         }
         return true
+    }
+
+    /**
+     * Opens our app over the developer connection and answers [done] on the main thread with "launched", "resumed",
+     * "failed" or "unreachable". It waits behind an install: one connection at a time.
+     */
+    fun open(host: String, restart: Boolean, done: (String) -> Unit) {
+        executor.execute {
+            val folder = File(context.noBackupFilesDir, "samsung-tv")
+            val key = File(folder, "sdbkey")
+            val log = InstallLog { SessionLog.add("samsung-tv", it) }
+            val result = SamsungInstaller(host, File(folder, "profiles"), { SdbKey.loadOrCreate(key) },
+                SamsungCertificates(log = log::write), signIn = null, log = log).openApp(restart)
+            main.post { done(result.name.lowercase(Locale.ROOT)) }
+        }
     }
 
     fun cancel() {

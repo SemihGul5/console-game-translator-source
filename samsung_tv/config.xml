@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://abrebostudio.com/console-game-translator/tv" version="1.1.1" viewmodes="maximized">
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://abrebostudio.com/console-game-translator/tv" version="1.2.0" viewmodes="maximized">
   <tizen:application id="CGTransTV1.Receiver" package="CGTransTV1" required_version="2.4"/>
   <name>Console Game Translator TV</name>
   <content src="index.html"/>
@@ -8,8 +8,13 @@
   <tizen:profile name="tv-samsung"/>
   <!-- Only privileges on Samsung's TV list (receiver.test.cjs checks it). Tizen 2.4
        refuses a package with a privilege it does not know ("install failed[118]").
-       setScreenSaver (AppCommon) and VIDEOSOURCE need no privilege. -->
+       setScreenSaver (AppCommon) and VIDEOSOURCE need no privilege. tv.inputdevice: the
+       remote's 1-4 open an HDMI input. network.get and network.public: the TV's own address,
+       to find the phone; the 2016 package goes without the second (LegacyTizenPackage). -->
   <tizen:privilege name="http://tizen.org/privilege/internet"/>
   <tizen:privilege name="http://tizen.org/privilege/tv.window"/>
+  <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+  <tizen:privilege name="http://tizen.org/privilege/network.get"/>
+  <tizen:privilege name="http://developer.samsung.com/privilege/network.public"/>
   <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
 </widget>

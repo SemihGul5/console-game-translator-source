@@ -19,14 +19,14 @@ class TvPlatformSelector extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
-        for (final kind in TvOutputKind.values)
+        for (final kind in TvOutputKind.brands)
           ChoiceChip(
             label: Text(switch (kind) {
               TvOutputKind.android => 'Android TV',
-              TvOutputKind.lg => 'LG webOS • Beta',
+              TvOutputKind.lg || TvOutputKind.lgApp => 'LG webOS • Beta',
               TvOutputKind.samsung => 'Samsung Tizen • Beta',
             }),
-            selected: selected == kind,
+            selected: selected.brand == kind,
             showCheckmark: true,
             visualDensity: VisualDensity.compact,
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -34,7 +34,7 @@ class TvPlatformSelector extends StatelessWidget {
             labelPadding: const EdgeInsets.symmetric(horizontal: 4),
             selectedColor: accent,
             checkmarkColor: const Color(0xFF0A0F1E),
-            labelStyle: selected == kind
+            labelStyle: selected.brand == kind
                 ? const TextStyle(
                     color: Color(0xFF0A0F1E),
                     fontSize: 12,

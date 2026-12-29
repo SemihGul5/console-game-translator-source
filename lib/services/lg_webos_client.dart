@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import 'lan_scan.dart';
 import 'lan_tv_address.dart';
+import 'lg_app_keeper.dart';
 import 'lg_connect_manifest.dart';
 import 'tv_link_log.dart';
 import 'tv_secure_transport.dart';
@@ -23,8 +24,12 @@ class LgPairingError extends StateError {
 
 /// LG's paired second-screen notification API. No capture or remote keys.
 /// Toast position, duration and typography belong to the TV's firmware.
-class LgWebOsClient {
-  LgWebOsClient();
+class LgWebOsClient implements LgControl {
+  LgWebOsClient() : _keeper = false;
+
+  /// For [LgAppKeeper]: another permission and key than the notifications',
+  /// and no notifications.
+  LgWebOsClient.keeper() : _keeper = true;
   @visibleForTesting
   LgWebOsClient.forTesting({
     required this.openSocket,
@@ -35,7 +40,14 @@ class LgWebOsClient {
     this.probePort,
     this.scanPort = LanScan.openHosts,
     this.inspect = TvSecureTransport.inspect,
-  });
+    bool keeper = false,
+  }) : _keeper = keeper;
+
+  final bool _keeper;
+  String get _logName => _keeper ? 'lg-app-kumanda' : 'lg-tv';
+
+  /// The address and key to open our TV app with, for [launch].
+  Map<String, Object?> Function()? launchParams;
 
   Future<WebSocket> Function(Uri uri, String? fingerprint)? openSocket;
   Future<bool> Function(String host, int port)? probePort;
@@ -69,6 +81,11 @@ class LgWebOsClient {
   Completer<void>? _promptSeen;
   /// Set once the TV accepted the signed manifest; reconnects use it directly.
   bool _signedManifest = false;
+  /// The last reason written to the link log and how often it came since: a TV
+  /// that is off fails every 30 s and must not fill the log with one line.
+  String? _loggedFailure;
+  int _failedAttempts = 0;
+  DateTime? _connectedAt;
   /// The last look for the TV on the network; null: look at the next failure.
   DateTime? _lastScan;
   bool _moved = false;
@@ -89,6 +106,7 @@ class LgWebOsClient {
   /// the message so support screenshots identify the cause.
   String? lastErrorCode;
 
+  @override
   bool get isConnected => _paired && _socket != null;
   bool get isConnecting => _connecting || _retryTimer != null;
   Stream<void> get changes => _changes.stream;
@@ -181,13 +199,20 @@ class LgWebOsClient {
         _moved = false;
         onMoved?.call();
       }
+      // What the game says now, without waiting for its next line.
+      _scheduleFlush();
     } catch (error) {
       if (generation == _generation) {
         if (identical(_socket, socket)) _socket = null;
         _registration = null;
         _promptSeen = null;
         _paired = false;
+        // Asked during a game and not granted: never ask again by itself.
+        if (_keeper && error is LgPairingError && !error.beforePrompt) {
+          clientKey = null;
+        }
         await _describeFailure(error, step, port);
+        _logFailure();
         await _followMovedTv(error, port, generation);
       }
       await TvLinkLog.close(socket);
@@ -199,6 +224,16 @@ class LgWebOsClient {
         _changes.add(null);
       }
     }
+  }
+
+  /// The failing step for the problem report, once until it changes.
+  void _logFailure() {
+    final code = lastErrorCode;
+    if (code == null) return; // Cancelled.
+    _failedAttempts++;
+    if (code == _loggedFailure) return;
+    _loggedFailure = code;
+    TvLinkLog.add(_logName, 'bağlanamadı, $code (deneme $_failedAttempts)');
   }
 
   /// A paired TV that no longer answers may have a new address (a restarted
@@ -230,6 +265,7 @@ class LgWebOsClient {
     }
     if (_closed || generation != _generation || matches.length != 1) return;
     host = matches.single;
+    TvLinkLog.add(_logName, 'TV ağda yeni adresinde bulundu');
     _moved = true;
     _retries = 0;
     lastError = null;
@@ -252,6 +288,9 @@ class LgWebOsClient {
       http?.close();
     }
   }
+
+  List<String> get _permissions =>
+      _keeper ? LgConnectManifest.keeper : LgConnectManifest.requested;
 
   Future<void> _register(WebSocket socket, {required bool signed}) async {
     _socket = socket;
@@ -276,8 +315,8 @@ class LgWebOsClient {
           'forcePairing': false,
           if (clientKey != null) 'client-key': clientKey,
           'manifest': signed
-              ? LgConnectManifest.signed()
-              : LgConnectManifest.unsigned(),
+              ? LgConnectManifest.signed(_permissions)
+              : LgConnectManifest.unsigned(_permissions),
         },
       }),
     );
@@ -396,7 +435,15 @@ class LgWebOsClient {
           clientKey = key;
           _paired = true;
           _silent = 0;
-          TvLinkLog.add('lg-tv', 'bağlandı');
+          TvLinkLog.add(
+            _logName,
+            _failedAttempts == 0
+                ? 'bağlandı'
+                : 'bağlandı, $_failedAttempts başarısız denemeden sonra',
+          );
+          _loggedFailure = null;
+          _failedAttempts = 0;
+          _connectedAt = DateTime.now();
           _registration!.complete();
         }
         _registration = null;
@@ -420,7 +467,9 @@ class LgWebOsClient {
       } else if (value['type'] == 'response') {
         final request = _requests.remove(value['id']);
         if (request != null) {
-          if (payload is Map && payload['returnValue'] == true) {
+          if (payload is Map &&
+              (payload['returnValue'] == true ||
+                  (_keeper && payload['returnValue'] != false))) {
             request.complete(payload);
           } else {
             request.completeError(StateError('LG notification rejected'));
@@ -434,25 +483,56 @@ class LgWebOsClient {
 
   Future<void> testNotification(String text) => _toast(text);
 
-  Future<void> _toast(String text) async {
+  Future<void> _toast(String text) => _request(
+    'toast',
+    'ssap://system.notifications/createToast',
+    {'message': text},
+  );
+
+  Future<Map> _request(
+    String name,
+    String uri, [
+    Map<String, Object?>? payload,
+  ]) async {
     if (!isConnected) throw StateError('LG disconnected');
-    final id = 'toast_${++_sequence}';
+    final id = '${name}_${++_sequence}';
     final response = Completer<Map>();
     _requests[id] = response;
     _socket!.add(
       jsonEncode({
         'id': id,
         'type': 'request',
-        'uri': 'ssap://system.notifications/createToast',
-        'payload': {'message': text},
+        'uri': uri,
+        'payload': ?payload,
       }),
     );
     try {
-      await response.future.timeout(requestTimeout);
+      return await response.future.timeout(requestTimeout);
     } finally {
       _requests.remove(id);
     }
   }
+
+  @override
+  void reconnect() {
+    if (!isConnecting) unawaited(retry().catchError((Object _) {}));
+  }
+
+  @override
+  Future<String> foregroundAppId() async {
+    final info = await _request(
+      'foreground',
+      'ssap://com.webos.applicationManager/getForegroundAppInfo',
+    );
+    return info['appId'] as String? ?? '';
+  }
+
+  @override
+  Future<void> launch({int? seenInput}) =>
+      _request('launch', 'ssap://system.launcher/launch', {
+        'id': LgKeeperRule.appId,
+        'params': {...?launchParams?.call(), 'seenInput': ?seenInput},
+      });
 
   void updateSubtitles(List<String> texts) {
     final text = texts.where((t) => t.isNotEmpty).join('\n');
@@ -529,10 +609,18 @@ class LgWebOsClient {
 
   void _ended(WebSocket socket) {
     if (!identical(socket, _socket)) return;
-    if (_paired) TvLinkLog.add('lg-tv', 'koptu, ${TvLinkLog.ending(socket)}');
+    if (_paired) {
+      final since = _connectedAt;
+      final held = since == null
+          ? ''
+          : ', ${DateTime.now().difference(since).inSeconds} sn bağlı kaldı';
+      TvLinkLog.add(_logName, 'koptu, ${TvLinkLog.ending(socket)}$held');
+    }
     _socket = null;
     _paired = false;
-    _pending = null;
+    // The line the TV did not confirm is still on the game's screen (an empty
+    // update clears it), so it is sent once the TV is back.
+    _pending ??= _sendingText;
     _lastText = null;
     _flushTimer?.cancel();
     _flushTimer = null;

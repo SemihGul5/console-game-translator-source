@@ -86,9 +86,7 @@ abstract final class LanTvAddress {
       NetworkInterface.list(type: InternetAddressType.IPv4);
 
   static Future<List<String>> localAddresses() async {
-    final interfaces = await NetworkInterface.list(
-      type: InternetAddressType.IPv4,
-    );
+    final interfaces = await listInterfaces();
     return interfaces
         .expand((i) => i.addresses)
         .map((a) => a.address)

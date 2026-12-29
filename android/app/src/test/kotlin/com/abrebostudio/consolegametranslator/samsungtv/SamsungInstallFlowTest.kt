@@ -51,7 +51,7 @@ class SamsungInstallFlowTest {
     @Test fun theBundledReceiverIsTheSourceTree() {
         val sources = File(listOf("../../samsung_tv", "../samsung_tv", "samsung_tv").first { File(it, "config.xml").exists() })
         val entries = WgtSigner.readEntries(receiver.wgt).associate { it.name to it.data }
-        assertEquals(setOf("config.xml", "index.html", "style.css", "receiver.js", "app.js", "icon.png"), entries.keys)
+        assertEquals(setOf("config.xml", "index.html", "style.css", "receiver.js", "platform.js", "app.js", "icon.png"), entries.keys)
         for ((name, data) in entries) {
             val source = File(sources, name).readBytes()
             if (name.endsWith(".png")) assertArrayEquals(name, source, data)
@@ -72,7 +72,7 @@ class SamsungInstallFlowTest {
             InstallStep.SIGNING, InstallStep.INSTALLING, InstallStep.LAUNCHING), steps.toList())
         val names = ArrayList<String>()
         ZipInputStream(ByteArrayInputStream(tv.packages.single())).use { zip -> while (true) names.add((zip.nextEntry ?: break).name) }
-        assertEquals(listOf("author-signature.xml", "signature1.xml", "config.xml", "index.html", "style.css", "receiver.js", "app.js", "icon.png"), names)
+        assertEquals(listOf("author-signature.xml", "signature1.xml", "config.xml", "index.html", "style.css", "platform.js", "receiver.js", "app.js", "icon.png"), names)
         assertTrue(tv.commands.none { it.contains("uninstall") })
         assertEquals("0 was_execute CGTransTV1.Receiver", tv.commands.last())
         // Nothing that identifies the TV or the account is written to the log.
@@ -92,6 +92,41 @@ class SamsungInstallFlowTest {
         assertEquals(0, signIns)
         assertTrue(tv.packages.isEmpty())
         assertEquals("0 was_execute CGTransTV1.Receiver", tv.commands.last())
+    }
+
+    /** Opening from the phone: nothing is read, installed or asked; a running app is only restarted when told to. */
+    @Test fun openingOnlySendsTheOpenCommand() {
+        val tv = tv { installed = receiver.version; execute = "app_id[CGTransTV1.Receiver] resumed" }
+        assertEquals(SdbOpen.RESUMED, installer(tv).openApp())
+        assertEquals(listOf("0 was_execute CGTransTV1.Receiver"), tv.commands.toList())
+        tv.execute = "app_id[CGTransTV1.Receiver] launched"
+        assertEquals(SdbOpen.LAUNCHED, installer(tv).openApp(restart = true))
+        assertEquals(listOf("0 was_kill CGTransTV1.Receiver", "0 was_execute CGTransTV1.Receiver"), tv.commands.drop(1))
+        tv.execute = "app_id[CGTransTV1.Receiver] launch failed"
+        assertEquals(SdbOpen.FAILED, installer(tv).openApp())
+        assertEquals(0, signIns)
+        assertTrue(tv.packages.isEmpty())
+    }
+
+    @Test fun aTvThatIsOffIsUnreachableAtOnce() {
+        val tv = tv()
+        tv.close()
+        val started = System.nanoTime()
+        assertEquals(SdbOpen.UNREACHABLE, installer(tv).openApp())
+        assertTrue(System.nanoTime() - started < 6_000_000_000)
+        assertTrue(tv.commands.isEmpty())
+    }
+
+    @Test fun anUltraWideMonitorGetsTheWidePage() {
+        fun page(wide: Boolean): String {
+            val tv = tv()
+            SamsungInstaller("127.0.0.1", File(folder, "profiles"), { SdbKey.loadOrCreate(File(folder, "sdbkey")) }, SamsungCertificates(samsung),
+                { SamsungAccount("tok", "user", "a@b.c") }, port = tv.port, killSettleMs = 0, wideScreen = wide)
+                .ensureInstalled({ receiver.wgt }, receiver.version)
+            return String(WgtSigner.readEntries(tv.packages.single()).first { it.name == "index.html" }.data)
+        }
+        assertTrue(page(true).contains("width=device-width"))
+        assertTrue(page(false).contains("width=1920,initial-scale=1"))
     }
 
     @Test fun aCopyInstalledFromTheComputerIsRemovedOnlyAfterTheUserAgrees() {
@@ -206,6 +241,7 @@ class SamsungInstallFlowTest {
         @Volatile var answer: String? = null
         val answers = java.util.concurrent.ConcurrentLinkedQueue<String>()
         @Volatile var listing: String? = null
+        @Volatile var execute = "app_id[CGTransTV1.Receiver] launched"
         @Volatile var dropInstalls = 0
         @Volatile var hangOnInstall = false
         @Volatile private var installing = false
@@ -257,7 +293,7 @@ class SamsungInstallFlowTest {
                     }
                 }
                 command.startsWith("0 vd_appuninstall ") -> { installed = null; "uninstall completed" }
-                command.startsWith("0 was_execute ") -> "app_id[CGTransTV1.Receiver] launched"
+                command.startsWith("0 was_execute ") -> execute
                 else -> "ok"
             }
         }

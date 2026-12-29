@@ -3,7 +3,7 @@
   "private": true,
   "description": "Tests of the Samsung Tizen receiver only; nothing here is packaged (tool/package_samsung_receiver.ps1 lists the files).",
   "scripts": {
-    "test": "node --test receiver.test.cjs e2e/*.test.cjs"
+    "test": "node --test receiver.test.cjs app.test.cjs platform.test.cjs browser.test.cjs"
   },
   "devDependencies": {
     "acorn": "8.15.0"

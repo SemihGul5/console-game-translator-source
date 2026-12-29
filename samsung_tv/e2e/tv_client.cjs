@@ -1,4 +1,4 @@
-// The real receiver (app.js + receiver.js) as a Samsung TV running it, for
+// The app 1.1.1 (app-1.1.1.js + receiver.js) as a Samsung TV running it, for
 // test/samsung_receiver_e2e_test.dart: it connects over a real loopback
 // WebSocket to the phone's SamsungTvSession, pairs with the code, passes the
 // HDMI test, and prints one JSON line per event:
