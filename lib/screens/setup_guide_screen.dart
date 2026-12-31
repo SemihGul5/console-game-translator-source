@@ -9,6 +9,7 @@ import '../services/samsung_tv_install.dart';
 import '../services/psn_sign_in.dart';
 import '../services/setup_progress.dart';
 import '../services/tv_output_service.dart';
+import '../services/usage_statistics.dart';
 import '../services/xbox_service.dart';
 import '../widgets/lg_mode_switch.dart';
 import '../widgets/setup_guide_parts.dart';
@@ -187,12 +188,20 @@ class _SetupGuideScreenState extends State<SetupGuideScreen> {
       _open(SetupStep.account);
     } else if (progress.tv != null || _state.consoleReady || _tvReady) {
       _open(_state.next);
+    } else {
+      _countStep(null);
     }
   }
+
+  void _countStep(SetupStep? step) => UsageStatistics.instance.setupStep(
+    step?.name ?? 'start',
+    console: _xbox.selected ? 'xbox' : 'ps5',
+  );
 
   void _open(SetupStep? step) {
     _stopSearch();
     FocusManager.instance.primaryFocus?.unfocus();
+    _countStep(step);
     setState(() {
       _step = step;
       _error = null;

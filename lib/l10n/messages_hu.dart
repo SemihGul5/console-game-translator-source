@@ -1,5 +1,23 @@
 // Hungarian interface messages, keyed by Turkish source text.
 const hungarianMessages = <String, String>{
+  "Uygulamayı geliştirmemize yardım eder misin?":
+      "Segítesz jobbá tenni az alkalmazást?",
+  "Kullanım istatistiği ve çökme raporu gönderilsin mi? Böylece kurulumun veya çevirinin nerede takıldığını görüp düzeltiriz.":
+      "Elküldjük a használati statisztikát és az összeomlási jelentéseket? Ezekből látjuk, hol akad el a beállítás vagy a fordítás, és ki tudjuk javítani.",
+  "Gönderilir: telefon modeli, kurulum adımları, bağlantının ve çevirinin çalışıp çalışmadığı, seçtiğin oyun ve dil, deneme ve satın alma adımları, hata kayıtları.":
+      "Elküldjük: a telefon típusa, a beállítás lépései, működik-e a kapcsolat és a fordítás, a választott játék és nyelv, a próba és a vásárlás lépései, valamint a hibanaplók.",
+  "Gönderilmez: oyundaki yazılar, çeviriler, adın, e-postan ve konsol hesabın. Reklam için kullanılmaz.":
+      "Nem küldjük el: a játékok szövege, a fordítások, a neved, az e-mail-címed és a konzolfiókod. Hirdetésre nem használjuk.",
+  "İstediğin zaman Ayarlar’dan değiştirebilirsin.":
+      "Ezt bármikor módosíthatod a Beállításokban.",
+  "İzin ver":
+      "Engedélyezem",
+  "İzin verme":
+      "Nem engedélyezem",
+  "Kullanım istatistiği ve çökme raporu":
+      "Használati statisztika és összeomlási jelentések",
+  "Adın ve oyundaki yazılar olmadan gönderilir":
+      "A neved és a játékok szövege nélkül küldjük el",
   "Kişiselleştir": "Személyre szabás",
   "Uygulama dili Model B’nin hedef dilini otomatik ayarlar.":
       "Az alkalmazás nyelve automatikusan beállítja a Model B célnyelvét.",
@@ -124,8 +142,10 @@ const hungarianMessages = <String, String>{
       "Tekintsd meg a Premium csomagokat és árakat.",
   "Ücretsiz denemeniz devam ediyor. Kalan süre: {0}.":
       "Az ingyenes próba aktív. Hátralévő idő: {0}.",
-  "Ücretsiz denemeniz sona erdi. Devam etmek için bir paket seçebilirsiniz.":
-      "Az ingyenes próba véget ért. A folytatáshoz válassz csomagot.",
+  "Ücretsiz deneme hakkınız bitti. Devam etmek için Premium’a geçin.":
+      "Az ingyenes próbád elfogyott. A folytatáshoz válts Premiumra.",
+  "Ücretsiz deneme hakkın bitti. Çeviriye devam etmek için aşağıdan bir Premium paketi seç.":
+      "Az ingyenes próbád elfogyott. A fordítás folytatásához válassz egy Premium csomagot lent.",
   "Abone olmadan deneyin": "Kipróbálás előfizetés nélkül",
   "Google hesabınızla {0} dakika ücretsiz deneyebilirsiniz.":
       "Próbáld ki ingyen {0} percig a Google-fiókoddal.",
@@ -1363,16 +1383,6 @@ const hungarianMessages = <String, String>{
       "Egyéni névszín kiválasztása",
   "Sabit renk yok":
       "Nincs állandó szín",
-  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
-      "Ezzel az Xbox-fiókkal, telefonnal vagy Xboxszal az ingyenes próbát már felhasználták. A fordítás folytatásához válassz csomagot.",
-  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
-      "Ezzel az Xbox-fiókkal, telefonnal vagy Xboxszal az ingyenes próbát már felhasználták. A folytatáshoz válasszon csomagot.",
-  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
-      "Ezzel a PSN-fiókkal, telefonnal vagy PS5-tel az ingyenes próbát már felhasználták. A fordítás folytatásához válassz csomagot.",
-  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
-      "Ezzel a PSN-fiókkal, telefonnal vagy PS5-tel az ingyenes próbát már felhasználták. A folytatáshoz válasszon csomagot.",
-  "Deneme daha önce kullanılmış":
-      "A próbát már felhasználták",
   "Türkçe seslendirme":
       "Török szinkron",
   "Seslendirme yalnız çeviri dili Türkçeyken çalışır.":

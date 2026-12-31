@@ -60,7 +60,8 @@ void main() {
       MaterialApp(
         locale: Locale(language),
         supportedLocales: [
-          for (final code in ['en', 'tr', 'ar', 'fa', 'hu', 'th']) Locale(code),
+          for (final code in ['en', 'tr', 'ar', 'fa', 'hu', 'th', 'vi', 'id', 'cs', 'uk'])
+            Locale(code),
         ],
         localizationsDelegates: const [
           AppLocalizations.delegate,
@@ -238,7 +239,7 @@ void main() {
     tester,
   ) async {
     tester.view.physicalSize = const Size(320, 640);
-    for (final language in ['tr', 'en', 'ar', 'fa', 'hu', 'th']) {
+    for (final language in ['tr', 'en', 'ar', 'fa', 'hu', 'th', 'vi', 'id', 'cs', 'uk']) {
       status = {'step': 'idle', 'running': false};
       await tester.pumpWidget(const SizedBox());
       await open(tester, language: language, scale: 1.5);

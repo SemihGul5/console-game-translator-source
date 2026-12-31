@@ -23,6 +23,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gametranslate/l10n/messages_ar.dart';
 import 'package:gametranslate/l10n/messages_en.dart';
+import 'package:gametranslate/l10n/messages_hu.dart';
+import 'package:gametranslate/l10n/messages_vi.dart';
+import 'package:gametranslate/l10n/messages_id.dart';
+import 'package:gametranslate/l10n/messages_cs.dart';
+import 'package:gametranslate/l10n/messages_uk.dart';
 import 'package:gametranslate/l10n/messages_th.dart';
 import 'package:gametranslate/main.dart';
 import 'package:gametranslate/screens/setup_guide_screen.dart';
@@ -120,8 +125,9 @@ Future<void> _shoot(WidgetTester tester, String device, String lang) async {
   // GTA VI's pack selected: first, ticked. The home screen's dubbing shot selects Mafia: The Old Country, which
   // has dubbing in Turkish and Arabic.
   // The English set shows Spanish, but the games and dubbing of Turkish: the library has no Spanish pack.
-  var targetLanguage = const {'tr': 'tr', 'ar': 'ar', 'th': 'th'}[lang] ?? 'es';
-  var selectedGame = const {'ar': 'gta6-en-ar', 'th': 'gta6-en-th'}[lang] ?? 'gta6-en-tr';
+  var targetLanguage = const {'tr': 'tr', 'ar': 'ar', 'th': 'th', 'hu': 'hu', 'vi': 'vi', 'id': 'id', 'cs': 'cs', 'uk': 'uk'}[lang] ?? 'es';
+  // Indonesian has no pack either, but shows its own language: no game selected.
+  String? selectedGame = lang == 'id' ? null : const {'ar': 'gta6-en-ar', 'th': 'gta6-en-th', 'hu': 'gta6-en-hu', 'vi': 'gta6-en-vi', 'cs': '007-first-light-en-cs', 'uk': 'gta6-en-uk'}[lang] ?? 'gta6-en-tr';
   final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(_native, (call) async {
     switch (call.method) {
@@ -138,6 +144,11 @@ Future<void> _shoot(WidgetTester tester, String device, String lang) async {
           {'code': 'es', 'name': 'Español', 'downloaded': true},
           {'code': 'ar', 'name': 'العربية', 'downloaded': true},
           {'code': 'th', 'name': 'ไทย', 'downloaded': true},
+          {'code': 'hu', 'name': 'Magyar', 'downloaded': true},
+          {'code': 'vi', 'name': 'Tiếng Việt', 'downloaded': true},
+          {'code': 'id', 'name': 'Bahasa Indonesia', 'downloaded': true},
+          {'code': 'cs', 'name': 'Čeština', 'downloaded': true},
+          {'code': 'uk', 'name': 'Українська', 'downloaded': true},
           {'code': 'de', 'name': 'Deutsch', 'downloaded': false},
         ];
       case 'getPreferredSourceLanguage':
@@ -244,7 +255,7 @@ Future<void> _shoot(WidgetTester tester, String device, String lang) async {
   // The subtitle and OCR editors, with Remote Play "connected" so the picture area stays open.
   running = true;
   // The app's Turkish texts are its keys; other languages look them up.
-  final messages = const {'en': englishMessages, 'ar': arabicMessages, 'th': thaiMessages}[lang];
+  final messages = const {'en': englishMessages, 'vi': vietnameseMessages, 'id': indonesianMessages, 'cs': czechMessages, 'uk': ukrainianMessages, 'ar': arabicMessages, 'th': thaiMessages, 'hu': hungarianMessages}[lang];
   String tr(String text) => messages?[text] ?? text;
   final appearance = tr('Altyazı görünümü');
   final ocrAreas = tr('OCR alanları');
@@ -294,7 +305,7 @@ Future<void> _shoot(WidgetTester tester, String device, String lang) async {
           ps5Ready: true,
           tvReady: true,
           languagesReady: true,
-          languages: 'English → ${const {'ar': 'العربية', 'en': 'Español', 'th': 'ไทย'}[lang] ?? 'Türkçe'}',
+          languages: 'English → ${const {'ar': 'العربية', 'en': 'Español', 'th': 'ไทย', 'hu': 'Magyar', 'vi': 'Tiếng Việt', 'id': 'Bahasa Indonesia', 'cs': 'Čeština', 'uk': 'Українська'}[lang] ?? 'Türkçe'}',
           actions: SetupGuideActions(
             selectConsole: (_) async => true,
             setUpXbox: () async => true,

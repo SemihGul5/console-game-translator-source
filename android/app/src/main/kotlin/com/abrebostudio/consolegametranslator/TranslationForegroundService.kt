@@ -40,6 +40,7 @@ internal class TranslationForegroundService : Service() {
         override fun run() {
             if (!notifications.isRunning) return
             val now = SystemClock.elapsedRealtime()
+            if (RemotePlayController.hasSession()) UpdateInterruption.playing(this@TranslationForegroundService)
             if (idle.passed(busy = RemotePlayController.hasSession(), now = now)) {
                 SessionLog.add("servis", "konsol bağlantısı yok, çeviri kapatıldı")
                 stopByItself()
@@ -253,6 +254,7 @@ internal class TranslationForegroundService : Service() {
     override fun onDestroy() {
         watchdog.removeCallbacksAndMessages(null)
         heat.stop()
+        UpdateInterruption.clear(this)
         removeForegroundNotification()
         if (instance === this) instance = null
         access.disarm()

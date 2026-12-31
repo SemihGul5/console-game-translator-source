@@ -8,7 +8,8 @@ import java.util.Locale
 /**
  * The last technical lines of this run, kept in memory only. They leave the phone when the user sends a problem report
  * ([ProblemReports]), and then without addresses, e-mails and anything that looks like a key ([clean]). Never put
- * subtitles, tokens or names of people here.
+ * subtitles, tokens or names of people here. Who agreed to crash reports ([UsageStatistics]) also sends the last lines
+ * with a crash.
  */
 internal object SessionLog {
     const val MAX_LINES = 900
@@ -23,6 +24,7 @@ internal object SessionLog {
             if (lines.size >= MAX_LINES) lines.removeFirst()
             lines.addLast("${time.format(Date())} $source: $line")
         }
+        UsageStatistics.crashStep("$source: $line")
     }
 
     /** The newest lines that fit in [maxChars], oldest first. */

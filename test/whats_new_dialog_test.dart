@@ -17,7 +17,7 @@ void main() {
     expect(items(true, TvOutputKind.samsung), [WhatsNewItem.samsung]);
   });
 
-  for (final language in ['tr', 'en', 'ar', 'fa', 'hu', 'th']) {
+  for (final language in ['tr', 'en', 'ar', 'fa', 'hu', 'th', 'vi', 'id', 'cs', 'uk']) {
     testWidgets('$language fits a small phone with large text', (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(320, 568);

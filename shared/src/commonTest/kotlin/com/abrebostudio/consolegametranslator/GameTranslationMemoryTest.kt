@@ -478,4 +478,30 @@ class GameTranslationMemoryTest {
             }
         }
     }
+
+    @Test fun capitalsOfAListedNameAreNoScrap() {
+        val pack = GameTranslationMemory.parse("g", "en", "ar", """{"schemaVersion":2,"game":"g","source":"en","target":"ar","entries":[
+            {"id":"1","sourceText":"One of ours. Self-ignites if opened wrong.","targetText":"أحد أجهزتنا."}],
+            "speakers":{"MI6 Handler":"مشغّل","Lucia":"لوسيا"}}""")
+        assertEquals("مشغّل", pack.find("O MI6 Handler: One of ours. Self-ignites if opened wrong.")?.speaker)
+        assertEquals("مشغّل", pack.find("M16 Handler: One of ours. Self-ignites if opened wrong.")?.speaker)
+        assertEquals("لوسيا", pack.find("AYHO A Lucia: One of ours. Self-ignites if opened wrong.")?.speaker)
+    }
+
+    @Test fun aNumberedExtraIsTheListedNameWithoutItsNumber() {
+        val pack = GameTranslationMemory.parse("g", "en", "ar", """{"schemaVersion":2,"game":"g","source":"en","target":"ar","entries":[
+            {"id":"1","sourceText":"It's got to be something big.","targetText":"كبير"}],"speakers":{"MI6 Captive":"أسير"}}""")
+        val read = normalizeOcrText("MI6 Captive 3: It's got to be something big.", "en")
+        assertEquals("MI6 Captive 3: It's got to be something big.", read)
+        assertEquals("أسير", pack.find(read)?.speaker)
+        assertEquals("كبير", pack.find(read)?.target)
+        // A lone digit anywhere else is still an OCR speck.
+        assertEquals("What is it?", normalizeOcrText("What 3 is 3: it?", "en"))
+    }
+
+    @Test fun aLabelIsNotSomebodyShoutingTheSameWord() {
+        val pack = memory("Exit!" to "Dışarı!", "Exit" to "Çık", "Stop!" to "Dur!")
+        assertEquals("Çık", pack.labelOr(pack.find("Exit!"), "Exit")?.target)
+        assertEquals("Dur!", pack.labelOr(pack.find("Stop!"), "Stop")?.target)
+    }
 }

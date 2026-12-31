@@ -26,14 +26,20 @@ class _LanguageAssets extends CachingAssetBundle {
                   'tr': 'Türkçe',
                   'th': 'Tayca',
                   'hu': 'Macarca',
+                  'vi': 'Vietnamca',
                   'id': 'Endonezce',
+                  'cs': 'Çekçe',
+                  'uk': 'Ukraynaca',
                   'ar': 'Arapça',
                 }[target],
                 'targetLanguageNativeName': {
                   'tr': 'Türkçe',
                   'th': 'ไทย',
                   'hu': 'Magyar',
+                  'vi': 'Tiếng Việt',
                   'id': 'Bahasa Indonesia',
+                  'cs': 'Čeština',
+                  'uk': 'Українська',
                   'ar': 'العربية',
                 }[target],
                 'file': 'assets/games/$target.json',
@@ -76,6 +82,9 @@ Future<void> _openLibrary(
   final arabic = find.widgetWithText(NavigationDestination, 'الألعاب');
   final thai = find.widgetWithText(NavigationDestination, 'เกม');
   final hungarian = find.widgetWithText(NavigationDestination, 'Játékok');
+  final vietnamese = find.widgetWithText(NavigationDestination, 'Game');
+  final czech = find.widgetWithText(NavigationDestination, 'Hry');
+  final ukrainian = find.widgetWithText(NavigationDestination, 'Ігри');
   await tester.tap(
     turkish.evaluate().isNotEmpty
         ? turkish
@@ -85,6 +94,12 @@ Future<void> _openLibrary(
         ? thai
         : hungarian.evaluate().isNotEmpty
         ? hungarian
+        : vietnamese.evaluate().isNotEmpty
+        ? vietnamese
+        : czech.evaluate().isNotEmpty
+        ? czech
+        : ukrainian.evaluate().isNotEmpty
+        ? ukrainian
         : find.widgetWithText(NavigationDestination, 'Games'),
   );
   await tester.pumpAndSettle();
@@ -258,6 +273,34 @@ void main() {
       picker: false,
     ),
     (preference: 'hu', device: const Locale('ar'), target: 'hu', picker: false),
+    (
+      preference: 'system',
+      device: const Locale('vi', 'VN'),
+      target: 'vi',
+      picker: false,
+    ),
+    (preference: 'vi', device: const Locale('ar'), target: 'vi', picker: false),
+    (
+      preference: 'system',
+      device: const Locale('id', 'ID'),
+      target: 'id',
+      picker: false,
+    ),
+    (preference: 'id', device: const Locale('ar'), target: 'id', picker: false),
+    (
+      preference: 'system',
+      device: const Locale('cs', 'CZ'),
+      target: 'cs',
+      picker: false,
+    ),
+    (preference: 'cs', device: const Locale('ar'), target: 'cs', picker: false),
+    (
+      preference: 'system',
+      device: const Locale('uk', 'UA'),
+      target: 'uk',
+      picker: false,
+    ),
+    (preference: 'uk', device: const Locale('ar'), target: 'uk', picker: false),
     (preference: 'tr', device: const Locale('ar'), target: 'tr', picker: false),
     (preference: 'en', device: const Locale('ar'), target: 'th', picker: true),
     (
@@ -291,7 +334,9 @@ void main() {
         final catalog = GameTranslationCatalog.testing(
           catalogUri: Uri.parse('https://example.com/catalog.json'),
           cacheDirectory: () async => null,
-          bundle: _LanguageAssets(targets: const ['tr', 'ar', 'th', 'hu']),
+          bundle: _LanguageAssets(
+            targets: const ['tr', 'ar', 'th', 'hu', 'vi', 'id', 'cs', 'uk'],
+          ),
           token: () async => throw StateError('offline'),
         );
         await tester.runAsync(catalog.loadCatalog);

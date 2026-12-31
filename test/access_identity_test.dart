@@ -112,6 +112,8 @@ void main() {
   PlatformException? restoreError;
   // The Play account on this phone owns a plan another customer bought.
   var storeOwnsPremium = false;
+  // The mark this installation keeps on the phone.
+  var purchaseSearched = false;
   late Completer<void> loginStarted;
   late Completer<void> prepareStarted;
   late Completer<void> purchaseStarted;
@@ -140,6 +142,8 @@ void main() {
     logoutError = null;
     restoreError = null;
     storeOwnsPremium = false;
+    purchaseSearched = false;
+    service.forgetPurchaseSearch();
     loginStarted = Completer<void>();
     prepareStarted = Completer<void>();
     purchaseStarted = Completer<void>();
@@ -167,6 +171,11 @@ void main() {
           return nativeStatus;
         case 'status':
           return nativeStatus;
+        case 'purchaseSearched':
+          return purchaseSearched;
+        case 'purchaseSearchDone':
+          purchaseSearched = true;
+          return true;
         case 'startTrial':
           fail('Sign-in and setup must not create a trial deadline');
         default:
@@ -295,6 +304,67 @@ void main() {
       expect(events, isNot(contains('sdk.purchasePackage')));
     },
   );
+
+  test('the first start without an account asks the store once', () async {
+    await initialize();
+    int asked() => events.where((e) => e == 'sdk.restorePurchases').length;
+
+    // Offline: not counted as asked, the next start tries again.
+    restoreError = PlatformException(code: '10', message: 'Offline');
+    await service.findPurchaseOnFirstStart();
+    expect(asked(), 1);
+    expect(purchaseSearched, isFalse);
+    expect(service.status.premium, isFalse);
+
+    restoreError = null;
+    storeOwnsPremium = true;
+    await service.findPurchaseOnFirstStart();
+    expect(asked(), 2);
+    expect(purchaseSearched, isTrue);
+    expect(service.status.state, 'lifetime');
+    expect(events, isNot(contains('sdk.purchasePackage')));
+    expect(events, isNot(contains('sdk.logIn')));
+
+    // Never again, also not after the plan went to another customer.
+    grants.clear();
+    service.forgetPurchaseSearch();
+    await service.refresh(force: true);
+    await service.findPurchaseOnFirstStart();
+    expect(asked(), 2);
+    expect(service.status.premium, isFalse);
+  });
+
+  test('without an earlier plan the first start asks only once', () async {
+    await initialize();
+    await service.findPurchaseOnFirstStart();
+    service.forgetPurchaseSearch();
+    await service.findPurchaseOnFirstStart();
+    expect(events.where((e) => e == 'sdk.restorePurchases'), hasLength(1));
+    expect(service.status.premium, isFalse);
+  });
+
+  test('signing out does not move the plan to the phone', () async {
+    await initialize();
+    grants.add('review-uid');
+    storeOwnsPremium = true;
+    await service.signIn();
+    expect(service.status.premium, isTrue);
+    await service.signOut();
+    await pumpEventQueue();
+    service.forgetPurchaseSearch();
+    await service.findPurchaseOnFirstStart();
+    expect(events, isNot(contains('sdk.restorePurchases')));
+    expect(service.status.premium, isFalse);
+  });
+
+  test('a start with a signed-in account is not a first start', () async {
+    await initialize();
+    firebase.account = _User(firebase, 'review-uid');
+    storeOwnsPremium = true;
+    await service.findPurchaseOnFirstStart();
+    expect(purchaseSearched, isTrue);
+    expect(events, isNot(contains('sdk.restorePurchases')));
+  });
 
   test('sign-in after a reinstall finds a plan bought as a guest', () async {
     await initialize();

@@ -15,6 +15,7 @@ import '../models/game_ocr_areas.dart';
 import '../models/subtitle_settings.dart';
 import '../services/ps5_account_hint.dart';
 import '../services/store_review.dart';
+import '../services/usage_statistics.dart';
 import '../services/subtitle_presentation.dart';
 import '../services/subtitle_settings_hub.dart';
 import '../services/subtitle_settings_store.dart';
@@ -372,6 +373,8 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     }
   }
 
+  UsageSession get _usage => UsageStatistics.instance.session;
+
   void _handleEvent(dynamic raw) {
     if (!mounted || raw is! Map) return;
     final event = Map<String, dynamic>.from(raw);
@@ -386,6 +389,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         }
         break;
       case 'connecting':
+        _usage.connecting();
         _reconnectTimer?.cancel();
         _reconnectTimer = null;
         setState(() {
@@ -401,6 +405,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         });
         break;
       case 'connected':
+        _usage.connected();
         _hasConnectedThisScreen = true;
         _remotePlaySessionConnected = true;
         _remotePlayVideoReady = true;
@@ -423,6 +428,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
           code: event['code']?.toString(),
           isFinal: event['final'] == true,
         );
+        if (problem.isFinal) _usage.failed(problem.reportLabel);
         setState(() {
           _remotePlaySessionConnected = false;
           _remotePlayVideoReady = false;
@@ -474,7 +480,9 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
           // the session counts, but nobody is here to be asked for a rating.
           StoreReview.instance.userStopped();
           unawaited(StoreReview.instance.afterSession(mayAsk: false));
+          _usage.ended('service');
         }
+        if (event['userInitiated'] == true) _usage.ended('user');
         _remotePlayConnected = false;
         _remotePlaySessionConnected = false;
         _remotePlayVideoReady = false;
@@ -485,6 +493,9 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             (hadConnected || wasConnecting) &&
             !_forgettingConsole &&
             _reconnectAttempt < 4;
+        if (!shouldReconnect) {
+          _usage.failed(event['reason']?.toString() ?? 'stopped');
+        }
         setState(() {
           _status = "Bağlantı kesildi";
           _sessionActive = false;
@@ -522,6 +533,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
             (hadConnected || wasConnecting) &&
             !_forgettingConsole &&
             _reconnectAttempt < 4;
+        if (!shouldReconnect) _usage.failed('error');
         setState(() {
           _status = "Bağlantı hatası";
           _error = event['message']?.toString();
@@ -564,6 +576,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         _manualDisconnectRequested = true;
         _reconnectTimer?.cancel();
         final trialEnded = event['reason'] == 'trial_ended';
+        _usage.ended(trialEnded ? 'trial_ended' : 'access');
         setState(
           () => _error = trialEnded
               ? "Ücretsiz denemen sona erdi. Çeviriye devam etmek için bir paket seçebilirsin."
@@ -579,6 +592,8 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
         unawaited(AccessService.instance.readNativeStatus());
         break;
       case 'subtitleText':
+        // Spoken or shown: either way the translation works.
+        _usage.line(event['text']?.toString() ?? '');
         // "Dublaj": the line is spoken from the voice pack instead of shown,
         // here and on the TV (the native side decided before sending it).
         final voiceOnly = event['voiceOnly'] == true;
@@ -785,23 +800,28 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     });
   }
 
+  /// Shows the settings panel. It may be open already: left open when the home
+  /// screen came over this one, or asked for twice (the translation
+  /// notification waits for the same home screen). It then stays open.
   void _openSubtitleSettings() {
-    final isOpening = !_subtitleSettingsVisible;
-    if (isOpening) unawaited(_refreshSelectedGame());
-    if (!isOpening) unawaited(_persistSubtitleSettings());
+    unawaited(_refreshSelectedGame());
     setState(() {
-      _subtitleSettingsVisible = !_subtitleSettingsVisible;
-      if (isOpening) _editingSubtitleBounds = _takeRequestedEditor();
+      _editingSubtitleBounds = _takeRequestedEditor(
+        otherwise: !_subtitleSettingsVisible || _editingSubtitleBounds,
+      );
+      _subtitleSettingsVisible = true;
     });
   }
 
-  /// Whether the settings panel opens on the subtitle look (true) or on the
-  /// OCR areas, as the Ayarlar tab asked; the next opening starts on the look.
-  bool _takeRequestedEditor() {
+  /// Whether the settings panel shows the subtitle look (true) or the OCR
+  /// areas, as the Ayarlar tab asked; [otherwise] when it asked for neither.
+  bool _takeRequestedEditor({bool otherwise = true}) {
     final hub = SubtitleSettingsHub.instance;
-    final appearance = hub.requestedEditor == SubtitleEditor.appearance;
-    hub.requestedEditor = SubtitleEditor.appearance;
-    return appearance;
+    final requested = hub.requestedEditor;
+    hub.requestedEditor = null;
+    return requested == null
+        ? otherwise
+        : requested == SubtitleEditor.appearance;
   }
 
   /// Settings the Ayarlar tab saved while this screen is open (under the
@@ -3182,6 +3202,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     } on PlatformException {
       // Older native builds can still fall through to startSession.
     }
+    _usage.connecting();
     setState(() {
       _starting = true;
       _status = "Görüntü alanı hazırlanıyor…";
@@ -3191,6 +3212,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       final surfaceReady = await _waitForVideoSurface();
       if (!mounted) return;
       if (!surfaceReady) {
+        _usage.failed('no_surface');
         setState(() {
           _starting = false;
           _hidePreviewDuringAutoStart = false;
@@ -3212,6 +3234,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
       if (error.code == 'XBOX_NOT_READY') {
         // Signed out or no console: trying again changes nothing.
         final problem = XboxProblem(error.message ?? '');
+        _usage.failed(problem.reportLabel);
         setState(() {
           _manualDisconnectRequested = true;
           _starting = false;
@@ -3226,6 +3249,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
           (_hasConnectedThisScreen || _starting) &&
           !_manualDisconnectRequested &&
           _reconnectAttempt < 4;
+      if (!shouldRetry) _usage.failed(error.code);
       setState(() {
         _starting = false;
         _hidePreviewDuringAutoStart = false;
@@ -3315,6 +3339,7 @@ class _Ps5StreamScreenState extends State<Ps5StreamScreen>
     try {
       await _persistSubtitleSettings();
       await _ps5Channel.invokeMethod<bool>('stopSession');
+      _usage.ended('user');
       if (!mounted) return true;
       setState(() {
         _sessionActive = false;

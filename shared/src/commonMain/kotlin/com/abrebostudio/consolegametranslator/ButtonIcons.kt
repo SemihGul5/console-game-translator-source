@@ -34,8 +34,17 @@ data class IconArea(val left: Int, val top: Int, val right: Int, val bottom: Int
  * menus: the text must name a button action, and a row that starts with a
  * speaker label ("Cal: …") is dialogue and is never searched.
  */
-fun buttonIconGaps(words: List<IconWord>, width: Int, height: Int): List<IconArea> {
-    if (!CONTROL_HINT.containsMatchIn(words.joinToString(" ") { it.text })) return emptyList()
+fun buttonIconGaps(read: List<IconWord>, width: Int, height: Int): List<IconArea> {
+    if (!CONTROL_HINT.containsMatchIn(read.joinToString(" ") { it.text })) return emptyList()
+    // A button OCR read as a letter right after its verb ("Press O to strike", "press X to climb") is no word;
+    // with an icon's room before it the letter is one ("Hold [L3] A to sprint").
+    val words = read.filterIndexed { i, word ->
+        !(i > 0 && i < read.lastIndex && read[i - 1].let { verb ->
+            (word.text.length == 1 && !word.text[0].isLowerCase() && BUTTON_VERB_WORD.matches(verb.text) ||
+                // "Hold direction and (X to jump": the hint's second button.
+                verb.text == "and" && word.text.trim('(', ')') in PAD_SHAPE_LETTERS) && abs(verb.centerY - word.centerY) <= verb.height * ROW_TOLERANCE &&
+                word.left - verb.right < verb.height * MIN_ICON_GAP_LINES })
+    }
     val rows = ArrayList<MutableList<IconWord>>()
     for (word in words.filter { it.right > it.left && it.height > 0 }.sortedBy { it.centerY }) {
         val row = rows.firstOrNull { row ->
@@ -181,6 +190,11 @@ fun iconInk(pixels: IntArray, area: IconArea, lineHeight: Int): IconArea? {
  * icons take the place of the written ones, or stay out when their number differs (which is which is not known).
  */
 fun insertButtonIcons(text: String, count: Int, turkish: Boolean): String {
+    if (BUTTON_MARK in text) {
+        // The pack says where each button stands; one that was not found leaves open which is which.
+        return if (text.count { it == BUTTON_MARK } == count) text.replace(BUTTON_MARK, ICON_PLACEHOLDER)
+            else insertButtonIcons(withoutButtonMarks(text), count, turkish)
+    }
     if (count <= 0 || text.isBlank()) return text
     val written = WRITTEN_BUTTON.findAll(text).count()
     if (written > 0) return if (written == count) WRITTEN_BUTTON.replace(text, ICON_PLACEHOLDER.toString()) else text
@@ -239,6 +253,9 @@ private val CONTROL_HINT = Regex(
     """(?<![\p{L}])(?:press|hold|tap|release|use|toggle|select|switch|click|push|pull|mash|rotate|swipe)(?![\p{L}])""",
     RegexOption.IGNORE_CASE,
 )
+private val BUTTON_VERB_WORD = Regex("(?:press|hold|tap)", RegexOption.IGNORE_CASE)
+/** ✕ and ○ as OCR reads them. */
+private val PAD_SHAPE_LETTERS = setOf("X", "O")
 private const val MIN_INLINE_ROW_WORDS = 3
 private const val INLINE_ANCHOR_WORDS = 2
 private const val MAX_INLINE_ICONS = 64

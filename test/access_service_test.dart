@@ -175,6 +175,7 @@ void main() {
     });
     plansRequested = false;
     messenger.setMockMethodCallHandler(_access, (call) async {
+      if (call.method == 'purchaseSearched') return true;
       if (call.method == 'takePlansRequest') {
         final requested = plansRequested;
         plansRequested = false;
@@ -327,7 +328,7 @@ void main() {
       nativeStatus = {'state': 'expired', 'freeTrialMinutes': 60};
       await openHome(tester);
       expect(
-        find.textContaining('Ücretsiz denemeniz sona erdi.'),
+        find.textContaining('Ücretsiz deneme hakkınız bitti.'),
         findsOneWidget,
       );
       expect(find.textContaining('abone olmadan 60'), findsNothing);
@@ -375,7 +376,7 @@ void main() {
     await tapNotification();
     expect(find.byType(AccessScreen), findsOneWidget);
     expect(
-      find.textContaining('Ücretsiz denemen sona erdi.'),
+      find.textContaining('Ücretsiz deneme hakkın bitti.'),
       findsOneWidget,
     );
     // Again while the plans are open: not a second page.

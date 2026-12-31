@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Console Game Translator</string>
+    <string name="launcher_name">Console Game Translator</string>
+    <string name="battery_optimization_message">Bạn có thể loại %1$s khỏi tối ưu hóa pin để tiếp tục dịch khi tắt màn hình. Mở cài đặt pin ngay?</string>
+    <string name="local_translation_status">Đã dịch · %1$s Cục bộ</string>
+</resources>

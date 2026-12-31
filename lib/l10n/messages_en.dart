@@ -2,6 +2,24 @@ import 'messages_tv_en.dart';
 
 // English interface messages, keyed by their Turkish source text.
 const englishMessages = <String, String>{
+  "Uygulamayı geliştirmemize yardım eder misin?":
+      "Will you help us improve the app?",
+  "Kullanım istatistiği ve çökme raporu gönderilsin mi? Böylece kurulumun veya çevirinin nerede takıldığını görüp düzeltiriz.":
+      "Send usage statistics and crash reports? They show us where setup or translation gets stuck, so we can fix it.",
+  "Gönderilir: telefon modeli, kurulum adımları, bağlantının ve çevirinin çalışıp çalışmadığı, seçtiğin oyun ve dil, deneme ve satın alma adımları, hata kayıtları.":
+      "Sent: phone model, setup steps, whether the connection and translation work, the game and language you choose, trial and purchase steps, and error records.",
+  "Gönderilmez: oyundaki yazılar, çeviriler, adın, e-postan ve konsol hesabın. Reklam için kullanılmaz.":
+      "Not sent: text from your games, translations, your name, your email and your console account. Never used for advertising.",
+  "İstediğin zaman Ayarlar’dan değiştirebilirsin.":
+      "You can change this at any time in Settings.",
+  "İzin ver":
+      "Allow",
+  "İzin verme":
+      "Don’t allow",
+  "Kullanım istatistiği ve çökme raporu":
+      "Usage statistics and crash reports",
+  "Adın ve oyundaki yazılar olmadan gönderilir":
+      "Sent without your name or any game text",
   'Kişiselleştir': 'Personalize',
   'Uygulama dili Model B’nin hedef dilini otomatik ayarlar.':
       'The app language automatically sets Model B’s target language.',
@@ -125,8 +143,10 @@ const englishMessages = <String, String>{
       'Explore Premium plans and prices.',
   'Ücretsiz denemeniz devam ediyor. Kalan süre: {0}.':
       'Your free trial is active. Time remaining: {0}.',
-  'Ücretsiz denemeniz sona erdi. Devam etmek için bir paket seçebilirsiniz.':
-      'Your free trial has ended. Choose a plan to continue.',
+  'Ücretsiz deneme hakkınız bitti. Devam etmek için Premium’a geçin.':
+      'Your free trial is used up. Go Premium to continue.',
+  'Ücretsiz deneme hakkın bitti. Çeviriye devam etmek için aşağıdan bir Premium paketi seç.':
+      'Your free trial is used up. Choose a Premium plan below to keep translating.',
   'Abone olmadan deneyin': 'Try without subscribing',
   'Google hesabınızla {0} dakika ücretsiz deneyebilirsiniz.':
       'Try it free for {0} minutes with your Google account.',
@@ -1241,16 +1261,6 @@ const englishMessages = <String, String>{
       "Choose custom name color",
   "Sabit renk yok":
       "No fixed color",
-  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
-      "This Xbox account, phone or Xbox has already used the free trial. Choose a plan to keep translating.",
-  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
-      "This Xbox account, phone or Xbox has already used the free trial. Choose a plan to continue.",
-  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
-      "This PSN account, phone or PS5 has already used the free trial. Choose a plan to keep translating.",
-  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
-      "This PSN account, phone or PS5 has already used the free trial. Choose a plan to continue.",
-  "Deneme daha önce kullanılmış":
-      "Trial already used",
   "Türkçe seslendirme":
       "Turkish voice-over",
   "Seslendirme yalnız çeviri dili Türkçeyken çalışır.":

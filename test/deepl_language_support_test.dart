@@ -3,6 +3,10 @@ import 'package:gametranslate/l10n/messages_ar.dart';
 import 'package:gametranslate/l10n/messages_en.dart';
 import 'package:gametranslate/l10n/messages_fa.dart';
 import 'package:gametranslate/l10n/messages_hu.dart';
+import 'package:gametranslate/l10n/messages_vi.dart';
+import 'package:gametranslate/l10n/messages_id.dart';
+import 'package:gametranslate/l10n/messages_cs.dart';
+import 'package:gametranslate/l10n/messages_uk.dart';
 import 'package:gametranslate/l10n/messages_th.dart';
 import 'package:gametranslate/services/deepl_language_support.dart';
 import 'package:gametranslate/services/deepl_languages.dart';
@@ -18,13 +22,13 @@ void main() {
   ];
 
   test('every language of the app is a DeepL target in the built-in list', () {
-    for (final code in ['tr', 'en', 'ar', 'th', 'hu', 'fa']) {
+    for (final code in ['tr', 'en', 'ar', 'th', 'hu', 'fa', 'vi', 'id', 'cs', 'uk']) {
       final choice = deepLTargetFor(code, deepLTargetLanguages);
       expect(choice.supported, isTrue, reason: code);
     }
     expect(deepLTargetFor('en', deepLTargetLanguages).code, 'en-us');
     expect(deepLTargetFor('fa', deepLTargetLanguages).code, 'fa');
-    for (final code in ['tr', 'en', 'ar', 'th', 'hu', 'fa']) {
+    for (final code in ['tr', 'en', 'ar', 'th', 'hu', 'fa', 'vi', 'id', 'cs', 'uk']) {
       expect(
         deepLSupportsSource(code, deepLSourceLanguages),
         isTrue,
@@ -106,7 +110,19 @@ void main() {
     () {
       // An account's /v2/languages answer without some languages.
       final targets = list(['de', 'en-us', 'fr', 'tr']);
-      for (final code in ['fa', 'ar', 'th', 'hu', 'he', 'sw', 'xx']) {
+      for (final code in [
+        'fa',
+        'ar',
+        'th',
+        'hu',
+        'vi',
+        'id',
+        'cs',
+        'uk',
+        'he',
+        'sw',
+        'xx',
+      ]) {
         final choice = deepLTargetFor(code, targets);
         expect(choice.supported, isFalse, reason: code);
         expect(
@@ -131,6 +147,10 @@ void main() {
       'th': thaiMessages,
       'hu': hungarianMessages,
       'fa': persianMessages,
+      'vi': vietnameseMessages,
+      'id': indonesianMessages,
+      'cs': czechMessages,
+      'uk': ukrainianMessages,
     };
     for (final MapEntry(key: language, value: messages) in languages.entries) {
       for (final key in keys) {

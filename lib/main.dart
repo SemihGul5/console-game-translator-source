@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
@@ -58,7 +59,9 @@ import 'widgets/account_provider_sheet.dart';
 import 'widgets/app_settings_entries.dart';
 import 'services/subtitle_settings_hub.dart';
 import 'widgets/setup_notice.dart';
+import 'services/usage_statistics.dart';
 import 'services/whats_new.dart';
+import 'widgets/usage_consent_dialog.dart';
 import 'widgets/whats_new_dialog.dart';
 import 'widgets/premium_status_button.dart';
 import 'services/deepl_language_support.dart';
@@ -71,6 +74,18 @@ import 'screens/dubbing_tab.dart';
 import 'services/voice_pack_service.dart';
 
 void main() {
+  final showError = FlutterError.onError;
+  FlutterError.onError = (details) {
+    showError?.call(details);
+    // "silent": Flutter expects it, like a picture that did not load.
+    if (!details.silent) {
+      UsageStatistics.instance.unexpectedError(details.exception, details.stack);
+    }
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    UsageStatistics.instance.unexpectedError(error, stack);
+    return false;
+  };
   runApp(const GameTranslateApp());
 }
 
@@ -1123,9 +1138,39 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     });
   }
 
+  Future<void> _askForUsageStatistics() async {
+    final usage = UsageStatistics.instance;
+    final information = await AppInformation.load();
+    if (!mounted) return;
+    final answer = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => UsageConsentDialog(privacyUrl: information.privacyUrl),
+    );
+    answer == null ? usage.postpone() : await usage.setAllowed(answer);
+  }
+
+  /// What the next session is about, for the usage statistics.
+  void _describeUsage() {
+    final game = _games.where((game) => game.id == _selectedGameId).firstOrNull;
+    final tv = TvOutputService.instance;
+    UsageStatistics.instance.session.about((
+      console: XboxService.instance.selected ? 'xbox' : 'ps5',
+      tv: tv.isConnected ? tv.kind.name : 'none',
+      game: game?.gameId ?? 'none',
+      source: sourceLanguageCode,
+      target: targetLanguageCode,
+      model: _translationEngine,
+      dubbing:
+          _selectedGameVoicePack() != null &&
+          _dubbingModeFor(game?.gameId, game?.targetLanguage) !=
+              DubbingMode.subtitle,
+    ));
+  }
+
   bool _whatsNewBusy = false;
 
-  /// Shows "Yenilikler" once after an update, only on a quiet home screen that
+  /// Asks for the usage statistics once, then shows "Yenilikler" once after an update, only on a quiet home screen that
   /// knows the interface language and the saved TV.
   Future<void> _maybeShowWhatsNew() async {
     bool mayShow() =>
@@ -1137,6 +1182,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (_whatsNewBusy || !mayShow()) return;
     _whatsNewBusy = true;
     try {
+      // One question or piece of news at a time; this one comes first.
+      final usage = UsageStatistics.instance;
+      if (usage.allowed == null) await usage.load();
+      if (!mayShow()) return;
+      if (usage.mustAsk) return await _askForUsageStatistics();
       if (!await WhatsNew.pending() || !mayShow()) return;
       final items = WhatsNew.itemsFor(
         tvSaved: _hasSavedTvPairing,
@@ -1269,6 +1319,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _refreshingAccess = true;
     try {
       await AccessService.instance.refresh();
+      await AccessService.instance.findPurchaseOnFirstStart();
     } catch (_) {
       // Keep home usable offline; translation still verifies access separately.
     } finally {
@@ -3686,6 +3737,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       try {
         await _ps5Channel.invokeMethod<bool>('stopSession');
         StoreReview.instance.userStopped();
+        UsageStatistics.instance.session.ended('user');
         TvOutputService.instance.updateSubtitle('', _translationSettings);
         if (mounted) {
           setState(() {
@@ -3825,6 +3877,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       }
       setState(() => _translationRunning = true);
       StoreReview.instance.sessionStarted();
+      _describeUsage();
       await _ps5Channel.invokeMethod<bool>('startTranslationForeground');
       // Let the home button's InkWell/Overlay animation finish before pushing
       // the native video route. On some Android builds an immediate push while
@@ -3870,6 +3923,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         }
         setState(() => _translationRunning = sessionStillActive);
         if (!sessionStillActive) {
+          UsageStatistics.instance.session.ended('closed');
           await _ps5Channel.invokeMethod<bool>('stopTranslationForeground');
         }
         // The language may have been changed on the translation screen that
@@ -3924,6 +3978,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (proceed != true || !mounted) return;
     }
     setState(() => _openingPs5 = true);
+    _describeUsage();
     try {
       final hasSavedPs5 = _savedPs5 != null;
       final screen = Ps5StreamScreen(
@@ -3967,6 +4022,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (!_xboxReady) return _openXboxSetup();
     if (_openingPs5) return;
     setState(() => _openingPs5 = true);
+    _describeUsage();
     try {
       await Navigator.push<void>(
         context,
@@ -4604,6 +4660,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ),
                     const TranslationCacheEntry(),
                     if (NewGameNotices.supported) const NewGameNoticesEntry(),
+                    const UsageStatisticsEntry(),
                   ],
                 ),
               ],

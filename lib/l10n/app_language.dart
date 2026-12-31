@@ -9,9 +9,25 @@ abstract final class AppLanguage {
     Locale('th'),
     Locale('hu'),
     Locale('fa'),
+    Locale('vi'),
+    Locale('id'),
+    Locale('cs'),
+    Locale('uk'),
   ];
 
-  static const preferences = ['system', 'tr', 'en', 'ar', 'th', 'hu', 'fa'];
+  static const preferences = [
+    'system',
+    'tr',
+    'en',
+    'ar',
+    'th',
+    'hu',
+    'fa',
+    'vi',
+    'id',
+    'cs',
+    'uk',
+  ];
 
   static String nativeName(String code) => switch (code) {
     'tr' => 'Türkçe',
@@ -19,6 +35,10 @@ abstract final class AppLanguage {
     'th' => 'ไทย',
     'hu' => 'Magyar',
     'fa' => 'فارسی',
+    'vi' => 'Tiếng Việt',
+    'id' => 'Bahasa Indonesia',
+    'cs' => 'Čeština',
+    'uk' => 'Українська',
     'en' => 'English',
     _ => code,
   };
@@ -35,6 +55,10 @@ abstract final class AppLanguage {
         'th' => 'th',
         'hu' => 'hu',
         'fa' => 'fa',
+        'vi' => 'vi',
+        'id' => 'id',
+        'cs' => 'cs',
+        'uk' => 'uk',
         _ => 'en',
       });
 }

@@ -4,17 +4,22 @@ import WebKit
 
 /// Native UI text in the app language (AppUiLanguage.kt): the saved preference, else the device language.
 enum NativeText {
-  private static let languages: Set<String> = ["tr", "en", "ar", "th", "hu", "fa"]
+  private static let languages: Set<String> = ["tr", "en", "ar", "th", "hu", "fa", "vi", "id", "cs", "uk"]
   private static let table: [String: [String: String]] = [
     "Güvenli bağlantı": ["en": "Secure connection", "ar": "اتصال آمن", "th": "การเชื่อมต่อที่ปลอดภัย",
-                         "hu": "Biztonságos kapcsolat", "fa": "اتصال امن"],
-    "İptal": ["en": "Cancel", "ar": "إلغاء", "th": "ยกเลิก", "hu": "Mégse", "fa": "لغو"],
+                         "hu": "Biztonságos kapcsolat", "fa": "اتصال امن", "vi": "Kết nối an toàn", "id": "Koneksi aman",
+                         "cs": "Zabezpečené připojení", "uk": "Захищене з’єднання"],
+    "İptal": ["en": "Cancel", "ar": "إلغاء", "th": "ยกเลิก", "hu": "Mégse", "fa": "لغو", "vi": "Hủy", "id": "Batal", "cs": "Zrušit", "uk": "Скасувати"],
     "Ücretsiz denemen bitiyor": [
       "en": "Your free trial is ending",
       "ar": "تجربتك المجانية على وشك الانتهاء",
       "th": "ช่วงทดลองใช้ฟรีใกล้หมดแล้ว",
       "hu": "Hamarosan lejár az ingyenes próba",
       "fa": "دوره آزمایشی رایگان شما رو به پایان است",
+      "vi": "Sắp hết thời gian dùng thử miễn phí",
+      "id": "Uji coba gratismu hampir berakhir",
+      "cs": "Bezplatná zkušební doba brzy skončí",
+      "uk": "Безплатний пробний період закінчується",
     ],
     "{0} dakika kaldı. Paketlere bakmak için dokun.": [
       "en": "{0} min left. Tap to see the plans.",
@@ -22,6 +27,10 @@ enum NativeText {
       "th": "เหลืออีก {0} นาที แตะเพื่อดูแพ็กเกจ",
       "hu": "Még {0} perc. Koppints a csomagok megtekintéséhez.",
       "fa": "{0} دقیقه باقی مانده است. برای دیدن طرح‌ها ضربه بزنید.",
+      "vi": "Còn {0} phút. Chạm để xem các gói.",
+      "id": "Sisa {0} menit. Ketuk untuk melihat paket.",
+      "cs": "Zbývá {0} min. Klepnutím zobrazíte tarify.",
+      "uk": "Залишилося {0} хв. Торкніться, щоб переглянути тарифи.",
     ],
     "Ücretsiz denemen sona erdi": [
       "en": "Your free trial has ended",
@@ -29,6 +38,10 @@ enum NativeText {
       "th": "ช่วงทดลองใช้ฟรีสิ้นสุดแล้ว",
       "hu": "Az ingyenes próba lejárt",
       "fa": "دوره آزمایشی رایگان شما تمام شد",
+      "vi": "Đã hết thời gian dùng thử miễn phí",
+      "id": "Uji coba gratismu sudah berakhir",
+      "cs": "Bezplatná zkušební doba skončila",
+      "uk": "Безплатний пробний період закінчився",
     ],
     "Çeviriye devam etmek için dokun ve bir paket seç.": [
       "en": "Tap and choose a plan to keep translating.",
@@ -36,6 +49,10 @@ enum NativeText {
       "th": "แตะแล้วเลือกแพ็กเกจเพื่อแปลต่อ",
       "hu": "Koppints, és válassz csomagot a fordítás folytatásához.",
       "fa": "ضربه بزنید و برای ادامه ترجمه یک طرح انتخاب کنید.",
+      "vi": "Chạm và chọn một gói để tiếp tục dịch.",
+      "id": "Ketuk dan pilih paket untuk terus menerjemahkan.",
+      "cs": "Chcete-li překládat dál, klepněte a vyberte tarif.",
+      "uk": "Щоб перекладати далі, торкніться й виберіть тариф.",
     ],
   ]
 

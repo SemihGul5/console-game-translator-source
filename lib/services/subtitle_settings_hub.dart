@@ -24,8 +24,8 @@ class SubtitleSettingsHub {
   /// The open stream screen's copy, null while none is open.
   SubtitleSettings? live;
 
-  /// The editor the next settings panel opens with.
-  SubtitleEditor requestedEditor = SubtitleEditor.appearance;
+  /// The editor the Ayarlar tab asked for, until the settings panel shows it.
+  SubtitleEditor? requestedEditor;
 
   Future<SubtitleSettings> load() async => live ?? await _store.load();
 

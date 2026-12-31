@@ -203,7 +203,10 @@ void main() {
       expect(opened, [
         {'host': '192.168.1.40', 'restart': false},
       ]);
-      expect(find.textContaining('did not connect to the phone'), findsOneWidget);
+      expect(
+        find.textContaining('did not connect to the phone'),
+        findsOneWidget,
+      );
       expect(find.text(output.samsung.pairingCode!), findsOneWidget);
       expect(find.text('192.168.1.5:${output.samsung.port}'), findsOneWidget);
       expect(find.text('The code is valid for 10 minutes.'), findsOneWidget);
@@ -253,7 +256,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.5;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    for (final language in ['tr', 'en', 'ar', 'fa', 'hu', 'th']) {
+    for (final language in ['tr', 'en', 'ar', 'fa', 'hu', 'th', 'vi', 'id', 'cs', 'uk']) {
       for (final installed in [false, true]) {
         SmartTvSetupDialog.lastSamsungInstalled = installed;
         await tester.pumpWidget(const SizedBox());

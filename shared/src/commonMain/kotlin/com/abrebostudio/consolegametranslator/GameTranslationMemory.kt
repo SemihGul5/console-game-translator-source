@@ -427,10 +427,12 @@ class GameTranslationMemory private constructor(
     /**
      * A label on screen ("FISHING") by the pack's own labels: whole rows of the same words without a sentence's
      * end. [found], what a subtitle's lookup gave, may be somebody asking "Fishing?" («Balığa mı?», Red Dead
-     * Redemption 2), or nothing because labels and speech disagree. Any other text keeps [found].
+     * Redemption 2) or shouting "Exit!" ("get out", 007 First Light), or nothing because labels and speech disagree.
+     * Any other text keeps [found].
      */
     fun labelOr(found: GameTranslationMatch?, read: String): GameTranslationMatch? = synchronized(lookupCache) {
-        if (found != null && !found.source.trimEnd().endsWith('?')) return@synchronized found
+        val spokenEnd = found?.source?.trimEnd()?.lastOrNull()
+        if (found != null && spokenEnd != '?' && spokenEnd != '!') return@synchronized found
         val query = normalize(read)
         if (found == null && query.count { it == ' ' } >= MAX_LABEL_WORDS) return@synchronized writtenRow(query)
         if (query.isEmpty() || query.count { it == ' ' } >= MAX_LABEL_WORDS || endMarks(read).isNotEmpty()) return@synchronized found
@@ -439,7 +441,7 @@ class GameTranslationMemory private constructor(
         }
         val target = labels.groupBy { normalize(it.target) }.values.maxByOrNull { it.size }?.first()
         // Asked by somebody and written nowhere as a label: not this label's meaning.
-        target?.toMatch(1.0, "exact")
+        target?.toMatch(1.0, "exact") ?: found?.takeIf { spokenEnd == '!' }
     }
 
     /**
@@ -728,7 +730,15 @@ class GameTranslationMemory private constructor(
                     editDistance(candidate, label, 1) <= 1
             }.singleOrNull()
         }
-        val speaker = knownSpeaker(normalize(read)) ?: cleaned.takeIf { it != read }?.let { knownSpeaker(normalize(it)) }
+        val speaker = knownSpeaker(normalize(read)) ?: cleaned.takeIf { it != read }?.let { bare ->
+            // The capitals before a name may be its own ("O MI6 Handler", a headset before 007 First Light's handler):
+            // the longest name the pack lists wins.
+            val words = read.split(' ').filter(String::isNotBlank)
+            (1..words.size - bare.split(' ').size).firstNotNullOfOrNull { knownSpeaker(normalize(words.drop(it).joinToString(" "))) }
+        } ?: NUMBERED_SPEAKER.matchEntire(read)?.let { numbered ->
+            // Extras are counted ("MI6 Captive 3:", 007 First Light); the pack lists the name without its number.
+            normalize(numbered.groupValues[1]).takeIf(speakerTranslations::containsKey)
+        }
         val body = ocrText.substring(prefix.range.last + 1).trimStart(' ', '/', '|', 92.toChar())
         if (speaker != null) return QueryText(body, speaker)
         val shown = if (normalize(read) in inlineLabels) read else cleaned
@@ -2703,7 +2713,7 @@ class GameTranslationMemory private constructor(
                     throw IllegalArgumentException("JSON entries[$index]: yinelenen ID $id.")
                 }
                 require(if (schemaVersion == 2) !value.has("english") && !value.has("turkish") else !value.has("sourceText") && !value.has("targetText")) { "Oyun JSON biçimleri karıştırılamaz." }
-                val entrySource = withoutPackMarkup(value.requiredText(if (schemaVersion == 2) "sourceText" else "english"))
+                val entrySource = withoutPackMarkup(value.requiredText(if (schemaVersion == 2) "sourceText" else "english"), source = true)
                 val entryTarget = withoutPackMarkup(value.requiredText(if (schemaVersion == 2) "targetText" else "turkish"))
                 require(!value.has("speaker") || value.value("speaker") == null || value.value("speaker") is String) {
                     "JSON entries[$index]: speaker metin olmalı."
@@ -3110,6 +3120,7 @@ class GameTranslationMemory private constructor(
             """(?<!\S)\|(?=['’](?:m|ll|ve|d)\b|\s+(?:am|do|don['’]t|did|didn['’]t|was|have|had|can|can['’]t|will|won['’]t|know|think|got|need|want|guess|mean|just)\b)""")
         // A mark or two read before the name ("|Lucia:", 25 Nov log) is the edge of the subtitle box.
         private val SPEAKER_PREFIX = Regex("""^\s*(?:[^\p{L}\p{N}\s]{1,2}\s*)?([\p{L}\p{N}][\p{L}\p{N} .’'&-]{0,23}):\s*""")
+        private val NUMBERED_SPEAKER = Regex("""(.*\p{L}) \d{1,2}""")
         private const val MAX_ALIGN_JOIN = 3
         /** Target start of an unsplit part: the whole row's translation. */
         private const val WHOLE_TARGET = -1

@@ -7,6 +7,10 @@ import java.awt.Color
 import java.awt.Font
 import java.awt.Graphics2D
 import java.awt.RenderingHints
+import java.awt.font.GraphicAttribute
+import java.awt.font.ImageGraphicAttribute
+import java.awt.font.TextAttribute
+import java.awt.font.TextLayout
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
@@ -15,6 +19,7 @@ import java.io.File
 import java.net.Socket
 import java.nio.ByteBuffer
 import java.security.MessageDigest
+import java.text.AttributedString
 import java.util.Base64
 import java.util.concurrent.TimeUnit
 import javax.imageio.ImageIO
@@ -433,6 +438,30 @@ class ScreenTextLab {
                 var cursor = 0
                 for (line in cover.wrapped) {
                     val width = measure(g, line, cover.fontSize)
+                    if (RIGHT_TO_LEFT) {
+                        // Where the line starts in the text, for the coloured spans.
+                        val start = cover.text.indexOf(line, cursor).takeIf { it >= 0 } ?: cursor
+                        cursor = start + line.length
+                        val styled = AttributedString(line)
+                        styled.addAttribute(TextAttribute.FONT, g.font)
+                        styled.addAttribute(TextAttribute.RUN_DIRECTION, TextAttribute.RUN_DIRECTION_RTL)
+                        styled.addAttribute(TextAttribute.FOREGROUND, Color(cover.textColor or OPAQUE, true))
+                        for ((from, to, color) in cover.spans) if (from >= start && to <= start + line.length && from < to)
+                            styled.addAttribute(TextAttribute.FOREGROUND, Color(color or OPAQUE, true), from - start, to - start)
+                        line.forEachIndexed { at, char ->
+                            if (char != ICON_PLACEHOLDER) return@forEachIndexed
+                            val icon = icons.getOrNull(iconIndex++) ?: return@forEachIndexed
+                            val height = cover.fontSize.roundToInt().coerceAtLeast(1)
+                            val scaled = BufferedImage((cover.fontSize * icon.width / icon.height).roundToInt().coerceAtLeast(1), height, BufferedImage.TYPE_INT_ARGB)
+                            scaled.createGraphics().run { drawImage(icon, 0, 0, scaled.width, scaled.height, null); dispose() }
+                            styled.addAttribute(TextAttribute.CHAR_REPLACEMENT, ImageGraphicAttribute(scaled,
+                                GraphicAttribute.ROMAN_BASELINE, 0f, height * 0.8f), at, at + 1)
+                        }
+                        val layout = TextLayout(styled.iterator, g.fontRenderContext)
+                        layout.draw(g, if (cover.multiLine) cover.rect.right - 3f - layout.advance else cover.rect.left + (cover.rect.width - layout.advance) / 2f, y)
+                        y += lineStep
+                        continue
+                    }
                     var x = if (cover.multiLine) cover.rect.left + 3f else cover.rect.left + (cover.rect.width - width) / 2f
                     // Where the line starts in the text, for the coloured spans.
                     var at = cover.text.indexOf(line, cursor).takeIf { it >= 0 } ?: cursor
@@ -596,7 +625,7 @@ class ScreenTextLab {
             override fun ensureTranslationModel() {}
             override val screenIndex = screen
             override val phoneIndex = phoneAt
-            override val targetLanguageCode = "tr"
+            override val targetLanguageCode = TARGET
             override val phone = GtaPhoneReads(HashMap(), HashSet())
             override val coverLabelsSeen: MutableMap<Int, Set<String>> = HashMap()
             override val speakerColours = SpeakerColours()
@@ -604,7 +633,7 @@ class ScreenTextLab {
             override val ocrLog = LabLog()
             override fun hudCoverArea(index: Int) = index == screenIndex || (index >= 0 && index == phoneIndex) ||
                 regions.getOrNull(index)?.let { !isSubtitleShapedRegion(it) } == true
-            override fun targetIsTurkish() = true
+            override fun targetIsTurkish() = TARGET == "tr"
             override fun isCloudEngine() = false
             override fun coverTracker(index: Int) = trackers.getOrPut(index) { SubtitleCoverTracker() }
             val labels = HashMap<String, String>()
@@ -750,11 +779,15 @@ class ScreenTextLab {
     }
 }
 
+/** The language translated into (-Dil); Arabic and the like are laid out from right to left, as GameSubtitleText does. */
+private val TARGET = System.getProperty("screenTextLabTarget")?.takeIf { it.isNotBlank() } ?: "tr"
+private val RIGHT_TO_LEFT = TARGET in setOf("ar", "fa", "he", "ur")
+
 /** The chosen game's pack (-Paket, or paket.json in the frames' folder), read once for all frames; .json or .json.gz. */
 private val GAME_PACK: GameTranslationMemory? by lazy {
     val file = System.getProperty("screenTextLabPack")?.takeIf { it.isNotBlank() }?.let(::File)?.also { require(it.isFile) { "Paket yok: $it" } }
         ?: System.getProperty("screenTextLabDict")?.let { File(File(it).parentFile, "paket.json") }?.takeIf { it.isFile }
         ?: return@lazy null
     val input = file.inputStream().buffered().let { if (file.extension == "gz") java.util.zip.GZIPInputStream(it) else it }
-    input.reader(Charsets.UTF_8).buffered().use { GameTranslationMemory.parse("paket", "en", "tr", packJsonReader(it)) }
+    input.reader(Charsets.UTF_8).buffered().use { GameTranslationMemory.parse("paket", "en", TARGET, packJsonReader(it)) }
 }

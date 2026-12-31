@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/access_service.dart';
+import '../services/usage_statistics.dart';
 import '../services/access_action_guard.dart';
 import '../widgets/premium_plan_card.dart';
 import '../widgets/free_trial_offer_card.dart';
 import '../widgets/account_provider_sheet.dart';
 import '../services/store_platform.dart';
-import '../services/xbox_service.dart';
 
 class AccessScreen extends StatefulWidget {
   const AccessScreen({
@@ -44,6 +44,7 @@ class _AccessScreenState extends State<AccessScreen> {
   void initState() {
     super.initState();
     AccessScreen._open++;
+    UsageStatistics.instance.plansOpened();
     _service.addListener(_updated);
     _run(_refresh);
   }
@@ -181,13 +182,9 @@ class _AccessScreenState extends State<AccessScreen> {
           "Girişin tamamlandı. Ücretsiz denemen, Çeviriyi başlat düğmesine basıp Remote Play bağlantısı kurulduğunda başlayacak.",
         ),
       ),
-      'expired' when status.trialUsedElsewhere => context.tr(
-        XboxService.instance.selected
-            ? "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin."
-            : "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.",
-      ),
+      // Also when another account, phone or console used it: the same next step.
       'expired' => context.tr(
-        "Ücretsiz denemen sona erdi. Çeviriye devam etmek için bir paket seçebilirsin.",
+        "Ücretsiz deneme hakkın bitti. Çeviriye devam etmek için aşağıdan bir Premium paketi seç.",
       ),
       'trial' =>
         status.willRenew

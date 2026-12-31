@@ -534,7 +534,7 @@ void main() {
     expect(SetupProgress.fromTicks(world.ticks).finished, isTrue);
   });
 
-  for (final language in ['tr', 'en', 'ar', 'fa', 'hu', 'th']) {
+  for (final language in ['tr', 'en', 'ar', 'fa', 'hu', 'th', 'vi', 'id', 'cs', 'uk']) {
     for (final (size, scale) in [
       (const Size(320, 568), 1.6),
       (const Size(390, 844), 1.0),

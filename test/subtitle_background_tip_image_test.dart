@@ -16,6 +16,10 @@ const _expectedAssets = {
   'fa': 'assets/tips/subtitle_background_en.webp',
   'hu': 'assets/tips/subtitle_background_en.webp',
   'th': 'assets/tips/subtitle_background_en.webp',
+  'vi': 'assets/tips/subtitle_background_en.webp',
+  'id': 'assets/tips/subtitle_background_en.webp',
+  'cs': 'assets/tips/subtitle_background_en.webp',
+  'uk': 'assets/tips/subtitle_background_en.webp',
 };
 
 Widget _app(Locale locale, Widget home) => MaterialApp(
@@ -97,7 +101,7 @@ void main() {
   }
 
   group('OCR panel tip card', () {
-    for (final language in ['tr', 'ar', 'hu']) {
+    for (final language in ['tr', 'ar', 'hu', 'vi', 'id', 'cs', 'uk']) {
       testWidgets('$language opens ${_expectedAssets[language]}', (
         tester,
       ) async {

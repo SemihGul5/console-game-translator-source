@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/access_service.dart';
-import '../services/xbox_service.dart';
 
 class SubscriptionOfferCard extends StatelessWidget {
   const SubscriptionOfferCard({
@@ -20,16 +19,9 @@ class SubscriptionOfferCard extends StatelessWidget {
         status.remainingLabel,
       ]);
     }
-    if (status.state == 'expired' && status.trialUsedElsewhere) {
-      return context.tr(
-        XboxService.instance.selected
-            ? 'Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.'
-            : 'Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.',
-      );
-    }
     if (status.state == 'expired') {
       return context.tr(
-        'Ücretsiz denemeniz sona erdi. Devam etmek için bir paket seçebilirsiniz.',
+        'Ücretsiz deneme hakkınız bitti. Devam etmek için Premium’a geçin.',
       );
     }
     if (const {'signed_out', 'available'}.contains(status.state) &&

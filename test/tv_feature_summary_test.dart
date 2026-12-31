@@ -3,6 +3,10 @@ import 'package:gametranslate/l10n/messages_ar.dart';
 import 'package:gametranslate/l10n/messages_en.dart';
 import 'package:gametranslate/l10n/messages_fa.dart';
 import 'package:gametranslate/l10n/messages_hu.dart';
+import 'package:gametranslate/l10n/messages_vi.dart';
+import 'package:gametranslate/l10n/messages_id.dart';
+import 'package:gametranslate/l10n/messages_cs.dart';
+import 'package:gametranslate/l10n/messages_uk.dart';
 import 'package:gametranslate/l10n/messages_th.dart';
 import 'package:gametranslate/services/tv_output_service.dart';
 import 'package:gametranslate/widgets/tv_feature_summary.dart';
@@ -40,6 +44,10 @@ void main() {
       arabicMessages,
       persianMessages,
       hungarianMessages,
+      vietnameseMessages,
+      indonesianMessages,
+      czechMessages,
+      ukrainianMessages,
       thaiMessages,
     ]) {
       for (final kind in TvOutputKind.values) {

@@ -10,6 +10,10 @@ import 'package:gametranslate/l10n/messages_ar.dart';
 import 'package:gametranslate/l10n/messages_en.dart';
 import 'package:gametranslate/l10n/messages_fa.dart';
 import 'package:gametranslate/l10n/messages_hu.dart';
+import 'package:gametranslate/l10n/messages_vi.dart';
+import 'package:gametranslate/l10n/messages_id.dart';
+import 'package:gametranslate/l10n/messages_cs.dart';
+import 'package:gametranslate/l10n/messages_uk.dart';
 import 'package:gametranslate/l10n/messages_th.dart';
 import 'package:gametranslate/screens/lg_tv_install_screen.dart';
 import 'package:gametranslate/services/lan_tv_address.dart';
@@ -305,7 +309,7 @@ void main() {
   testWidgets('every part fits a small phone in every language', (
     tester,
   ) async {
-    for (final language in ['tr', 'en', 'ar', 'fa', 'hu', 'th']) {
+    for (final language in ['tr', 'en', 'ar', 'fa', 'hu', 'th', 'vi', 'id', 'cs', 'uk']) {
       for (final host in [null, _tv]) {
         savedHost = host;
         for (final app in [false, true]) {
@@ -373,6 +377,10 @@ void main() {
       arabicMessages,
       persianMessages,
       hungarianMessages,
+      vietnameseMessages,
+      indonesianMessages,
+      czechMessages,
+      ukrainianMessages,
       thaiMessages,
     ]) {
       for (final text in texts) {

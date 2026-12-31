@@ -1,5 +1,23 @@
 // Thai interface messages, keyed by Turkish source text.
 const thaiMessages = <String, String>{
+  "Uygulamayı geliştirmemize yardım eder misin?":
+      "ช่วยเราปรับปรุงแอปได้ไหม",
+  "Kullanım istatistiği ve çökme raporu gönderilsin mi? Böylece kurulumun veya çevirinin nerede takıldığını görüp düzeltiriz.":
+      "ส่งสถิติการใช้งานและรายงานข้อขัดข้องไหม ข้อมูลนี้ช่วยให้เราเห็นว่าการตั้งค่าหรือการแปลติดขัดตรงไหนเพื่อแก้ไข",
+  "Gönderilir: telefon modeli, kurulum adımları, bağlantının ve çevirinin çalışıp çalışmadığı, seçtiğin oyun ve dil, deneme ve satın alma adımları, hata kayıtları.":
+      "สิ่งที่ส่ง: รุ่นโทรศัพท์ ขั้นตอนการตั้งค่า การเชื่อมต่อและการแปลทำงานหรือไม่ เกมและภาษาที่เลือก ขั้นตอนการทดลองใช้และการซื้อ และบันทึกข้อผิดพลาด",
+  "Gönderilmez: oyundaki yazılar, çeviriler, adın, e-postan ve konsol hesabın. Reklam için kullanılmaz.":
+      "สิ่งที่ไม่ส่ง: ข้อความในเกม คำแปล ชื่อ อีเมล และบัญชีคอนโซลของคุณ และไม่ใช้เพื่อการโฆษณา",
+  "İstediğin zaman Ayarlar’dan değiştirebilirsin.":
+      "เปลี่ยนได้ทุกเมื่อในการตั้งค่า",
+  "İzin ver":
+      "อนุญาต",
+  "İzin verme":
+      "ไม่อนุญาต",
+  "Kullanım istatistiği ve çökme raporu":
+      "สถิติการใช้งานและรายงานข้อขัดข้อง",
+  "Adın ve oyundaki yazılar olmadan gönderilir":
+      "ส่งโดยไม่มีชื่อของคุณหรือข้อความในเกม",
   "Kişiselleştir": "ปรับแต่ง",
   "Uygulama dili Model B’nin hedef dilini otomatik ayarlar.":
       "ภาษาของแอปจะกำหนดภาษาปลายทางของ Model B โดยอัตโนมัติ",
@@ -118,8 +136,10 @@ const thaiMessages = <String, String>{
       "ดูรายละเอียดแพ็กเกจและราคา Premium",
   "Ücretsiz denemeniz devam ediyor. Kalan süre: {0}.":
       "กำลังอยู่ในช่วงทดลองใช้ฟรี เวลาที่เหลือ: {0}",
-  "Ücretsiz denemeniz sona erdi. Devam etmek için bir paket seçebilirsiniz.":
-      "การทดลองใช้ฟรีสิ้นสุดแล้ว เลือกแพ็กเกจเพื่อใช้งานต่อ",
+  "Ücretsiz deneme hakkınız bitti. Devam etmek için Premium’a geçin.":
+      "คุณใช้สิทธิ์ทดลองใช้ฟรีหมดแล้ว สมัคร Premium เพื่อใช้งานต่อ",
+  "Ücretsiz deneme hakkın bitti. Çeviriye devam etmek için aşağıdan bir Premium paketi seç.":
+      "คุณใช้สิทธิ์ทดลองใช้ฟรีหมดแล้ว เลือกแพ็กเกจ Premium ด้านล่างเพื่อแปลต่อ",
   "Abone olmadan deneyin": "ทดลองโดยไม่สมัครสมาชิก",
   "Google hesabınızla {0} dakika ücretsiz deneyebilirsiniz.":
       "ทดลองใช้ฟรี {0} นาทีด้วยบัญชี Google ของคุณ",
@@ -1277,16 +1297,6 @@ const thaiMessages = <String, String>{
       "เลือกสีชื่อเอง",
   "Sabit renk yok":
       "ไม่มีสีคงที่",
-  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
-      "บัญชี Xbox โทรศัพท์ หรือเครื่อง Xbox นี้เคยใช้สิทธิ์ทดลองใช้ฟรีไปแล้ว เลือกแพ็กเกจเพื่อแปลต่อ",
-  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
-      "บัญชี Xbox โทรศัพท์ หรือเครื่อง Xbox นี้เคยใช้สิทธิ์ทดลองใช้ฟรีไปแล้ว เลือกแพ็กเกจเพื่อดำเนินการต่อ",
-  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
-      "บัญชี PSN โทรศัพท์ หรือ PS5 นี้เคยใช้สิทธิ์ทดลองใช้ฟรีไปแล้ว เลือกแพ็กเกจเพื่อแปลต่อ",
-  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
-      "บัญชี PSN โทรศัพท์ หรือ PS5 นี้เคยใช้สิทธิ์ทดลองใช้ฟรีไปแล้ว เลือกแพ็กเกจเพื่อดำเนินการต่อ",
-  "Deneme daha önce kullanılmış":
-      "เคยใช้สิทธิ์ทดลองแล้ว",
   "Türkçe seslendirme":
       "เสียงพากย์ภาษาตุรกี",
   "Seslendirme yalnız çeviri dili Türkçeyken çalışır.":

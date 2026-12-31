@@ -73,4 +73,13 @@ class ButtonIconsTest {
     }
 
     private fun word(left: Int, right: Int, top: Int = 35, text: String = "") = IconWord(left, top, right, top + 30, text)
+
+    @Test fun aButtonReadAsALetterIsStillLookedFor() {
+        fun gaps(vararg words: IconWord) = buttonIconGaps(words.toList(), 600, 100).size
+        assertEquals(1, gaps(word(10, 60, text = "Press"), word(70, 98, text = "O"), word(108, 130, text = "to"), word(138, 200, text = "strike")))
+        assertEquals(0, gaps(word(10, 60, text = "Press"), word(68, 78, text = "a"), word(86, 130, text = "key")))
+        assertEquals(1, gaps(word(10, 60, text = "Hold"), word(68, 160, text = "direction"), word(168, 210, text = "and"),
+            word(220, 250, text = "(X"), word(260, 280, text = "to"), word(288, 340, text = "jump.")))
+        assertEquals(0, gaps(word(10, 60, text = "Plan"), word(70, 98, text = "B"), word(108, 150, text = "hold")))
+    }
 }

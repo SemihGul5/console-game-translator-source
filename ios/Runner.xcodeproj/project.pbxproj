@@ -103,6 +103,10 @@
 		AEB000012026110200000006 /* th */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = th; path = th.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AEB000012026110200000007 /* hu */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = hu; path = hu.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AEB000012026110200000008 /* fa */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fa; path = fa.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		AEB000012026110200000009 /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		AEB00001202611020000000A /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = id; path = id.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		AEB00001202611020000000B /* cs */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = cs; path = cs.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		AEB00001202611020000000C /* uk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk; path = uk.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		B32A59924C8ACFBBCBA75F41 /* SecureStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SecureStore.swift; sourceTree = "<group>"; };
 		B639837CF0DA63FA96E20A73 /* ChiakiBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChiakiBridge.swift; sourceTree = "<group>"; };
 		B88335C838C25F1409D9485A /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
@@ -601,6 +605,10 @@
 				AEB000012026110200000006 /* th */,
 				AEB000012026110200000007 /* hu */,
 				AEB000012026110200000008 /* fa */,
+				AEB000012026110200000009 /* vi */,
+				AEB00001202611020000000A /* id */,
+				AEB00001202611020000000B /* cs */,
+				AEB00001202611020000000C /* uk */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";

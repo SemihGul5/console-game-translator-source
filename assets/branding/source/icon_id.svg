@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs>
+<linearGradient id="gid" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="512" y2="512"><stop stop-color="#3b8bff"/><stop offset=".55" stop-color="#1a55d8"/><stop offset="1" stop-color="#0a2a86"/></linearGradient>
+<linearGradient id="wid" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cfdcf7"/></linearGradient>
+<clipPath id="cid"><rect x="176" y="220" width="279" height="186" rx="30"/></clipPath>
+<mask id="mid"><path fill="#fff" d="M0 0h512v512H0z"/><g fill="#000" stroke="#000" stroke-width="26" stroke-linejoin="round"><rect x="176" y="220" width="279" height="186" rx="30"/><path d="M330 400L380 400L382 452Q383 458 377 454L316 400Z"/></g></mask>
+<filter id="sid" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="9" stdDeviation="10" flood-color="#041444" flood-opacity=".45"/></filter></defs>
+<rect x="-128" y="-128" width="768" height="768" fill="url(#gid)"/>
+<g>
+<g filter="url(#sid)"><g mask="url(#mid)"><g transform="translate(22 -38) scale(.86)"><path d="M150 150C192 150 202 172 256 172C310 172 320 150 362 150C424 150 456 236 464 322C469 382 442 400 414 394C378 386 366 324 328 324L184 324C146 324 134 386 98 394C70 400 43 382 48 322C56 236 88 150 150 150Z" fill="url(#wid)"/><path d="M144 210h25v-25h30v25h25v30h-25v25h-30v-25h-25z" fill="#174bc9"/><g fill="#174bc9"><circle cx="336" cy="196" r="14"/><circle cx="336" cy="252" r="14"/><circle cx="308" cy="224" r="14"/><circle cx="364" cy="224" r="14"/></g></g></g></g>
+<g filter="url(#sid)"><path d="M330 400L380 400L382 452Q383 458 377 454L316 400Z" fill="#ffffff"/><g clip-path="url(#cid)"><g transform="translate(176 220) scale(0.2325)"><path fill="#ffffff" d="M0 0h1200v800H0z"/><path fill="#E70011" d="M0 0h1200v400H0z"/></g></g></g></g></svg>

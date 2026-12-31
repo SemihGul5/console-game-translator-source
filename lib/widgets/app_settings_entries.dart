@@ -6,6 +6,7 @@ import '../l10n/app_language.dart';
 import '../l10n/app_localizations.dart';
 import '../screens/translation_cache_screen.dart';
 import '../services/new_game_notices.dart';
+import '../services/usage_statistics.dart';
 import 'settings_section.dart';
 
 /// Ayarlar → Uygulama: the interface language, chosen in a dialog. Moved here
@@ -135,5 +136,39 @@ class _NewGameNoticesEntryState extends State<NewGameNoticesEntry>
       value: _notices.on,
       onChanged: _notices.loaded ? _notices.setEnabled : null,
     ),
+  );
+}
+
+/// The answer of [UsageConsentDialog], changed at any time. Hidden where
+/// nothing can be sent (iPhone, builds without Firebase).
+class UsageStatisticsEntry extends StatefulWidget {
+  const UsageStatisticsEntry({super.key});
+
+  @override
+  State<UsageStatisticsEntry> createState() => _UsageStatisticsEntryState();
+}
+
+class _UsageStatisticsEntryState extends State<UsageStatisticsEntry> {
+  final _usage = UsageStatistics.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _usage.load();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _usage,
+    builder: (context, _) => !_usage.available
+        ? const SizedBox.shrink()
+        : SettingsToggleEntry(
+            switchKey: const ValueKey('usage-statistics'),
+            icon: Icons.insights_rounded,
+            title: context.tr('Kullanım istatistiği ve çökme raporu'),
+            subtitle: context.tr('Adın ve oyundaki yazılar olmadan gönderilir'),
+            value: _usage.allowed == true,
+            onChanged: _usage.setAllowed,
+          ),
   );
 }

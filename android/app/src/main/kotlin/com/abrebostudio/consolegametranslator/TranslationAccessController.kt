@@ -12,6 +12,7 @@ import com.revenuecat.purchases.PurchasesError
 import com.revenuecat.purchases.interfaces.ReceiveCustomerInfoCallback
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 
 /** Store subscription access survives Flutter Activity detachment. */
 internal class TranslationAccessController private constructor(context: Context) {
@@ -45,6 +46,8 @@ internal class TranslationAccessController private constructor(context: Context)
     var onTrialEnded: (() -> Unit)? = null
     private val endingNotice = TrialEndingNotice()
     private var channel: MethodChannel? = null
+    /** Google Play was asked for an earlier purchase once on this installation. Not in backups: a new phone asks again. */
+    private val purchaseSearchMark by lazy { File(appContext.noBackupFilesDir, "purchase_searched") }
     /** The trial notification was tapped; Dart takes it once (it may still be starting). */
     private var plansRequested = false
     val isTranslationRequested: Boolean get() = armed
@@ -83,6 +86,8 @@ internal class TranslationAccessController private constructor(context: Context)
                     "premiumEntitlementIds" to SubscriptionAccess.entitlementIds,
                     "privacyUrl" to BuildConfig.PRIVACY_POLICY_URL, "termsUrl" to BuildConfig.TERMS_OF_USE_URL))
                 "status" -> result.success(status())
+                "purchaseSearched" -> result.success(purchaseSearchMark.exists())
+                "purchaseSearchDone" -> result.success(runCatching { purchaseSearchMark.createNewFile() }.isSuccess)
                 "takePlansRequest" -> {
                     result.success(plansRequested)
                     plansRequested = false

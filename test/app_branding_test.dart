@@ -46,6 +46,14 @@ void main() {
       Locale('th', 'TH'),
       Locale('hu', 'HU'),
       Locale('hu'),
+      Locale('vi', 'VN'),
+      Locale('vi'),
+      Locale('id', 'ID'),
+      Locale('id'),
+      Locale('cs', 'CZ'),
+      Locale('cs'),
+      Locale('uk', 'UA'),
+      Locale('uk'),
       Locale('fa', 'IR'),
       Locale('fa'),
       Locale('th'),
@@ -54,7 +62,7 @@ void main() {
       tester.platformDispatcher.localesTestValue = [locale];
       await tester.pumpAndSettle();
       final expectedIcon = switch (locale.languageCode) {
-        'tr' || 'ar' || 'th' => locale.languageCode,
+        'tr' || 'ar' || 'th' || 'hu' || 'vi' || 'id' || 'cs' || 'uk' => locale.languageCode,
         _ => 'all',
       };
       final expectedName = switch (locale.languageCode) {

@@ -7,6 +7,10 @@ import 'package:gametranslate/l10n/app_language.dart';
 import 'package:gametranslate/l10n/messages_ar.dart';
 import 'package:gametranslate/l10n/messages_th.dart';
 import 'package:gametranslate/l10n/messages_hu.dart';
+import 'package:gametranslate/l10n/messages_vi.dart';
+import 'package:gametranslate/l10n/messages_id.dart';
+import 'package:gametranslate/l10n/messages_cs.dart';
+import 'package:gametranslate/l10n/messages_uk.dart';
 import 'package:gametranslate/l10n/messages_fa.dart';
 import 'package:gametranslate/l10n/messages_en.dart';
 import 'package:gametranslate/main.dart';
@@ -76,7 +80,11 @@ Future<void> _pickLanguage(WidgetTester tester, String preference) async {
   await _revealSettings(tester, title);
   await tester.tap(find.text(title));
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(ValueKey('app-language-choice-$preference')));
+  // The list scrolls when it is taller than the screen.
+  final choice = find.byKey(ValueKey('app-language-choice-$preference'));
+  await tester.ensureVisible(choice);
+  await tester.pumpAndSettle();
+  await tester.tap(choice);
   await tester.pumpAndSettle();
 }
 
@@ -151,7 +159,19 @@ void main() {
               return nativeRunning;
             case 'getTranslationLanguageModels':
               return [
-                for (final code in ['en', 'tr', 'ar', 'th', 'hu', 'fa', 'de'])
+                for (final code in [
+                  'en',
+                  'tr',
+                  'ar',
+                  'th',
+                  'hu',
+                  'fa',
+                  'vi',
+                  'id',
+                  'cs',
+                  'uk',
+                  'de',
+                ])
                   {
                     'code': code,
                     'name': code,
@@ -330,9 +350,7 @@ void main() {
     await tester.tap(question);
     await tester.pumpAndSettle();
     expect(
-      find.textContaining(
-        'The phone and PS5 must be on the same home network',
-      ),
+      find.textContaining('The phone and PS5 must be on the same home network'),
       findsOneWidget,
     );
     await tester.tap(question);
@@ -353,10 +371,7 @@ void main() {
     await _tab(tester, 'Home');
     await tester.tap(find.text('Setup guide'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Choose your devices'),
-      findsOneWidget,
-    );
+    expect(find.text('Choose your devices'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -692,9 +707,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.textContaining(
-          'โทรศัพท์และ PS5 ต้องอยู่ในเครือข่ายบ้านเดียวกัน',
-        ),
+        find.textContaining('โทรศัพท์และ PS5 ต้องอยู่ในเครือข่ายบ้านเดียวกัน'),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
@@ -785,6 +798,364 @@ void main() {
       expect(
         find.textContaining(
           'A telefonnak és a PS5-nek ugyanazon az otthoni hálózaton kell lennie',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  test(
+    'Vietnamese covers all messages and preserves placeholders and dynamic text',
+    () {
+      expect(vietnameseMessages.keys.toSet(), englishMessages.keys.toSet());
+      final pattern = RegExp(r'\{\d+\}');
+      for (final entry in vietnameseMessages.entries) {
+        expect(entry.value.trim(), isNotEmpty, reason: entry.key);
+        expect(
+          pattern.allMatches(entry.value).map((m) => m[0]).toList()..sort(),
+          pattern.allMatches(entry.key).map((m) => m[0]).toList()..sort(),
+          reason: entry.key,
+        );
+      }
+      expect(AppLanguage.resolve(const Locale('vi', 'VN')), const Locale('vi'));
+      const vi = AppLocalizations(Locale('vi'));
+      expect(
+        vi.message('Ghost of Tsushima seçili'),
+        'Đã chọn Ghost of Tsushima',
+      );
+      expect(vi.message('Çeviri başarısız (503)'), 'Dịch thất bại (503)');
+      expect(vi.text('{0} seçili', [r'$game {1}']), r'Đã chọn $game {1}');
+    },
+  );
+
+  testWidgets(
+    'Vietnamese system language selects localized branding and Model B target',
+    (tester) async {
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      await _open(tester, const Locale('vi', 'VN'));
+      expect(find.text('Console Game Translator'), findsOneWidget);
+      for (final label in ['Trang chủ', 'Game', 'Cài đặt', 'Hồ sơ']) {
+        expect(
+          find.widgetWithText(NavigationDestination, label),
+          findsOneWidget,
+        );
+      }
+      expect(find.text('BẮT ĐẦU DỊCH'), findsOneWidget);
+      expect(savedSettings.targetLanguageCode, 'vi');
+      expect(
+        Directionality.of(tester.element(find.byType(HomeScreen))),
+        TextDirection.ltr,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'Vietnamese choice persists and help fits a small screen with large text',
+    (tester) async {
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _open(tester, const Locale('en'));
+      await _pickLanguage(tester, 'vi');
+      expect(savedLanguage, 'vi');
+      expect(savedSettings.targetLanguageCode, 'vi');
+      expect(savedEngine, 'mlkit');
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _open(tester, const Locale('en'));
+      expect(
+        find.widgetWithText(NavigationDestination, 'Trang chủ'),
+        findsOneWidget,
+      );
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      await tester.pumpAndSettle();
+      await _tab(tester, 'Hồ sơ');
+      await _revealProfile(tester, 'Câu hỏi thường gặp');
+      await tester.tap(find.text('Câu hỏi thường gặp'));
+      await tester.pumpAndSettle();
+      final question = find.text(
+        'Không tìm thấy PS5 hoặc PS5 không kết nối. Tôi nên làm gì?',
+      );
+      await tester.tap(question);
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Điện thoại và PS5 phải ở cùng mạng gia đình'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  test(
+    'Indonesian covers all messages and preserves placeholders and dynamic text',
+    () {
+      expect(indonesianMessages.keys.toSet(), englishMessages.keys.toSet());
+      final pattern = RegExp(r'\{\d+\}');
+      for (final entry in indonesianMessages.entries) {
+        expect(entry.value.trim(), isNotEmpty, reason: entry.key);
+        expect(
+          pattern.allMatches(entry.value).map((m) => m[0]).toList()..sort(),
+          pattern.allMatches(entry.key).map((m) => m[0]).toList()..sort(),
+          reason: entry.key,
+        );
+      }
+      expect(AppLanguage.resolve(const Locale('id', 'ID')), const Locale('id'));
+      // Android reports Indonesian with its older code.
+      expect(AppLanguage.resolve(const Locale('in', 'ID')), const Locale('id'));
+      const id = AppLocalizations(Locale('id'));
+      expect(
+        id.message('Ghost of Tsushima seçili'),
+        'Ghost of Tsushima dipilih',
+      );
+      expect(id.message('Çeviri başarısız (503)'), 'Terjemahan gagal (503)');
+      expect(id.text('{0} seçili', [r'$game {1}']), r'$game {1} dipilih');
+    },
+  );
+
+  testWidgets(
+    'Indonesian system language selects localized branding and Model B target',
+    (tester) async {
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      await _open(tester, const Locale('id', 'ID'));
+      expect(find.text('Console Game Translator'), findsOneWidget);
+      for (final label in ['Beranda', 'Game', 'Setelan', 'Profil']) {
+        expect(
+          find.widgetWithText(NavigationDestination, label),
+          findsOneWidget,
+        );
+      }
+      expect(find.text('MULAI TERJEMAHAN'), findsOneWidget);
+      expect(savedSettings.targetLanguageCode, 'id');
+      expect(
+        Directionality.of(tester.element(find.byType(HomeScreen))),
+        TextDirection.ltr,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'Indonesian choice persists and help fits a small screen with large text',
+    (tester) async {
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _open(tester, const Locale('en'));
+      await _pickLanguage(tester, 'id');
+      expect(savedLanguage, 'id');
+      expect(savedSettings.targetLanguageCode, 'id');
+      expect(savedEngine, 'mlkit');
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _open(tester, const Locale('en'));
+      expect(
+        find.widgetWithText(NavigationDestination, 'Beranda'),
+        findsOneWidget,
+      );
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      await tester.pumpAndSettle();
+      await _tab(tester, 'Profil');
+      await _revealProfile(tester, 'Pertanyaan umum');
+      await tester.tap(find.text('Pertanyaan umum'));
+      await tester.pumpAndSettle();
+      final question = find.text(
+        'PS5 saya tidak ditemukan atau tidak mau terhubung. Apa yang harus saya lakukan?',
+      );
+      await tester.ensureVisible(question);
+      await tester.pumpAndSettle();
+      await tester.tap(question);
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining(
+          'Ponsel dan PS5 harus berada di jaringan rumah yang sama',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  test(
+    'Czech covers all messages and preserves placeholders and dynamic text',
+    () {
+      expect(czechMessages.keys.toSet(), englishMessages.keys.toSet());
+      final pattern = RegExp(r'\{\d+\}');
+      for (final entry in czechMessages.entries) {
+        expect(entry.value.trim(), isNotEmpty, reason: entry.key);
+        expect(
+          pattern.allMatches(entry.value).map((m) => m[0]).toList()..sort(),
+          pattern.allMatches(entry.key).map((m) => m[0]).toList()..sort(),
+          reason: entry.key,
+        );
+      }
+      expect(AppLanguage.resolve(const Locale('cs', 'CZ')), const Locale('cs'));
+      const cs = AppLocalizations(Locale('cs'));
+      expect(
+        cs.message('Ghost of Tsushima seçili'),
+        'Vybráno: Ghost of Tsushima',
+      );
+      expect(cs.message('Çeviri başarısız (503)'), 'Překlad se nezdařil (503)');
+      expect(cs.text('{0} seçili', [r'$game {1}']), r'Vybráno: $game {1}');
+    },
+  );
+
+  testWidgets(
+    'Czech system language selects localized branding and Model B target',
+    (tester) async {
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      await _open(tester, const Locale('cs', 'CZ'));
+      expect(find.text('Console Game Translator'), findsOneWidget);
+      for (final label in ['Domů', 'Hry', 'Nastavení', 'Profil']) {
+        expect(
+          find.widgetWithText(NavigationDestination, label),
+          findsOneWidget,
+        );
+      }
+      expect(find.text('SPUSTIT PŘEKLAD'), findsOneWidget);
+      expect(savedSettings.targetLanguageCode, 'cs');
+      expect(
+        Directionality.of(tester.element(find.byType(HomeScreen))),
+        TextDirection.ltr,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'Czech choice persists and help fits a small screen with large text',
+    (tester) async {
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _open(tester, const Locale('en'));
+      await _pickLanguage(tester, 'cs');
+      expect(savedLanguage, 'cs');
+      expect(savedSettings.targetLanguageCode, 'cs');
+      expect(savedEngine, 'mlkit');
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _open(tester, const Locale('en'));
+      expect(
+        find.widgetWithText(NavigationDestination, 'Domů'),
+        findsOneWidget,
+      );
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      await tester.pumpAndSettle();
+      await _tab(tester, 'Profil');
+      await _revealProfile(tester, 'Časté dotazy');
+      await tester.tap(find.text('Časté dotazy'));
+      await tester.pumpAndSettle();
+      final question = find.text(
+        'PS5 se nedaří najít nebo připojit. Co mám dělat?',
+      );
+      await tester.ensureVisible(question);
+      await tester.pumpAndSettle();
+      await tester.tap(question);
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining(
+          'Telefon a PS5 musí být ve stejné domácí síti',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  test(
+    'Ukrainian covers all messages and preserves placeholders and dynamic text',
+    () {
+      expect(ukrainianMessages.keys.toSet(), englishMessages.keys.toSet());
+      final pattern = RegExp(r'\{\d+\}');
+      for (final entry in ukrainianMessages.entries) {
+        expect(entry.value.trim(), isNotEmpty, reason: entry.key);
+        expect(
+          pattern.allMatches(entry.value).map((m) => m[0]).toList()..sort(),
+          pattern.allMatches(entry.key).map((m) => m[0]).toList()..sort(),
+          reason: entry.key,
+        );
+      }
+      expect(AppLanguage.resolve(const Locale('uk', 'UA')), const Locale('uk'));
+      const uk = AppLocalizations(Locale('uk'));
+      expect(
+        uk.message('Ghost of Tsushima seçili'),
+        'Вибрано: Ghost of Tsushima',
+      );
+      expect(uk.message('Çeviri başarısız (503)'), 'Не вдалося перекласти (503)');
+      expect(uk.text('{0} seçili', [r'$game {1}']), r'Вибрано: $game {1}');
+    },
+  );
+
+  testWidgets(
+    'Ukrainian system language selects localized branding and Model B target',
+    (tester) async {
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      await _open(tester, const Locale('uk', 'UA'));
+      expect(find.text('Console Game Translator'), findsOneWidget);
+      for (final label in ['Головна', 'Ігри', 'Параметри', 'Профіль']) {
+        expect(
+          find.widgetWithText(NavigationDestination, label),
+          findsOneWidget,
+        );
+      }
+      expect(find.text('ПОЧАТИ ПЕРЕКЛАД'), findsOneWidget);
+      expect(savedSettings.targetLanguageCode, 'uk');
+      expect(
+        Directionality.of(tester.element(find.byType(HomeScreen))),
+        TextDirection.ltr,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'Ukrainian choice persists and help fits a small screen with large text',
+    (tester) async {
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _open(tester, const Locale('en'));
+      await _pickLanguage(tester, 'uk');
+      expect(savedLanguage, 'uk');
+      expect(savedSettings.targetLanguageCode, 'uk');
+      expect(savedEngine, 'mlkit');
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _open(tester, const Locale('en'));
+      expect(
+        find.widgetWithText(NavigationDestination, 'Головна'),
+        findsOneWidget,
+      );
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      await tester.pumpAndSettle();
+      await _tab(tester, 'Профіль');
+      await _revealProfile(tester, 'Поширені запитання');
+      await tester.tap(find.text('Поширені запитання'));
+      await tester.pumpAndSettle();
+      final question = find.text(
+        'PS5 не знаходиться або не підключається. Що робити?',
+      );
+      await tester.ensureVisible(question);
+      await tester.pumpAndSettle();
+      await tester.tap(question);
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining(
+          'Телефон і PS5 мають бути в одній домашній мережі',
         ),
         findsOneWidget,
       );

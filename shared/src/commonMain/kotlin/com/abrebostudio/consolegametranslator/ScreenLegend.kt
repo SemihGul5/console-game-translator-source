@@ -290,12 +290,16 @@ fun withoutLeadingIcon(line: CoverWordLine, menu: Boolean = false): CoverWordLin
     if (!beforeMoney && (next.firstOrNull()?.isUpperCase() != true || next.count(Char::isLetter) < 2)) return line
     val icon = beforeMoney || when {
         first.none(Char::isLetterOrDigit) -> true
+        // "<0>": an objective's diamond (007 First Light).
+        BRACKETED_ICON.matches(first) -> true
         // "mn", "x": lower-case scraps. "Ha", "Ga" may be words ("Ha I'll try not to"): they stay.
         first.length <= 2 && first.all(Char::isLowerCase) && first !in SHORT_WORDS -> true
         // "R", "J", "P": one capital that is no word ("A", "I" are).
         first.length == 1 && first[0].isUpperCase() && first !in setOf("A", "I") -> true
         // "A Set Materia", "A View Objective": a button (Δ) before what it does.
         menu && first == "A" && startsButtonLabel(words.drop(1).map { it.text }) -> true
+        // "A Open": the same button beside a door, outside any menu.
+        first == "A" && isUiCommand(words.drop(1).joinToString(" ") { it.text }) -> true
         // "TR Scroll", "Re Sort", "On Change Category": a stick or a shoulder button before a known label.
         menu && first.length <= 2 && isUiCommand(words.drop(1).joinToString(" ") { it.text }) && !isUiCommand(line.line.text) -> true
         else -> false
@@ -305,6 +309,7 @@ fun withoutLeadingIcon(line: CoverWordLine, menu: Boolean = false): CoverWordLin
     return CoverWordLine(CoverLine(kept.joinToString(" ") { it.text }, kept.map { it.box }.reduce(CoverBox::union)), kept)
 }
 
+private val BRACKETED_ICON = Regex("""<\S?>""")
 private val MONEY = Regex("""^[$€£]\d""")
 
 /** An icon glued to the first word ("YAttack", "UKids on Patrol", "aRoche"): cut off by the letters' widths, or null. */

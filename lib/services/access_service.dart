@@ -7,6 +7,7 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'access_action_guard.dart';
 import 'store_platform.dart';
+import 'usage_statistics.dart';
 
 /// Sign-in providers. Apple is offered on iPhone (App Store guideline 4.8).
 enum AccountProvider { google, apple }
@@ -387,7 +388,9 @@ class AccessService extends ChangeNotifier {
   }
 
   void _setStatus(Map<String, dynamic> map) {
+    final before = status;
     status = AccessStatus.fromMap(map);
+    _countTrial(before, status);
     if (status.source == 'free_trial' && status.state == 'trial') {
       _countdown ??= Timer.periodic(
         const Duration(seconds: 1),
@@ -398,6 +401,18 @@ class AccessService extends ChangeNotifier {
       _countdown = null;
     }
     notifyListeners();
+  }
+
+  /// Only a change seen while the app runs counts: the state is read again at
+  /// every start.
+  static void _countTrial(AccessStatus before, AccessStatus after) {
+    bool free(AccessStatus status) =>
+        status.source == 'free_trial' && status.state == 'trial';
+    if (before.state == 'available' && free(after)) {
+      UsageStatistics.instance.trialStarted();
+    } else if (free(before) && after.state == 'expired') {
+      UsageStatistics.instance.trialEnded();
+    }
   }
 
   /// Sign in with Apple is offered only on iPhone.
@@ -424,8 +439,46 @@ class AccessService extends ChangeNotifier {
     }
     await _syncIdentity();
     _lastRefresh = null;
-    if (signedOut) await _findEarlierPurchase();
+    if (signedOut) await _askStoreForPurchase();
+    // Signing out later must not start the search of [findPurchaseOnFirstStart].
+    unawaited(_purchaseSearchDone().catchError((Object _) {}));
     notifyListeners();
+  }
+
+  bool _purchaseSearched = false;
+  bool _searchingPurchase = false;
+
+  /// As if the app was started again.
+  @visibleForTesting
+  void forgetPurchaseSearch() => _purchaseSearched = false;
+
+  /// After a reinstall nobody is signed in and the phone has a new anonymous
+  /// customer: Google Play is asked once per installation for a plan bought
+  /// earlier. Only once, and never after an account was signed in: a plan
+  /// belongs to one customer, and finding it here takes it from that account.
+  /// Without an answer (offline) the next start asks again.
+  Future<void> findPurchaseOnFirstStart() async {
+    if (StorePlatform.apple || _purchaseSearched || _searchingPurchase) return;
+    _searchingPurchase = true;
+    try {
+      await initialize();
+      if (await _channel.invokeMethod<bool>('purchaseSearched') ?? true) {
+        _purchaseSearched = true;
+        return;
+      }
+      if (user == null && !await _askStoreForPurchase()) return;
+      await _purchaseSearchDone();
+    } catch (_) {
+      // Best effort, like the search after signing in.
+    } finally {
+      _searchingPurchase = false;
+    }
+  }
+
+  Future<void> _purchaseSearchDone() async {
+    if (StorePlatform.apple || _purchaseSearched) return;
+    await _channel.invokeMethod<void>('purchaseSearchDone');
+    _purchaseSearched = true;
   }
 
   /// A plan bought without signing in belongs to the phone's anonymous
@@ -433,23 +486,28 @@ class AccessService extends ChangeNotifier {
   /// back. Ask Google Play once per sign-in when the account has no Premium.
   /// Not on iPhone, where a restore may open the Apple password prompt.
   /// Best effort: "Satın alımları geri yükle" stays for everything else.
-  Future<void> _findEarlierPurchase() async {
-    if (StorePlatform.apple) return;
+  /// True when the store answered, with or without a plan.
+  Future<bool> _askStoreForPurchase() async {
+    if (StorePlatform.apple) return false;
     final version = _sessionVersion;
     bool changed() => version != _sessionVersion || _signingOut;
     try {
-      if ((await refresh(force: true)).premium || changed()) return;
+      final premium = (await refresh(force: true)).premium;
+      if (changed()) return false;
+      if (premium) return true;
       final info = await Purchases.restorePurchases().timeout(
         const Duration(seconds: 15),
       );
+      if (changed()) return false;
       // Nothing found is the usual case for a new account: no retries then.
-      if (changed() ||
-          !_premiumEntitlementIds.any(info.entitlements.active.containsKey)) {
-        return;
+      if (!_premiumEntitlementIds.any(info.entitlements.active.containsKey)) {
+        return true;
       }
       await _refreshAfterPurchase(info);
+      return true;
     } catch (_) {
       // Signing in succeeded; a failed search must not look like a failure.
+      return false;
     }
   }
 
@@ -597,6 +655,24 @@ class AccessService extends ChangeNotifier {
   }
 
   Future<void> purchase(Package package) async {
+    final plan = package.packageType.name;
+    try {
+      await _purchase(package);
+      UsageStatistics.instance.planPurchase(plan, 'done');
+    } catch (error) {
+      final cancelled =
+          error is PlatformException &&
+          _purchaseErrorCode(error) ==
+              PurchasesErrorCode.purchaseCancelledError;
+      UsageStatistics.instance.planPurchase(
+        plan,
+        cancelled ? 'cancelled' : 'failed',
+      );
+      rethrow;
+    }
+  }
+
+  Future<void> _purchase(Package package) async {
     await initialize();
     await _syncIdentity();
     final version = _sessionVersion;

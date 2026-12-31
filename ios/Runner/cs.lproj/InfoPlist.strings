@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Console Game Translator";
+"CFBundleName" = "Console Game Translator";
+"NSLocalNetworkUsageDescription" = "Přístup k místní síti je potřeba pro připojení k PS5 přes Remote Play a odesílání překladů do TV ve stejné síti Wi-Fi.";

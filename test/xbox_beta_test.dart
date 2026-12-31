@@ -367,7 +367,7 @@ void main() {
     expect(XboxService.instance.selected, isTrue);
   });
 
-  testWidgets('a used free trial names the console that is chosen', (
+  testWidgets('a used free trial only says how to go on, on both consoles', (
     tester,
   ) async {
     Future<void> show() => tester.pumpWidget(
@@ -383,12 +383,13 @@ void main() {
     );
     await XboxService.instance.load();
     await show();
-    expect(find.textContaining('Bu PSN hesabı, telefon'), findsOneWidget);
+    const text =
+        'Ücretsiz deneme hakkınız bitti. Devam etmek için Premium’a geçin.';
+    expect(find.text(text), findsOneWidget);
     state['selected'] = true;
     await XboxService.instance.load();
     await show();
-    expect(find.textContaining('Bu Xbox hesabı, telefon'), findsOneWidget);
-    expect(find.textContaining('PSN'), findsNothing);
+    expect(find.text(text), findsOneWidget);
   });
 
   test('without a picture the game is closed before the Xbox', () {

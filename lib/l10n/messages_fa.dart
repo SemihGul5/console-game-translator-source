@@ -1,6 +1,24 @@
 // Persian (Farsi) interface messages, keyed by Turkish source text.
 // Keep application names, product names and protocol identifiers unchanged.
 const persianMessages = <String, String>{
+  "Uygulamayı geliştirmemize yardım eder misin?":
+      "به ما کمک می‌کنید برنامه را بهتر کنیم؟",
+  "Kullanım istatistiği ve çökme raporu gönderilsin mi? Böylece kurulumun veya çevirinin nerede takıldığını görüp düzeltiriz.":
+      "آمار استفاده و گزارش خرابی ارسال شود؟ این‌ها نشان می‌دهند راه‌اندازی یا ترجمه کجا گیر می‌کند تا آن را درست کنیم.",
+  "Gönderilir: telefon modeli, kurulum adımları, bağlantının ve çevirinin çalışıp çalışmadığı, seçtiğin oyun ve dil, deneme ve satın alma adımları, hata kayıtları.":
+      "ارسال می‌شود: مدل گوشی، مراحل راه‌اندازی، کار کردن یا نکردن اتصال و ترجمه، بازی و زبان انتخابی، مراحل دوره آزمایشی و خرید، و گزارش خطاها.",
+  "Gönderilmez: oyundaki yazılar, çeviriler, adın, e-postan ve konsol hesabın. Reklam için kullanılmaz.":
+      "ارسال نمی‌شود: متن‌های بازی، ترجمه‌ها، نام، ایمیل و حساب کنسول شما. برای تبلیغات استفاده نمی‌شود.",
+  "İstediğin zaman Ayarlar’dan değiştirebilirsin.":
+      "هر زمان بخواهید می‌توانید آن را در تنظیمات تغییر دهید.",
+  "İzin ver":
+      "اجازه می‌دهم",
+  "İzin verme":
+      "اجازه نمی‌دهم",
+  "Kullanım istatistiği ve çökme raporu":
+      "آمار استفاده و گزارش خرابی",
+  "Adın ve oyundaki yazılar olmadan gönderilir":
+      "بدون نام شما و متن‌های بازی ارسال می‌شود",
   "Kişiselleştir":
       "شخصی‌سازی",
   "Uygulama dili Model B’nin hedef dilini otomatik ayarlar.":
@@ -167,8 +185,10 @@ const persianMessages = <String, String>{
       "طرح‌ها و قیمت‌های Premium را ببینید.",
   "Ücretsiz denemeniz devam ediyor. Kalan süre: {0}.":
       "دوره آزمایشی رایگان شما فعال است. زمان باقی‌مانده: {0}.",
-  "Ücretsiz denemeniz sona erdi. Devam etmek için bir paket seçebilirsiniz.":
-      "دوره آزمایشی رایگان شما تمام شده است. برای ادامه یک طرح انتخاب کنید.",
+  "Ücretsiz deneme hakkınız bitti. Devam etmek için Premium’a geçin.":
+      "دوره آزمایشی رایگان شما تمام شده است. برای ادامه، Premium را تهیه کنید.",
+  "Ücretsiz deneme hakkın bitti. Çeviriye devam etmek için aşağıdan bir Premium paketi seç.":
+      "دوره آزمایشی رایگان شما تمام شده است. برای ادامه ترجمه، یکی از طرح‌های Premium زیر را انتخاب کنید.",
   "Abone olmadan deneyin":
       "امتحان بدون اشتراک",
   "Google hesabınızla {0} dakika ücretsiz deneyebilirsiniz.":
@@ -1771,16 +1791,6 @@ const persianMessages = <String, String>{
       "انتخاب رنگ سفارشی نام",
   "Sabit renk yok":
       "بدون رنگ ثابت",
-  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
-      "این حساب Xbox، گوشی یا Xbox قبلاً از دوره آزمایشی رایگان استفاده کرده است. برای ادامه ترجمه یک طرح انتخاب کنید.",
-  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
-      "این حساب Xbox، گوشی یا Xbox قبلاً از دوره آزمایشی رایگان استفاده کرده است. برای ادامه یک طرح انتخاب کنید.",
-  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
-      "این حساب PSN، گوشی یا PS5 قبلاً از دوره آزمایشی رایگان استفاده کرده است. برای ادامه ترجمه یک طرح انتخاب کنید.",
-  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
-      "این حساب PSN، گوشی یا PS5 قبلاً از دوره آزمایشی رایگان استفاده کرده است. برای ادامه یک طرح انتخاب کنید.",
-  "Deneme daha önce kullanılmış":
-      "دوره آزمایشی قبلاً استفاده شده",
   "Türkçe seslendirme":
       "صداگذاری ترکی",
   "Seslendirme yalnız çeviri dili Türkçeyken çalışır.":

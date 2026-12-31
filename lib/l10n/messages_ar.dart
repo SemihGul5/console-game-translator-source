@@ -1,6 +1,24 @@
 // Modern Standard Arabic interface messages, keyed by Turkish source text.
 // Keep application names, product names and protocol identifiers unchanged.
 const arabicMessages = <String, String>{
+  "Uygulamayı geliştirmemize yardım eder misin?":
+      "هل تساعدنا في تحسين التطبيق؟",
+  "Kullanım istatistiği ve çökme raporu gönderilsin mi? Böylece kurulumun veya çevirinin nerede takıldığını görüp düzeltiriz.":
+      "هل تريد إرسال إحصاءات الاستخدام وتقارير الأعطال؟ تُظهر لنا أين يتعثّر الإعداد أو الترجمة لنصلحه.",
+  "Gönderilir: telefon modeli, kurulum adımları, bağlantının ve çevirinin çalışıp çalışmadığı, seçtiğin oyun ve dil, deneme ve satın alma adımları, hata kayıtları.":
+      "يُرسَل: طراز الهاتف، وخطوات الإعداد، وهل يعمل الاتصال والترجمة، واللعبة واللغة اللتان تختارهما، وخطوات التجربة والشراء، وسجلات الأخطاء.",
+  "Gönderilmez: oyundaki yazılar, çeviriler, adın, e-postan ve konsol hesabın. Reklam için kullanılmaz.":
+      "لا يُرسَل: نصوص اللعبة، والترجمات، واسمك، وبريدك الإلكتروني، وحساب جهاز الألعاب. ولا يُستخدم للإعلانات.",
+  "İstediğin zaman Ayarlar’dan değiştirebilirsin.":
+      "يمكنك تغيير ذلك في أي وقت من الإعدادات.",
+  "İzin ver":
+      "السماح",
+  "İzin verme":
+      "عدم السماح",
+  "Kullanım istatistiği ve çökme raporu":
+      "إحصاءات الاستخدام وتقارير الأعطال",
+  "Adın ve oyundaki yazılar olmadan gönderilir":
+      "تُرسَل من دون اسمك أو نصوص اللعبة",
   'Kişiselleştir': 'التخصيص',
   'Uygulama dili Model B’nin hedef dilini otomatik ayarlar.':
       'تحدّد لغة التطبيق تلقائيًا اللغة المستهدفة في Model B.',
@@ -123,8 +141,10 @@ const arabicMessages = <String, String>{
       "اطّلع على باقات Premium وأسعارها.",
   "Ücretsiz denemeniz devam ediyor. Kalan süre: {0}.":
       "تجربتك المجانية مستمرة. الوقت المتبقي: {0}.",
-  "Ücretsiz denemeniz sona erdi. Devam etmek için bir paket seçebilirsiniz.":
-      "انتهت تجربتك المجانية. اختر باقة للمتابعة.",
+  "Ücretsiz deneme hakkınız bitti. Devam etmek için Premium’a geçin.":
+      "انتهت تجربتك المجانية. اشترك في Premium للمتابعة.",
+  "Ücretsiz deneme hakkın bitti. Çeviriye devam etmek için aşağıdan bir Premium paketi seç.":
+      "انتهت تجربتك المجانية. لمواصلة الترجمة، اختر إحدى باقات Premium أدناه.",
   "Abone olmadan deneyin": "جرّب دون اشتراك",
   "Google hesabınızla {0} dakika ücretsiz deneyebilirsiniz.":
       "يمكنك التجربة مجانًا لمدة {0} دقيقة باستخدام حسابك في Google.",
@@ -1296,16 +1316,6 @@ const arabicMessages = <String, String>{
       "اختيار لون اسم مخصّص",
   "Sabit renk yok":
       "بلا لون ثابت",
-  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
-      "سبق استخدام التجربة المجانية مع حساب Xbox هذا أو هذا الهاتف أو جهاز Xbox هذا. اختر باقة لمواصلة الترجمة.",
-  "Bu Xbox hesabı, telefon veya Xbox ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
-      "سبق استخدام التجربة المجانية مع حساب Xbox هذا أو هذا الهاتف أو جهاز Xbox هذا. اختر باقة للمتابعة.",
-  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Çeviriye devam etmek için bir paket seçebilirsin.":
-      "سبق استخدام التجربة المجانية مع حساب PSN هذا أو هذا الهاتف أو جهاز PS5 هذا. اختر باقة لمواصلة الترجمة.",
-  "Bu PSN hesabı, telefon veya PS5 ile ücretsiz deneme daha önce kullanılmış. Devam etmek için bir paket seçebilirsiniz.":
-      "سبق استخدام التجربة المجانية مع حساب PSN هذا أو هذا الهاتف أو جهاز PS5 هذا. اختر باقة للمتابعة.",
-  "Deneme daha önce kullanılmış":
-      "سبق استخدام التجربة",
   "Türkçe seslendirme":
       "التعليق الصوتي بالتركية",
   "Seslendirme yalnız çeviri dili Türkçeyken çalışır.":

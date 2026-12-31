@@ -119,10 +119,14 @@ fun normalizeOcrText(value: String, sourceLanguageCode: String): String {
     }
     // In English dialogue, isolated OCR specks such as "t" and "e" are
     // not useful words. Keep the valid standalone words I and A.
-    return cleaned.split(Regex("\\s+"))
-        .filter { token ->
+    val tokens = cleaned.split(Regex("\\s+"))
+    return tokens
+        .filterIndexed { index, token ->
             val word = token.trim { !it.isLetterOrDigit() }.lowercase()
-            word.length != 1 || word == "i" || word == "a"
+            word.length != 1 || word == "i" || word == "a" ||
+                // "MI6 Captive 3: …": the number belongs to the speaker's name (007 First Light).
+                index in 1..3 && token.length == 2 && token[0].isDigit() && token[1] == ':' &&
+                tokens.take(index).all { it.first().isUpperCase() && it.last().isLetterOrDigit() }
         }
         .joinToString(" ")
 }

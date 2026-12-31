@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Console Game Translator</string>
+    <string name="launcher_name">Console Game Translator</string>
+    <string name="battery_optimization_message">Kamu bisa mengecualikan %1$s dari pengoptimalan baterai agar tetap menerjemahkan saat layar mati. Buka setelan baterai sekarang?</string>
+    <string name="local_translation_status">Diterjemahkan · %1$s Lokal</string>
+</resources>

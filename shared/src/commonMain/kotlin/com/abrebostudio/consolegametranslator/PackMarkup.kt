@@ -6,7 +6,8 @@ package com.abrebostudio.consolegametranslator
  * show stay ("[laughs]", "<via radio>", "[interact]"). A text of nothing but codes stays as it is.
  * Every row of a pack passes here, so a text without a code costs only a look for its first character.
  */
-fun withoutPackMarkup(text: String): String {
+fun withoutPackMarkup(text: String, source: Boolean = false): String {
+    if (text.indexOf('{') >= 0 && BUTTON_ACTION.containsMatchIn(text)) return withoutPackMarkup(withoutButtonActions(text, source))
     val coded = text.indexOf('[') >= 0 || text.indexOf('<') >= 0
     if (!coded && !text.contains(BUTTON_STAND_IN)) return text
     val plain = DELAY_DIRECTIVE.replace(text, "")
@@ -17,6 +18,31 @@ fun withoutPackMarkup(text: String): String {
     result = GAME_CODE.replace(result, " ")
     if (result == plain) return plain
     return result.replace(SPACE_RUN, " ").trim().ifEmpty { plain }
+}
+
+/**
+ * Where a translation shows a button's picture ([insertButtonIcons]); without the picture it draws nothing. The game
+ * itself writes these places as "{ES_Agility/NoGesture}" (007 First Light), which players saw in the translation.
+ */
+const val BUTTON_MARK = '\u2063'
+
+/** [text] as shown without the picture of any button. */
+fun withoutButtonMarks(text: String): String =
+    if (BUTTON_MARK !in text) text else text.replace(BUTTON_MARK_GAP, " ").replace(" .", ".").trim()
+
+private val BUTTON_MARK_GAP = Regex(" *$BUTTON_MARK *")
+
+/** "{ES_QuickMeleeAttack}" is drawn as "Press [□]", with "/NoGesture" as the button alone. */
+private val BUTTON_ACTION = Regex(
+    """\{(?:(?:ES_|Navigate|Spectacle_|ACTION-)[\w/-]+|[\w-]+/NoGesture|Accept|OpenJournal|PauseScreen|VR_RECENTER)\}""")
+private val HELD_ACTIONS = setOf("ES_Aim", "ES_GadgetView", "ES_MoveForward", "ES_Move")
+
+private fun withoutButtonActions(text: String, source: Boolean): String {
+    if (!source) return BUTTON_ACTION.replace(text, BUTTON_MARK.toString())
+    return BUTTON_ACTION.replace(text) { code ->
+        val name = code.value.trim('{', '}')
+        if (name.endsWith("/NoGesture")) " " else if (name in HELD_ACTIONS) "Hold" else "Press"
+    }.replace(SPACE_RUN, " ").trim().ifEmpty { text.trim('{', '}') }
 }
 
 private val DELAY_DIRECTIVE = Regex("""\[delay:\s*-?\d+(?:\.\d+)?\]""", RegexOption.IGNORE_CASE)

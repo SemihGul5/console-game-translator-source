@@ -272,7 +272,9 @@ fun CoverHost.emitSubtitleText(
         if (coverEnabled(index)) coverTracker(index).setLiveText(null)
         return
     }
-    val labelledEvent = subtitleTextEvent(index, translatedText, engine, match, speakerColours::speakerColorFor)
+    // "text" goes to receivers without pictures: a pack's places for buttons only count for the rich text.
+    val markedText = translatedText.takeIf { BUTTON_MARK in it }
+    val labelledEvent = subtitleTextEvent(index, withoutButtonMarks(translatedText), engine, match, speakerColours::speakerColorFor)
     val labelledText = labelledEvent["text"] as String
     val displayText = if (namesHidden(index)) withoutSpeakerNames(labelledText, sourceText, match?.speaker) else labelledText
     // Dubbing still reads who speaks from the text with the names.
@@ -287,7 +289,7 @@ fun CoverHost.emitSubtitleText(
     // Button icons cut from the frame go back into the translation. "text"
     // stays plain for receivers that cannot draw them.
     val icons = iconReads.iconsFor(index, sourceText)
-    val richText = if (icons.isEmpty()) null else withIcons(displayText, icons.map { it.png })
+    val richText = if (icons.isEmpty()) null else withIcons(markedText?.let { displayText.replace(withoutButtonMarks(it), it) } ?: displayText, icons.map { it.png })
     val event = if (richText == null) baseEvent
         else baseEvent + mapOf("richText" to richText, "icons" to icons.map { it.png }) +
             (iconGlyphs(icons.map { it.png })?.let { mapOf("iconGlyphs" to it) } ?: emptyMap()) +

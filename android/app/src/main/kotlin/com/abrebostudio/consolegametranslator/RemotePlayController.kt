@@ -224,6 +224,7 @@ internal class RemotePlayController private constructor(context: Context) : Cont
     fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         if (engineConfigured) return
         engineConfigured = true
+        UsageStatistics.configure(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         translationAccess.configure(flutterEngine.dartExecutor.binaryMessenger)
         xbox.configure(flutterEngine.dartExecutor.binaryMessenger)
         NewGameNotices.configure(applicationContext, flutterEngine.dartExecutor.binaryMessenger) { activityReference.get() }

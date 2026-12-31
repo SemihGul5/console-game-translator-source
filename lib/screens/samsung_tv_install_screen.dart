@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../services/app_links.dart';
 import '../services/lan_tv_address.dart';
 import '../services/samsung_tv_install.dart';
+import '../services/usage_statistics.dart';
 import '../widgets/problem_report.dart';
 
 const _background = Color(0xFF0A0F1E);
@@ -99,6 +100,10 @@ class _SamsungTvInstallScreenState extends State<SamsungTvInstallScreen> {
       if (!mounted || _running) return;
       _poll?.cancel();
       _poll = null;
+      UsageStatistics.instance.tvInstall(
+        'samsung',
+        _step == 'failed' ? _error : _step,
+      );
       if (_error == 'cancelled') {
         setState(() => _status = const {'step': 'idle', 'running': false});
       } else if (_error == 'unreachable') {
@@ -160,6 +165,7 @@ class _SamsungTvInstallScreenState extends State<SamsungTvInstallScreen> {
       return;
     }
     FocusScope.of(context).unfocus();
+    UsageStatistics.instance.tvInstall('samsung', 'started');
     setState(() {
       _refusal = null;
       _refusedTv = null;

@@ -32,7 +32,13 @@ class GameSubtitleText extends StatelessWidget {
   final List<SpeakerColorSpan> speakerColors;
 
   /// [text] as spans: the speaker names in their colour, the icons drawn in.
-  List<InlineSpan> _spans(double fittedSize, bool withIcons) {
+  /// [order] names the icon for each place when the layout engine fills the
+  /// places in another order ([_rightToLeftOrder]).
+  List<InlineSpan> _spans(
+    double fittedSize,
+    bool withIcons, [
+    List<int>? order,
+  ]) {
     final spans = <InlineSpan>[];
     var iconIndex = 0;
     void add(String part, Color? color) {
@@ -47,12 +53,13 @@ class GameSubtitleText extends StatelessWidget {
           spans.add(TextSpan(text: pieces[index], style: style));
         }
         if (index == pieces.length - 1) break;
-        final glyph = iconIndex < iconGlyphs.length
-            ? iconGlyphs[iconIndex]
-            : null;
-        final bytes = glyph != null || iconIndex >= icons.length
+        final icon = order != null && iconIndex < order.length
+            ? order[iconIndex]
+            : iconIndex;
+        final glyph = icon < iconGlyphs.length ? iconGlyphs[icon] : null;
+        final bytes = glyph != null || icon >= icons.length
             ? null
-            : buttonIconBytes(icons[iconIndex]);
+            : buttonIconBytes(icons[icon]);
         iconIndex++;
         if (glyph != null) {
           spans.add(
@@ -87,6 +94,71 @@ class GameSubtitleText extends StatelessWidget {
     }
     add(text.substring(at), null);
     return spans;
+  }
+
+  static final _rightToLeftLetter = RegExp(
+    r'[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]',
+  );
+
+  /// Flutter hands a line's inline widgets their places from left to right, so
+  /// in Arabic the last button of a line stood where the first belongs
+  /// (007 First Light: "[L] ثم اضغط على [✕]" named the wrong buttons). For each
+  /// place, in the engine's order, the icon the text means there.
+  List<int>? _rightToLeftOrder(
+    double size,
+    TextStyle style,
+    TextAlign alignment,
+    TextScaler scaler,
+    double maxWidth,
+  ) {
+    final places = [
+      for (var at = 0; at < text.length; at++)
+        if (text[at] == buttonIconPlaceholder) at,
+    ];
+    // An untranslated English line reads left to right in Arabic too.
+    if (places.length < 2 || !_rightToLeftLetter.hasMatch(text)) return null;
+    final painter = TextPainter(
+      textDirection: TextDirection.rtl,
+      textAlign: alignment,
+      textScaler: scaler,
+      text: TextSpan(
+        style: style,
+        children: [
+          for (final (index, piece)
+              in text.split(buttonIconPlaceholder).indexed) ...[
+            if (index > 0) const WidgetSpan(child: SizedBox()),
+            TextSpan(text: piece),
+          ],
+        ],
+      ),
+    );
+    painter.setPlaceholderDimensions([
+      for (final _ in places)
+        PlaceholderDimensions(
+          size: Size.square(size * 1.15),
+          alignment: PlaceholderAlignment.middle,
+        ),
+    ]);
+    painter.layout(maxWidth: maxWidth);
+    final slots = painter.inlinePlaceholderBoxes ?? const <TextBox>[];
+    painter.dispose();
+    if (slots.length != places.length) return null;
+    final order = List.filled(slots.length, 0);
+    for (var start = 0; start < slots.length;) {
+      // Icons of two lines can touch, so a line ends past the icon's middle.
+      final middle = (slots[start].top + slots[start].bottom) / 2;
+      var end = start + 1;
+      while (end < slots.length && slots[end].top < middle) {
+        end++;
+      }
+      final line = [for (var at = start; at < end; at++) at]
+        ..sort((a, b) => slots[b].left.compareTo(slots[a].left));
+      for (final (index, slot) in line.indexed) {
+        order[slot] = start + index;
+      }
+      start = end;
+    }
+    return order;
   }
 
   @override
@@ -157,7 +229,19 @@ class GameSubtitleText extends StatelessWidget {
         final withIcons =
             icons.isNotEmpty && text.contains(buttonIconPlaceholder);
         if (withIcons || speakerColors.isNotEmpty) {
-          final spans = _spans(fittedSize, withIcons);
+          final spans = _spans(
+            fittedSize,
+            withIcons,
+            withIcons && direction == TextDirection.rtl
+                ? _rightToLeftOrder(
+                    fittedSize,
+                    DefaultTextStyle.of(context).style.merge(fittedStyle),
+                    alignment,
+                    scaler,
+                    constraints.maxWidth,
+                  )
+                : null,
+          );
           return Text.rich(
             TextSpan(children: spans),
             textDirection: direction,

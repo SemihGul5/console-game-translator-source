@@ -1,4 +1,4 @@
-> Son elle kaynak guncellemesi: 2026-12-30, surum 1.5.3+43.
+> Son elle kaynak guncellemesi: 2026-12-31, surum 1.5.5+46.
 > Onceki hazirlik notlari asagida tarihsel olarak korunur. Bu calistirmada ML Kit uyumlulugu
 > yayincinin varsayimi olarak kabul edildi. Ikili/kaynak eslesmesi ve yayin baglantilari henuz dogrulanmadi.
 

@@ -7,7 +7,7 @@ import java.util.Locale
 /** Native dialogs and notifications follow the saved interface language. */
 internal object AppUiLanguage {
     const val preferenceKey = "app_language"
-    val preferences = setOf("system", "tr", "en", "ar", "th", "hu", "fa")
+    val preferences = setOf("system", "tr", "en", "ar", "th", "hu", "fa", "vi", "id", "cs", "uk")
 
     fun preference(context: Context): String =
         context.getSharedPreferences("personalization_settings", Context.MODE_PRIVATE)
@@ -16,8 +16,10 @@ internal object AppUiLanguage {
     private fun code(context: Context): String {
         val saved = preference(context)
         if (saved != "system") return saved
-        return context.resources.configuration.locales[0].language.let {
-            if (it in preferences && it != "system") it else "en"
+        return when (val language = context.resources.configuration.locales[0].language) {
+            "in" -> "id" // Android's older code for Indonesian.
+            in preferences -> language
+            else -> "en"
         }
     }
 
@@ -28,6 +30,10 @@ internal object AppUiLanguage {
             "th" -> thai[source] ?: source
             "hu" -> hungarian[source] ?: source
             "fa" -> persian[source] ?: source
+            "vi" -> vietnamese[source] ?: source
+            "id" -> indonesian[source] ?: source
+            "cs" -> czech[source] ?: source
+            "uk" -> ukrainian[source] ?: source
             else -> english[source] ?: source
         }
 
@@ -38,6 +44,9 @@ internal object AppUiLanguage {
     }
 
     private val persian = mapOf(
+        "Uygulama güncellemesi" to "به‌روزرسانی برنامه",
+        "Uygulama güncellendi" to "برنامه به‌روزرسانی شد",
+        "Oyuna dönmek için dokun." to "برای بازگشت به بازی لمس کنید.",
         "Sony'nin giriş sayfası açılıyor…" to "صفحه ورود Sony در حال باز شدن است…",
         "Sony'nin giriş sayfası açılamadı. İnternetini kontrol edip tekrar dene ya da Tarayıcıda aç'a dokun." to "صفحه ورود Sony باز نشد. اینترنت خود را بررسی کنید و دوباره تلاش کنید یا روی «باز کردن در مرورگر» بزنید.",
         "Samsung girişi" to "ورود به Samsung",
@@ -75,6 +84,9 @@ internal object AppUiLanguage {
     )
 
     private val hungarian = mapOf(
+        "Uygulama güncellemesi" to "Alkalmazásfrissítés",
+        "Uygulama güncellendi" to "Az alkalmazás frissült",
+        "Oyuna dönmek için dokun." to "Koppints, hogy visszatérj a játékhoz.",
         "Sony'nin giriş sayfası açılıyor…" to "A Sony bejelentkezési oldala megnyílik…",
         "Sony'nin giriş sayfası açılamadı. İnternetini kontrol edip tekrar dene ya da Tarayıcıda aç'a dokun." to "A Sony bejelentkezési oldala nem nyílt meg. Ellenőrizd az internetet, és próbáld újra, vagy koppints a Megnyitás böngészőben gombra.",
         "Samsung girişi" to "Samsung-bejelentkezés",
@@ -109,6 +121,9 @@ internal object AppUiLanguage {
     )
 
     private val thai = mapOf(
+        "Uygulama güncellemesi" to "การอัปเดตแอป",
+        "Uygulama güncellendi" to "อัปเดตแอปแล้ว",
+        "Oyuna dönmek için dokun." to "แตะเพื่อกลับไปที่เกม",
         "Sony'nin giriş sayfası açılıyor…" to "กำลังเปิดหน้าลงชื่อเข้าใช้ของ Sony…",
         "Sony'nin giriş sayfası açılamadı. İnternetini kontrol edip tekrar dene ya da Tarayıcıda aç'a dokun." to "เปิดหน้าลงชื่อเข้าใช้ของ Sony ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง หรือแตะเปิดในเบราว์เซอร์",
         "Samsung girişi" to "ลงชื่อเข้าใช้ Samsung",
@@ -143,6 +158,9 @@ internal object AppUiLanguage {
     )
 
     private val arabic = mapOf(
+        "Uygulama güncellemesi" to "تحديث التطبيق",
+        "Uygulama güncellendi" to "تم تحديث التطبيق",
+        "Oyuna dönmek için dokun." to "اضغط للعودة إلى اللعبة.",
         "Sony'nin giriş sayfası açılıyor…" to "جارٍ فتح صفحة تسجيل الدخول إلى Sony…",
         "Sony'nin giriş sayfası açılamadı. İnternetini kontrol edip tekrar dene ya da Tarayıcıda aç'a dokun." to "تعذّر فتح صفحة تسجيل الدخول إلى Sony. تحقق من الإنترنت وحاول مجددًا أو اضغط على «فتح في المتصفح».",
         "Samsung girişi" to "تسجيل الدخول إلى Samsung",
@@ -179,7 +197,185 @@ internal object AppUiLanguage {
             "اتصال PS5 مستمر في الخلفية. اضغط للعودة إلى القائمة.",
     )
 
+    private val vietnamese = mapOf(
+        "Uygulama güncellemesi" to "Cập nhật ứng dụng",
+        "Uygulama güncellendi" to "Ứng dụng đã được cập nhật",
+        "Oyuna dönmek için dokun." to "Chạm để quay lại trò chơi.",
+        "Sony'nin giriş sayfası açılıyor…" to "Đang mở trang đăng nhập của Sony…",
+        "Sony'nin giriş sayfası açılamadı. İnternetini kontrol edip tekrar dene ya da Tarayıcıda aç'a dokun." to
+            "Không mở được trang đăng nhập của Sony. Hãy kiểm tra internet rồi thử lại, hoặc chạm Mở trong trình duyệt.",
+        "Samsung girişi" to "Đăng nhập Samsung",
+        "Tarayıcıda aç" to "Mở trong trình duyệt",
+        "Tekrar dene" to "Thử lại",
+        "Samsung'un giriş sayfası açılıyor…" to "Đang mở trang đăng nhập của Samsung…",
+        "Samsung'un giriş sayfası açılamadı. Tekrar dene ya da Tarayıcıda aç'a dokun; giriş bitince uygulamaya dön, kurulum kendiliğinden sürer." to
+            "Không mở được trang đăng nhập của Samsung. Hãy thử lại hoặc chạm Mở trong trình duyệt; đăng nhập xong hãy quay lại ứng dụng, việc cài đặt sẽ tự tiếp tục.",
+        "Yeni oyunlar" to "Game mới",
+        "Ücretsiz deneme" to "Dùng thử miễn phí",
+        "Ücretsiz denemen bitiyor" to "Sắp hết thời gian dùng thử miễn phí",
+        "{0} dakika kaldı. Paketlere bakmak için dokun." to "Còn {0} phút. Chạm để xem các gói.",
+        "Ücretsiz denemen sona erdi" to "Đã hết thời gian dùng thử miễn phí",
+        "Çeviriye devam etmek için dokun ve bir paket seç." to
+            "Chạm và chọn một gói để tiếp tục dịch.",
+        "Güvenli bağlantı" to "Kết nối an toàn",
+        "İptal" to "Hủy",
+        "Ekran kapalıyken çeviri" to "Dịch khi tắt màn hình",
+        "Şimdi değil" to "Để sau",
+        "Ayarları aç" to "Mở cài đặt",
+        "Durdur" to "Dừng",
+        "Çeviri durumu" to "Trạng thái dịch",
+        "Remote Play altyazı çevirisi" to "Dịch phụ đề Remote Play",
+        "Remote Play karesi bekleniyor" to "Đang chờ hình ảnh Remote Play",
+        "Remote Play oturumu" to "Phiên Remote Play",
+        "Remote Play bağlı" to "Remote Play đã kết nối",
+        "Çeviri hazırlanıyor" to "Đang chuẩn bị dịch",
+        "Çeviri beklemede" to "Đang chờ dịch",
+        "Çeviri çalışıyor" to "Đang dịch",
+        "Menüye dönmek için dokun." to "Chạm để quay lại menu.",
+        "İlk video karesi henüz alınmadı. Bildirim açık kalıyor." to
+            "Đang chờ khung hình đầu tiên. Thông báo vẫn được giữ.",
+        "Yeni video karesi yok. Görüntü gelince çeviri sürdürülecek." to
+            "Không có khung hình mới. Sẽ dịch tiếp khi có hình ảnh.",
+        "PS5 bağlantısı arka planda sürüyor. Menüye dönmek için dokun." to
+            "PS5 vẫn kết nối trong nền. Chạm để quay lại menu.",
+    )
+
+    private val indonesian = mapOf(
+        "Uygulama güncellemesi" to "Pembaruan aplikasi",
+        "Uygulama güncellendi" to "Aplikasi telah diperbarui",
+        "Oyuna dönmek için dokun." to "Ketuk untuk kembali ke game.",
+        "Sony'nin giriş sayfası açılıyor…" to "Membuka halaman masuk Sony…",
+        "Sony'nin giriş sayfası açılamadı. İnternetini kontrol edip tekrar dene ya da Tarayıcıda aç'a dokun." to
+            "Halaman masuk Sony tidak terbuka. Periksa internetmu lalu coba lagi, atau ketuk Buka di browser.",
+        "Samsung girişi" to "Login Samsung",
+        "Tarayıcıda aç" to "Buka di browser",
+        "Tekrar dene" to "Coba lagi",
+        "Samsung'un giriş sayfası açılıyor…" to "Membuka halaman masuk Samsung…",
+        "Samsung'un giriş sayfası açılamadı. Tekrar dene ya da Tarayıcıda aç'a dokun; giriş bitince uygulamaya dön, kurulum kendiliğinden sürer." to
+            "Halaman masuk Samsung tidak terbuka. Coba lagi atau ketuk Buka di browser; setelah masuk, kembali ke aplikasi dan pemasangan berlanjut sendiri.",
+        "Yeni oyunlar" to "Game baru",
+        "Ücretsiz deneme" to "Uji coba gratis",
+        "Ücretsiz denemen bitiyor" to "Uji coba gratismu hampir berakhir",
+        "{0} dakika kaldı. Paketlere bakmak için dokun." to
+            "Sisa {0} menit. Ketuk untuk melihat paket.",
+        "Ücretsiz denemen sona erdi" to "Uji coba gratismu sudah berakhir",
+        "Çeviriye devam etmek için dokun ve bir paket seç." to
+            "Ketuk dan pilih paket untuk terus menerjemahkan.",
+        "Güvenli bağlantı" to "Koneksi aman",
+        "İptal" to "Batal",
+        "Ekran kapalıyken çeviri" to "Terjemahkan saat layar mati",
+        "Şimdi değil" to "Jangan sekarang",
+        "Ayarları aç" to "Buka setelan",
+        "Durdur" to "Hentikan",
+        "Çeviri durumu" to "Status terjemahan",
+        "Remote Play altyazı çevirisi" to "Terjemahan subtitle Remote Play",
+        "Remote Play karesi bekleniyor" to "Menunggu gambar Remote Play",
+        "Remote Play oturumu" to "Sesi Remote Play",
+        "Remote Play bağlı" to "Remote Play terhubung",
+        "Çeviri hazırlanıyor" to "Menyiapkan terjemahan",
+        "Çeviri beklemede" to "Terjemahan menunggu",
+        "Çeviri çalışıyor" to "Terjemahan berjalan",
+        "Menüye dönmek için dokun." to "Ketuk untuk kembali ke menu.",
+        "İlk video karesi henüz alınmadı. Bildirim açık kalıyor." to
+            "Menunggu frame pertama. Notifikasi tetap aktif.",
+        "Yeni video karesi yok. Görüntü gelince çeviri sürdürülecek." to
+            "Tidak ada frame baru. Terjemahan berlanjut saat gambar kembali.",
+        "PS5 bağlantısı arka planda sürüyor. Menüye dönmek için dokun." to
+            "PS5 tetap terhubung di latar belakang. Ketuk untuk kembali ke menu.",
+    )
+
+    private val czech = mapOf(
+        "Uygulama güncellemesi" to "Aktualizace aplikace",
+        "Uygulama güncellendi" to "Aplikace byla aktualizována",
+        "Oyuna dönmek için dokun." to "Klepnutím se vrátíš ke hře.",
+        "Sony'nin giriş sayfası açılıyor…" to "Otevírá se přihlašovací stránka Sony…",
+        "Sony'nin giriş sayfası açılamadı. İnternetini kontrol edip tekrar dene ya da Tarayıcıda aç'a dokun." to
+            "Přihlašovací stránku Sony se nepodařilo otevřít. Zkontrolujte internet a zkuste to znovu, nebo klepněte na Otevřít v prohlížeči.",
+        "Samsung girişi" to "Přihlášení k Samsungu",
+        "Tarayıcıda aç" to "Otevřít v prohlížeči",
+        "Tekrar dene" to "Zkusit znovu",
+        "Samsung'un giriş sayfası açılıyor…" to "Otevírá se přihlašovací stránka Samsungu…",
+        "Samsung'un giriş sayfası açılamadı. Tekrar dene ya da Tarayıcıda aç'a dokun; giriş bitince uygulamaya dön, kurulum kendiliğinden sürer." to
+            "Přihlašovací stránku Samsungu se nepodařilo otevřít. Zkuste to znovu, nebo klepněte na Otevřít v prohlížeči; po přihlášení se vraťte do aplikace a instalace bude sama pokračovat.",
+        "Yeni oyunlar" to "Nové hry",
+        "Ücretsiz deneme" to "Zkušební doba zdarma",
+        "Ücretsiz denemen bitiyor" to "Bezplatná zkušební doba brzy skončí",
+        "{0} dakika kaldı. Paketlere bakmak için dokun." to
+            "Zbývá {0} min. Klepnutím zobrazíte tarify.",
+        "Ücretsiz denemen sona erdi" to "Bezplatná zkušební doba skončila",
+        "Çeviriye devam etmek için dokun ve bir paket seç." to
+            "Chcete-li překládat dál, klepněte a vyberte tarif.",
+        "Güvenli bağlantı" to "Zabezpečené připojení",
+        "İptal" to "Zrušit",
+        "Ekran kapalıyken çeviri" to "Překlad s vypnutou obrazovkou",
+        "Şimdi değil" to "Teď ne",
+        "Ayarları aç" to "Otevřít nastavení",
+        "Durdur" to "Zastavit",
+        "Çeviri durumu" to "Stav překladu",
+        "Remote Play altyazı çevirisi" to "Překlad titulků Remote Play",
+        "Remote Play karesi bekleniyor" to "Čeká se na obraz Remote Play",
+        "Remote Play oturumu" to "Relace Remote Play",
+        "Remote Play bağlı" to "Remote Play připojeno",
+        "Çeviri hazırlanıyor" to "Příprava překladu",
+        "Çeviri beklemede" to "Překlad čeká",
+        "Çeviri çalışıyor" to "Překlad běží",
+        "Menüye dönmek için dokun." to "Klepnutím se vrátíte do nabídky.",
+        "İlk video karesi henüz alınmadı. Bildirim açık kalıyor." to
+            "Čeká se na první snímek obrazu. Oznámení zůstává aktivní.",
+        "Yeni video karesi yok. Görüntü gelince çeviri sürdürülecek." to
+            "Žádné nové snímky. Překlad bude pokračovat, až se obraz vrátí.",
+        "PS5 bağlantısı arka planda sürüyor. Menüye dönmek için dokun." to
+            "PS5 zůstává připojená na pozadí. Klepnutím se vrátíte do nabídky.",
+    )
+
+    private val ukrainian = mapOf(
+        "Uygulama güncellemesi" to "Оновлення застосунку",
+        "Uygulama güncellendi" to "Застосунок оновлено",
+        "Oyuna dönmek için dokun." to "Торкніться, щоб повернутися до гри.",
+        "Sony'nin giriş sayfası açılıyor…" to "Відкривається сторінка входу Sony…",
+        "Sony'nin giriş sayfası açılamadı. İnternetini kontrol edip tekrar dene ya da Tarayıcıda aç'a dokun." to
+            "Не вдалося відкрити сторінку входу Sony. Перевірте інтернет і спробуйте ще раз або торкніться «Відкрити в браузері».",
+        "Samsung girişi" to "Вхід у Samsung",
+        "Tarayıcıda aç" to "Відкрити в браузері",
+        "Tekrar dene" to "Спробувати ще раз",
+        "Samsung'un giriş sayfası açılıyor…" to "Відкривається сторінка входу Samsung…",
+        "Samsung'un giriş sayfası açılamadı. Tekrar dene ya da Tarayıcıda aç'a dokun; giriş bitince uygulamaya dön, kurulum kendiliğinden sürer." to
+            "Не вдалося відкрити сторінку входу Samsung. Спробуйте ще раз або торкніться «Відкрити в браузері»; після входу поверніться в застосунок, і встановлення продовжиться саме.",
+        "Yeni oyunlar" to "Нові ігри",
+        "Ücretsiz deneme" to "Безплатний пробний період",
+        "Ücretsiz denemen bitiyor" to "Безплатний пробний період закінчується",
+        "{0} dakika kaldı. Paketlere bakmak için dokun." to
+            "Залишилося {0} хв. Торкніться, щоб переглянути тарифи.",
+        "Ücretsiz denemen sona erdi" to "Безплатний пробний період закінчився",
+        "Çeviriye devam etmek için dokun ve bir paket seç." to
+            "Щоб перекладати далі, торкніться й виберіть тариф.",
+        "Güvenli bağlantı" to "Захищене з’єднання",
+        "İptal" to "Скасувати",
+        "Ekran kapalıyken çeviri" to "Переклад із вимкненим екраном",
+        "Şimdi değil" to "Не зараз",
+        "Ayarları aç" to "Відкрити налаштування",
+        "Durdur" to "Зупинити",
+        "Çeviri durumu" to "Стан перекладу",
+        "Remote Play altyazı çevirisi" to "Переклад субтитрів Remote Play",
+        "Remote Play karesi bekleniyor" to "Очікування зображення Remote Play",
+        "Remote Play oturumu" to "Сеанс Remote Play",
+        "Remote Play bağlı" to "Remote Play підключено",
+        "Çeviri hazırlanıyor" to "Підготовка перекладу",
+        "Çeviri beklemede" to "Переклад очікує",
+        "Çeviri çalışıyor" to "Переклад триває",
+        "Menüye dönmek için dokun." to "Торкніться, щоб повернутися до меню.",
+        "İlk video karesi henüz alınmadı. Bildirim açık kalıyor." to
+            "Очікування першого кадру відео. Сповіщення залишається активним.",
+        "Yeni video karesi yok. Görüntü gelince çeviri sürdürülecek." to
+            "Нових кадрів немає. Переклад продовжиться, коли повернеться зображення.",
+        "PS5 bağlantısı arka planda sürüyor. Menüye dönmek için dokun." to
+            "PS5 залишається підключеною у фоні. Торкніться, щоб повернутися до меню.",
+    )
+
     private val english = mapOf(
+        "Uygulama güncellemesi" to "App update",
+        "Uygulama güncellendi" to "The app was updated",
+        "Oyuna dönmek için dokun." to "Tap to return to your game.",
         "Sony'nin giriş sayfası açılıyor…" to "Opening Sony’s sign-in page…",
         "Sony'nin giriş sayfası açılamadı. İnternetini kontrol edip tekrar dene ya da Tarayıcıda aç'a dokun." to "Sony’s sign-in page didn’t open. Check your internet and try again, or tap Open in browser.",
         "Samsung girişi" to "Samsung sign-in",

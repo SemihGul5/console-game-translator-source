@@ -11,7 +11,7 @@ import UIKit
 /// (stage 5) answer with an idle state or `IOS_NOT_AVAILABLE`; the TV app install is in TvAppInstallChannel.
 final class SettingsChannel {
   static let name = "com.abrebostudio.consolegametranslator/ps5_registration"
-  private static let appLanguages: Set<String> = ["system", "tr", "en", "ar", "th", "hu", "fa"]
+  private static let appLanguages: Set<String> = ["system", "tr", "en", "ar", "th", "hu", "fa", "vi", "id", "cs", "uk"]
   /// Model C (HPLT) never comes to iOS, nor Model A (OPUS; Semih, 2026-12-06): an old "hplt" or "opus" value falls
   /// back to ML Kit ("Yerel - Hızlı").
   private static let engines: Set<String> = ["mlkit", "deepl", "gemini", "apple"]

@@ -20,7 +20,11 @@ val revenueCatPublicKey = accessValue("REVENUECAT_PUBLIC_KEY")
 val privacyUrl = accessValue("PRIVACY_POLICY_URL")
 val termsUrl = accessValue("TERMS_OF_USE_URL")
 val googleServicesFile = file("google-services.json")
-if (googleServicesFile.exists()) apply(plugin = "com.google.gms.google-services")
+if (googleServicesFile.exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    // Gives the build its ID and uploads the R8 mapping of release builds, which makes crash reports readable.
+    apply(plugin = "com.google.firebase.crashlytics")
+}
 val releaseKeys = Properties().apply {
     val file = rootProject.file("key.properties")
     if (file.exists()) file.inputStream().use { load(it) }
@@ -183,6 +187,10 @@ dependencies {
     implementation("com.google.firebase:firebase-firestore")
     // "Yeni oyun bildirimleri" (NewGameNotices.kt).
     implementation("com.google.firebase:firebase-messaging")
+    // Usage statistics and crash reports, only with the user's consent (UsageStatistics.kt).
+    implementation("com.google.firebase:firebase-analytics")
+    implementation("com.google.firebase:firebase-crashlytics")
+    implementation("com.google.firebase:firebase-crashlytics-ndk")
     implementation("com.revenuecat.purchases:purchases:11.0.0")
     // Google Play's rating window (StoreReviewWindow.kt).
     implementation("com.google.android.play:review:2.0.2")

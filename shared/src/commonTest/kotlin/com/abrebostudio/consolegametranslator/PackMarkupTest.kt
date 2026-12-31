@@ -41,4 +41,19 @@ class PackMarkupTest {
             {"id":"1","english":"Wonderful, my friend! [beat]I'm Yagoro.","turkish":"Harika dostum! [beat]Ben Yagoro."}]}""")
         assertEquals("Harika dostum! Ben Yagoro.", assertNotNull(memory.find("Wonderful, my friend! I'm Yagoro.")).target)
     }
+
+    @Test fun aGamesActionCodeIsThePlaceOfItsButton() {
+        // 007 First Light: players saw "{ES_SilentTakedown}" in the translation.
+        val memory = GameTranslationMemory.parse("g", "en", "ar", """{"schemaVersion":2,"game":"g","source":"en","target":"ar","entries":[
+            {"id":"1","sourceText":"{ES_SilentTakedown} to do a takedown from behind an enemy.","targetText":"{ES_SilentTakedown} لتنفيذ عملية"},
+            {"id":"2","sourceText":"{ES_MoveForward} and press {ES_Agility/NoGesture} to climb.","targetText":"{ES_MoveForward} ثم اضغط على {ES_Agility/NoGesture} للصعود"}]}""")
+        val takedown = assertNotNull(memory.find("Press O to do a takedown from behind an enemy.")).target
+        assertEquals("لتنفيذ عملية", withoutButtonMarks(takedown))
+        assertEquals("$ICON_PLACEHOLDER لتنفيذ عملية", insertButtonIcons(takedown, 1, turkish = false))
+        val climb = assertNotNull(memory.find("Hold and press X to climb.")).target
+        assertEquals("$ICON_PLACEHOLDER ثم اضغط على $ICON_PLACEHOLDER للصعود", insertButtonIcons(climb, 2, turkish = false))
+        assertEquals("$ICON_PLACEHOLDER ثم اضغط على للصعود", insertButtonIcons(climb, 1, turkish = false))
+        // A number the game fills in is no button.
+        check("{0} مرتبط بـ {1}", "{0} مرتبط بـ {1}")
+    }
 }

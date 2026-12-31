@@ -132,7 +132,7 @@ fun CoverHost.updateCovers(
             // A message in a HUD area holding several pack lines is joined
             // sentence by sentence from the pack before any live request.
             if (!unit.prompt) composeFromPack(memory, unit.text)?.let { composed ->
-                return@map CoverObservation(unit, CoverMatch("composed:${composed.key}", composed.text, immediate = true))
+                return@map CoverObservation(unit, CoverMatch("composed:${composed.key}", withoutButtonMarks(composed.text), immediate = true))
             }
             // Short labels get the HUD context; a sentence in a HUD area (a tip,
             // a message) is translated like a subtitle and shares its cache.
@@ -179,7 +179,7 @@ fun CoverHost.updateCovers(
             val placed = withIcons(text, pngs, memory, it.source)
             CoverMatch(
                 key = key,
-                text = placed ?: text,
+                text = placed ?: withoutButtonMarks(text),
                 // A name alone at the top of a phone or notice area may be the sender
                 // of a message read a frame later: it waits for a second frame.
                 immediate = (it.matchType in CERTAIN_COVER_MATCHES || it.score >= CERTAIN_COVER_SCORE) &&
@@ -269,7 +269,7 @@ fun CoverHost.subtitleCoverWithoutWholeMatch(
     memory: GameTranslationMemory?,
     labelsBefore: Set<String>,
 ): CoverMatch? {
-    fun shown(text: String) = if (namesHidden(index)) withoutSpeakerNames(text, unit.text, null) else text
+    fun shown(text: String) = withoutButtonMarks(if (namesHidden(index)) withoutSpeakerNames(text, unit.text, null) else text)
     composeFromPack(memory, unit.text)
         ?.let { composed -> return CoverMatch("composed:${composed.key}", shown(composed.text), immediate = true) }
     // Only while the area shows a pack line: a box with no pack line at all is
@@ -356,10 +356,10 @@ fun CoverHost.withIcons(
     memory: GameTranslationMemory? = null,
     source: String? = null,
 ): String? {
-    if (pngs.isEmpty()) return text
+    if (pngs.isEmpty()) return withoutButtonMarks(text)
     val anchors = pngs.map(InlineIcons::anchorOf)
     if (anchors.any { it == null }) return insertButtonIcons(text, pngs.size, targetIsTurkish())
-    return placeSymbols(text, anchors.filterNotNull(), translate = { anchor ->
+    return placeSymbols(withoutButtonMarks(text), anchors.filterNotNull(), translate = { anchor ->
         coverLabelTranslation(ICON_ANCHOR_KEY_PREFIX + canonicalTranslationKey(anchor), anchor, request = true, hudContext = true)
     }, waited = InlineIcons::waited, packEnd = { anchor -> packPartEnd(memory, source, anchor) })
 }
