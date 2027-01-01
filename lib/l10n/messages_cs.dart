@@ -1,23 +1,5 @@
 // Czech interface messages, keyed by their Turkish source text.
 const czechMessages = <String, String>{
-  "Uygulamayı geliştirmemize yardım eder misin?":
-      "Pomůžeš nám aplikaci zlepšit?",
-  "Kullanım istatistiği ve çökme raporu gönderilsin mi? Böylece kurulumun veya çevirinin nerede takıldığını görüp düzeltiriz.":
-      "Odesílat statistiky používání a hlášení o pádech? Díky nim uvidíme, kde se nastavení nebo překlad zasekne, a opravíme to.",
-  "Gönderilir: telefon modeli, kurulum adımları, bağlantının ve çevirinin çalışıp çalışmadığı, seçtiğin oyun ve dil, deneme ve satın alma adımları, hata kayıtları.":
-      "Odesílá se: model telefonu, kroky nastavení, zda funguje připojení a překlad, zvolená hra a jazyk, kroky zkušební doby a nákupu a záznamy o chybách.",
-  "Gönderilmez: oyundaki yazılar, çeviriler, adın, e-postan ve konsol hesabın. Reklam için kullanılmaz.":
-      "Neodesílá se: texty ze hry, překlady, tvé jméno, e-mail ani účet konzole. Nepoužívá se k reklamě.",
-  "İstediğin zaman Ayarlar’dan değiştirebilirsin.":
-      "Kdykoli to můžeš změnit v Nastavení.",
-  "İzin ver":
-      "Povolit",
-  "İzin verme":
-      "Nepovolit",
-  "Kullanım istatistiği ve çökme raporu":
-      "Statistiky používání a hlášení o pádech",
-  "Adın ve oyundaki yazılar olmadan gönderilir":
-      "Odesílá se bez tvého jména a textů ze hry",
   'Kişiselleştir': 'Přizpůsobení',
   'Uygulama dili Model B’nin hedef dilini otomatik ayarlar.':
       'Jazyk aplikace automaticky nastaví cílový jazyk Modelu B.',

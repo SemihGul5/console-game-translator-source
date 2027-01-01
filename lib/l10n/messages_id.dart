@@ -1,23 +1,5 @@
 // Indonesian interface messages, keyed by their Turkish source text.
 const indonesianMessages = <String, String>{
-  "Uygulamayı geliştirmemize yardım eder misin?":
-      "Mau bantu kami menyempurnakan aplikasi?",
-  "Kullanım istatistiği ve çökme raporu gönderilsin mi? Böylece kurulumun veya çevirinin nerede takıldığını görüp düzeltiriz.":
-      "Kirim statistik penggunaan dan laporan kerusakan? Dengan begitu kami tahu di mana penyiapan atau terjemahan tersendat dan memperbaikinya.",
-  "Gönderilir: telefon modeli, kurulum adımları, bağlantının ve çevirinin çalışıp çalışmadığı, seçtiğin oyun ve dil, deneme ve satın alma adımları, hata kayıtları.":
-      "Dikirim: model ponsel, langkah penyiapan, apakah koneksi dan terjemahan berfungsi, game dan bahasa yang kamu pilih, langkah uji coba dan pembelian, serta catatan kesalahan.",
-  "Gönderilmez: oyundaki yazılar, çeviriler, adın, e-postan ve konsol hesabın. Reklam için kullanılmaz.":
-      "Tidak dikirim: teks dalam game, terjemahan, nama, email, dan akun konsolmu. Tidak dipakai untuk iklan.",
-  "İstediğin zaman Ayarlar’dan değiştirebilirsin.":
-      "Kamu bisa mengubahnya kapan saja di Pengaturan.",
-  "İzin ver":
-      "Izinkan",
-  "İzin verme":
-      "Jangan izinkan",
-  "Kullanım istatistiği ve çökme raporu":
-      "Statistik penggunaan dan laporan kerusakan",
-  "Adın ve oyundaki yazılar olmadan gönderilir":
-      "Dikirim tanpa namamu atau teks dalam game",
   'Kişiselleştir': 'Personalisasi',
   'Uygulama dili Model B’nin hedef dilini otomatik ayarlar.':
       'Bahasa aplikasi otomatis mengatur bahasa target Model B.',

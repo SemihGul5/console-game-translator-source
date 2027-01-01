@@ -1,23 +1,5 @@
 // Vietnamese interface messages, keyed by their Turkish source text.
 const vietnameseMessages = <String, String>{
-  "Uygulamayı geliştirmemize yardım eder misin?":
-      "Bạn giúp chúng tôi cải thiện ứng dụng nhé?",
-  "Kullanım istatistiği ve çökme raporu gönderilsin mi? Böylece kurulumun veya çevirinin nerede takıldığını görüp düzeltiriz.":
-      "Gửi thống kê sử dụng và báo cáo sự cố? Nhờ đó chúng tôi biết việc thiết lập hoặc dịch bị kẹt ở đâu để sửa.",
-  "Gönderilir: telefon modeli, kurulum adımları, bağlantının ve çevirinin çalışıp çalışmadığı, seçtiğin oyun ve dil, deneme ve satın alma adımları, hata kayıtları.":
-      "Có gửi: kiểu điện thoại, các bước thiết lập, kết nối và bản dịch có hoạt động không, trò chơi và ngôn ngữ bạn chọn, các bước dùng thử và mua, cùng bản ghi lỗi.",
-  "Gönderilmez: oyundaki yazılar, çeviriler, adın, e-postan ve konsol hesabın. Reklam için kullanılmaz.":
-      "Không gửi: chữ trong trò chơi, bản dịch, tên, email và tài khoản máy chơi game của bạn. Không dùng cho quảng cáo.",
-  "İstediğin zaman Ayarlar’dan değiştirebilirsin.":
-      "Bạn có thể thay đổi bất cứ lúc nào trong Cài đặt.",
-  "İzin ver":
-      "Cho phép",
-  "İzin verme":
-      "Không cho phép",
-  "Kullanım istatistiği ve çökme raporu":
-      "Thống kê sử dụng và báo cáo sự cố",
-  "Adın ve oyundaki yazılar olmadan gönderilir":
-      "Được gửi mà không có tên bạn hay chữ trong trò chơi",
   'Kişiselleştir': 'Cá nhân hóa',
   'Uygulama dili Model B’nin hedef dilini otomatik ayarlar.':
       'Ngôn ngữ ứng dụng tự động đặt ngôn ngữ đích của Model B.',

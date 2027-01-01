@@ -1,24 +1,6 @@
 // Persian (Farsi) interface messages, keyed by Turkish source text.
 // Keep application names, product names and protocol identifiers unchanged.
 const persianMessages = <String, String>{
-  "Uygulamayı geliştirmemize yardım eder misin?":
-      "به ما کمک می‌کنید برنامه را بهتر کنیم؟",
-  "Kullanım istatistiği ve çökme raporu gönderilsin mi? Böylece kurulumun veya çevirinin nerede takıldığını görüp düzeltiriz.":
-      "آمار استفاده و گزارش خرابی ارسال شود؟ این‌ها نشان می‌دهند راه‌اندازی یا ترجمه کجا گیر می‌کند تا آن را درست کنیم.",
-  "Gönderilir: telefon modeli, kurulum adımları, bağlantının ve çevirinin çalışıp çalışmadığı, seçtiğin oyun ve dil, deneme ve satın alma adımları, hata kayıtları.":
-      "ارسال می‌شود: مدل گوشی، مراحل راه‌اندازی، کار کردن یا نکردن اتصال و ترجمه، بازی و زبان انتخابی، مراحل دوره آزمایشی و خرید، و گزارش خطاها.",
-  "Gönderilmez: oyundaki yazılar, çeviriler, adın, e-postan ve konsol hesabın. Reklam için kullanılmaz.":
-      "ارسال نمی‌شود: متن‌های بازی، ترجمه‌ها، نام، ایمیل و حساب کنسول شما. برای تبلیغات استفاده نمی‌شود.",
-  "İstediğin zaman Ayarlar’dan değiştirebilirsin.":
-      "هر زمان بخواهید می‌توانید آن را در تنظیمات تغییر دهید.",
-  "İzin ver":
-      "اجازه می‌دهم",
-  "İzin verme":
-      "اجازه نمی‌دهم",
-  "Kullanım istatistiği ve çökme raporu":
-      "آمار استفاده و گزارش خرابی",
-  "Adın ve oyundaki yazılar olmadan gönderilir":
-      "بدون نام شما و متن‌های بازی ارسال می‌شود",
   "Kişiselleştir":
       "شخصی‌سازی",
   "Uygulama dili Model B’nin hedef dilini otomatik ayarlar.":

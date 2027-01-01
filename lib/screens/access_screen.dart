@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/access_service.dart';
-import '../services/usage_statistics.dart';
 import '../services/access_action_guard.dart';
 import '../widgets/premium_plan_card.dart';
 import '../widgets/free_trial_offer_card.dart';
@@ -44,7 +43,6 @@ class _AccessScreenState extends State<AccessScreen> {
   void initState() {
     super.initState();
     AccessScreen._open++;
-    UsageStatistics.instance.plansOpened();
     _service.addListener(_updated);
     _run(_refresh);
   }

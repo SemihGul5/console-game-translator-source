@@ -120,16 +120,6 @@ Added since that inventory was reviewed (app 1.4.4), not in `third_party/maven-s
 - `com.github.mwiede:jsch:0.2.25` (app 1.5.2, SSH for installing the LG TV app), with the
   JZlib and jBCrypt code it contains: BSD and ISC licenses in
   `LICENSES/existing-notices/JSch-LICENSES.txt`; source <https://github.com/mwiede/jsch/tree/jsch-0.2.25>.
-- Usage statistics and crash reports (app 1.5.5, Android only, off until the user allows them):
-  `com.google.firebase:firebase-crashlytics:21.0.1`, `firebase-crashlytics-ndk:21.0.1`,
-  `firebase-sessions:4.0.1`, `firebase-config-interop:17.0.0`, `firebase-installations-interop:18.0.0`
-  and the build plugin `firebase-crashlytics-gradle:3.0.8`: Apache-2.0,
-  <https://github.com/firebase/firebase-android-sdk>. Notices for the code inside them (Crashpad, Tape, Dagger) are in
-  `LICENSES/existing-notices/Firebase-Crashlytics-third-party.txt`.
-  `com.google.firebase:firebase-analytics:24.0.0` and the `play-services-measurement` 24.0.0 modules
-  are closed-source, under the Android SDK license; no source JAR is published.
-  `androidx.privacysandbox.ads:ads-adservices` and `ads-adservices-java` 1.1.0-beta11: Apache-2.0,
-  <https://android.googlesource.com/platform/frameworks/support>.
 - Tests only, not in the app: Bouncy Castle `bcpkix-jdk18on` 1.78.1 (MIT), Apache
   Santuario `xmlsec` 3.0.4 (Apache-2.0) and Apache MINA SSHD `sshd-core` 2.14.0 (Apache-2.0).
 

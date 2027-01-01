@@ -1,23 +1,5 @@
 // Hungarian interface messages, keyed by Turkish source text.
 const hungarianMessages = <String, String>{
-  "Uygulamayı geliştirmemize yardım eder misin?":
-      "Segítesz jobbá tenni az alkalmazást?",
-  "Kullanım istatistiği ve çökme raporu gönderilsin mi? Böylece kurulumun veya çevirinin nerede takıldığını görüp düzeltiriz.":
-      "Elküldjük a használati statisztikát és az összeomlási jelentéseket? Ezekből látjuk, hol akad el a beállítás vagy a fordítás, és ki tudjuk javítani.",
-  "Gönderilir: telefon modeli, kurulum adımları, bağlantının ve çevirinin çalışıp çalışmadığı, seçtiğin oyun ve dil, deneme ve satın alma adımları, hata kayıtları.":
-      "Elküldjük: a telefon típusa, a beállítás lépései, működik-e a kapcsolat és a fordítás, a választott játék és nyelv, a próba és a vásárlás lépései, valamint a hibanaplók.",
-  "Gönderilmez: oyundaki yazılar, çeviriler, adın, e-postan ve konsol hesabın. Reklam için kullanılmaz.":
-      "Nem küldjük el: a játékok szövege, a fordítások, a neved, az e-mail-címed és a konzolfiókod. Hirdetésre nem használjuk.",
-  "İstediğin zaman Ayarlar’dan değiştirebilirsin.":
-      "Ezt bármikor módosíthatod a Beállításokban.",
-  "İzin ver":
-      "Engedélyezem",
-  "İzin verme":
-      "Nem engedélyezem",
-  "Kullanım istatistiği ve çökme raporu":
-      "Használati statisztika és összeomlási jelentések",
-  "Adın ve oyundaki yazılar olmadan gönderilir":
-      "A neved és a játékok szövege nélkül küldjük el",
   "Kişiselleştir": "Személyre szabás",
   "Uygulama dili Model B’nin hedef dilini otomatik ayarlar.":
       "Az alkalmazás nyelve automatikusan beállítja a Model B célnyelvét.",

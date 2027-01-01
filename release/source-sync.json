@@ -1,11 +1,10 @@
 {
-  "preparedOn": "2026-12-31",
-  "applicationVersion": "1.5.5+46",
+  "preparedOn": "2027-01-01",
+  "applicationVersion": "1.5.5+47",
   "comparison": "reviewed seed snapshot",
   "applicationSourceRef": "origin/master",
-  "applicationSourceCommit": "3ccdad36f36af7a95a6f60557a05815c7596002f",
+  "applicationSourceCommit": "548cb9b6562afb4cb97d39c9062a1d1d66cf47dd",
   "added": [
-    "LICENSES/existing-notices/Firebase-Crashlytics-third-party.txt",
     "LICENSES/existing-notices/JSch-LICENSES.txt",
     "LICENSES/existing-notices/Samsung-install-projects-MIT.txt",
     "LICENSES/existing-notices/WebRTC-LICENSE.txt",
@@ -47,7 +46,6 @@
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/TrialNotifications.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/TvAppInstaller.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/UpdateInterruption.kt",
-    "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/UsageStatistics.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/VoicePackPlayer.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/VoicePcm.kt",
     "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/VoiceSamplePlayer.kt",
@@ -177,7 +175,6 @@
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/TranslationCacheRepositoryTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/TrialClaimsTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/UpdateInterruptionTest.kt",
-    "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/UsageStatisticsTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/WhatsNewTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/lgtv/LgHdPackageTest.kt",
     "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/lgtv/LgInstallFlowTest.kt",
@@ -430,7 +427,6 @@
     "lib/services/translation_cache_service.dart",
     "lib/services/tv_app_update.dart",
     "lib/services/tv_link_log.dart",
-    "lib/services/usage_statistics.dart",
     "lib/services/voice_pack_service.dart",
     "lib/services/voice_sample_service.dart",
     "lib/services/whats_new.dart",
@@ -464,7 +460,6 @@
     "lib/widgets/tv_link_hint.dart",
     "lib/widgets/tv_platform_selector.dart",
     "lib/widgets/tv_setup_frame.dart",
-    "lib/widgets/usage_consent_dialog.dart",
     "lib/widgets/whats_new_dialog.dart",
     "release/cocoapods-dependencies.json",
     "samsung_tv/app.test.cjs",
@@ -746,7 +741,6 @@
     "test/trial_notice_on_tv_test.dart",
     "test/tv_feature_summary_test.dart",
     "test/tv_link_hint_test.dart",
-    "test/usage_statistics_test.dart",
     "test/voice_pack_service_test.dart",
     "test/voice_sample_service_test.dart",
     "test/whats_new_dialog_test.dart",
@@ -3975,14 +3969,14 @@
     {
       "path": "android/app/build.gradle.kts",
       "baselineNormalizedSha256": "6ed802b6de547844e943d8aecf6da031718d5b06f9e67267cef3f614fdbdd8cd",
-      "sourceNormalizedSha256": "067dde0eab346aae8be3042f28ba85f8a22f958ac0e63863a4a725ee84cbe0a2",
-      "reason": "Add Firebase Analytics and Crashlytics (with the NDK part), used only with the user's consent, and apply the Crashlytics plugin when google-services.json exists. Licenses and source locations are in tool/public-source/THIRD_PARTY_NOTICES.md; the closed-source Analytics parts are under the Android SDK license, no source JAR is published for them."
+      "sourceNormalizedSha256": "a72a95ca0fc5db6378258e06409829b355983c6d4203da96156af4c29e616462",
+      "reason": "Add JSch (com.github.mwiede:jsch 0.2.25, SSH for installing the LG TV app) and a test-only SSH server (Apache MINA sshd-core 2.14.0). BSD/ISC licenses in tool/public-source/LICENSES/existing-notices/JSch-LICENSES.txt; listed in tool/public-source/THIRD_PARTY_NOTICES.md."
     },
     {
       "path": "android/settings.gradle.kts",
       "baselineNormalizedSha256": "825261cddfbb8683f92745e4c175f221536ff2131492a0a47ff4a9df44d15d4e",
-      "sourceNormalizedSha256": "b7f234968e5804ca539aaf6d7bf026b9f607e37847aeda88edc440d3426c97d2",
-      "reason": "Declare the Firebase Crashlytics Gradle plugin 3.0.8 (Apache-2.0, build time only: build ID and R8 mapping upload for release builds with your own google-services.json)."
+      "sourceNormalizedSha256": "b4b8556be59e6b17e8e6a007a2b39f2668fb8b420ba88f2ec81bb8c5dd41c9e9",
+      "reason": "Include the shared Kotlin Multiplatform module (../shared) and declare the Kotlin Multiplatform 2.4.21 and Android library 8.11.1 plugins (same Kotlin/AGP versions as the app)."
     },
     {
       "path": "chiaki-native/cmake/OpenSSLExternalProject.cmake",

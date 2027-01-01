@@ -2,24 +2,6 @@ import 'messages_tv_en.dart';
 
 // English interface messages, keyed by their Turkish source text.
 const englishMessages = <String, String>{
-  "Uygulamayı geliştirmemize yardım eder misin?":
-      "Will you help us improve the app?",
-  "Kullanım istatistiği ve çökme raporu gönderilsin mi? Böylece kurulumun veya çevirinin nerede takıldığını görüp düzeltiriz.":
-      "Send usage statistics and crash reports? They show us where setup or translation gets stuck, so we can fix it.",
-  "Gönderilir: telefon modeli, kurulum adımları, bağlantının ve çevirinin çalışıp çalışmadığı, seçtiğin oyun ve dil, deneme ve satın alma adımları, hata kayıtları.":
-      "Sent: phone model, setup steps, whether the connection and translation work, the game and language you choose, trial and purchase steps, and error records.",
-  "Gönderilmez: oyundaki yazılar, çeviriler, adın, e-postan ve konsol hesabın. Reklam için kullanılmaz.":
-      "Not sent: text from your games, translations, your name, your email and your console account. Never used for advertising.",
-  "İstediğin zaman Ayarlar’dan değiştirebilirsin.":
-      "You can change this at any time in Settings.",
-  "İzin ver":
-      "Allow",
-  "İzin verme":
-      "Don’t allow",
-  "Kullanım istatistiği ve çökme raporu":
-      "Usage statistics and crash reports",
-  "Adın ve oyundaki yazılar olmadan gönderilir":
-      "Sent without your name or any game text",
   'Kişiselleştir': 'Personalize',
   'Uygulama dili Model B’nin hedef dilini otomatik ayarlar.':
       'The app language automatically sets Model B’s target language.',

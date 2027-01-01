@@ -7,7 +7,6 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'access_action_guard.dart';
 import 'store_platform.dart';
-import 'usage_statistics.dart';
 
 /// Sign-in providers. Apple is offered on iPhone (App Store guideline 4.8).
 enum AccountProvider { google, apple }
@@ -388,9 +387,7 @@ class AccessService extends ChangeNotifier {
   }
 
   void _setStatus(Map<String, dynamic> map) {
-    final before = status;
     status = AccessStatus.fromMap(map);
-    _countTrial(before, status);
     if (status.source == 'free_trial' && status.state == 'trial') {
       _countdown ??= Timer.periodic(
         const Duration(seconds: 1),
@@ -401,18 +398,6 @@ class AccessService extends ChangeNotifier {
       _countdown = null;
     }
     notifyListeners();
-  }
-
-  /// Only a change seen while the app runs counts: the state is read again at
-  /// every start.
-  static void _countTrial(AccessStatus before, AccessStatus after) {
-    bool free(AccessStatus status) =>
-        status.source == 'free_trial' && status.state == 'trial';
-    if (before.state == 'available' && free(after)) {
-      UsageStatistics.instance.trialStarted();
-    } else if (free(before) && after.state == 'expired') {
-      UsageStatistics.instance.trialEnded();
-    }
   }
 
   /// Sign in with Apple is offered only on iPhone.
@@ -655,24 +640,6 @@ class AccessService extends ChangeNotifier {
   }
 
   Future<void> purchase(Package package) async {
-    final plan = package.packageType.name;
-    try {
-      await _purchase(package);
-      UsageStatistics.instance.planPurchase(plan, 'done');
-    } catch (error) {
-      final cancelled =
-          error is PlatformException &&
-          _purchaseErrorCode(error) ==
-              PurchasesErrorCode.purchaseCancelledError;
-      UsageStatistics.instance.planPurchase(
-        plan,
-        cancelled ? 'cancelled' : 'failed',
-      );
-      rethrow;
-    }
-  }
-
-  Future<void> _purchase(Package package) async {
     await initialize();
     await _syncIdentity();
     final version = _sessionVersion;

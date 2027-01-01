@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../services/lan_tv_address.dart';
 import '../services/lg_tv_install.dart';
-import '../services/usage_statistics.dart';
 import '../widgets/lg_tv_finder.dart';
 import '../widgets/problem_report.dart';
 
@@ -78,10 +77,6 @@ class _LgTvInstallScreenState extends State<LgTvInstallScreen> {
       if (!mounted || _running) return;
       _poll?.cancel();
       _poll = null;
-      UsageStatistics.instance.tvInstall(
-        'lg',
-        _step == 'failed' ? _error : _step,
-      );
     });
   }
 
@@ -103,7 +98,6 @@ class _LgTvInstallScreenState extends State<LgTvInstallScreen> {
       return;
     }
     FocusScope.of(context).unfocus();
-    UsageStatistics.instance.tvInstall('lg', 'started');
     setState(() => _status = const {'step': 'connecting', 'running': true});
     try {
       final started = await LgTvInstall.start(

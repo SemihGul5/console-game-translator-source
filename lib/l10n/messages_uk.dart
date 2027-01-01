@@ -1,23 +1,5 @@
 // Ukrainian interface messages, keyed by their Turkish source text.
 const ukrainianMessages = <String, String>{
-  "Uygulamayı geliştirmemize yardım eder misin?":
-      "Допоможете нам покращити застосунок?",
-  "Kullanım istatistiği ve çökme raporu gönderilsin mi? Böylece kurulumun veya çevirinin nerede takıldığını görüp düzeltiriz.":
-      "Надсилати статистику використання та звіти про збої? Так ми побачимо, де зупиняється налаштування чи переклад, і виправимо це.",
-  "Gönderilir: telefon modeli, kurulum adımları, bağlantının ve çevirinin çalışıp çalışmadığı, seçtiğin oyun ve dil, deneme ve satın alma adımları, hata kayıtları.":
-      "Надсилається: модель телефона, кроки налаштування, чи працюють з’єднання та переклад, вибрані гра й мова, кроки пробного періоду та покупки, записи про помилки.",
-  "Gönderilmez: oyundaki yazılar, çeviriler, adın, e-postan ve konsol hesabın. Reklam için kullanılmaz.":
-      "Не надсилається: тексти з гри, переклади, ваше ім’я, e-mail та обліковий запис консолі. Не використовується для реклами.",
-  "İstediğin zaman Ayarlar’dan değiştirebilirsin.":
-      "Це можна будь-коли змінити в налаштуваннях.",
-  "İzin ver":
-      "Дозволити",
-  "İzin verme":
-      "Не дозволяти",
-  "Kullanım istatistiği ve çökme raporu":
-      "Статистика використання та звіти про збої",
-  "Adın ve oyundaki yazılar olmadan gönderilir":
-      "Надсилається без вашого імені та текстів із гри",
   'Kişiselleştir': 'Персоналізація',
   'Uygulama dili Model B’nin hedef dilini otomatik ayarlar.':
       'Мова застосунку автоматично задає цільову мову для Model B.',

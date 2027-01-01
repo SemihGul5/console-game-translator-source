@@ -1,24 +1,6 @@
 // Modern Standard Arabic interface messages, keyed by Turkish source text.
 // Keep application names, product names and protocol identifiers unchanged.
 const arabicMessages = <String, String>{
-  "Uygulamayı geliştirmemize yardım eder misin?":
-      "هل تساعدنا في تحسين التطبيق؟",
-  "Kullanım istatistiği ve çökme raporu gönderilsin mi? Böylece kurulumun veya çevirinin nerede takıldığını görüp düzeltiriz.":
-      "هل تريد إرسال إحصاءات الاستخدام وتقارير الأعطال؟ تُظهر لنا أين يتعثّر الإعداد أو الترجمة لنصلحه.",
-  "Gönderilir: telefon modeli, kurulum adımları, bağlantının ve çevirinin çalışıp çalışmadığı, seçtiğin oyun ve dil, deneme ve satın alma adımları, hata kayıtları.":
-      "يُرسَل: طراز الهاتف، وخطوات الإعداد، وهل يعمل الاتصال والترجمة، واللعبة واللغة اللتان تختارهما، وخطوات التجربة والشراء، وسجلات الأخطاء.",
-  "Gönderilmez: oyundaki yazılar, çeviriler, adın, e-postan ve konsol hesabın. Reklam için kullanılmaz.":
-      "لا يُرسَل: نصوص اللعبة، والترجمات، واسمك، وبريدك الإلكتروني، وحساب جهاز الألعاب. ولا يُستخدم للإعلانات.",
-  "İstediğin zaman Ayarlar’dan değiştirebilirsin.":
-      "يمكنك تغيير ذلك في أي وقت من الإعدادات.",
-  "İzin ver":
-      "السماح",
-  "İzin verme":
-      "عدم السماح",
-  "Kullanım istatistiği ve çökme raporu":
-      "إحصاءات الاستخدام وتقارير الأعطال",
-  "Adın ve oyundaki yazılar olmadan gönderilir":
-      "تُرسَل من دون اسمك أو نصوص اللعبة",
   'Kişiselleştir': 'التخصيص',
   'Uygulama dili Model B’nin hedef dilini otomatik ayarlar.':
       'تحدّد لغة التطبيق تلقائيًا اللغة المستهدفة في Model B.',

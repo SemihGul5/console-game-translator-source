@@ -19,7 +19,6 @@ import 'samsung_tv_session.dart';
 import 'tv_link_log.dart';
 import 'tv_subtitle_client.dart';
 import 'game_fonts.dart';
-import 'usage_statistics.dart';
 
 export 'tv_subtitle_client.dart'
     show TvLinkProblem, TvSubtitleConnectionState;
@@ -253,7 +252,6 @@ class TvOutputService {
       _states.stream;
 
   void _emit() {
-    if (isConnected) UsageStatistics.instance.tvConnected(kind.name);
     _syncKeeper();
     _syncSamsungKeeper();
     _states.add(

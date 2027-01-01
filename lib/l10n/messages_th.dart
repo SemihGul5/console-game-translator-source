@@ -1,23 +1,5 @@
 // Thai interface messages, keyed by Turkish source text.
 const thaiMessages = <String, String>{
-  "Uygulamayı geliştirmemize yardım eder misin?":
-      "ช่วยเราปรับปรุงแอปได้ไหม",
-  "Kullanım istatistiği ve çökme raporu gönderilsin mi? Böylece kurulumun veya çevirinin nerede takıldığını görüp düzeltiriz.":
-      "ส่งสถิติการใช้งานและรายงานข้อขัดข้องไหม ข้อมูลนี้ช่วยให้เราเห็นว่าการตั้งค่าหรือการแปลติดขัดตรงไหนเพื่อแก้ไข",
-  "Gönderilir: telefon modeli, kurulum adımları, bağlantının ve çevirinin çalışıp çalışmadığı, seçtiğin oyun ve dil, deneme ve satın alma adımları, hata kayıtları.":
-      "สิ่งที่ส่ง: รุ่นโทรศัพท์ ขั้นตอนการตั้งค่า การเชื่อมต่อและการแปลทำงานหรือไม่ เกมและภาษาที่เลือก ขั้นตอนการทดลองใช้และการซื้อ และบันทึกข้อผิดพลาด",
-  "Gönderilmez: oyundaki yazılar, çeviriler, adın, e-postan ve konsol hesabın. Reklam için kullanılmaz.":
-      "สิ่งที่ไม่ส่ง: ข้อความในเกม คำแปล ชื่อ อีเมล และบัญชีคอนโซลของคุณ และไม่ใช้เพื่อการโฆษณา",
-  "İstediğin zaman Ayarlar’dan değiştirebilirsin.":
-      "เปลี่ยนได้ทุกเมื่อในการตั้งค่า",
-  "İzin ver":
-      "อนุญาต",
-  "İzin verme":
-      "ไม่อนุญาต",
-  "Kullanım istatistiği ve çökme raporu":
-      "สถิติการใช้งานและรายงานข้อขัดข้อง",
-  "Adın ve oyundaki yazılar olmadan gönderilir":
-      "ส่งโดยไม่มีชื่อของคุณหรือข้อความในเกม",
   "Kişiselleştir": "ปรับแต่ง",
   "Uygulama dili Model B’nin hedef dilini otomatik ayarlar.":
       "ภาษาของแอปจะกำหนดภาษาปลายทางของ Model B โดยอัตโนมัติ",

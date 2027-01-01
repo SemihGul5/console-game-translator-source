@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "date": "2026-12-31",
-  "applicationVersion": "1.5.5+46",
+  "date": "2027-01-01",
+  "applicationVersion": "1.5.5+47",
   "kind": "manually refreshed source snapshot; binary/source pairing not verified",
   "files": [
     {
@@ -30,8 +30,8 @@
     },
     {
       "path": "android/app/build.gradle.kts",
-      "sha256": "067dde0eab346aae8be3042f28ba85f8a22f958ac0e63863a4a725ee84cbe0a2",
-      "bytes": 10438,
+      "sha256": "a72a95ca0fc5db6378258e06409829b355983c6d4203da96156af4c29e616462",
+      "bytes": 9979,
       "category": "application"
     },
     {
@@ -84,8 +84,8 @@
     },
     {
       "path": "android/app/src/main/AndroidManifest.xml",
-      "sha256": "06529695ad445be6ef87306019f4e629767145447cd858e27182724257d826c6",
-      "bytes": 5997,
+      "sha256": "396ff3bacf892f299ebfdbc43fbb3c4057d75bba77ec3acfe1b25530dcd9b56f",
+      "bytes": 4638,
       "category": "application"
     },
     {
@@ -396,8 +396,8 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/RemotePlayController.kt",
-      "sha256": "1ba42247180891b2908d101163838318340dc3aab91c3e182fe89b972db1b0ac",
-      "bytes": 152560,
+      "sha256": "5ae6c8050a60f211fc939862dbd6aea2067109adee3bbe481345b04ff3eb2495",
+      "bytes": 152462,
       "category": "application"
     },
     {
@@ -504,8 +504,8 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/SessionLog.kt",
-      "sha256": "eca5f5a7f08f178d881db179d49e2321ff3e4a26424de058a6d0a3ef31256da1",
-      "bytes": 2253,
+      "sha256": "def20c96855c62a0e8f44ed6e0957ff8b5c59c129dd9dd241ce33fdfc8645939",
+      "bytes": 2110,
       "category": "application"
     },
     {
@@ -590,12 +590,6 @@
       "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/UpdateInterruption.kt",
       "sha256": "14587f212fda0c2ee1d96dd6283ed6926d4bc4be0efb823f327f7667a0796bf6",
       "bytes": 4224,
-      "category": "application"
-    },
-    {
-      "path": "android/app/src/main/kotlin/com/abrebostudio/consolegametranslator/UsageStatistics.kt",
-      "sha256": "3eab2622f059e67135d122bdc74cdbbf3cabe31a2a68d10762c276813daff582",
-      "bytes": 6495,
       "category": "application"
     },
     {
@@ -1547,12 +1541,6 @@
       "category": "application"
     },
     {
-      "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/UsageStatisticsTest.kt",
-      "sha256": "fee6ab0c4beb16d9a8f65ea09f17368502696eaa9a3aa3f6296659186b0e8c79",
-      "bytes": 2553,
-      "category": "application"
-    },
-    {
       "path": "android/app/src/test/kotlin/com/abrebostudio/consolegametranslator/WhatsNewTest.kt",
       "sha256": "5ff8732e0a1e96bc850a6b11bc1f2437d70a7154d07d959205b551db2cdabedc",
       "bytes": 659,
@@ -1704,8 +1692,8 @@
     },
     {
       "path": "android/settings.gradle.kts",
-      "sha256": "b7f234968e5804ca539aaf6d7bf026b9f607e37847aeda88edc440d3426c97d2",
-      "bytes": 1724,
+      "sha256": "b4b8556be59e6b17e8e6a007a2b39f2668fb8b420ba88f2ec81bb8c5dd41c9e9",
+      "bytes": 1654,
       "category": "application"
     },
     {
@@ -32219,12 +32207,6 @@
       "category": "retained-public-source"
     },
     {
-      "path": "LICENSES/existing-notices/Firebase-Crashlytics-third-party.txt",
-      "sha256": "925ccefd8be2e0ff4c702aed9882c3334ba49017fac822b962016e317883af53",
-      "bytes": 13273,
-      "category": "retained-public-source"
-    },
-    {
       "path": "LICENSES/existing-notices/GF-Complete.txt",
       "sha256": "ed1ca5c271e41de0d78a1cb1facef0c312f6e661996e45a0f08b94b071d4aafa",
       "bytes": 1647,
@@ -33018,44 +33000,44 @@
     },
     {
       "path": "lib/l10n/messages_ar.dart",
-      "sha256": "aff4ba646e92599b3b2f5035b777241c462e67e98fbb760dc72c3b9504ccd0b6",
-      "bytes": 211339,
+      "sha256": "2b0f1266678f88bdfb94eea18cebcac4c64abafba1fd5651ee123ff616a08662",
+      "bytes": 209668,
       "category": "application"
     },
     {
       "path": "lib/l10n/messages_cs.dart",
-      "sha256": "59c5d8415ba8db961841013064f71b93cb1f22649b6c547cfee0087f113498be",
-      "bytes": 174129,
+      "sha256": "6f25b7a994e430bf50d8668d86f21183ff4a7286e1aa18865ceed653e4a57d14",
+      "bytes": 172765,
       "category": "application"
     },
     {
       "path": "lib/l10n/messages_en.dart",
-      "sha256": "c2201aac464b71d1a810f9dd6a73fe08a961261477e391ff5151009ea1b38da0",
-      "bytes": 149067,
+      "sha256": "92af4e3fa11cb00005861f526612d217f335d678260c3efbb8cf17ac54fd5e16",
+      "bytes": 147736,
       "category": "application"
     },
     {
       "path": "lib/l10n/messages_fa.dart",
-      "sha256": "68c3a734f83c32998efcb8b960bbf4b46691bcc9bcb035bf2b4f412ce6547c40",
-      "bytes": 224606,
+      "sha256": "e286fbd0d9a18d36bf130f736cc1ef9b2cfadba546657f269170635cd750bfe8",
+      "bytes": 222849,
       "category": "application"
     },
     {
       "path": "lib/l10n/messages_hu.dart",
-      "sha256": "cf2f735934e6d46408e04b513c7ef8facc615e858267961ee5cdb06f3aeebbcd",
-      "bytes": 187331,
+      "sha256": "32b4fa49f1b427a14e020836e935ce92aaad70020521461b3eb0f98d2fbdae14",
+      "bytes": 185840,
       "category": "application"
     },
     {
       "path": "lib/l10n/messages_id.dart",
-      "sha256": "3f7eaec469ed2fd3161db018a2d53ac79b09f97da3a0b9054ad2745590f8dc87",
-      "bytes": 169321,
+      "sha256": "1c00c39b7f13b33c48cf05a9e6e9de1d00187a408b1d2b00f3f9eedf39a3079d",
+      "bytes": 167943,
       "category": "application"
     },
     {
       "path": "lib/l10n/messages_th.dart",
-      "sha256": "41acc4fdd561edfa47e605ac4561a322fc6803fb8f58f845b6adfc8852aea928",
-      "bytes": 264301,
+      "sha256": "792ffcbb9407442eb068b561b0e96d0384eb937bdf64916e0a4d9663c57eb6a6",
+      "bytes": 262117,
       "category": "application"
     },
     {
@@ -33066,20 +33048,20 @@
     },
     {
       "path": "lib/l10n/messages_uk.dart",
-      "sha256": "59aeabc461d5aa5a1154c7fb0c8e14a193b7953b365d0dd8f0fa85f39870d06e",
-      "bytes": 235796,
+      "sha256": "73f6f79a6212adf9f5cb8642f48340b78a2ed6124fe7f42d0f8289d99f075b46",
+      "bytes": 233930,
       "category": "application"
     },
     {
       "path": "lib/l10n/messages_vi.dart",
-      "sha256": "188d82182e80d8424273ac83bdbf9ace62d9b502100041cebdfa89cfbf38212d",
-      "bytes": 187668,
+      "sha256": "3ad485f21baa3cb8acc4232a070c42eff5bcc82745e7a08d37f30482a82ceaa2",
+      "bytes": 186120,
       "category": "application"
     },
     {
       "path": "lib/main.dart",
-      "sha256": "ef52038281003fb7f93ff7db02f7dd4761844da5b76fc3b8caa34949128f778c",
-      "bytes": 234440,
+      "sha256": "334e7a8276d7a50023bbe6f41a17f935db1c8cf0db180f98ea207b303f4e6367",
+      "bytes": 232218,
       "category": "application"
     },
     {
@@ -33114,8 +33096,8 @@
     },
     {
       "path": "lib/screens/access_screen.dart",
-      "sha256": "8a260b54b4602730c60f2518651d54f97a8c0d4e035017ed4997cbac176bd855",
-      "bytes": 28381,
+      "sha256": "74b9b251a695137aab122b00cd4a9e95d0a187c75cd1c2e0e0e3934a10429246",
+      "bytes": 28293,
       "category": "application"
     },
     {
@@ -33132,8 +33114,8 @@
     },
     {
       "path": "lib/screens/lg_tv_install_screen.dart",
-      "sha256": "58f7bbdaaedba51608810725cfc95e756fed2bc46ef166c3aed63dcb4968ac11",
-      "bytes": 11494,
+      "sha256": "ab3850e92e4431d7aafc075981b9cd6f3d9c4fb46e172f8ee7d71f84259789bf",
+      "bytes": 11284,
       "category": "application"
     },
     {
@@ -33144,8 +33126,8 @@
     },
     {
       "path": "lib/screens/ps5_stream_screen.dart",
-      "sha256": "926b25935536a86cb35fb77998d537da87c794b2208361e7289572d8af8228f7",
-      "bytes": 142126,
+      "sha256": "ef5dc07ca5416217d8b01eaf5eee64242b0db8b26aa29aa94b75f82cf6d4ba7f",
+      "bytes": 141270,
       "category": "application"
     },
     {
@@ -33156,14 +33138,14 @@
     },
     {
       "path": "lib/screens/samsung_tv_install_screen.dart",
-      "sha256": "196878ab362f5cfd526f4f66b659c6edd1a70d95328baa73faef6e898f5549ee",
-      "bytes": 22613,
+      "sha256": "17ffe39ea25cbf5ab8f368f09a0f251f83fda474ee648a944546d8d1d5219b62",
+      "bytes": 22393,
       "category": "application"
     },
     {
       "path": "lib/screens/setup_guide_screen.dart",
-      "sha256": "6d39ce81d57e7a47df03d72ffcb361373aa3fc517eddbe4e913d399d8768e947",
-      "bytes": 36031,
+      "sha256": "cb9b22766714bca73a2ff8f65a7b7fe5bb435f9c9bf8117c498175896ecc90d4",
+      "bytes": 35775,
       "category": "application"
     },
     {
@@ -33198,8 +33180,8 @@
     },
     {
       "path": "lib/services/access_service.dart",
-      "sha256": "f71b830cfc29ae35f94186fed55d84e1d94821b5d47d4c8237bddf2e9e44be45",
-      "bytes": 32185,
+      "sha256": "2039e43f8d607de50aed3326d8bcf02a4827fe637bcdaa64872b2f308b311e0c",
+      "bytes": 31092,
       "category": "application"
     },
     {
@@ -33420,8 +33402,8 @@
     },
     {
       "path": "lib/services/tv_output_service.dart",
-      "sha256": "61be2213db90050bdf0d6fcd30391e7a901bb4d72c85d975af49991dfdaf8267",
-      "bytes": 40419,
+      "sha256": "8e03f2b3ab43aabf33dd6bcf6299c0f62c21150179a521cee5a5f4c13c0cfc19",
+      "bytes": 40317,
       "category": "application"
     },
     {
@@ -33440,12 +33422,6 @@
       "path": "lib/services/tv_subtitle_server.dart",
       "sha256": "735c9ee2493512e239c3295b54db67e08894d1091e6fd95821a71e1bfd434eae",
       "bytes": 4708,
-      "category": "application"
-    },
-    {
-      "path": "lib/services/usage_statistics.dart",
-      "sha256": "5e6275dd85f0963a031c384d42c3c82e5a89adaf4b95ddd47d9763a488b2995a",
-      "bytes": 7163,
       "category": "application"
     },
     {
@@ -33486,8 +33462,8 @@
     },
     {
       "path": "lib/widgets/app_settings_entries.dart",
-      "sha256": "19f8340321b55b713a8eea3f3c10ca1a3fb8d3483f0de04e4a5fd5af22695df5",
-      "bytes": 5917,
+      "sha256": "d0cd5405c03dcf32599b1872eb8c4ea2d95d569ea33e6aa4a80d81b9307a000b",
+      "bytes": 4784,
       "category": "application"
     },
     {
@@ -33695,12 +33671,6 @@
       "category": "application"
     },
     {
-      "path": "lib/widgets/usage_consent_dialog.dart",
-      "sha256": "d7c6a9c2c97acbb7c2febd0f66cb923806230675f60187f60563ad82bc8ac064",
-      "bytes": 2383,
-      "category": "application"
-    },
-    {
       "path": "lib/widgets/whats_new_dialog.dart",
       "sha256": "1b5edb24991c8f984245fa445f3e55bdb83965930af53868b9eb63e52b6564b4",
       "bytes": 2153,
@@ -33708,19 +33678,19 @@
     },
     {
       "path": "MODIFICATIONS.md",
-      "sha256": "f00fc5f5e07af5288e39d65453187760e9a9e15086257ab484b1d7045ca76a02",
+      "sha256": "f337e4d59cb20dad754e1754c2d25e8e82b886cb38fec96df99288b21a2f52d6",
       "bytes": 4229,
       "category": "retained-public-source"
     },
     {
       "path": "publication/legal.html",
-      "sha256": "01a1fb173c966f18e09a5249997d467f257bb340c216c12d973a5a575d323e97",
+      "sha256": "11cbd638836d3909cec3e404dbe4d0cc8f26ef99cbf6cfca6dbb805eb84625d9",
       "bytes": 2048,
       "category": "retained-public-source"
     },
     {
       "path": "publication/NOTICE.tr-en.txt",
-      "sha256": "c077a0b2310a695896c8370e97681b292cb4a6dfb90b482219659f8aa8a7c6b1",
+      "sha256": "7873aab4296dec3db4e1891e1e828f07dff756687c069f207fdee4d84dd9a162",
       "bytes": 2036,
       "category": "retained-public-source"
     },
@@ -33732,19 +33702,19 @@
     },
     {
       "path": "pubspec.yaml",
-      "sha256": "82d30f8f1bb3a783354a837134cc06372c875ddcb9ab912d247d4fbf8d490fbd",
+      "sha256": "b463d6adc9a8044aa2a85e03995ae8c7e6d04e5f83c8be368a9269e2f810d166",
       "bytes": 4683,
       "category": "application"
     },
     {
       "path": "README.md",
-      "sha256": "94713a991b8ba648077077f2eb80feda234be4d8c23c08070d4b80957b075c88",
+      "sha256": "79b518b5dc8ef6162e1ceddf9534940063cfdb32af90adea4c1ef9e23d79b59a",
       "bytes": 5573,
       "category": "retained-public-source"
     },
     {
       "path": "RELEASE-CHECKLIST.tr.md",
-      "sha256": "22016e236c3777a077ac86ca12469949bd18b9de979f044050b8a6f697a31bf2",
+      "sha256": "d8c9121b8777e0ceb7dce46372cb2006724f8b1114844691d55397facb06bb76",
       "bytes": 5999,
       "category": "retained-public-source"
     },
@@ -35532,8 +35502,8 @@
     },
     {
       "path": "test/navigation_test.dart",
-      "sha256": "49a87e6a223a2f2f8a9372da5da5a6d3702f0b050fe82962c60c6bfdba560dea",
-      "bytes": 90857,
+      "sha256": "0a95c662033b043a314ae1ece8352129d3a6a04183e444f483ef9b9fe75b4617",
+      "bytes": 89383,
       "category": "application"
     },
     {
@@ -35753,12 +35723,6 @@
       "category": "application"
     },
     {
-      "path": "test/usage_statistics_test.dart",
-      "sha256": "4e8d9ea586ebeb752d0845a6d10d485fd767edb92993dc075f0b18219298aef6",
-      "bytes": 7638,
-      "category": "application"
-    },
-    {
       "path": "test/voice_pack_service_test.dart",
       "sha256": "ff2d9076817f5569f895d338cca1bf60febc3e3c4ed2ee2dba6e09e67cba815b",
       "bytes": 14983,
@@ -35796,8 +35760,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "sha256": "6fa1ffd1d4558584c84a0da662c2681a0dae8e978a73a2d2e36c4cebdbebe5f1",
-      "bytes": 17171,
+      "sha256": "90a84288dc22563958bb990d7e55a9d66968cb09210d9ab245667ce86512409c",
+      "bytes": 16269,
       "category": "retained-public-source"
     },
     {

@@ -10,7 +10,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gametranslate/services/lg_tv_install.dart';
-import 'package:gametranslate/services/usage_statistics.dart';
 import 'package:gametranslate/services/whats_new.dart';
 import 'package:gametranslate/widgets/smart_tv_setup_dialog.dart';
 import 'package:gametranslate/services/tv_output_service.dart';
@@ -35,7 +34,6 @@ const _native = MethodChannel(
   'com.abrebostudio.consolegametranslator/ps5_registration',
 );
 const _access = MethodChannel('com.abrebostudio.consolegametranslator/access');
-const _usage = MethodChannel('com.abrebostudio.consolegametranslator/usage');
 const _launcher = MethodChannel('plugins.flutter.io/url_launcher');
 const _events = MethodChannel(
   'com.abrebostudio.consolegametranslator/ps5_events',
@@ -295,23 +293,9 @@ void main() {
   late String accessState;
   late int reviewSessions;
   late bool whatsNewPending;
-  late bool usageAvailable;
-  bool? usageAllowed;
 
-  setUp(() async {
+  setUp(() {
     whatsNewPending = false;
-    usageAvailable = false;
-    usageAllowed = null;
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(_usage, (call) async {
-          if (call.method == 'setAllowed') {
-            usageAllowed = call.arguments as bool;
-          }
-          return call.method == 'event'
-              ? null
-              : {'available': usageAvailable, 'allowed': usageAllowed};
-        });
-    await UsageStatistics.instance.load();
     SmartTvSetupDialog.lastSamsungInstalled = null;
     // No test looks for TVs on this computer's own network.
     LgTvInstall.scan = (_) async => const [];
@@ -495,26 +479,6 @@ void main() {
       expect(find.text('Yenilikler'), findsNothing);
       expect(find.text('Bu telefondan kur • Beta'), findsOneWidget);
       expect(find.text('Olmazsa: bilgisayardan kur'), findsOneWidget);
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.android),
-  );
-
-  testWidgets(
-    'the usage statistics are asked for once, before the news',
-    (tester) async {
-      usageAvailable = true;
-      whatsNewPending = true;
-      await _openApp(tester);
-      expect(find.text('İzin ver'), findsOneWidget);
-      expect(find.text('Yenilikler'), findsNothing);
-      await tester.tap(find.text('İzin verme'));
-      await tester.pumpAndSettle();
-      expect(usageAllowed, isFalse);
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await tester.pumpAndSettle();
-      expect(find.text('İzin ver'), findsNothing);
-      expect(find.text('Yenilikler'), findsOneWidget);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
